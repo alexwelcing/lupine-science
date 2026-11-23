@@ -2,7 +2,7 @@
 
 > Lupine Science measures where machine-learned models of atoms go wrong, against published references and pass/fail gates set in advance, and publishes every verdict, failures included. It is an early-stage, founder-led research company. We independently measure the errors of machine-learned interatomic potentials (MLIPs), test corrections against preregistered gates, record any amendment made after results are seen, and publish the verdict: pass, fail or abstain. Correction is a research question here, not a product: it has held only in narrow, stated cases. Nothing we have published is peer-reviewed yet.
 
-Updated: 2026-11-12
+Updated: 2026-11-23
 
 ## Company facts
 
@@ -59,6 +59,7 @@ Newest first. Published: current statement on this site, not peer-reviewed. Work
 
 Describes where this work is aimed. Not a result. Any capability these pieces describe is a hypothesis to test.
 
+- [Intelligence Proposes, Evidence Decides](https://lupine.science/articles/intelligence-proposes-evidence-decides/): Direction
 - [Beyond Carbon: The Error Geometry of Environmental Materials](https://lupine.science/articles/beyond-carbon-the-error-geometry-of-environmental-materials/): Direction
 - [Cement, Concrete, and the Weight of the Built World](https://lupine.science/articles/cement-concrete-and-the-weight-of-the-built-world/): Direction
 - [Critical Minerals, PFAS, and the Remediation Imperative](https://lupine.science/articles/critical-minerals-pfas-and-the-remediation-imperative/): Direction

@@ -240,3 +240,48 @@ hidden.
 
 Move detail between pages; never delete evidence. Every failure, abstention
 and qualifier must stay on `/results/` or in its article.
+
+## 10. Stance on AI and planetary stakes
+
+Our public position on AI and innovation, and the rule for choosing what we
+measure. The full statement is the Direction essay
+[Intelligence Proposes, Evidence Decides](../articles/intelligence-proposes-evidence-decides.md).
+Reuse these sentences verbatim or shorten them; never strengthen them.
+
+- **Stance:** "General models make proposing cheap; specific evidence
+  decides. We choose what to measure by where a wrong prediction would cost
+  the planet most."
+- **Short form:** "Intelligence proposes; evidence decides."
+- **Selection rule:** a problem becomes a campaign only if it passes three
+  questions: *stakes* (it bears on a planetary boundary, by published
+  estimates), *exposure* (the deciding property is one where models are least
+  reliable) and *testability* (we can measure it against published references
+  with a gate set in advance). When we drop a lane, we say which question it
+  failed. When testability fails, we abstain and publish what reference data
+  or missing physics would be needed.
+- **Boundary sentence** (keep it next to any planetary framing): "Planetary
+  risk is how we choose where to look. It is not a claim about what we have
+  achieved."
+
+Rules:
+
+- Our evidence is about MLIPs. Any wider lesson about general AI is a view
+  ("we think"), not a result, and says so.
+- Argue from our own record, not against other labs or models. Do not name a
+  lab or model as a foil, and do not say general AI "can't do science" or is
+  "hype". The claim is about where evidence comes from.
+- "Extinction" appears only in the body, attributed to a cited source (for
+  example, the IPBES global assessment), never in a title, deck, headline,
+  share text, stat row or the homepage.
+- "Planetary boundaries" means the Stockholm Resilience Centre framework and
+  is cited where used (Rockström et al. 2009; Richardson et al. 2023). Do not
+  use it as a loose synonym for "application areas".
+- The stance does not change §6: climate stays one lane among several, and
+  literature estimates of impact never appear as a Lupine outcome or in a
+  headline.
+
+| Instead of | Write |
+| --- | --- |
+| "Our work reduces extinction risk", "protecting planetary boundaries", "saving the planet" | "We choose what to measure by where a wrong prediction would cost the planet most." |
+| "AI won't solve climate", "general AI can't do science" | "General models make proposing cheap; deciding still takes specific evidence." |
+| "Materials that will solve [problem]" | Name the lane and the property measured, with its status. |

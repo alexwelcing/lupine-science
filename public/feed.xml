@@ -5,9 +5,18 @@
   <link rel="self" type="application/atom+xml" href="https://lupine.science/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://lupine.science/"/>
   <id>https://lupine.science/</id>
-  <updated>2026-11-12T00:00:00Z</updated>
+  <updated>2026-11-23T00:00:00Z</updated>
   <author><name>Alex Welcing</name><uri>https://lupine.science/about/</uri></author>
   <icon>https://lupine.science/lupine-science-icon.png</icon>
+  <entry>
+    <title>Intelligence Proposes, Evidence Decides</title>
+    <link rel="alternate" type="text/html" href="https://lupine.science/articles/intelligence-proposes-evidence-decides/"/>
+    <id>https://lupine.science/articles/intelligence-proposes-evidence-decides/</id>
+    <published>2026-11-23T00:00:00Z</published>
+    <updated>2026-11-23T00:00:00Z</updated>
+    <summary>Our stance, November 2026. Smarter general models make it cheaper to propose answers, not faster to check them against the physical world. In our own tests the hardest failures were specific and did not transfer. We choose what to measure by asking where a wrong prediction would cost the planet most. A direction, not a result.</summary>
+    <category term="Direction"/>
+  </entry>
   <entry>
     <title>Learning What an Error Pattern Can Tell Us</title>
     <link rel="alternate" type="text/html" href="https://lupine.science/articles/what-error-patterns-can-tell-us/"/>
