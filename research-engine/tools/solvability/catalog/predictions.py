@@ -100,7 +100,9 @@ STATICS_FIELDS: dict[str, tuple[tuple[str, str], ...]] = {
 FIELD_NAMES: dict[str, str] = {
     "a0_optimized": "a0",
     "a_opt": "a0",
-    "bulk_modulus_GPa": "bulk_modulus",
+    # The IMMI strain-energy harness derives C11 and C12 from this modulus,
+    # so it is the Voigt (C11 + 2 C12) / 3 value, not an EOS fit.
+    "bulk_modulus_GPa": "B0_Cij",
     "forward_barrier_ev": "migration_barrier",
     "schottky_pair_ev": "E_schottky_pair",
     "vacancy_formation_ev": "vacancy_formation_energy",
@@ -1538,9 +1540,10 @@ def _error_geometry_file(scan: _Scan, path: Path, group: str, label: str) -> Non
         scan.result.errors.append(f"{scan.display(path)}: no results[] array")
         return
     cell = _text(doc.get("cell"))
-    if group == "cells" and cell != label:
+    if group == "cells" and cell and cell != label:
         scan.result.errors.append(f"{scan.display(path)}: file name does not match cell '{cell}'")
         return
+    cell = cell or (label if group == "cells" else "")
     model = scan.model(path, doc.get("model"))
     if model is None:
         return
