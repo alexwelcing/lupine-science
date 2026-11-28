@@ -387,7 +387,8 @@ def _coverage_for_property(
         miss_text += f"; missing {_names(absent)}"
     model_text = f" with >= {min_models} model(s)" if kind in ("prediction", "bound") else ""
     if len(loose) >= min_materials:
-        uncert = sorted({r.certification or "uncertified" for r in hits if not r.certified})
+        # One entry per distinct leading reason, so a shared prefix is not repeated.
+        uncert = sorted({(r.certification or "uncertified").split("; ")[0] for r in hits if not r.certified})
         return (
             UNCERTIFIED,
             f"{prop}: {len(loose)} material(s){scope}{model_text} found but not certified "

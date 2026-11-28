@@ -109,6 +109,11 @@ ERROR_GEOMETRY_STRUCTURE_SETS: dict[str, str] = {"FCC": "fcc", "BCC": "bcc", "HC
 ERROR_GEOMETRY_CERTIFICATION = "lineage-level citation only (module docstring), no per-value source"
 # Tool directives are not citations.
 PRAGMA_COMMENTS: tuple[str, ...] = ("noqa", "type:", "pragma", "fmt:", "pylint:")
+# What a per-entry citation must contain: a DOI, or an author-year such as
+# "Doe & Roe 2001" or "Simmons et al. (1971)".
+_CITATION_LIKE = re.compile(
+    r"\b10\.\d{4,9}/\S+|\b[A-Z][A-Za-z'-]+(?:\s*(?:&|and)\s*[A-Z][A-Za-z'-]+|\s+et al\.?)?,?\s*\(?(?:19|20)\d{2}\b"
+)
 _YEAR = re.compile(r"\b(?:1[89]|20)\d{2}\b")
 _EXPERIMENTAL = re.compile(r"\bexperiment(?:al|ally|s)?\b", re.IGNORECASE)
 _FIGURES = re.compile(r"\d+(?:\.\d+)?(?:/\d+(?:\.\d+)?)+")
@@ -1243,9 +1248,15 @@ def _error_geometry_module(scan: _Scan, path: Path, text: str, tree: ast.Module)
                 figure = figures[ERROR_GEOMETRY_COLUMNS.index(pid)]
                 if _is_number(cell) and float(cell) != figure:
                     mismatch = f"the docstring gives {element} {pid} as {figure:g}, the table holds {cell}"
-            lineage_blocker = ERROR_GEOMETRY_CERTIFICATION if lineage_citation and not entry_comment else None
-            blocker = "; ".join(b for b in (lineage_blocker, mismatch) if b) or None
-            ok, reason = certify(method, entry_comment or None, cell, blockers=(blocker,))
+            # A row comment counts only when it reads as a citation (a DOI or
+            # an author-year), so a remark such as "approx." never certifies.
+            entry_citation = entry_comment if _CITATION_LIKE.search(entry_comment) else ""
+            comment_blocker = (
+                "inline comment is not a citation (no DOI or author-year)" if entry_comment and not entry_citation else None
+            )
+            lineage_blocker = ERROR_GEOMETRY_CERTIFICATION if lineage_citation and not entry_citation else None
+            blocker = "; ".join(b for b in (comment_blocker, lineage_blocker, mismatch) if b) or None
+            ok, reason = certify(method, entry_citation or None, cell, blockers=(blocker,))
             note = _value_text(cell, ERROR_GEOMETRY_UNIT)
             if entry_comment:
                 note += f"; inline comment: {_truncate(entry_comment, 120)}"

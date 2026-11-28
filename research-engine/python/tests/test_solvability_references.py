@@ -804,6 +804,7 @@ def test_error_geometry_labelled_entries_and_inline_citations(tmp_path: Path) ->
         "REFERENCE_C_GPA = {\n"
         '    "Ni": {"C11": 247.0, "C44": 122.0, "Zeta": 1.0},  # Doe & Roe 2001, Table 2\n'
         '    "Al": (107.0, 60.9, 28.3),  # noqa: E501\n'
+        '    "Cu": (169.0, 122.0, 75.3),  # approx. value\n'
         '    "Xx": (1.0, 2.0),\n'
         "}\n",
     )
@@ -816,6 +817,9 @@ def test_error_geometry_labelled_entries_and_inline_citations(tmp_path: Path) ->
         "reference:error_geometry_reference_c:Al/C11",
         "reference:error_geometry_reference_c:Al/C12",
         "reference:error_geometry_reference_c:Al/C44",
+        "reference:error_geometry_reference_c:Cu/C11",
+        "reference:error_geometry_reference_c:Cu/C12",
+        "reference:error_geometry_reference_c:Cu/C44",
         "reference:error_geometry_reference_c:Ni/C11",
         "reference:error_geometry_reference_c:Ni/C44",
     ]
@@ -832,6 +836,10 @@ def test_error_geometry_labelled_entries_and_inline_citations(tmp_path: Path) ->
     assert not al.certified and al.certification == "no citation"
     assert "source" not in al.facets
     assert f"{EG_FILE}:Zeta" in result.unmapped
+    # A remark that is not a DOI or an author-year does not certify.
+    cu = res["reference:error_geometry_reference_c:Cu/C11"]
+    assert not cu.certified
+    assert cu.certification == "inline comment is not a citation (no DOI or author-year)"
 
 
 def test_error_geometry_method_only_when_the_module_says_experimental(tmp_path: Path) -> None:
