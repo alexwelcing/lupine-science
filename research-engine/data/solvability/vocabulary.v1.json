@@ -1,0 +1,3814 @@
+{
+  "schema": "lupine.solvability.vocabulary.v1",
+  "terms": [
+    {
+      "id": "capability:calc.adsorption.single_point",
+      "kind": "capability",
+      "label": "single-point adsorption energy [calc.adsorption.single_point]",
+      "synonyms": [
+        "adsorption calculation",
+        "adsorption single point",
+        "single-point adsorption",
+        "single-point adsorption energy"
+      ],
+      "facets": {
+        "capability": [
+          "calc.adsorption.single_point"
+        ],
+        "produces": [
+          "E_ads"
+        ]
+      },
+      "note": "No relaxation (facets.CAPABILITIES)."
+    },
+    {
+      "id": "capability:calc.alloy.rss",
+      "kind": "capability",
+      "label": "random solid-solution supercells [calc.alloy.rss]",
+      "synonyms": [
+        "random alloy supercell",
+        "random solid solution",
+        "random solid-solution supercell",
+        "RSS supercell"
+      ],
+      "facets": {
+        "capability": [
+          "calc.alloy.rss"
+        ]
+      },
+      "note": "Structure generation for HEAs; produces no observable by itself."
+    },
+    {
+      "id": "capability:calc.alloy.sro",
+      "kind": "capability",
+      "label": "short-range-ordered alloy configurations [calc.alloy.sro]",
+      "synonyms": [
+        "short-range-ordered configurations",
+        "SRO configurations",
+        "SRO supercell",
+        "Warren-Cowley"
+      ],
+      "facets": {
+        "capability": [
+          "calc.alloy.sro"
+        ]
+      },
+      "note": "Known gap: only random solid-solution supercells exist (calc.alloy.rss)."
+    },
+    {
+      "id": "capability:calc.apb",
+      "kind": "capability",
+      "label": "L12 (111) antiphase-boundary energy [calc.apb]",
+      "synonyms": [
+        "antiphase boundary calculation",
+        "APB calculation",
+        "APB supercell"
+      ],
+      "facets": {
+        "capability": [
+          "calc.apb"
+        ],
+        "produces": [
+          "APB_111"
+        ]
+      },
+      "note": "Known gap."
+    },
+    {
+      "id": "capability:calc.band_gap",
+      "kind": "capability",
+      "label": "band gaps (DFT or beyond) [calc.band_gap]",
+      "synonyms": [
+        "band gap calculation",
+        "band structure",
+        "band structure calculation",
+        "electronic band structure",
+        "GW calculation",
+        "QSGW"
+      ],
+      "symbols": [
+        "GW"
+      ],
+      "facets": {
+        "capability": [
+          "calc.band_gap"
+        ],
+        "produces": [
+          "band_gap"
+        ]
+      },
+      "note": "Known gap."
+    },
+    {
+      "id": "capability:calc.cascade",
+      "kind": "capability",
+      "label": "primary-knock-on cascade MD [calc.cascade]",
+      "synonyms": [
+        "collision cascade",
+        "PKA cascade",
+        "primary knock-on",
+        "radiation damage cascade"
+      ],
+      "facets": {
+        "capability": [
+          "calc.cascade"
+        ]
+      },
+      "note": "Known gap."
+    },
+    {
+      "id": "capability:calc.defect.charged",
+      "kind": "capability",
+      "label": "charged defects with corrections [calc.defect.charged]",
+      "synonyms": [
+        "charged defect",
+        "charged defects",
+        "charged vacancies",
+        "charged vacancy",
+        "defect charge correction",
+        "finite-size charge correction"
+      ],
+      "facets": {
+        "capability": [
+          "calc.defect.charged"
+        ]
+      },
+      "note": "Known gap. No 'produces': neutral E_vac coverage must not answer a charged-defect question."
+    },
+    {
+      "id": "capability:calc.delta.embedding_gpr",
+      "kind": "capability",
+      "label": "embedding-space GPR residual (active delta) [calc.delta.embedding_gpr]",
+      "synonyms": [
+        "active delta learning",
+        "embedding GPR",
+        "Gaussian process residual",
+        "GPR residual"
+      ],
+      "facets": {
+        "capability": [
+          "calc.delta.embedding_gpr"
+        ]
+      },
+      "note": "Known gap."
+    },
+    {
+      "id": "capability:calc.elastic.cubic",
+      "kind": "capability",
+      "label": "cubic elastic constants [calc.elastic.cubic]",
+      "synonyms": [
+        "cubic Cij",
+        "cubic elastic constants",
+        "elastic constant calculation",
+        "elastic constants calculation",
+        "finite-difference elastic constants"
+      ],
+      "facets": {
+        "capability": [
+          "calc.elastic.cubic"
+        ],
+        "produces": [
+          "C11",
+          "C12",
+          "C44"
+        ]
+      }
+    },
+    {
+      "id": "capability:calc.elastic.noncubic",
+      "kind": "capability",
+      "label": "non-cubic elastic tensors [calc.elastic.noncubic]",
+      "synonyms": [
+        "anisotropic elastic tensor",
+        "full elastic tensor",
+        "hexagonal elastic constants",
+        "non-cubic elastic constants",
+        "non-cubic elastic tensor",
+        "noncubic elastic constants"
+      ],
+      "symbols": [
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C26",
+        "C33",
+        "C34",
+        "C35",
+        "C36",
+        "C45",
+        "C46",
+        "C55",
+        "C56",
+        "C66"
+      ],
+      "facets": {
+        "capability": [
+          "calc.elastic.noncubic"
+        ]
+      },
+      "note": "Known gap. Voigt components other than C11/C12/C44 have no property id (they are unmapped in data/lammps_validation), so they resolve here and block on the missing calculator. No 'produces': cubic coverage would otherwise answer a non-cubic question."
+    },
+    {
+      "id": "capability:calc.electron_phonon",
+      "kind": "capability",
+      "label": "electron-phonon coupling [calc.electron_phonon]",
+      "synonyms": [
+        "electron-phonon calculation",
+        "Eliashberg",
+        "EPW",
+        "superconducting critical temperature",
+        "superconducting Tc",
+        "superconducting transition temperature"
+      ],
+      "facets": {
+        "capability": [
+          "calc.electron_phonon"
+        ]
+      },
+      "note": "Known gap. First-principles superconducting Tc needs electron-phonon coupling (ontology Z8: lambda and omega_log), so superconducting Tc resolves here rather than to the magnetic T_c property."
+    },
+    {
+      "id": "capability:calc.eos",
+      "kind": "capability",
+      "label": "equation of state fit [calc.eos]",
+      "synonyms": [
+        "Birch-Murnaghan",
+        "Birch-Murnaghan fit",
+        "BM3",
+        "EOS",
+        "EOS fit",
+        "equation of state"
+      ],
+      "facets": {
+        "capability": [
+          "calc.eos"
+        ],
+        "produces": [
+          "B0",
+          "B0_prime"
+        ]
+      }
+    },
+    {
+      "id": "capability:calc.finite_t",
+      "kind": "capability",
+      "label": "finite-temperature observables [calc.finite_t]",
+      "synonyms": [
+        "finite temperature",
+        "finite-T",
+        "finite-temperature observables",
+        "finite-temperature properties",
+        "melting",
+        "melting simulation",
+        "temperature dependence",
+        "thermal expansion calculation",
+        "thermal expansion simulation"
+      ],
+      "facets": {
+        "capability": [
+          "calc.finite_t"
+        ]
+      },
+      "note": "Known gap. The observables themselves are property:T_melt, property:alpha_300K, property:B0_300K."
+    },
+    {
+      "id": "capability:calc.formation_enthalpy",
+      "kind": "capability",
+      "label": "formation enthalpy [calc.formation_enthalpy]",
+      "synonyms": [
+        "formation energy calculation",
+        "formation enthalpy calculation"
+      ],
+      "facets": {
+        "capability": [
+          "calc.formation_enthalpy"
+        ],
+        "produces": [
+          "H_form"
+        ]
+      }
+    },
+    {
+      "id": "capability:calc.lattice",
+      "kind": "capability",
+      "label": "lattice relaxation [calc.lattice]",
+      "synonyms": [
+        "cell relaxation",
+        "lattice constant calculation",
+        "lattice optimization",
+        "lattice relaxation",
+        "lattice relaxations"
+      ],
+      "facets": {
+        "capability": [
+          "calc.lattice"
+        ],
+        "produces": [
+          "a0"
+        ]
+      }
+    },
+    {
+      "id": "capability:calc.md",
+      "kind": "capability",
+      "label": "molecular dynamics (ASE relax/NVE/Langevin) [calc.md]",
+      "synonyms": [
+        "ASE MD",
+        "Langevin",
+        "Langevin dynamics",
+        "MD simulation",
+        "MD trajectory",
+        "molecular dynamics",
+        "NVE"
+      ],
+      "symbols": [
+        "MD"
+      ],
+      "facets": {
+        "capability": [
+          "calc.md"
+        ]
+      },
+      "note": "Trajectories only: no finite-temperature observable extractor (see capability:calc.finite_t)."
+    },
+    {
+      "id": "capability:calc.migration.neb",
+      "kind": "capability",
+      "label": "CI-NEB vacancy-hop barrier [calc.migration.neb]",
+      "synonyms": [
+        "NEB",
+        "NEB calculation",
+        "NEB path",
+        "nudged elastic band",
+        "vacancy hop"
+      ],
+      "facets": {
+        "capability": [
+          "calc.migration.neb"
+        ],
+        "produces": [
+          "E_mig"
+        ]
+      },
+      "note": "Rocksalt cation and fcc hops only (facets.CAPABILITIES)."
+    },
+    {
+      "id": "capability:calc.okmc_rate_theory",
+      "kind": "capability",
+      "label": "object kinetic Monte Carlo and mean-field rate theory [calc.okmc_rate_theory]",
+      "synonyms": [
+        "cluster dynamics",
+        "kinetic Monte Carlo",
+        "mean-field rate theory",
+        "object kinetic Monte Carlo",
+        "OKMC",
+        "rate theory"
+      ],
+      "facets": {
+        "capability": [
+          "calc.okmc_rate_theory"
+        ]
+      },
+      "note": "Known gap."
+    },
+    {
+      "id": "capability:calc.phonon",
+      "kind": "capability",
+      "label": "phonon frequencies and DOS [calc.phonon]",
+      "synonyms": [
+        "finite-displacement phonons",
+        "frozen phonon",
+        "harmonic phonons",
+        "lattice dynamics",
+        "phonon band structure",
+        "phonon calculation",
+        "phonon density of states",
+        "phonon dispersion",
+        "phonon dispersions",
+        "phonon DOS",
+        "phonon spectra",
+        "phonon spectrum",
+        "phonopy"
+      ],
+      "facets": {
+        "capability": [
+          "calc.phonon"
+        ],
+        "produces": [
+          "omega_phonon"
+        ]
+      },
+      "note": "Known gap: the only phonon code is archive/2026-07-01/mlip_immi/phonon_sentinel.py."
+    },
+    {
+      "id": "capability:calc.schottky",
+      "kind": "capability",
+      "label": "Schottky pair formation [calc.schottky]",
+      "synonyms": [
+        "Schottky calculation",
+        "Schottky pair calculation",
+        "Schottky supercell"
+      ],
+      "facets": {
+        "capability": [
+          "calc.schottky"
+        ],
+        "produces": [
+          "E_schottky"
+        ]
+      }
+    },
+    {
+      "id": "capability:calc.sfe",
+      "kind": "capability",
+      "label": "intrinsic stacking-fault energy [calc.sfe]",
+      "synonyms": [
+        "SFE calculation",
+        "stacking fault calculation",
+        "stacking fault supercell"
+      ],
+      "facets": {
+        "capability": [
+          "calc.sfe"
+        ],
+        "produces": [
+          "SFE"
+        ]
+      }
+    },
+    {
+      "id": "capability:calc.surface",
+      "kind": "capability",
+      "label": "surface energies [calc.surface]",
+      "synonyms": [
+        "slab calculation",
+        "slab model",
+        "surface energy calculation",
+        "surface slab"
+      ],
+      "facets": {
+        "capability": [
+          "calc.surface"
+        ],
+        "produces": [
+          "gamma_100",
+          "gamma_110",
+          "gamma_111"
+        ]
+      }
+    },
+    {
+      "id": "capability:calc.surface.hcp",
+      "kind": "capability",
+      "label": "hcp surface energies [calc.surface.hcp]",
+      "synonyms": [
+        "hcp slab",
+        "hcp surface",
+        "hcp surface energy",
+        "hcp surfaces"
+      ],
+      "facets": {
+        "capability": [
+          "calc.surface.hcp"
+        ],
+        "produces": [
+          "gamma_0001",
+          "gamma_10m10"
+        ]
+      },
+      "note": "Known gap: SUPPORTED_SURFACES has no hcp entry."
+    },
+    {
+      "id": "capability:calc.thermal_conductivity",
+      "kind": "capability",
+      "label": "lattice thermal conductivity [calc.thermal_conductivity]",
+      "synonyms": [
+        "Boltzmann transport",
+        "BTE",
+        "four-phonon scattering",
+        "phonon Boltzmann transport",
+        "phonon transport",
+        "thermal conductivity calculation",
+        "three-phonon scattering"
+      ],
+      "facets": {
+        "capability": [
+          "calc.thermal_conductivity"
+        ],
+        "produces": [
+          "kappa_lattice"
+        ]
+      },
+      "note": "Known gap."
+    },
+    {
+      "id": "capability:calc.vacancy",
+      "kind": "capability",
+      "label": "elemental vacancy formation [calc.vacancy]",
+      "synonyms": [
+        "elemental vacancy",
+        "vacancy calculation",
+        "vacancy supercell"
+      ],
+      "facets": {
+        "capability": [
+          "calc.vacancy"
+        ],
+        "produces": [
+          "E_vac"
+        ]
+      }
+    },
+    {
+      "id": "capability:calc.vacancy.referenced",
+      "kind": "capability",
+      "label": "compound vacancy (metal-rich limit) [calc.vacancy.referenced]",
+      "synonyms": [
+        "compound vacancies",
+        "compound vacancy",
+        "metal-rich limit",
+        "referenced vacancy"
+      ],
+      "facets": {
+        "capability": [
+          "calc.vacancy.referenced"
+        ],
+        "produces": [
+          "E_vac"
+        ]
+      }
+    },
+    {
+      "id": "capability:dft.allelectron",
+      "kind": "capability",
+      "label": "all-electron DFT elastic tensors (FHI-aims or WIEN2k) [dft.allelectron]",
+      "synonyms": [
+        "all-electron elastic constants",
+        "all-electron runner",
+        "FHI-aims runner",
+        "WIEN2k cross-check"
+      ],
+      "facets": {
+        "capability": [
+          "dft.allelectron"
+        ],
+        "produces": [
+          "C11",
+          "C12",
+          "C44"
+        ]
+      },
+      "note": "Known gap: the startup script calls an uncommitted FHI-aims runner."
+    },
+    {
+      "id": "capability:dft.gpaw",
+      "kind": "capability",
+      "label": "GPAW DFT single points (PBE) [dft.gpaw]",
+      "synonyms": [
+        "density functional theory",
+        "DFT",
+        "DFT single point",
+        "GPAW",
+        "GPAW PBE",
+        "sparse DFT",
+        "sparse-DFT anchors"
+      ],
+      "facets": {
+        "capability": [
+          "dft.gpaw"
+        ]
+      },
+      "note": "The in-tree DFT lane is GPAW single points. No 'produces': a bare 'DFT' must not add energy, forces and E_mig to the joint check."
+    },
+    {
+      "id": "capability:dft.gpaw.soc",
+      "kind": "capability",
+      "label": "GPAW spin-polarized + SOC force theorem [dft.gpaw.soc]",
+      "synonyms": [
+        "force theorem",
+        "GPAW SOC",
+        "GPAW spin-orbit",
+        "magnetic force theorem",
+        "noncollinear DFT",
+        "SOC",
+        "SOC force theorem",
+        "spin orbit coupling",
+        "spin-orbit",
+        "spin-orbit coupling",
+        "spin-polarized DFT"
+      ],
+      "facets": {
+        "capability": [
+          "dft.gpaw.soc"
+        ]
+      },
+      "note": "Z2 runner. No 'produces': SOC is also named for band gaps (ontology E2), so the property must be named separately (MCA, T_c, exchange_J)."
+    },
+    {
+      "id": "capability:lammps.classical",
+      "kind": "capability",
+      "label": "LAMMPS classical potentials [lammps.classical]",
+      "synonyms": [
+        "LAMMPS",
+        "LAMMPS classical potentials",
+        "LAMMPS recipes",
+        "NIST Interatomic Potentials Repository",
+        "NIST IPR recipes",
+        "NIST-IPR"
+      ],
+      "facets": {
+        "capability": [
+          "lammps.classical"
+        ]
+      },
+      "note": "No 'produces': name the property. Classical models themselves are model:eam / model:meam / model:snap."
+    },
+    {
+      "id": "capability:lane.cloud.mlip_cells",
+      "kind": "capability",
+      "label": "cloud MLIP cell runner [lane.cloud.mlip_cells]",
+      "synonyms": [
+        "cloud cells",
+        "cloud lane",
+        "cloud MLIP cells",
+        "cloud runner",
+        "MLIP cell runner",
+        "mlip-cell-runner"
+      ],
+      "facets": {
+        "capability": [
+          "lane.cloud.mlip_cells"
+        ]
+      },
+      "note": "gcp/mlip-cell-runner rows. No 'produces': naming the lane should not add its eight row properties to the joint check."
+    },
+    {
+      "id": "capability:lean.build",
+      "kind": "capability",
+      "label": "Lean 4 build of lean-spec [lean.build]",
+      "synonyms": [
+        "formal proof",
+        "formal verification",
+        "formally verified",
+        "Lean",
+        "Lean 4",
+        "Lean build",
+        "Lean proof",
+        "Lean-checked",
+        "lean-spec"
+      ],
+      "facets": {
+        "capability": [
+          "lean.build"
+        ]
+      },
+      "note": "Formal statements over recorded values; produces no observable."
+    },
+    {
+      "id": "capability:model.spin_aware",
+      "kind": "capability",
+      "label": "spin-aware MLIP [model.spin_aware]",
+      "synonyms": [
+        "magnetic interatomic potential",
+        "magnetic machine-learned potential",
+        "magnetic MLIP",
+        "magnetic MLIPs",
+        "spin-aware MLIP",
+        "spin-aware potential",
+        "spin-polarized MLIP"
+      ],
+      "facets": {
+        "capability": [
+          "model.spin_aware"
+        ]
+      },
+      "note": "Known gap: no locked model carries spin. No 'produces': the term names a model feature, not an observable."
+    },
+    {
+      "id": "capability:train.finetune",
+      "kind": "capability",
+      "label": "MLIP fine-tuning lane [train.finetune]",
+      "synonyms": [
+        "fine-tune",
+        "fine-tuning",
+        "fine tuning",
+        "finetuning",
+        "MLIP fine-tuning",
+        "transfer learning"
+      ],
+      "facets": {
+        "capability": [
+          "train.finetune"
+        ]
+      },
+      "note": "Known gap: no training lane in Rhizo."
+    },
+    {
+      "id": "class:2d-magnets",
+      "kind": "material_class",
+      "label": "2D magnets",
+      "synonyms": [
+        "2D ferromagnets",
+        "2D magnetic materials",
+        "2D magnets",
+        "C2DB",
+        "C2DB magnets",
+        "chromium trihalides",
+        "layered magnets",
+        "magnetic monolayers",
+        "monolayer magnets",
+        "Tiwari panel",
+        "two-dimensional magnets",
+        "van der Waals magnets",
+        "vdW magnets"
+      ],
+      "facets": {
+        "class": [
+          "2d-magnets"
+        ]
+      },
+      "ontology": [
+        "MC6",
+        "MC8"
+      ],
+      "note": "facets.CLASSES: C2DB Tiwari panel (Z2)."
+    },
+    {
+      "id": "class:adsorbate-surfaces",
+      "kind": "material_class",
+      "label": "adsorbate-surface pairs",
+      "synonyms": [
+        "adsorbate",
+        "adsorbate surface pairs",
+        "adsorbate-surface pairs",
+        "adsorbates",
+        "catalysis",
+        "catalyst surfaces",
+        "catalytic surfaces",
+        "CatBench",
+        "heterogeneous catalysis"
+      ],
+      "facets": {
+        "class": [
+          "adsorbate-surfaces"
+        ]
+      },
+      "ontology": [
+        "MC5"
+      ],
+      "note": "facets.CLASSES: CatBench (Z3). Bare 'catalysts' stays with the ontology class concept:MC5."
+    },
+    {
+      "id": "class:correlated-oxides",
+      "kind": "material_class",
+      "label": "correlated oxides",
+      "synonyms": [
+        "correlated materials",
+        "correlated oxides",
+        "Mott insulators",
+        "quantum materials",
+        "strongly correlated materials",
+        "strongly correlated oxides"
+      ],
+      "facets": {
+        "class": [
+          "correlated-oxides"
+        ]
+      },
+      "ontology": [
+        "MC2"
+      ],
+      "note": "No data in Rhizo (facets.CLASSES)."
+    },
+    {
+      "id": "class:covalent",
+      "kind": "material_class",
+      "label": "covalent semiconductors (diamond)",
+      "synonyms": [
+        "covalent semiconductor",
+        "covalent semiconductors",
+        "diamond cubic",
+        "diamond structure",
+        "diamond-structure semiconductors"
+      ],
+      "facets": {
+        "class": [
+          "covalent"
+        ]
+      },
+      "ontology": [
+        "MC9"
+      ]
+    },
+    {
+      "id": "class:elemental-metals",
+      "kind": "material_class",
+      "label": "elemental metals (fcc, bcc, hcp)",
+      "synonyms": [
+        "elemental metal",
+        "elemental metals",
+        "pure metals"
+      ],
+      "facets": {
+        "class": [
+          "metals-bcc",
+          "metals-fcc",
+          "metals-hcp"
+        ]
+      },
+      "note": "Group term over the three elemental classes."
+    },
+    {
+      "id": "class:fusion-materials",
+      "kind": "material_class",
+      "label": "fusion and nuclear materials",
+      "synonyms": [
+        "displacement cascades",
+        "dpa",
+        "fusion",
+        "fusion materials",
+        "irradiated materials",
+        "irradiation",
+        "nuclear materials",
+        "plasma-facing materials",
+        "radiation damage",
+        "RAFM",
+        "RAFM steels"
+      ],
+      "facets": {
+        "class": [
+          "fusion-materials"
+        ]
+      },
+      "ontology": [
+        "MC7"
+      ],
+      "note": "Irradiation data absent (facets.CLASSES)."
+    },
+    {
+      "id": "class:hea",
+      "kind": "material_class",
+      "label": "high-entropy and multi-principal alloys",
+      "synonyms": [
+        "HEA",
+        "high entropy alloy",
+        "high-entropy alloys",
+        "medium entropy alloy",
+        "medium-entropy alloys",
+        "MPEA",
+        "multi-principal alloys",
+        "multi-principal element alloys",
+        "multi-principal-element alloys"
+      ],
+      "facets": {
+        "class": [
+          "hea"
+        ]
+      },
+      "ontology": [
+        "MC3"
+      ],
+      "note": "CoCrNi (a medium-entropy alloy) and relatives; the Round-1 group also holds CoNi and FeNi."
+    },
+    {
+      "id": "class:intermetallics",
+      "kind": "material_class",
+      "label": "ordered intermetallics (B2, L12)",
+      "synonyms": [
+        "aluminides",
+        "B2 intermetallics",
+        "intermetallic",
+        "intermetallic compounds",
+        "L12 intermetallics",
+        "nickel aluminide",
+        "nickel aluminides",
+        "ordered intermetallics"
+      ],
+      "symbols": [
+        "B2",
+        "L12"
+      ],
+      "facets": {
+        "class": [
+          "intermetallics"
+        ]
+      }
+    },
+    {
+      "id": "class:ionics-rocksalt",
+      "kind": "material_class",
+      "label": "rocksalt ionics",
+      "synonyms": [
+        "alkali halide",
+        "alkali halides",
+        "ionic crystals",
+        "ionic solids",
+        "ionics",
+        "rock salt",
+        "rock salt halides",
+        "rocksalt",
+        "rocksalt halides",
+        "rocksalt ionics"
+      ],
+      "facets": {
+        "class": [
+          "ionics-rocksalt"
+        ]
+      },
+      "ontology": [
+        "MC4"
+      ],
+      "note": "facets.CLASSES: alkali halides and MgO."
+    },
+    {
+      "id": "class:li-ion-conductors",
+      "kind": "material_class",
+      "label": "Li-ion conductor migration paths",
+      "synonyms": [
+        "crystalline solid electrolytes",
+        "Li conductors",
+        "Li-ion",
+        "Li-ion conductor",
+        "Li-ion conductors",
+        "Li-ion migration paths",
+        "lithium conductors",
+        "lithium ion conductors",
+        "lithium-ion",
+        "lithium-ion conductors",
+        "LiTraj",
+        "nebDFT2k",
+        "solid electrolyte",
+        "solid electrolytes",
+        "solid-state electrolytes"
+      ],
+      "facets": {
+        "class": [
+          "li-ion-conductors"
+        ]
+      },
+      "ontology": [
+        "MC4"
+      ],
+      "note": "LiTraj nebDFT2k: Li-ion migration paths in crystalline solid electrolytes (Z1 panels). 'cathodes' is not a synonym: the Z1 sources describe the paths as solid-electrolyte paths, not cathodes."
+    },
+    {
+      "id": "class:li-s",
+      "kind": "material_class",
+      "label": "lithium-sulfur phases",
+      "synonyms": [
+        "Li-S",
+        "Li-S phases",
+        "lithium sulfur",
+        "lithium-sulfur"
+      ],
+      "facets": {
+        "class": [
+          "li-s"
+        ]
+      },
+      "ontology": [
+        "MC4"
+      ],
+      "note": "Li2S and LiS; 'lithium sulfide' names material:Li2S."
+    },
+    {
+      "id": "class:metals-bcc",
+      "kind": "material_class",
+      "label": "elemental bcc metals",
+      "synonyms": [
+        "bcc",
+        "bcc elements",
+        "bcc metal",
+        "bcc metals",
+        "bcc transition metals",
+        "body-centered cubic metals",
+        "body-centred cubic metals",
+        "refractory bcc metals",
+        "refractory metals"
+      ],
+      "facets": {
+        "class": [
+          "metals-bcc"
+        ]
+      },
+      "ontology": [
+        "MC7"
+      ],
+      "note": "facets.CLASSES: refractory bcc metals (W, Mo, Ta, V) feed MC7."
+    },
+    {
+      "id": "class:metals-fcc",
+      "kind": "material_class",
+      "label": "elemental fcc metals",
+      "synonyms": [
+        "face-centered cubic metals",
+        "face-centred cubic metals",
+        "fcc",
+        "fcc elements",
+        "fcc metal",
+        "fcc metals"
+      ],
+      "facets": {
+        "class": [
+          "metals-fcc"
+        ]
+      },
+      "note": "'simple metals' is deliberately absent: it names the ontology's excluded class."
+    },
+    {
+      "id": "class:metals-hcp",
+      "kind": "material_class",
+      "label": "elemental hcp metals",
+      "synonyms": [
+        "hcp",
+        "hcp elements",
+        "hcp metal",
+        "hcp metals",
+        "hexagonal close-packed",
+        "hexagonal close-packed metals"
+      ],
+      "facets": {
+        "class": [
+          "metals-hcp"
+        ]
+      }
+    },
+    {
+      "id": "class:perovskites",
+      "kind": "material_class",
+      "label": "perovskites",
+      "synonyms": [
+        "all-inorganic perovskites",
+        "caesium lead halides",
+        "cesium lead halides",
+        "cubic perovskites",
+        "fluoride perovskites",
+        "halide perovskites",
+        "inorganic halide perovskites",
+        "lead halide perovskites",
+        "lead halides",
+        "metal halide perovskites",
+        "perovskite",
+        "tin halide perovskites"
+      ],
+      "symbols": [
+        "ABX3",
+        "CsPbX3"
+      ],
+      "facets": {
+        "class": [
+          "perovskites"
+        ]
+      },
+      "ontology": [
+        "MC9"
+      ]
+    },
+    {
+      "id": "class:porous-frameworks",
+      "kind": "material_class",
+      "label": "porous frameworks",
+      "synonyms": [
+        "COF",
+        "covalent organic frameworks",
+        "metal-organic frameworks",
+        "MOF",
+        "porous framework",
+        "porous frameworks",
+        "porous materials",
+        "zeolites"
+      ],
+      "facets": {
+        "class": [
+          "porous-frameworks"
+        ]
+      },
+      "ontology": [
+        "MC8"
+      ],
+      "note": "No data in Rhizo (facets.CLASSES)."
+    },
+    {
+      "id": "class:superconductors",
+      "kind": "material_class",
+      "label": "superconductors",
+      "synonyms": [
+        "cuprates",
+        "high-pressure hydrides",
+        "hydride superconductors",
+        "nickelates",
+        "superconducting materials",
+        "superconductor"
+      ],
+      "facets": {
+        "class": [
+          "superconductors"
+        ]
+      },
+      "ontology": [
+        "MC1"
+      ],
+      "note": "No data in Rhizo (facets.CLASSES)."
+    },
+    {
+      "id": "concept:E1",
+      "kind": "concept",
+      "label": "E1 Strong correlation & self-interaction",
+      "synonyms": [
+        "DFT+U",
+        "self-interaction",
+        "self-interaction error",
+        "strong correlation"
+      ],
+      "symbols": [
+        "E1"
+      ],
+      "facets": {
+        "concept": [
+          "E1"
+        ]
+      },
+      "ontology": [
+        "E1"
+      ]
+    },
+    {
+      "id": "concept:E2",
+      "kind": "concept",
+      "label": "E2 Excited states & band gaps",
+      "synonyms": [
+        "band gap error",
+        "excited states",
+        "excited-state",
+        "gap underestimation"
+      ],
+      "symbols": [
+        "E2"
+      ],
+      "facets": {
+        "concept": [
+          "E2"
+        ],
+        "property": [
+          "band_gap"
+        ]
+      },
+      "ontology": [
+        "E2"
+      ],
+      "note": "Carries property band_gap so 'band gap error' still names the observable."
+    },
+    {
+      "id": "concept:E3",
+      "kind": "concept",
+      "label": "E3 Magnetism",
+      "synonyms": [
+        "magnetic",
+        "magnetic order",
+        "magnetic ordering",
+        "magnetism"
+      ],
+      "symbols": [
+        "E3"
+      ],
+      "facets": {
+        "concept": [
+          "E3"
+        ]
+      },
+      "ontology": [
+        "E3"
+      ]
+    },
+    {
+      "id": "concept:E4",
+      "kind": "concept",
+      "label": "E4 Barrier & transition-state error",
+      "synonyms": [
+        "barrier error",
+        "barrier underestimate",
+        "barrier underestimation",
+        "transition state error",
+        "transition-state error",
+        "underestimated barriers"
+      ],
+      "symbols": [
+        "E4"
+      ],
+      "facets": {
+        "concept": [
+          "E4"
+        ],
+        "property": [
+          "E_mig"
+        ]
+      },
+      "ontology": [
+        "E4"
+      ],
+      "note": "Carries property E_mig so a question about barrier error still runs the barrier joint check."
+    },
+    {
+      "id": "concept:E5",
+      "kind": "concept",
+      "label": "E5 PES softening & finite-T error",
+      "synonyms": [
+        "imaginary phonons",
+        "PES softening",
+        "phonon softening",
+        "potential energy surface softening",
+        "softened PES",
+        "softened phonons",
+        "softening"
+      ],
+      "symbols": [
+        "E5"
+      ],
+      "facets": {
+        "concept": [
+          "E5"
+        ]
+      },
+      "ontology": [
+        "E5"
+      ]
+    },
+    {
+      "id": "concept:E6",
+      "kind": "concept",
+      "label": "E6 Dispersion",
+      "synonyms": [
+        "dispersion correction",
+        "dispersion interactions",
+        "van der Waals",
+        "vdW",
+        "vdW correction"
+      ],
+      "symbols": [
+        "E6"
+      ],
+      "facets": {
+        "concept": [
+          "E6"
+        ]
+      },
+      "ontology": [
+        "E6"
+      ],
+      "note": "'relative dispersion' / 'cross-model dispersion' in Rhizo means model spread, not vdW; only the bare word reaches E6."
+    },
+    {
+      "id": "concept:E7",
+      "kind": "concept",
+      "label": "E7 Composition & framework coverage",
+      "synonyms": [
+        "composition coverage",
+        "framework coverage"
+      ],
+      "symbols": [
+        "E7"
+      ],
+      "facets": {
+        "concept": [
+          "E7"
+        ]
+      },
+      "ontology": [
+        "E7"
+      ]
+    },
+    {
+      "id": "concept:E8",
+      "kind": "concept",
+      "label": "E8 Multiscale closure",
+      "synonyms": [
+        "multi-scale",
+        "multiscale",
+        "service life"
+      ],
+      "symbols": [
+        "E8"
+      ],
+      "facets": {
+        "concept": [
+          "E8"
+        ]
+      },
+      "ontology": [
+        "E8"
+      ]
+    },
+    {
+      "id": "concept:E9",
+      "kind": "concept",
+      "label": "E9 Validation-data scarcity",
+      "synonyms": [
+        "data scarcity",
+        "lack of experimental data",
+        "missing experimental data",
+        "scarce validation data",
+        "validation data",
+        "validation-data"
+      ],
+      "symbols": [
+        "E9"
+      ],
+      "facets": {
+        "concept": [
+          "E9"
+        ]
+      },
+      "ontology": [
+        "E9"
+      ]
+    },
+    {
+      "id": "concept:K2",
+      "kind": "concept",
+      "label": "K2 Barrier accuracy",
+      "synonyms": [
+        "barrier accuracy",
+        "barrier-accuracy"
+      ],
+      "symbols": [
+        "K2"
+      ],
+      "facets": {
+        "concept": [
+          "K2"
+        ],
+        "property": [
+          "E_mig"
+        ]
+      },
+      "ontology": [
+        "K2"
+      ],
+      "note": "The generated term matches 'barrier accuracy'; it carries property E_mig so such questions still name the observable."
+    },
+    {
+      "id": "concept:L1",
+      "kind": "concept",
+      "label": "L1 Non-equilibrium pretraining",
+      "synonyms": [
+        "non-equilibrium structures",
+        "pre-training",
+        "pretraining"
+      ],
+      "symbols": [
+        "L1"
+      ],
+      "facets": {
+        "concept": [
+          "L1"
+        ]
+      },
+      "ontology": [
+        "L1"
+      ]
+    },
+    {
+      "id": "concept:L2",
+      "kind": "concept",
+      "label": "L2 Multi-fidelity Δ-learning",
+      "synonyms": [
+        "delta learning",
+        "delta-learning",
+        "multi-fidelity",
+        "multifidelity"
+      ],
+      "symbols": [
+        "L2"
+      ],
+      "facets": {
+        "concept": [
+          "L2"
+        ]
+      },
+      "ontology": [
+        "L2"
+      ]
+    },
+    {
+      "id": "concept:L3",
+      "kind": "concept",
+      "label": "L3 Systematic-error surgery + experiment anchoring",
+      "synonyms": [
+        "experiment anchoring",
+        "experimental anchoring",
+        "systematic-error surgery"
+      ],
+      "symbols": [
+        "L3"
+      ],
+      "facets": {
+        "concept": [
+          "L3"
+        ]
+      },
+      "ontology": [
+        "L3"
+      ]
+    },
+    {
+      "id": "concept:MC3",
+      "kind": "concept",
+      "label": "MC3 High-entropy alloys & disorder",
+      "synonyms": [
+        "chemical disorder",
+        "short-range order",
+        "SRO"
+      ],
+      "symbols": [
+        "MC3"
+      ],
+      "facets": {
+        "concept": [
+          "MC3"
+        ]
+      },
+      "ontology": [
+        "MC3"
+      ]
+    },
+    {
+      "id": "concept:MC4",
+      "kind": "concept",
+      "label": "MC4 Battery materials",
+      "synonyms": [
+        "batteries",
+        "battery",
+        "battery materials"
+      ],
+      "symbols": [
+        "MC4"
+      ],
+      "facets": {
+        "concept": [
+          "MC4"
+        ]
+      },
+      "ontology": [
+        "MC4"
+      ]
+    },
+    {
+      "id": "concept:MC5",
+      "kind": "concept",
+      "label": "MC5 Catalysts",
+      "synonyms": [
+        "catalyst",
+        "catalysts",
+        "electrocatalysts"
+      ],
+      "symbols": [
+        "MC5"
+      ],
+      "facets": {
+        "concept": [
+          "MC5"
+        ]
+      },
+      "ontology": [
+        "MC5"
+      ]
+    },
+    {
+      "id": "concept:MC6",
+      "kind": "concept",
+      "label": "MC6 Magnets & the REE-free problem",
+      "synonyms": [
+        "magnetic materials",
+        "magnets",
+        "permanent magnets",
+        "rare-earth-free magnets",
+        "REE-free magnets"
+      ],
+      "symbols": [
+        "MC6"
+      ],
+      "facets": {
+        "concept": [
+          "MC6"
+        ]
+      },
+      "ontology": [
+        "MC6"
+      ]
+    },
+    {
+      "id": "concept:MC8",
+      "kind": "concept",
+      "label": "MC8 Porous frameworks & 2D materials",
+      "synonyms": [
+        "2D materials",
+        "two-dimensional materials"
+      ],
+      "symbols": [
+        "MC8"
+      ],
+      "facets": {
+        "concept": [
+          "MC8"
+        ]
+      },
+      "ontology": [
+        "MC8"
+      ]
+    },
+    {
+      "id": "concept:MC9",
+      "kind": "concept",
+      "label": "MC9 WBG semiconductors, perovskites, thermoelectrics",
+      "synonyms": [
+        "thermoelectric materials",
+        "thermoelectrics",
+        "WBG semiconductors",
+        "wide band gap semiconductors",
+        "wide-bandgap semiconductors"
+      ],
+      "symbols": [
+        "MC9"
+      ],
+      "facets": {
+        "concept": [
+          "MC9"
+        ]
+      },
+      "ontology": [
+        "MC9"
+      ]
+    },
+    {
+      "id": "concept:T1",
+      "kind": "concept",
+      "label": "T1 Reference-method bias",
+      "synonyms": [
+        "exchange-correlation error",
+        "functional bias",
+        "functional error",
+        "reference-method bias",
+        "XC bias",
+        "XC error"
+      ],
+      "symbols": [
+        "T1"
+      ],
+      "facets": {
+        "concept": [
+          "T1"
+        ]
+      },
+      "ontology": [
+        "T1"
+      ]
+    },
+    {
+      "id": "concept:T2",
+      "kind": "concept",
+      "label": "T2 Emulator / model-form error",
+      "synonyms": [
+        "architecture bias",
+        "emulator error",
+        "model-form error"
+      ],
+      "symbols": [
+        "T2"
+      ],
+      "facets": {
+        "concept": [
+          "T2"
+        ]
+      },
+      "ontology": [
+        "T2"
+      ]
+    },
+    {
+      "id": "concept:T3",
+      "kind": "concept",
+      "label": "T3 Domain shift / coverage failure",
+      "synonyms": [
+        "coverage failure",
+        "distribution shift",
+        "domain shift",
+        "OOD",
+        "out-of-distribution"
+      ],
+      "symbols": [
+        "T3"
+      ],
+      "facets": {
+        "concept": [
+          "T3"
+        ]
+      },
+      "ontology": [
+        "T3"
+      ]
+    },
+    {
+      "id": "concept:T4",
+      "kind": "concept",
+      "label": "T4 Numerical / sampling error",
+      "synonyms": [
+        "convergence error",
+        "numerical error",
+        "sampling error"
+      ],
+      "symbols": [
+        "T4"
+      ],
+      "facets": {
+        "concept": [
+          "T4"
+        ]
+      },
+      "ontology": [
+        "T4"
+      ]
+    },
+    {
+      "id": "concept:T5",
+      "kind": "concept",
+      "label": "T5 Multiscale closure gap",
+      "synonyms": [
+        "closure gap"
+      ],
+      "symbols": [
+        "T5"
+      ],
+      "facets": {
+        "concept": [
+          "T5"
+        ]
+      },
+      "ontology": [
+        "T5"
+      ]
+    },
+    {
+      "id": "concept:T7",
+      "kind": "concept",
+      "label": "T7 Observability / experimental-reference uncertainty",
+      "synonyms": [
+        "experimental uncertainty",
+        "experimental-reference uncertainty",
+        "observability",
+        "reference uncertainty"
+      ],
+      "symbols": [
+        "T7"
+      ],
+      "facets": {
+        "concept": [
+          "T7"
+        ]
+      },
+      "ontology": [
+        "T7"
+      ]
+    },
+    {
+      "id": "excluded:X1",
+      "kind": "excluded",
+      "label": "Conventional steels, simple metals, commodity ceramics",
+      "synonyms": [
+        "commodity ceramics",
+        "conventional steel",
+        "simple metals",
+        "steel"
+      ],
+      "note": "Ontology excludedClasses[0]: fail A1, constraint is manufacturing, not simulation."
+    },
+    {
+      "id": "excluded:X2",
+      "kind": "excluded",
+      "label": "Bio/pharma, small-molecule discovery",
+      "synonyms": [
+        "drug discovery",
+        "pharma",
+        "pharmaceutical",
+        "pharmaceuticals",
+        "small-molecule discovery"
+      ],
+      "note": "Ontology excludedClasses[1]: outside remit. Bare 'small molecules' is not mapped (CatBench adsorbates are small molecules)."
+    },
+    {
+      "id": "excluded:X3",
+      "kind": "excluded",
+      "label": "Quantum-computing hype; business plan; lobbying",
+      "synonyms": [
+        "business plan",
+        "lobbying",
+        "quantum computer",
+        "quantum computing"
+      ],
+      "note": "Ontology excludedClasses[2]: not material classes."
+    },
+    {
+      "id": "material:Ag",
+      "kind": "material",
+      "label": "Ag",
+      "synonyms": [
+        "silver"
+      ],
+      "symbols": [
+        "Ag"
+      ],
+      "facets": {
+        "material": [
+          "Ag"
+        ]
+      }
+    },
+    {
+      "id": "material:Al",
+      "kind": "material",
+      "label": "Al",
+      "synonyms": [
+        "aluminium",
+        "aluminum"
+      ],
+      "symbols": [
+        "Al"
+      ],
+      "facets": {
+        "material": [
+          "Al"
+        ]
+      }
+    },
+    {
+      "id": "material:Au",
+      "kind": "material",
+      "label": "Au",
+      "synonyms": [
+        "gold"
+      ],
+      "symbols": [
+        "Au"
+      ],
+      "facets": {
+        "material": [
+          "Au"
+        ]
+      }
+    },
+    {
+      "id": "material:Ca",
+      "kind": "material",
+      "label": "Ca",
+      "synonyms": [
+        "calcium"
+      ],
+      "symbols": [
+        "Ca"
+      ],
+      "facets": {
+        "material": [
+          "Ca"
+        ]
+      }
+    },
+    {
+      "id": "material:CoCrFeNi",
+      "kind": "material",
+      "label": "CoCrFeNi",
+      "synonyms": [
+        "Co-Cr-Fe-Ni",
+        "CoCrFeNi alloy"
+      ],
+      "symbols": [
+        "CoCrFeNi"
+      ],
+      "facets": {
+        "material": [
+          "CoCrFeNi"
+        ]
+      }
+    },
+    {
+      "id": "material:CoCrNi",
+      "kind": "material",
+      "label": "CoCrNi",
+      "synonyms": [
+        "Co-Cr-Ni",
+        "CoCrNi alloy"
+      ],
+      "symbols": [
+        "CoCrNi"
+      ],
+      "facets": {
+        "material": [
+          "CoCrNi"
+        ]
+      }
+    },
+    {
+      "id": "material:CoNi",
+      "kind": "material",
+      "label": "CoNi",
+      "synonyms": [
+        "Co-Ni",
+        "cobalt-nickel"
+      ],
+      "symbols": [
+        "CoNi"
+      ],
+      "facets": {
+        "material": [
+          "CoNi"
+        ]
+      }
+    },
+    {
+      "id": "material:Cr",
+      "kind": "material",
+      "label": "Cr",
+      "synonyms": [
+        "chromium"
+      ],
+      "symbols": [
+        "Cr"
+      ],
+      "facets": {
+        "material": [
+          "Cr"
+        ]
+      }
+    },
+    {
+      "id": "material:CrBr3",
+      "kind": "material",
+      "label": "CrBr3",
+      "synonyms": [
+        "chromium bromide",
+        "chromium tribromide"
+      ],
+      "symbols": [
+        "CrBr3"
+      ],
+      "facets": {
+        "material": [
+          "CrBr3"
+        ]
+      }
+    },
+    {
+      "id": "material:CrCl3",
+      "kind": "material",
+      "label": "CrCl3",
+      "synonyms": [
+        "chromium chloride",
+        "chromium trichloride"
+      ],
+      "symbols": [
+        "CrCl3"
+      ],
+      "facets": {
+        "material": [
+          "CrCl3"
+        ]
+      }
+    },
+    {
+      "id": "material:CrI3",
+      "kind": "material",
+      "label": "CrI3",
+      "synonyms": [
+        "chromium iodide",
+        "chromium triiodide"
+      ],
+      "symbols": [
+        "CrI3"
+      ],
+      "facets": {
+        "material": [
+          "CrI3"
+        ]
+      }
+    },
+    {
+      "id": "material:CsCaF3",
+      "kind": "material",
+      "label": "CsCaF3",
+      "synonyms": [
+        "caesium calcium fluoride",
+        "cesium calcium fluoride"
+      ],
+      "symbols": [
+        "CsCaF3"
+      ],
+      "facets": {
+        "material": [
+          "CsCaF3"
+        ]
+      }
+    },
+    {
+      "id": "material:CsGeI3",
+      "kind": "material",
+      "label": "CsGeI3",
+      "synonyms": [
+        "caesium germanium iodide",
+        "cesium germanium iodide"
+      ],
+      "symbols": [
+        "CsGeI3"
+      ],
+      "facets": {
+        "material": [
+          "CsGeI3"
+        ]
+      }
+    },
+    {
+      "id": "material:CsMgF3",
+      "kind": "material",
+      "label": "CsMgF3",
+      "synonyms": [
+        "caesium magnesium fluoride",
+        "cesium magnesium fluoride"
+      ],
+      "symbols": [
+        "CsMgF3"
+      ],
+      "facets": {
+        "material": [
+          "CsMgF3"
+        ]
+      }
+    },
+    {
+      "id": "material:CsPbBr3",
+      "kind": "material",
+      "label": "CsPbBr3",
+      "synonyms": [
+        "caesium lead bromide",
+        "cesium lead bromide"
+      ],
+      "symbols": [
+        "CsPbBr3"
+      ],
+      "facets": {
+        "material": [
+          "CsPbBr3"
+        ]
+      }
+    },
+    {
+      "id": "material:CsPbCl3",
+      "kind": "material",
+      "label": "CsPbCl3",
+      "synonyms": [
+        "caesium lead chloride",
+        "cesium lead chloride"
+      ],
+      "symbols": [
+        "CsPbCl3"
+      ],
+      "facets": {
+        "material": [
+          "CsPbCl3"
+        ]
+      }
+    },
+    {
+      "id": "material:CsPbI3",
+      "kind": "material",
+      "label": "CsPbI3",
+      "synonyms": [
+        "caesium lead iodide",
+        "cesium lead iodide"
+      ],
+      "symbols": [
+        "CsPbI3"
+      ],
+      "facets": {
+        "material": [
+          "CsPbI3"
+        ]
+      }
+    },
+    {
+      "id": "material:CsSnBr3",
+      "kind": "material",
+      "label": "CsSnBr3",
+      "synonyms": [
+        "caesium tin bromide",
+        "cesium tin bromide"
+      ],
+      "symbols": [
+        "CsSnBr3"
+      ],
+      "facets": {
+        "material": [
+          "CsSnBr3"
+        ]
+      }
+    },
+    {
+      "id": "material:CsSnCl3",
+      "kind": "material",
+      "label": "CsSnCl3",
+      "synonyms": [
+        "caesium tin chloride",
+        "cesium tin chloride"
+      ],
+      "symbols": [
+        "CsSnCl3"
+      ],
+      "facets": {
+        "material": [
+          "CsSnCl3"
+        ]
+      }
+    },
+    {
+      "id": "material:CsSnI3",
+      "kind": "material",
+      "label": "CsSnI3",
+      "synonyms": [
+        "caesium tin iodide",
+        "cesium tin iodide"
+      ],
+      "symbols": [
+        "CsSnI3"
+      ],
+      "facets": {
+        "material": [
+          "CsSnI3"
+        ]
+      }
+    },
+    {
+      "id": "material:Cu",
+      "kind": "material",
+      "label": "Cu",
+      "synonyms": [
+        "copper"
+      ],
+      "symbols": [
+        "Cu"
+      ],
+      "facets": {
+        "material": [
+          "Cu"
+        ]
+      }
+    },
+    {
+      "id": "material:Fe",
+      "kind": "material",
+      "label": "Fe",
+      "synonyms": [
+        "iron"
+      ],
+      "symbols": [
+        "Fe"
+      ],
+      "facets": {
+        "material": [
+          "Fe"
+        ]
+      }
+    },
+    {
+      "id": "material:FeNi",
+      "kind": "material",
+      "label": "FeNi",
+      "synonyms": [
+        "Fe-Ni",
+        "iron-nickel"
+      ],
+      "symbols": [
+        "FeNi"
+      ],
+      "facets": {
+        "material": [
+          "FeNi"
+        ]
+      }
+    },
+    {
+      "id": "material:KBr",
+      "kind": "material",
+      "label": "KBr",
+      "synonyms": [
+        "potassium bromide"
+      ],
+      "symbols": [
+        "KBr"
+      ],
+      "facets": {
+        "material": [
+          "KBr"
+        ]
+      }
+    },
+    {
+      "id": "material:KCaF3",
+      "kind": "material",
+      "label": "KCaF3",
+      "synonyms": [
+        "potassium calcium fluoride"
+      ],
+      "symbols": [
+        "KCaF3"
+      ],
+      "facets": {
+        "material": [
+          "KCaF3"
+        ]
+      }
+    },
+    {
+      "id": "material:KCl",
+      "kind": "material",
+      "label": "KCl",
+      "synonyms": [
+        "potassium chloride"
+      ],
+      "symbols": [
+        "KCl"
+      ],
+      "facets": {
+        "material": [
+          "KCl"
+        ]
+      }
+    },
+    {
+      "id": "material:KMgF3",
+      "kind": "material",
+      "label": "KMgF3",
+      "synonyms": [
+        "potassium magnesium fluoride"
+      ],
+      "symbols": [
+        "KMgF3"
+      ],
+      "facets": {
+        "material": [
+          "KMgF3"
+        ]
+      }
+    },
+    {
+      "id": "material:Li2S",
+      "kind": "material",
+      "label": "Li2S",
+      "synonyms": [
+        "lithium sulfide",
+        "lithium sulphide"
+      ],
+      "symbols": [
+        "Li2S"
+      ],
+      "facets": {
+        "material": [
+          "Li2S"
+        ]
+      }
+    },
+    {
+      "id": "material:LiBr",
+      "kind": "material",
+      "label": "LiBr",
+      "synonyms": [
+        "lithium bromide"
+      ],
+      "symbols": [
+        "LiBr"
+      ],
+      "facets": {
+        "material": [
+          "LiBr"
+        ]
+      }
+    },
+    {
+      "id": "material:LiCl",
+      "kind": "material",
+      "label": "LiCl",
+      "synonyms": [
+        "lithium chloride"
+      ],
+      "symbols": [
+        "LiCl"
+      ],
+      "facets": {
+        "material": [
+          "LiCl"
+        ]
+      }
+    },
+    {
+      "id": "material:LiF",
+      "kind": "material",
+      "label": "LiF",
+      "synonyms": [
+        "lithium fluoride"
+      ],
+      "symbols": [
+        "LiF"
+      ],
+      "facets": {
+        "material": [
+          "LiF"
+        ]
+      }
+    },
+    {
+      "id": "material:LiI",
+      "kind": "material",
+      "label": "LiI",
+      "synonyms": [
+        "lithium iodide"
+      ],
+      "symbols": [
+        "LiI"
+      ],
+      "facets": {
+        "material": [
+          "LiI"
+        ]
+      }
+    },
+    {
+      "id": "material:MgO",
+      "kind": "material",
+      "label": "MgO",
+      "synonyms": [
+        "magnesia",
+        "magnesium oxide"
+      ],
+      "symbols": [
+        "MgO"
+      ],
+      "facets": {
+        "material": [
+          "MgO"
+        ]
+      }
+    },
+    {
+      "id": "material:Mo",
+      "kind": "material",
+      "label": "Mo",
+      "synonyms": [
+        "molybdenum"
+      ],
+      "symbols": [
+        "Mo"
+      ],
+      "facets": {
+        "material": [
+          "Mo"
+        ]
+      }
+    },
+    {
+      "id": "material:NaBr",
+      "kind": "material",
+      "label": "NaBr",
+      "synonyms": [
+        "sodium bromide"
+      ],
+      "symbols": [
+        "NaBr"
+      ],
+      "facets": {
+        "material": [
+          "NaBr"
+        ]
+      }
+    },
+    {
+      "id": "material:NaCl",
+      "kind": "material",
+      "label": "NaCl",
+      "synonyms": [
+        "sodium chloride"
+      ],
+      "symbols": [
+        "NaCl"
+      ],
+      "facets": {
+        "material": [
+          "NaCl"
+        ]
+      }
+    },
+    {
+      "id": "material:NaF",
+      "kind": "material",
+      "label": "NaF",
+      "synonyms": [
+        "sodium fluoride"
+      ],
+      "symbols": [
+        "NaF"
+      ],
+      "facets": {
+        "material": [
+          "NaF"
+        ]
+      }
+    },
+    {
+      "id": "material:NaI",
+      "kind": "material",
+      "label": "NaI",
+      "synonyms": [
+        "sodium iodide"
+      ],
+      "symbols": [
+        "NaI"
+      ],
+      "facets": {
+        "material": [
+          "NaI"
+        ]
+      }
+    },
+    {
+      "id": "material:Nb",
+      "kind": "material",
+      "label": "Nb",
+      "synonyms": [
+        "niobium"
+      ],
+      "symbols": [
+        "Nb"
+      ],
+      "facets": {
+        "material": [
+          "Nb"
+        ]
+      }
+    },
+    {
+      "id": "material:Ni",
+      "kind": "material",
+      "label": "Ni",
+      "synonyms": [
+        "nickel"
+      ],
+      "symbols": [
+        "Ni"
+      ],
+      "facets": {
+        "material": [
+          "Ni"
+        ]
+      }
+    },
+    {
+      "id": "material:Pb",
+      "kind": "material",
+      "label": "Pb",
+      "synonyms": [
+        "elemental lead",
+        "lead metal"
+      ],
+      "symbols": [
+        "Pb"
+      ],
+      "facets": {
+        "material": [
+          "Pb"
+        ]
+      },
+      "note": "Bare 'lead' is not mapped (common English verb). Pb is not a Y-matrix material; its data are the 15-metal Cij benchmarks (distill/benchmarks/nist_populated_all.csv, data/mlip_benchmarks)."
+    },
+    {
+      "id": "material:Pd",
+      "kind": "material",
+      "label": "Pd",
+      "synonyms": [
+        "palladium"
+      ],
+      "symbols": [
+        "Pd"
+      ],
+      "facets": {
+        "material": [
+          "Pd"
+        ]
+      }
+    },
+    {
+      "id": "material:Pt",
+      "kind": "material",
+      "label": "Pt",
+      "synonyms": [
+        "platinum"
+      ],
+      "symbols": [
+        "Pt"
+      ],
+      "facets": {
+        "material": [
+          "Pt"
+        ]
+      }
+    },
+    {
+      "id": "material:RbBr",
+      "kind": "material",
+      "label": "RbBr",
+      "synonyms": [
+        "rubidium bromide"
+      ],
+      "symbols": [
+        "RbBr"
+      ],
+      "facets": {
+        "material": [
+          "RbBr"
+        ]
+      }
+    },
+    {
+      "id": "material:RbCaF3",
+      "kind": "material",
+      "label": "RbCaF3",
+      "synonyms": [
+        "rubidium calcium fluoride"
+      ],
+      "symbols": [
+        "RbCaF3"
+      ],
+      "facets": {
+        "material": [
+          "RbCaF3"
+        ]
+      }
+    },
+    {
+      "id": "material:RbCl",
+      "kind": "material",
+      "label": "RbCl",
+      "synonyms": [
+        "rubidium chloride"
+      ],
+      "symbols": [
+        "RbCl"
+      ],
+      "facets": {
+        "material": [
+          "RbCl"
+        ]
+      }
+    },
+    {
+      "id": "material:RbI",
+      "kind": "material",
+      "label": "RbI",
+      "synonyms": [
+        "rubidium iodide"
+      ],
+      "symbols": [
+        "RbI"
+      ],
+      "facets": {
+        "material": [
+          "RbI"
+        ]
+      }
+    },
+    {
+      "id": "material:RbMgF3",
+      "kind": "material",
+      "label": "RbMgF3",
+      "synonyms": [
+        "rubidium magnesium fluoride"
+      ],
+      "symbols": [
+        "RbMgF3"
+      ],
+      "facets": {
+        "material": [
+          "RbMgF3"
+        ]
+      }
+    },
+    {
+      "id": "material:Si",
+      "kind": "material",
+      "label": "Si",
+      "synonyms": [
+        "silicon"
+      ],
+      "symbols": [
+        "Si"
+      ],
+      "facets": {
+        "material": [
+          "Si"
+        ]
+      }
+    },
+    {
+      "id": "material:Sr",
+      "kind": "material",
+      "label": "Sr",
+      "synonyms": [
+        "strontium"
+      ],
+      "symbols": [
+        "Sr"
+      ],
+      "facets": {
+        "material": [
+          "Sr"
+        ]
+      }
+    },
+    {
+      "id": "material:Ta",
+      "kind": "material",
+      "label": "Ta",
+      "synonyms": [
+        "tantalum"
+      ],
+      "symbols": [
+        "Ta"
+      ],
+      "facets": {
+        "material": [
+          "Ta"
+        ]
+      }
+    },
+    {
+      "id": "material:V",
+      "kind": "material",
+      "label": "V",
+      "synonyms": [
+        "vanadium"
+      ],
+      "symbols": [
+        "V"
+      ],
+      "facets": {
+        "material": [
+          "V"
+        ]
+      }
+    },
+    {
+      "id": "material:W",
+      "kind": "material",
+      "label": "W",
+      "synonyms": [
+        "tungsten",
+        "wolfram"
+      ],
+      "symbols": [
+        "W"
+      ],
+      "facets": {
+        "material": [
+          "W"
+        ]
+      }
+    },
+    {
+      "id": "method:all-electron",
+      "kind": "method",
+      "label": "all-electron DFT reference values",
+      "synonyms": [
+        "all-electron",
+        "all-electron DFT",
+        "all electron",
+        "FHI-aims",
+        "WIEN2k",
+        "full-potential"
+      ],
+      "facets": {
+        "method": [
+          "DFT-PBE-AE",
+          "DFT-r2SCAN-AE"
+        ]
+      },
+      "note": "No all-electron references are in the Rhizo catalog yet."
+    },
+    {
+      "id": "method:born",
+      "kind": "method",
+      "label": "Born stability criteria (cubic)",
+      "synonyms": [
+        "Born criteria",
+        "Born criterion",
+        "Born gate",
+        "Born stability",
+        "Born-stable",
+        "mechanical stability"
+      ],
+      "facets": {
+        "capability": [
+          "calc.elastic.cubic"
+        ],
+        "produces": [
+          "C11",
+          "C12",
+          "C44"
+        ]
+      },
+      "note": "python/lupine_distill/statics/gates.py born_stability_cubic: C11 - C12 > 0, C11 + 2 C12 > 0, C44 > 0, evaluated on cubic Cij."
+    },
+    {
+      "id": "method:ci-neb",
+      "kind": "method",
+      "label": "CI-NEB (climbing-image nudged elastic band)",
+      "synonyms": [
+        "CI-NEB",
+        "CI-NEB-PBE",
+        "climbing image nudged elastic band",
+        "climbing-image NEB",
+        "DFT-NEB"
+      ],
+      "facets": {
+        "capability": [
+          "calc.migration.neb"
+        ],
+        "method": [
+          "CI-NEB-PBE"
+        ],
+        "produces": [
+          "E_mig"
+        ]
+      },
+      "note": "Both the reference method of the Z1 barriers (CI-NEB-PBE) and the in-tree calculator."
+    },
+    {
+      "id": "method:experiment",
+      "kind": "method",
+      "label": "experiment (reference method)",
+      "synonyms": [
+        "experiment",
+        "experimental",
+        "experimental data",
+        "experimental reference",
+        "experimental values",
+        "experimentally",
+        "measured value"
+      ],
+      "facets": {
+        "method": [
+          "exp",
+          "experiment"
+        ]
+      },
+      "note": "Reference method ids from facets.CERTIFIED_REFERENCE_METHODS."
+    },
+    {
+      "id": "method:gga",
+      "kind": "method",
+      "label": "GGA reference values (PBE, PW91)",
+      "synonyms": [
+        "DFT-GGA",
+        "GGA"
+      ],
+      "facets": {
+        "method": [
+          "CI-NEB-PBE",
+          "DFT-GGA-PW91",
+          "DFT-PBE",
+          "DFT-PBE-AE",
+          "DFT-PBE-SOC",
+          "DFT-PBE-spin",
+          "VASP-PBE",
+          "VASP-PBE+D2"
+        ]
+      }
+    },
+    {
+      "id": "method:heisenberg-fit",
+      "kind": "method",
+      "label": "published Heisenberg-model T_c estimates",
+      "synonyms": [
+        "Heisenberg model",
+        "Heisenberg fit",
+        "RNSW",
+        "renormalized spin wave",
+        "Green function Tc"
+      ],
+      "facets": {
+        "method": [
+          "Heisenberg-fit-published"
+        ]
+      },
+      "note": "The Z2 targets (Tiwari et al., Phys. Rev. Research 3, 043024): model-derived, not measured."
+    },
+    {
+      "id": "method:optb88vdw",
+      "kind": "method",
+      "label": "optB88-vdW reference values",
+      "synonyms": [
+        "optB88",
+        "optB88-vdW",
+        "OptB88vdW"
+      ],
+      "facets": {
+        "method": [
+          "DFT-OptB88vdW"
+        ]
+      }
+    },
+    {
+      "id": "method:pbe",
+      "kind": "method",
+      "label": "PBE reference values",
+      "synonyms": [
+        "DFT-PBE",
+        "GGA-PBE",
+        "PBE",
+        "PBE functional",
+        "PBE references",
+        "PBE+D2",
+        "PBE-SOC"
+      ],
+      "facets": {
+        "method": [
+          "CI-NEB-PBE",
+          "DFT-PBE",
+          "DFT-PBE-AE",
+          "DFT-PBE-SOC",
+          "DFT-PBE-spin",
+          "VASP-PBE",
+          "VASP-PBE+D2"
+        ]
+      },
+      "note": "Every PBE-based method in facets.CERTIFIED_REFERENCE_METHODS."
+    },
+    {
+      "id": "method:pw91",
+      "kind": "method",
+      "label": "PW91 reference values",
+      "synonyms": [
+        "DFT-GGA-PW91",
+        "GGA-PW91",
+        "PW91"
+      ],
+      "facets": {
+        "method": [
+          "DFT-GGA-PW91"
+        ]
+      }
+    },
+    {
+      "id": "method:r2scan",
+      "kind": "method",
+      "label": "r2SCAN meta-GGA",
+      "synonyms": [
+        "meta-GGA",
+        "r2-SCAN",
+        "r2SCAN"
+      ],
+      "symbols": [
+        "SCAN"
+      ],
+      "note": "No r2SCAN reference method in the Rhizo catalog; Rhizo's projection-law and 16-metal elastic notes place their r2SCAN targets in the separate lupine repository. Kept so the gap is named, not guessed."
+    },
+    {
+      "id": "method:vasp",
+      "kind": "method",
+      "label": "VASP reference values",
+      "synonyms": [
+        "VASP",
+        "VASP references",
+        "VASP-PBE"
+      ],
+      "facets": {
+        "method": [
+          "VASP-PBE",
+          "VASP-PBE+D2"
+        ]
+      },
+      "note": "VASP-PBE+D2 is the CatBench (Z3) reference method."
+    },
+    {
+      "id": "model:classical",
+      "kind": "model",
+      "label": "classical potentials (EAM, MEAM, ADP, Tersoff, BOP, SNAP)",
+      "synonyms": [
+        "classical force field",
+        "classical force fields",
+        "classical interatomic potentials",
+        "classical potential",
+        "classical potentials",
+        "empirical potential",
+        "empirical potentials"
+      ],
+      "facets": {
+        "model": [
+          "adp",
+          "bop",
+          "eam",
+          "meam",
+          "snap",
+          "tersoff"
+        ]
+      },
+      "note": "Rhizo files SNAP with its classical LAMMPS baselines, although SNAP is a fitted linear potential."
+    },
+    {
+      "id": "model:eam",
+      "kind": "model",
+      "label": "eam",
+      "synonyms": [
+        "EAM potentials",
+        "embedded atom method",
+        "embedded-atom method",
+        "Finnis-Sinclair"
+      ],
+      "facets": {
+        "model": [
+          "eam"
+        ]
+      },
+      "note": "facets.MODEL_ALIASES maps eam/fs (Finnis-Sinclair) to eam."
+    },
+    {
+      "id": "model:locked-campaign-models",
+      "kind": "model",
+      "label": "locked campaign models (chgnet, mace-mp-small, mace-mp-medium, mace-mpa-0-medium)",
+      "synonyms": [
+        "campaign models",
+        "foundation MLIPs",
+        "foundation model",
+        "foundation models",
+        "four locked models",
+        "locked campaign models",
+        "locked models",
+        "uMLIP",
+        "universal interatomic potentials",
+        "universal MLIP",
+        "universal MLIPs",
+        "universal potentials"
+      ],
+      "facets": {
+        "model": [
+          "chgnet",
+          "mace-mp-medium",
+          "mace-mp-small",
+          "mace-mpa-0-medium"
+        ]
+      },
+      "note": "facets.LOCKED_CAMPAIGN_MODELS. Other universal MLIPs in Rhizo (orb-v3, sevennet, uma-s-1p1) must be named explicitly."
+    },
+    {
+      "id": "model:mace",
+      "kind": "model",
+      "label": "MACE family (mace-mp-small, mace-mp-medium, mace-mpa-0-medium)",
+      "synonyms": [
+        "MACE",
+        "MACE family",
+        "MACE models",
+        "mace-torch"
+      ],
+      "facets": {
+        "model": [
+          "mace-mp-medium",
+          "mace-mp-small",
+          "mace-mpa-0-medium"
+        ]
+      },
+      "note": "The three locked MACE checkpoints (facets.LOCKED_CAMPAIGN_MODELS). 'MACE-MP-0' alone resolves to model:mace-mp-medium per facets.MODEL_ALIASES."
+    },
+    {
+      "id": "model:mace-mp",
+      "kind": "model",
+      "label": "MACE-MP small and medium",
+      "synonyms": [
+        "MACE-MP",
+        "MACE-MP models"
+      ],
+      "facets": {
+        "model": [
+          "mace-mp-medium",
+          "mace-mp-small"
+        ]
+      }
+    },
+    {
+      "id": "model:mace-mpa-0-medium",
+      "kind": "model",
+      "label": "mace-mpa-0-medium",
+      "synonyms": [
+        "MACE MPA-0",
+        "MACE-MPA",
+        "MPA-0",
+        "mpa-0-medium"
+      ],
+      "symbols": [
+        "MPA"
+      ],
+      "facets": {
+        "model": [
+          "mace-mpa-0-medium"
+        ]
+      },
+      "note": "'MPA' is case-sensitive so pressure units (MPa) do not match."
+    },
+    {
+      "id": "model:matpes",
+      "kind": "model",
+      "label": "MatPES-PBE models (TensorNet, M3GNet, CHGNet, QET)",
+      "synonyms": [
+        "MatPES",
+        "MatPES ensemble",
+        "MatPES models",
+        "MatPES-PBE"
+      ],
+      "facets": {
+        "model": [
+          "chgnet-matpes-pbe",
+          "m3gnet-matpes-pbe",
+          "qet-matpes-pbe",
+          "tensornet-matpes-pbe"
+        ]
+      },
+      "note": "The three facets.MODEL_ALIASES MatPES-PBE ids."
+    },
+    {
+      "id": "model:matpes-r2scan",
+      "kind": "model",
+      "label": "MatPES-r2SCAN models (TensorNet, M3GNet, CHGNet, QET)",
+      "synonyms": [
+        "MatPES-r2SCAN",
+        "MatPES r2SCAN models"
+      ],
+      "facets": {
+        "model": [
+          "chgnet-matpes-r2scan",
+          "m3gnet-matpes-r2scan",
+          "qet-matpes-r2scan",
+          "tensornet-matpes-r2scan"
+        ]
+      }
+    },
+    {
+      "id": "model:meam",
+      "kind": "model",
+      "label": "meam",
+      "synonyms": [
+        "modified embedded atom method",
+        "modified embedded-atom method"
+      ],
+      "facets": {
+        "model": [
+          "meam"
+        ]
+      }
+    },
+    {
+      "id": "model:snap",
+      "kind": "model",
+      "label": "snap",
+      "synonyms": [
+        "SNAP potential",
+        "spectral neighbor analysis potential"
+      ],
+      "facets": {
+        "model": [
+          "snap"
+        ]
+      }
+    },
+    {
+      "id": "model:uma-s-1p1",
+      "kind": "model",
+      "label": "uma-s-1p1",
+      "synonyms": [
+        "UMA small",
+        "UMA-S"
+      ],
+      "facets": {
+        "model": [
+          "uma-s-1p1"
+        ]
+      }
+    },
+    {
+      "id": "property:APB_111",
+      "kind": "property",
+      "label": "antiphase-boundary energy (111)",
+      "synonyms": [
+        "anti-phase boundary energy",
+        "antiphase boundary",
+        "antiphase boundary energy",
+        "APB",
+        "APB energy",
+        "APB_111"
+      ],
+      "symbols": [
+        "APB"
+      ],
+      "facets": {
+        "property": [
+          "APB_111"
+        ]
+      }
+    },
+    {
+      "id": "property:B0",
+      "kind": "property",
+      "label": "bulk modulus (0 K)",
+      "synonyms": [
+        "0 K bulk modulus",
+        "bulk moduli",
+        "bulk modulus",
+        "bulk_modulus",
+        "static bulk modulus",
+        "zero-temperature bulk modulus"
+      ],
+      "facets": {
+        "property": [
+          "B0"
+        ]
+      },
+      "note": "Unqualified 'bulk modulus' resolves here (0 K, the statics convention); 300 K values are B0_300K."
+    },
+    {
+      "id": "property:B0_300K",
+      "kind": "property",
+      "label": "bulk modulus (300 K)",
+      "synonyms": [
+        "300 K bulk modulus",
+        "adiabatic bulk modulus",
+        "B0_300K",
+        "bulk modulus at 300 K",
+        "finite-temperature bulk modulus",
+        "isothermal bulk modulus",
+        "room-temperature bulk modulus"
+      ],
+      "facets": {
+        "property": [
+          "B0_300K"
+        ]
+      }
+    },
+    {
+      "id": "property:B0_Cij",
+      "kind": "property",
+      "label": "bulk modulus from elastic constants (Voigt)",
+      "synonyms": [
+        "B0 from Cij",
+        "bulk modulus from Cij",
+        "bulk modulus from elastic constants",
+        "Voigt bulk modulus"
+      ],
+      "facets": {
+        "property": [
+          "B0_Cij"
+        ]
+      },
+      "note": "(C11 + 2 C12) / 3 from a cubic tensor; the EOS-fit value is B0."
+    },
+    {
+      "id": "property:B0_prime",
+      "kind": "property",
+      "label": "bulk modulus pressure derivative",
+      "synonyms": [
+        "B prime",
+        "B0 prime",
+        "B0_prime",
+        "bulk modulus derivative",
+        "pressure derivative of the bulk modulus"
+      ],
+      "symbols": [
+        "B0p"
+      ],
+      "facets": {
+        "property": [
+          "B0_prime"
+        ]
+      },
+      "note": "Typed as B0' the apostrophe is dropped and the token reads as B0; write 'B0 prime' or B0p."
+    },
+    {
+      "id": "property:C11",
+      "kind": "property",
+      "label": "elastic constant C11",
+      "synonyms": [
+        "C_11",
+        "elastic constant C11"
+      ],
+      "facets": {
+        "property": [
+          "C11"
+        ]
+      }
+    },
+    {
+      "id": "property:C12",
+      "kind": "property",
+      "label": "elastic constant C12",
+      "synonyms": [
+        "C_12",
+        "elastic constant C12"
+      ],
+      "facets": {
+        "property": [
+          "C12"
+        ]
+      }
+    },
+    {
+      "id": "property:C44",
+      "kind": "property",
+      "label": "elastic constant C44",
+      "synonyms": [
+        "C_44",
+        "elastic constant C44"
+      ],
+      "facets": {
+        "property": [
+          "C44"
+        ]
+      },
+      "note": "C44 is one of the two independent shear constants of a cubic crystal (the other is C' = (C11 - C12)/2)."
+    },
+    {
+      "id": "property:E_ads",
+      "kind": "property",
+      "label": "adsorption energy",
+      "synonyms": [
+        "adsorbate binding energy",
+        "adsorption",
+        "adsorption energies",
+        "adsorption energy",
+        "E_ads"
+      ],
+      "facets": {
+        "property": [
+          "E_ads"
+        ]
+      }
+    },
+    {
+      "id": "property:E_coh",
+      "kind": "property",
+      "label": "cohesive energy",
+      "synonyms": [
+        "cohesive energies",
+        "cohesive energy per atom",
+        "E_coh",
+        "Ecoh"
+      ],
+      "facets": {
+        "property": [
+          "E_coh"
+        ]
+      }
+    },
+    {
+      "id": "property:E_mig",
+      "kind": "property",
+      "label": "migration barrier",
+      "synonyms": [
+        "activation energy for migration",
+        "barrier",
+        "barrier height",
+        "cation vacancy migration",
+        "diffusion barrier",
+        "E_mig",
+        "energy barrier",
+        "hop barrier",
+        "hopping barrier",
+        "ion migration barrier",
+        "Li migration barrier",
+        "migration",
+        "migration activation energy",
+        "migration barrier",
+        "migration barriers",
+        "migration energy",
+        "migration enthalpy",
+        "NEB barrier",
+        "vacancy hop barrier",
+        "vacancy migration",
+        "vacancy migration barrier"
+      ],
+      "facets": {
+        "property": [
+          "E_mig"
+        ]
+      },
+      "note": "facets.PROPERTIES lists 'barrier' and 'migration_enthalpy' as E_mig aliases. A bare 'activation energy' is not mapped: for diffusion it also contains the formation term."
+    },
+    {
+      "id": "property:E_schottky",
+      "kind": "property",
+      "label": "Schottky pair formation energy",
+      "synonyms": [
+        "E_schottky",
+        "Schottky",
+        "Schottky defect",
+        "Schottky energy",
+        "Schottky formation energy",
+        "Schottky formation enthalpy",
+        "Schottky pair",
+        "Schottky pair energy"
+      ],
+      "facets": {
+        "property": [
+          "E_schottky"
+        ]
+      }
+    },
+    {
+      "id": "property:E_vac",
+      "kind": "property",
+      "label": "vacancy formation energy",
+      "synonyms": [
+        "B-site vacancy",
+        "E_vac",
+        "Evac",
+        "monovacancy",
+        "monovacancy formation energy",
+        "neutral vacancy",
+        "vacancy",
+        "vacancy energy",
+        "vacancy formation",
+        "vacancy formation energy",
+        "vacancy formation enthalpy"
+      ],
+      "facets": {
+        "property": [
+          "E_vac"
+        ]
+      },
+      "note": "Neutral vacancies only; charged defects are capability:calc.defect.charged (known gap)."
+    },
+    {
+      "id": "property:H_ads",
+      "kind": "property",
+      "label": "adsorption enthalpy",
+      "synonyms": [
+        "adsorption enthalpies",
+        "adsorption enthalpy",
+        "heat of adsorption",
+        "isosteric heat",
+        "H_ads"
+      ],
+      "facets": {
+        "property": [
+          "H_ads"
+        ]
+      },
+      "note": "kJ/mol, as framework (Z5) observables are reported; the slab adsorption energy is E_ads (eV)."
+    },
+    {
+      "id": "property:H_form",
+      "kind": "property",
+      "label": "formation enthalpy",
+      "synonyms": [
+        "enthalpy of formation",
+        "formation energy",
+        "formation enthalpy",
+        "H_form",
+        "heat of formation"
+      ],
+      "facets": {
+        "property": [
+          "H_form"
+        ]
+      }
+    },
+    {
+      "id": "property:MCA",
+      "kind": "property",
+      "label": "magnetocrystalline anisotropy energy",
+      "synonyms": [
+        "anisotropy energy",
+        "easy axis",
+        "MAE_xz",
+        "MAE_yz",
+        "magnetic anisotropy",
+        "magnetic anisotropy energy",
+        "magnetic easy axis",
+        "magnetocrystalline anisotropy",
+        "magnetocrystalline anisotropy energy",
+        "MCA"
+      ],
+      "symbols": [
+        "MCA"
+      ],
+      "facets": {
+        "property": [
+          "MCA"
+        ]
+      },
+      "note": "A bare 'MAE' is deliberately not mapped: Rhizo uses MAE both for magnetic anisotropy energy (Z2) and for mean absolute error (barrier_mae, adsorption_energy_mae). Say 'magnetic anisotropy' or MCA."
+    },
+    {
+      "id": "property:SFE",
+      "kind": "property",
+      "label": "intrinsic stacking-fault energy",
+      "synonyms": [
+        "intrinsic stacking fault",
+        "intrinsic stacking fault energy",
+        "SFE",
+        "stacking fault",
+        "stacking fault energy",
+        "stacking-fault energy"
+      ],
+      "symbols": [
+        "SFE"
+      ],
+      "facets": {
+        "property": [
+          "SFE"
+        ]
+      }
+    },
+    {
+      "id": "property:T_c",
+      "kind": "property",
+      "label": "magnetic critical temperature",
+      "synonyms": [
+        "Curie point",
+        "Curie temperature",
+        "magnetic ordering temperature",
+        "magnetic transition temperature",
+        "Neel temperature",
+        "Néel temperature",
+        "ordering temperature",
+        "T_c"
+      ],
+      "symbols": [
+        "Tc"
+      ],
+      "facets": {
+        "property": [
+          "T_c"
+        ]
+      },
+      "note": "Magnetic ordering temperature only. Superconducting Tc is not this property (see capability:calc.electron_phonon)."
+    },
+    {
+      "id": "property:T_melt",
+      "kind": "property",
+      "label": "melting point",
+      "synonyms": [
+        "melting point",
+        "melting points",
+        "melting temperature",
+        "T_melt"
+      ],
+      "facets": {
+        "property": [
+          "T_melt"
+        ]
+      }
+    },
+    {
+      "id": "property:a0",
+      "kind": "property",
+      "label": "lattice constant",
+      "synonyms": [
+        "equilibrium lattice constant",
+        "equilibrium lattice parameter",
+        "lattice constant",
+        "lattice parameter",
+        "lattice spacing",
+        "lattice_constant"
+      ],
+      "symbols": [
+        "a0"
+      ],
+      "facets": {
+        "property": [
+          "a0"
+        ]
+      },
+      "note": "a0 is lower-case, so the generator adds no symbol for it; 'a0' is matched case-sensitively here."
+    },
+    {
+      "id": "property:alpha_300K",
+      "kind": "property",
+      "label": "linear thermal expansion (300 K)",
+      "synonyms": [
+        "alpha_300K",
+        "coefficient of thermal expansion",
+        "CTE",
+        "linear expansion coefficient",
+        "thermal expansion",
+        "thermal expansion coefficient"
+      ],
+      "facets": {
+        "property": [
+          "alpha_300K"
+        ]
+      },
+      "note": "facets.PROPERTIES lists 'thermal_expansion' as an alpha_300K alias."
+    },
+    {
+      "id": "property:band_gap",
+      "kind": "property",
+      "label": "band gap",
+      "synonyms": [
+        "band gap",
+        "band gaps",
+        "band_gap",
+        "bandgap",
+        "electronic band gap",
+        "energy gap",
+        "fundamental gap"
+      ],
+      "facets": {
+        "property": [
+          "band_gap"
+        ]
+      }
+    },
+    {
+      "id": "property:cubic-elastic-derived",
+      "kind": "property",
+      "label": "moduli derived from cubic C11, C12, C44",
+      "synonyms": [
+        "anisotropy ratio",
+        "C prime",
+        "Cauchy pressure",
+        "elastic anisotropy",
+        "Poisson ratio",
+        "Poisson's ratio",
+        "shear constant",
+        "shear moduli",
+        "shear modulus",
+        "tetragonal shear constant",
+        "Young modulus",
+        "Young's modulus",
+        "Zener anisotropy",
+        "Zener ratio"
+      ],
+      "facets": {
+        "property": [
+          "C11",
+          "C12",
+          "C44"
+        ]
+      },
+      "note": "No such property in facets.PROPERTIES. For a cubic crystal these all follow from C11, C12 and C44 (C44 and C' = (C11 - C12)/2 are the two shear constants; polycrystalline G needs a Voigt/Reuss/Hill average), so the term checks Cij coverage and the answer needs that derivation step. Rhizo's own shear_modulus_1/2 and poisson_ratio fields in data/lammps_validation are unmapped."
+    },
+    {
+      "id": "property:elastic-constants",
+      "kind": "property",
+      "label": "elastic constants C11, C12, C44",
+      "synonyms": [
+        "C_ij",
+        "Cij",
+        "elastic",
+        "elastic constant",
+        "elastic constants",
+        "elastic moduli",
+        "elastic properties",
+        "elastic stiffness",
+        "elastic stiffness constants",
+        "elastic tensor",
+        "elastic_constants",
+        "elasticity",
+        "stiffness",
+        "stiffness constants",
+        "stiffness tensor"
+      ],
+      "facets": {
+        "property": [
+          "C11",
+          "C12",
+          "C44"
+        ]
+      },
+      "note": "Group term. Rhizo stores only the three independent cubic constants (facets.ELASTIC_PROPERTIES); non-cubic components are capability:calc.elastic.noncubic. Bare 'elastic' lands here because Rhizo's elastic panels and baselines are Cij data; 'nudged elastic band' is a longer phrase and wins."
+    },
+    {
+      "id": "property:energy",
+      "kind": "property",
+      "label": "total energy",
+      "synonyms": [
+        "E-V curve",
+        "energy per atom",
+        "energy-volume",
+        "energy-volume curve",
+        "energy_volume",
+        "static energy",
+        "total energies",
+        "total energy"
+      ],
+      "facets": {
+        "property": [
+          "energy"
+        ]
+      },
+      "note": "facets.PROPERTIES maps energy_volume rows to this property. Bare 'energy' is a stopword."
+    },
+    {
+      "id": "property:exchange_J",
+      "kind": "property",
+      "label": "magnetic exchange coupling",
+      "synonyms": [
+        "exchange constant",
+        "exchange coupling",
+        "exchange interaction",
+        "exchange_J",
+        "Heisenberg exchange",
+        "Heisenberg J",
+        "J_parallel",
+        "J_perp",
+        "superexchange"
+      ],
+      "facets": {
+        "property": [
+          "exchange_J"
+        ]
+      }
+    },
+    {
+      "id": "property:exchange_anisotropy",
+      "kind": "property",
+      "label": "exchange anisotropy",
+      "synonyms": [
+        "exchange anisotropy",
+        "anisotropic exchange",
+        "exchange_anisotropy"
+      ],
+      "facets": {
+        "property": [
+          "exchange_anisotropy"
+        ]
+      },
+      "note": "The dimensionless Delta of the Z2 panel (Tiwari et al.)."
+    },
+    {
+      "id": "property:forces",
+      "kind": "property",
+      "label": "atomic forces",
+      "synonyms": [
+        "atomic forces",
+        "force accuracy",
+        "force error",
+        "force errors",
+        "force MAE",
+        "force predictions",
+        "force RMSE",
+        "interatomic forces",
+        "per-atom forces"
+      ],
+      "symbols": [
+        "Forces",
+        "forces"
+      ],
+      "facets": {
+        "property": [
+          "forces"
+        ]
+      },
+      "note": "'forces' is an exact-token symbol, not a phrase: the phrase would stem to 'force' and also catch 'force field' and 'force theorem'."
+    },
+    {
+      "id": "property:gamma",
+      "kind": "property",
+      "label": "surface energy (100, 110, 111 facets)",
+      "synonyms": [
+        "facet surface energy",
+        "low-index surface energy",
+        "per-facet surface energy",
+        "surface energies",
+        "surface energy",
+        "surface_energy"
+      ],
+      "facets": {
+        "property": [
+          "gamma_100",
+          "gamma_110",
+          "gamma_111"
+        ]
+      },
+      "note": "Group term for the PBE per-facet surface energies. Its id sorts before property:gamma_100 so an unqualified 'surface energy' resolves to the group, not to one facet. The experimental polycrystalline values are property:gamma_poly."
+    },
+    {
+      "id": "property:gamma_0001",
+      "kind": "property",
+      "label": "hcp basal surface energy (0001)",
+      "synonyms": [
+        "(0001) surface energy",
+        "0001 surface energy",
+        "basal surface energy",
+        "gamma_0001"
+      ],
+      "facets": {
+        "property": [
+          "gamma_0001"
+        ]
+      }
+    },
+    {
+      "id": "property:gamma_100",
+      "kind": "property",
+      "label": "surface energy (100)",
+      "synonyms": [
+        "(100) surface",
+        "(100) surface energy",
+        "100 facet",
+        "100 surface energy",
+        "gamma 100",
+        "gamma_100",
+        "surface energy (100)"
+      ],
+      "facets": {
+        "property": [
+          "gamma_100"
+        ]
+      }
+    },
+    {
+      "id": "property:gamma_10m10",
+      "kind": "property",
+      "label": "hcp prismatic surface energy (10-10)",
+      "synonyms": [
+        "(10-10) surface energy",
+        "prismatic surface energy",
+        "gamma_10m10"
+      ],
+      "facets": {
+        "property": [
+          "gamma_10m10"
+        ]
+      }
+    },
+    {
+      "id": "property:gamma_110",
+      "kind": "property",
+      "label": "surface energy (110)",
+      "synonyms": [
+        "(110) surface",
+        "(110) surface energy",
+        "110 facet",
+        "110 surface energy",
+        "gamma 110",
+        "gamma_110",
+        "surface energy (110)"
+      ],
+      "facets": {
+        "property": [
+          "gamma_110"
+        ]
+      }
+    },
+    {
+      "id": "property:gamma_111",
+      "kind": "property",
+      "label": "surface energy (111)",
+      "synonyms": [
+        "(111) surface",
+        "(111) surface energy",
+        "111 facet",
+        "111 surface energy",
+        "gamma 111",
+        "gamma_111",
+        "surface energy (111)"
+      ],
+      "facets": {
+        "property": [
+          "gamma_111"
+        ]
+      }
+    },
+    {
+      "id": "property:gamma_poly",
+      "kind": "property",
+      "label": "surface energy (polycrystalline, experimental)",
+      "synonyms": [
+        "experimental surface energies",
+        "experimental surface energy",
+        "gamma_poly",
+        "polycrystalline surface energy"
+      ],
+      "facets": {
+        "property": [
+          "gamma_poly"
+        ]
+      },
+      "note": "The experimental polycrystalline values in data/y_matrix_targets/surface_energies.json; per-facet PBE values are gamma_100/110/111."
+    },
+    {
+      "id": "property:kappa_lattice",
+      "kind": "property",
+      "label": "lattice thermal conductivity",
+      "synonyms": [
+        "kappa",
+        "kappa_l",
+        "kappa_lattice",
+        "lattice kappa",
+        "phonon thermal conductivity",
+        "thermal conductivities",
+        "thermal conductivity"
+      ],
+      "facets": {
+        "property": [
+          "kappa_lattice"
+        ]
+      }
+    },
+    {
+      "id": "property:lambda_eph",
+      "kind": "property",
+      "label": "electron-phonon coupling",
+      "synonyms": [
+        "e-ph coupling",
+        "electron-phonon",
+        "electron-phonon coupling",
+        "electron-phonon coupling constant",
+        "lambda_eph"
+      ],
+      "facets": {
+        "property": [
+          "lambda_eph"
+        ]
+      }
+    },
+    {
+      "id": "property:magnetic_moment",
+      "kind": "property",
+      "label": "magnetic moment",
+      "synonyms": [
+        "local moment",
+        "magnetic moment",
+        "magnetic moments",
+        "magnetic_moment",
+        "magnetisation",
+        "magnetization",
+        "spin moment"
+      ],
+      "facets": {
+        "property": [
+          "magnetic_moment"
+        ]
+      }
+    },
+    {
+      "id": "property:omega_log",
+      "kind": "property",
+      "label": "logarithmic-average phonon frequency",
+      "synonyms": [
+        "logarithmic average phonon frequency",
+        "omega log",
+        "omega_log"
+      ],
+      "facets": {
+        "property": [
+          "omega_log"
+        ]
+      },
+      "note": "Half of the Z8 electron-phonon observable (with lambda)."
+    },
+    {
+      "id": "property:omega_phonon",
+      "kind": "property",
+      "label": "phonon frequency",
+      "synonyms": [
+        "Gamma phonon",
+        "Gamma-point phonon",
+        "omega_phonon",
+        "optical phonon",
+        "optical phonon frequency",
+        "phonon",
+        "phonon frequencies",
+        "phonons",
+        "zone-center phonon",
+        "zone-centre phonon"
+      ],
+      "facets": {
+        "property": [
+          "omega_phonon"
+        ]
+      },
+      "note": "Point frequencies only (Rhizo holds a Si Gamma-point optical phonon reference). Dispersions and DOS are capability:calc.phonon."
+    },
+    {
+      "id": "property:stress",
+      "kind": "property",
+      "label": "stress",
+      "synonyms": [
+        "stress tensor",
+        "stresses",
+        "virial stress"
+      ],
+      "facets": {
+        "property": [
+          "stress"
+        ]
+      }
+    }
+  ]
+}

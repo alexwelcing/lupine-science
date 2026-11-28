@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/alexwelcing/lupine-rhizo/blob/main/schemas/solvability-policy.v1.schema.json",
+  "title": "Solvability verdict policy v1",
+  "description": "Compute tiers, rates and the autonomy limit above which spend needs an owner decision (data/solvability/policy.v1.json). A number may be written as {from, pointer} to be read from a Rhizo file at run time (tools/solvability/assess.py load_policy).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "autonomy_limit_usd", "compute_tiers"],
+  "properties": {
+    "schema": {"const": "lupine.solvability.policy.v1"},
+    "description": {"type": "string"},
+    "autonomy_limit_usd": {"$ref": "#/$defs/numberOrRef"},
+    "compute_tiers": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {"$ref": "#/$defs/tier"}
+    },
+    "effort_scale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["none", "S", "M", "L", "XL"],
+      "properties": {
+        "none": {"type": "string", "minLength": 1},
+        "S": {"type": "string", "minLength": 1},
+        "M": {"type": "string", "minLength": 1},
+        "L": {"type": "string", "minLength": 1},
+        "XL": {"type": "string", "minLength": 1}
+      }
+    },
+    "value_scale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["confirmatory", "replication", "descriptive", "integrity", "formal", "infrastructure"],
+      "properties": {
+        "confirmatory": {"type": "string", "minLength": 1},
+        "replication": {"type": "string", "minLength": 1},
+        "descriptive": {"type": "string", "minLength": 1},
+        "integrity": {"type": "string", "minLength": 1},
+        "formal": {"type": "string", "minLength": 1},
+        "infrastructure": {"type": "string", "minLength": 1}
+      }
+    }
+  },
+  "$defs": {
+    "relativePath": {
+      "description": "A Rhizo-relative path: never absolute, never home-relative, never climbing out with '..'.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?![/~\\\\])(?![A-Za-z]:[/\\\\])(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*:/).+$"
+    },
+    "pointerRef": {
+      "description": "Read a number from a Rhizo JSON file at an RFC 6901 pointer.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "pointer"],
+      "properties": {
+        "from": {"$ref": "#/$defs/relativePath"},
+        "pointer": {"type": "string", "pattern": "^(/.*)?$"},
+        "basis": {"type": "string", "minLength": 1}
+      }
+    },
+    "numberOrRef": {
+      "oneOf": [
+        {"type": "number", "minimum": 0},
+        {"$ref": "#/$defs/pointerRef"}
+      ]
+    },
+    "tier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["available", "usd_per_vcpu_hour", "usd_per_gpu_hour", "basis"],
+      "properties": {
+        "available": {
+          "description": "true: usable; false: not available (unmet); null: cannot be checked from the repository (unverified).",
+          "type": ["boolean", "null"]
+        },
+        "usd_per_vcpu_hour": {"$ref": "#/$defs/numberOrRef"},
+        "usd_per_gpu_hour": {"$ref": "#/$defs/numberOrRef"},
+        "max_memory_gb": {"type": "number", "exclusiveMinimum": 0},
+        "basis": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

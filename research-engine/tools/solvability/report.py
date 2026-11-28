@@ -51,7 +51,19 @@ def coverage_matrix(catalog: Catalog) -> dict[str, dict[str, dict[str, Any]]]:
         p: sorted({s for r in catalog.query("capability", properties=p) if r.certified for s in r.facet_values("structures")})
         for p in MATRIX_PROPERTIES
     }
-    has_calc = {p: any(r.certified for r in catalog.query("capability", properties=p)) for p in MATRIX_PROPERTIES}
+    certified_calcs = {
+        p: [r for r in catalog.query("capability", properties=p) if r.certified] for p in MATRIX_PROPERTIES
+    }
+
+    def has_calc(prop: str, cls: str) -> bool:
+        # A calculator counts for a class only when it is structure-agnostic
+        # or lists a structure of that class (no hcp surface calculator, say).
+        wanted = F.class_structures(cls)
+        return any(
+            not r.facet_values("structures") or (wanted & set(r.facet_values("structures")))
+            for r in certified_calcs[prop]
+        )
+
     classes = sorted(set(catalog.facet_values("reference", "class")) | set(catalog.facet_values("prediction", "class")))
     for cls in classes:
         for prop in MATRIX_PROPERTIES:
@@ -70,7 +82,7 @@ def coverage_matrix(catalog: Catalog) -> dict[str, dict[str, dict[str, Any]]]:
                 "prediction_materials": len({m for r in preds for m in r.facet_values("material")}),
                 "prediction_models": len({m for r in preds for m in r.facet_values("model")}),
                 "bound_materials": len({m for r in bound for m in r.facet_values("material")}),
-                "calculator": has_calc[prop],
+                "calculator": has_calc(prop, cls),
             }
             if calc_props[prop]:
                 cell["calculator_structures"] = calc_props[prop]

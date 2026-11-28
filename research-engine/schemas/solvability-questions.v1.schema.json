@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/alexwelcing/lupine-rhizo/blob/main/schemas/solvability-questions.v1.schema.json",
+  "title": "Solvability question registry v1",
+  "description": "Registered open research questions and the typed requirements each one needs (data/solvability/questions.v1.json). Read by tools/solvability/assess.py. Requirement objects keep their kind-specific spec fields open; the shared fields (id, kind, why, optional, remediation) and the fields each kind cannot do without are constrained here. See docs/solvability/authoring.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "questions"],
+  "properties": {
+    "schema": {"const": "lupine.solvability.questions.v1"},
+    "description": {"type": "string"},
+    "questions": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/question"}
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "description": "Question id: lower-case slug, stable forever (assess.ID_RE).",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]*$"
+    },
+    "requirementId": {
+      "description": "Requirement id, unique within its question.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "effort": {"enum": ["none", "S", "M", "L", "XL"]},
+    "remediationKind": {
+      "enum": [
+        "authoring",
+        "data_sourcing",
+        "certification",
+        "compute",
+        "hardware",
+        "approval",
+        "formal",
+        "provenance_recovery",
+        "access",
+        "ingestion"
+      ]
+    },
+    "rootName": {
+      "description": "A source root: rhizo (default), ledger, or an extra root supplied as name=path.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "relativePath": {
+      "description": "A path relative to its root: never absolute, never home-relative, never climbing out with '..'.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?![/~\\\\])(?![A-Za-z]:[/\\\\])(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*:/).+$"
+    },
+    "sourceRef": {
+      "description": "A cited source: a Rhizo-relative path, or 'root:path' for another root (ledger:content/..., lupine:paper2/...).",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!.*:/)(?:[a-z][a-z0-9_-]*:)?(?![/~\\\\])(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+    },
+    "termId": {
+      "type": "string",
+      "pattern": "^(property|class|material|model|capability|method|concept|excluded):\\S+$"
+    },
+    "stringOrList": {
+      "oneOf": [
+        {"type": "string", "minLength": 1},
+        {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+      ]
+    },
+    "stringList": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "nonNegativeNumber": {"type": "number", "minimum": 0},
+    "nonNegativeInteger": {"type": "integer", "minimum": 0},
+    "bindings": {
+      "description": "Ontology ids the question bears on (ontology.ID_PATTERNS).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "errorTypes": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^T[1-7]$"}},
+        "emblems": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^E[1-9]$"}},
+        "materialClasses": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^MC[1-9]$"}},
+        "chains": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^C([1-9]|1[01])$"}},
+        "acceptanceTests": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^Z([1-9]|1[01])$"}},
+        "dataLevers": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^L[1-3]$"}},
+        "killCriteria": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^K[1-3]$"}}
+      }
+    },
+    "remediation": {
+      "description": "Overrides the resolver's default next step (model.Remediation).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "kind", "effort"],
+      "properties": {
+        "action": {"type": "string", "minLength": 1},
+        "kind": {"$ref": "#/$defs/remediationKind"},
+        "effort": {"$ref": "#/$defs/effort"},
+        "cost_usd": {"$ref": "#/$defs/nonNegativeNumber"},
+        "compute_hours": {"$ref": "#/$defs/nonNegativeNumber"},
+        "note": {"type": "string"}
+      }
+    },
+    "artifactSpec": {
+      "description": "Spec fields of an artifact requirement (also the shape of an approval record).",
+      "type": "object",
+      "oneOf": [
+        {"required": ["path"], "not": {"required": ["glob"]}},
+        {"required": ["glob"], "not": {"required": ["path"]}}
+      ],
+      "properties": {
+        "path": {"$ref": "#/$defs/relativePath"},
+        "glob": {"$ref": "#/$defs/relativePath"},
+        "min_matches": {"$ref": "#/$defs/nonNegativeInteger"},
+        "root": {"$ref": "#/$defs/rootName"},
+        "sidecar": {"type": "boolean"},
+        "count": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "pointer": {"type": "string", "pattern": "^(/.*)?$"},
+            "min": {"$ref": "#/$defs/nonNegativeInteger"}
+          }
+        },
+        "must_contain": {"type": "string", "minLength": 1},
+        "must_not_contain": {"type": "string", "minLength": 1}
+      }
+    },
+    "dataSpec": {
+      "description": "Spec fields of a reference, prediction or bound requirement.",
+      "type": "object",
+      "required": ["property"],
+      "properties": {
+        "property": {"$ref": "#/$defs/stringOrList"},
+        "materials": {"$ref": "#/$defs/stringList"},
+        "class": {"$ref": "#/$defs/stringOrList"},
+        "models": {"$ref": "#/$defs/stringList"},
+        "methods": {"$ref": "#/$defs/stringList"},
+        "min_materials": {"$ref": "#/$defs/nonNegativeInteger"},
+        "min_models": {"$ref": "#/$defs/nonNegativeInteger"}
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "required": ["id", "kind", "why"],
+      "properties": {
+        "id": {"$ref": "#/$defs/requirementId"},
+        "kind": {
+          "enum": [
+            "artifact",
+            "reference",
+            "prediction",
+            "bound",
+            "capability",
+            "model",
+            "gate",
+            "claim",
+            "manifest",
+            "formal",
+            "approval",
+            "compute"
+          ]
+        },
+        "why": {"type": "string", "minLength": 1},
+        "optional": {"type": "boolean"},
+        "remediation": {"$ref": "#/$defs/remediation"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"kind": {"const": "artifact"}}, "required": ["kind"]},
+          "then": {"$ref": "#/$defs/artifactSpec"}
+        },
+        {
+          "if": {"properties": {"kind": {"enum": ["reference", "prediction", "bound"]}}, "required": ["kind"]},
+          "then": {"$ref": "#/$defs/dataSpec"}
+        },
+        {
+          "if": {"properties": {"kind": {"const": "capability"}}, "required": ["kind"]},
+          "then": {
+            "required": ["capability"],
+            "properties": {
+              "capability": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$"},
+              "structure": {"$ref": "#/$defs/stringOrList"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"kind": {"const": "model"}}, "required": ["kind"]},
+          "then": {
+            "anyOf": [{"required": ["model"]}, {"required": ["models"]}, {"required": ["feature"]}],
+            "properties": {
+              "model": {"$ref": "#/$defs/stringOrList"},
+              "models": {"$ref": "#/$defs/stringList"},
+              "feature": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"kind": {"const": "gate"}}, "required": ["kind"]},
+          "then": {
+            "required": ["class", "property"],
+            "properties": {
+              "need": {"enum": ["thresholds", "license"]},
+              "class": {"$ref": "#/$defs/stringOrList"},
+              "property": {"type": "string", "minLength": 1},
+              "min_license": {"enum": ["anti-correlated", "descriptive", "licensed"]}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"kind": {"const": "claim"}}, "required": ["kind"]},
+          "then": {
+            "required": ["claim_id"],
+            "properties": {
+              "claim_id": {"type": "string", "minLength": 1},
+              "outcome_in": {"$ref": "#/$defs/stringOrList"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"kind": {"const": "manifest"}}, "required": ["kind"]},
+          "then": {
+            "required": ["campaign_id"],
+            "properties": {
+              "campaign_id": {"type": "string", "minLength": 1},
+              "registered": {"type": "boolean"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"kind": {"const": "formal"}}, "required": ["kind"]},
+          "then": {
+            "anyOf": [{"required": ["declaration"]}, {"required": ["declarations"]}],
+            "properties": {
+              "declaration": {"type": "string", "minLength": 1},
+              "declarations": {"$ref": "#/$defs/stringList"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"kind": {"const": "approval"}}, "required": ["kind"]},
+          "then": {
+            "required": ["decision"],
+            "properties": {
+              "decision": {"type": "string", "minLength": 1},
+              "record": {"$ref": "#/$defs/artifactSpec"},
+              "cost_usd": {"$ref": "#/$defs/nonNegativeNumber"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"kind": {"const": "compute"}}, "required": ["kind"]},
+          "then": {
+            "required": ["tier"],
+            "properties": {
+              "tier": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+              "vcpu_hours": {"$ref": "#/$defs/nonNegativeNumber"},
+              "gpu_hours": {"$ref": "#/$defs/nonNegativeNumber"},
+              "memory_gb": {"type": "number", "exclusiveMinimum": 0}
+            }
+          }
+        }
+      ]
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "question", "kind", "stage", "requirements"],
+      "properties": {
+        "id": {"$ref": "#/$defs/identifier"},
+        "title": {"type": "string", "minLength": 1, "maxLength": 79},
+        "question": {"type": "string", "minLength": 2, "pattern": "\\?$"},
+        "kind": {"enum": ["campaign", "hypothesis", "binding", "integrity", "formal", "chain", "capability"]},
+        "stage": {
+          "enum": [
+            "idea",
+            "planned",
+            "draft",
+            "prepared",
+            "registered",
+            "queued",
+            "running",
+            "deferred",
+            "open",
+            "abstained",
+            "stopped",
+            "unrecovered"
+          ]
+        },
+        "ledger_status": {
+          "description": "The public ledger status quoted exactly, with its qualifier.",
+          "type": "string",
+          "pattern": "^(Supported|Open|Failed|Abstained|Refuted by us|Self-corrected|Withdrawn)( .+)?$"
+        },
+        "value": {"enum": ["confirmatory", "replication", "descriptive", "integrity", "formal", "infrastructure"]},
+        "effort": {"$ref": "#/$defs/effort"},
+        "bindings": {"$ref": "#/$defs/bindings"},
+        "sources": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/sourceRef"}},
+        "terms": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/termId"}},
+        "notes": {"type": "string"},
+        "requirements": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/requirement"}
+        }
+      }
+    }
+  }
+}

@@ -29,7 +29,7 @@ from typing import Any
 from . import facets as F
 from .catalog import Catalog
 from .model import ANSWERABLE_NOW, BLOCKED, RUNNABLE, Assessment, Resource
-from .vocabulary import Vocabulary
+from .vocabulary import Vocabulary, looks_like_formula
 
 OUT_OF_SCOPE = "out_of_scope"
 UNDERSPECIFIED = "underspecified"
@@ -56,12 +56,15 @@ def _entity_status(term_kind: str, facets: dict[str, list[str]], catalog: Catalo
         for kind in ("reference", "prediction", "panel"):
             hits += catalog.query(kind, **{"class": facets["class"]})
     if "material" in facets:
-        for kind in ("reference", "prediction"):
+        for kind in ("reference", "prediction", "panel"):
             hits += catalog.query(kind, material=facets["material"])
     if "model" in facets:
         hits += catalog.query("model", model=facets["model"])
+        hits += catalog.query("prediction", model=facets["model"])
     if "capability" in facets:
         hits += catalog.query("capability", capability=facets["capability"])
+    if "method" in facets:
+        hits += catalog.query("reference", method=facets["method"])
     if term_kind == "concept":
         return "covered", hits
     if any(r.certified for r in hits):
@@ -136,6 +139,8 @@ def check_answerable(
     classes = sorted(merged.get("class", set()))
     models = sorted(merged.get("model", set()))
     capabilities = sorted(merged.get("capability", set()))
+    methods = sorted(merged.get("method", set()))
+    unknown_formulas = [w for w in unrecognized if looks_like_formula(w)]
 
     blockers: list[str] = []
     caveats: list[str] = []
@@ -149,6 +154,8 @@ def check_answerable(
         elif classes:
             scope["class"] = classes
         refs = catalog.query("reference", **scope)
+        if methods:
+            refs = [r for r in refs if r.matches("method", methods)]
         preds = catalog.query("prediction", **scope)
         bound = catalog.query("bound", **scope)
         if models:
@@ -156,9 +163,14 @@ def check_answerable(
             bound = [r for r in bound if r.matches("model", models)]
         calcs = catalog.query("capability", properties=prop)
         model_ok = True
+        model_why: list[str] = []
         if models:
-            usable = {v for r in catalog.query("model", model=models) if r.certified for v in r.facet_values("model")}
+            model_hits = catalog.query("model", model=models)
+            usable = {v for r in model_hits if r.certified for v in r.facet_values("model")}
             model_ok = set(models) <= usable
+            for m in sorted(set(models) - usable):
+                notes = sorted({r.certification for r in model_hits if m in r.facet_values("model") and r.certification})
+                model_why.append(f"{m}: {notes[0]}" if notes else f"{m}: not in any backend catalog")
         ref_ok = any(r.certified for r in refs)
         pred_models = {v for r in preds if r.certified for v in r.facet_values("model")}
         pred_ok = bool(pred_models) and (not models or set(models) <= pred_models)
@@ -171,6 +183,8 @@ def check_answerable(
             "calculator": sorted({v for r in calcs if r.certified for v in r.facet_values("capability")}),
         }
         where = f" for {', '.join(materials or classes)}" if (materials or classes) else ""
+        if methods:
+            where += f" (method {', '.join(methods)})"
         if ref_ok and pred_ok:
             verdicts.append(ANSWERABLE_NOW)
         elif ref_ok and calc_ok and model_ok:
@@ -184,7 +198,7 @@ def check_answerable(
             if not pred_ok and not calc_ok:
                 blockers.append(f"INCOMPLETE: {prop} | no predictions{where} and no calculator that can produce them")
             if models and not model_ok:
-                blockers.append(f"INCOMPLETE: {', '.join(models)} | model not available in any backend catalog")
+                blockers.append(f"INCOMPLETE: {', '.join(models)} | model not usable ({'; '.join(model_why)})")
 
     for cap in capabilities:
         hits = catalog.query("capability", capability=cap)
@@ -196,6 +210,11 @@ def check_answerable(
         if e["status"] == "uncovered" and e["kind"] not in ("property", "capability"):
             blockers.append(f"INCOMPLETE: {e['term']} | nothing in the catalog binds this term")
             verdicts.append(BLOCKED)
+
+    # An unknown formula must not silently widen the check to every material.
+    for formula in unknown_formulas:
+        blockers.append(f"INCOMPLETE: {formula} | material not in the vocabulary or catalog")
+        verdicts.append(BLOCKED)
 
     if excluded:
         verdict = OUT_OF_SCOPE

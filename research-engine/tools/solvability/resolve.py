@@ -23,7 +23,7 @@ from typing import Any
 
 from . import facets as F
 from .catalog import Catalog
-from .lineage import count_items, sidecar_status
+from .lineage import count_items, load_json, resolve_pointer, sha256_file, sidecar_status
 from .model import (
     MET,
     NEEDS_APPROVAL,
@@ -103,6 +103,8 @@ def resolve_artifact(req: Requirement, ctx: Context) -> RequirementResult:
     if "glob" in spec:
         pattern = str(spec["glob"])
         paths = sorted(p for p in base.glob(pattern) if p.is_file())
+        if spec.get("sidecar"):
+            paths = [p for p in paths if not p.name.endswith(".sha256")]
         shown = pattern
         minimum = int(spec.get("min_matches", 1))
         if len(paths) < minimum:
@@ -124,7 +126,16 @@ def resolve_artifact(req: Requirement, ctx: Context) -> RequirementResult:
                 default=Remediation(f"Create or recover {_prefix(root_name)}{rel}.", "authoring", "M"),
             )
         paths = [target] if target.is_file() else sorted(p for p in target.rglob("*") if p.is_file())
+        if spec.get("sidecar") and not target.is_file():
+            paths = [p for p in paths if not p.name.endswith(".sha256")]
     evidence = [ctx.sources.display(p) for p in paths[:12]]
+    if not paths and ("count" in spec or spec.get("sidecar")):
+        return _result(
+            req,
+            UNMET,
+            f"{shown} holds no file to {'count' if 'count' in spec else 'verify'}",
+            default=Remediation(f"Create the files under {_prefix(root_name)}{shown}.", "authoring", "M"),
+        )
 
     for pattern_key, must in (("must_contain", True), ("must_not_contain", False)):
         if pattern_key in spec:
@@ -170,6 +181,11 @@ def resolve_artifact(req: Requirement, ctx: Context) -> RequirementResult:
                 Remediation(f"Extend {shown} to at least {minimum} items.", "data_sourcing", "M"),
             )
 
+    if spec.get("pins"):
+        pinned = _check_pins(req, ctx, paths, root_name, shown, evidence)
+        if pinned is not None:
+            return pinned
+
     if spec.get("sidecar"):
         verdicts = {}
         for p in paths:
@@ -194,6 +210,115 @@ def resolve_artifact(req: Requirement, ctx: Context) -> RequirementResult:
 
 def _prefix(root: str) -> str:
     return "" if root == "rhizo" else f"{root}:"
+
+
+def _bare_hash(value: Any) -> str:
+    text = str(value or "").strip().lower()
+    return text.removeprefix("sha256:")
+
+
+def _compare_pin(base: Path, pin_root: str, rel: str, recorded: Any, shown_doc: str, drifted: list[str]) -> None:
+    target = base / rel
+    if not target.is_file():
+        drifted.append(f"{shown_doc} -> {_prefix(pin_root)}{rel} (file missing)")
+        return
+    actual = _bare_hash(sha256_file(target))
+    if _bare_hash(recorded) != actual:
+        drifted.append(
+            f"{shown_doc} -> {_prefix(pin_root)}{rel} (records {_bare_hash(recorded)[:8]}, file is {actual[:8]})"
+        )
+
+
+def _check_pins(
+    req: Requirement, ctx: Context, paths: list[Path], root_name: str, shown: str, evidence: list[str]
+) -> RequirementResult | None:
+    """Check recorded hash pins against the bytes of the files they name.
+
+    Each pin is ``{"hash_pointer": ..., "path_pointer": ...}`` (both JSON
+    pointers into the matched file) or ``{"hash_pointer": ..., "path": ...}``
+    (a fixed path), with an optional ``path_root``. With ``"each": <pointer>``
+    the two pointers are relative to every element of the array there (for
+    example every entry of an EvidenceBundle's ``/evidence_refs``). Returns
+    None when every pin in every matched file holds.
+    """
+    pins = req.spec["pins"]
+    if isinstance(pins, dict):
+        pins = [pins]
+    drifted: list[str] = []
+    broken: list[str] = []
+    docs: list[tuple[str, Any]] = []
+    for doc_path in paths:
+        shown_doc = ctx.sources.display(doc_path)
+        try:
+            docs.append((shown_doc, load_json(doc_path)))
+        except (OSError, ValueError) as exc:
+            broken.append(f"{shown_doc}: not JSON ({exc})")
+    # Immutable records are fixed by superseding them, so a record that a
+    # later one supersedes no longer has to hold its pins.
+    skip = req.spec.get("skip_superseded")
+    superseded: set[str] = set()
+    if isinstance(skip, dict):
+        for _shown, doc in docs:
+            try:
+                ids = resolve_pointer(doc, str(skip.get("supersedes_pointer", "/supersedes")))
+            except (KeyError, IndexError, TypeError, ValueError):
+                continue
+            if isinstance(ids, list):
+                superseded.update(str(i) for i in ids)
+    for shown_doc, doc in docs:
+        if superseded:
+            try:
+                own_id = str(resolve_pointer(doc, str(skip.get("id_pointer", "/id"))))
+            except (KeyError, IndexError, TypeError, ValueError):
+                own_id = ""
+            if own_id in superseded:
+                continue
+        for pin in pins:
+            pin_root = str(pin.get("path_root", root_name))
+            base = ctx.sources.root(pin_root)
+            if base is None:
+                return _unverified_root(req, pin_root)
+            if "each" in pin:
+                try:
+                    items = resolve_pointer(doc, str(pin["each"]))
+                except (KeyError, IndexError, TypeError, ValueError):
+                    items = None
+                if not isinstance(items, list):
+                    broken.append(f"{shown_doc}: no array at {pin['each']}")
+                    continue
+                scopes = items
+            else:
+                scopes = [doc]
+            for scope in scopes:
+                try:
+                    recorded = resolve_pointer(scope, str(pin["hash_pointer"]))
+                    rel = str(pin["path"]) if "path" in pin else str(resolve_pointer(scope, str(pin["path_pointer"])))
+                except (KeyError, IndexError, TypeError, ValueError):
+                    broken.append(f"{shown_doc}: no pin at {pin.get('hash_pointer')}")
+                    continue
+                _compare_pin(base, pin_root, rel, recorded, shown_doc, drifted)
+    if broken:
+        return _result(
+            req,
+            UNMET,
+            "hash pin unreadable: " + "; ".join(broken[:3]),
+            evidence,
+            Remediation(f"Fix the pin pointers for {shown}.", "authoring", "S"),
+        )
+    if drifted:
+        more = f" (+{len(drifted) - 4} more)" if len(drifted) > 4 else ""
+        return _result(
+            req,
+            UNCERTIFIED,
+            f"{len(drifted)} hash pin(s) do not match the current bytes: " + "; ".join(drifted[:4]) + more,
+            evidence,
+            Remediation(
+                "Re-pin through the sanctioned path (a superseding record) or restore the recorded bytes.",
+                "certification",
+                "S",
+            ),
+        )
+    return None
 
 
 def _read_text(path: Path) -> str:
@@ -249,8 +374,17 @@ def _coverage_for_property(
     if len(good) >= min_materials:
         return MET, f"{prop}: {len(good)} material(s) covered", evidence
     scope = f" of {', '.join(materials)}" if materials else (f" in {', '.join(classes)}" if classes else "")
-    missing = [m for m in materials if m not in good] if materials else []
-    miss_text = f"; missing {', '.join(missing[:8])}" + ("..." if len(missing) > 8 else "") if missing else ""
+    uncertified_only = [m for m in materials if m in loose and m not in good] if materials else []
+    absent = [m for m in materials if m not in loose] if materials else []
+
+    def _names(items: list[str]) -> str:
+        return ", ".join(items[:8]) + ("..." if len(items) > 8 else "")
+
+    miss_text = ""
+    if uncertified_only:
+        miss_text += f"; uncertified only: {_names(uncertified_only)}"
+    if absent:
+        miss_text += f"; missing {_names(absent)}"
     model_text = f" with >= {min_models} model(s)" if kind in ("prediction", "bound") else ""
     if len(loose) >= min_materials:
         uncert = sorted({r.certification or "uncertified" for r in hits if not r.certified})
@@ -350,6 +484,13 @@ def resolve_capability(req: Requirement, ctx: Context) -> RequirementResult:
 def resolve_model(req: Requirement, ctx: Context) -> RequirementResult:
     wanted = [F.canonical_model(m) or m for m in _listify(req.spec.get("model") or req.spec.get("models"))]
     feature = req.spec.get("feature")
+    if feature and str(feature) not in F.MODEL_FEATURES:
+        return _result(
+            req,
+            UNMET,
+            f"unknown model feature {feature!r} (known: {', '.join(F.MODEL_FEATURES)})",
+            default=Remediation(f"Fix requirement {req.id}: use a feature from facets.MODEL_FEATURES.", "authoring", "S"),
+        )
     if feature:
         hits = ctx.catalog.query("model", features=str(feature))
         usable = [r for r in hits if r.certified]
@@ -364,6 +505,8 @@ def resolve_model(req: Requirement, ctx: Context) -> RequirementResult:
             evidence,
             Remediation(f"Add and lock a model with {feature} physics.", "access", "L"),
         )
+    if not wanted:
+        return _result(req, UNMET, "model requirement names no model or feature")
     missing, blocked, evidence = [], [], []
     for model in wanted:
         hits = ctx.catalog.query("model", model=model)
@@ -398,11 +541,27 @@ def resolve_gate(req: Requirement, ctx: Context) -> RequirementResult:
     cls = spec.get("class")
     hits = ctx.catalog.query("gate", gate_type=need, property=prop, **{"class": cls})
     evidence = sorted({r.path for r in hits})
+    certified = [r for r in hits if r.certified]
+    why = "; ".join(sorted({r.certification for r in hits if not r.certified and r.certification})[:2])
+    uncertified_fix = Remediation(
+        f"Certify the {need} entry for {cls}/{prop} (out-of-sample corpus or a matching registry sidecar).",
+        "certification",
+        "M",
+    )
     if need == "license":
-        minimum = LICENSE_ORDER[str(spec.get("min_license", "licensed"))]
-        best = max((LICENSE_ORDER.get(s, -1) for r in hits for s in r.facet_values("status")), default=-1)
+        wanted_level = str(spec.get("min_license", "licensed"))
+        if wanted_level not in LICENSE_ORDER:
+            return _result(req, UNMET, f"unknown min_license {wanted_level!r}", evidence)
+        minimum = LICENSE_ORDER[wanted_level]
+        best = max((LICENSE_ORDER.get(s, -1) for r in certified for s in r.facet_values("status")), default=-1)
         if best >= minimum:
             return _result(req, MET, f"gate license for {cls}/{prop} at required level", evidence)
+        loose = max((LICENSE_ORDER.get(s, -1) for r in hits for s in r.facet_values("status")), default=-1)
+        if loose >= minimum:
+            return _result(
+                req, UNCERTIFIED, f"gate license for {cls}/{prop} found but not certified ({why})", evidence,
+                uncertified_fix,
+            )
         have = [s for r in hits for s in r.facet_values("status")]
         return _result(
             req,
@@ -415,8 +574,11 @@ def resolve_gate(req: Requirement, ctx: Context) -> RequirementResult:
                 "M",
             ),
         )
-    if hits:
+    if certified:
         return _result(req, MET, f"{need} present for {cls}/{prop}", evidence)
+    if hits:
+        return _result(req, UNCERTIFIED, f"{need} for {cls}/{prop} found but not certified ({why})", evidence,
+                       uncertified_fix)
     return _result(
         req,
         UNMET,
@@ -436,6 +598,17 @@ def resolve_claim(req: Requirement, ctx: Context) -> RequirementResult:
             f"ClaimContract {claim_id} does not exist",
             default=Remediation(f"Author ClaimContract {claim_id} in registry/claims/.", "authoring", "S"),
         )
+    certified = [r for r in hits if r.certified]
+    if not certified:
+        why = "; ".join(sorted({r.certification for r in hits if r.certification}))
+        return _result(
+            req,
+            UNCERTIFIED,
+            f"{claim_id} present but not verified ({why})",
+            [r.path for r in hits],
+            Remediation(f"Re-canonicalize {claim_id} so its content_hash verifies.", "certification", "S"),
+        )
+    hits = certified
     outcomes = _listify(req.spec.get("outcome_in"))
     have = sorted({o for r in hits for o in r.facet_values("outcome")})
     if outcomes and not set(have) & set(outcomes):
@@ -476,17 +649,41 @@ def resolve_manifest(req: Requirement, ctx: Context) -> RequirementResult:
             evidence,
             Remediation(f"Register {cid} (run tools/generate_assumptions.py after freezing).", "authoring", "S"),
         )
+    if req.spec.get("panel_verified") and not any(r.matches("panel_status", "match") for r in hits):
+        have = ", ".join(sorted({v for r in hits for v in r.facet_values("panel_status")})) or "not recorded"
+        return _result(
+            req,
+            UNCERTIFIED,
+            f"{cid}: locked panel does not verify (panel status {have})",
+            evidence,
+            Remediation(f"Restore or re-lock the panel {cid} names, with a matching sidecar.", "certification", "S"),
+        )
+    if req.spec.get("targets_exist"):
+        missing = sorted({v for r in hits for v in r.facet_values("missing_target_claims")})
+        if missing:
+            return _result(
+                req,
+                UNMET,
+                f"{cid} targets ClaimContract(s) that do not exist: {', '.join(missing[:6])}",
+                evidence,
+                Remediation(f"Author the target ClaimContract(s) of {cid} in registry/claims/.", "authoring", "S"),
+            )
     return _result(req, MET, f"{cid} frozen and content hash verifies", evidence)
 
 
 def resolve_formal(req: Requirement, ctx: Context) -> RequirementResult:
     names = _listify(req.spec.get("declaration") or req.spec.get("declarations"))
-    found, missing, evidence = [], [], []
+    if not names:
+        return _result(req, UNMET, "formal requirement names no declaration")
+    found, missing, unproven, evidence = [], [], [], []
     for name in names:
         hits = ctx.catalog.query("formal", declaration=name)
-        if hits:
+        evidence.extend(r.path for r in hits)
+        if any(r.certified for r in hits):
             found.append(name)
-            evidence.extend(r.path for r in hits)
+        elif hits:
+            reasons = "; ".join(sorted({r.certification for r in hits if r.certification}))
+            unproven.append(f"{name} ({reasons})")
         else:
             missing.append(name)
     if missing:
@@ -496,6 +693,14 @@ def resolve_formal(req: Requirement, ctx: Context) -> RequirementResult:
             "Lean declaration(s) not found in lean-spec: " + ", ".join(missing),
             evidence,
             Remediation("Land the reviewed Lean declaration(s) in lean-spec with no sorry.", "formal", "M"),
+        )
+    if unproven:
+        return _result(
+            req,
+            UNCERTIFIED,
+            "Lean declaration(s) present but not sorry-free: " + "; ".join(unproven),
+            evidence,
+            Remediation("Close the sorry in the Lean declaration(s) and rebuild lean-spec.", "formal", "M"),
         )
     return _result(req, MET, "Lean declaration(s) present: " + ", ".join(found), evidence)
 
@@ -540,6 +745,15 @@ def resolve_compute(req: Requirement, ctx: Context) -> RequirementResult:
     if tier_name not in tiers:
         return _result(req, UNMET, f"unknown compute tier {tier_name!r}")
     tier = tiers[tier_name]
+    if req.spec.get("hours_unknown") and not (req.spec.get("vcpu_hours") or req.spec.get("gpu_hours")):
+        return _result(
+            req,
+            UNVERIFIED,
+            f"{tier_name}: compute hours not recorded, so the spend cannot be checked against the autonomy limit",
+            default=Remediation(
+                f"Record a wall-time estimate for the {tier_name} run (a pilot cell or the runner log).", "compute", "S"
+            ),
+        )
     usd, hours = compute_cost(req.spec, ctx.policy)
     desc = f"{tier_name}: ~{hours:g} h, ~${usd:,.2f}"
     memory = req.spec.get("memory_gb")
@@ -603,7 +817,33 @@ def resolve(req: Requirement, ctx: Context) -> RequirementResult:
     resolver = RESOLVERS.get(req.kind)
     if resolver is None:
         return _result(req, UNMET, f"unknown requirement kind {req.kind!r}")
+    missing = [k for k in REQUIRED_SPEC.get(req.kind, ()) if not any(req.spec.get(a) for a in k.split("|"))]
+    if missing:
+        return _result(
+            req,
+            UNMET,
+            f"malformed {req.kind} requirement: needs {', '.join(m.replace('|', ' or ') for m in missing)}",
+            default=Remediation(f"Fix requirement {req.id} in data/solvability/questions.v1.json.", "authoring", "S"),
+        )
     return resolver(req, ctx)
+
+
+# Spec fields each kind cannot do without ("a|b" means either). Mirrors
+# schemas/solvability-questions.v1.schema.json so a malformed requirement
+# resolves unmet instead of raising KeyError and aborting the report.
+REQUIRED_SPEC: dict[str, tuple[str, ...]] = {
+    "artifact": ("path|glob",),
+    "reference": ("property",),
+    "prediction": ("property",),
+    "bound": ("property",),
+    "capability": ("capability",),
+    "gate": ("property", "class"),
+    "model": ("model|models|feature",),
+    "claim": ("claim_id",),
+    "manifest": ("campaign_id",),
+    "formal": ("declaration|declarations",),
+    "compute": ("tier",),
+}
 
 
 def glob_match(name: str, patterns: list[str]) -> bool:

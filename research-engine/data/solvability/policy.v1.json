@@ -34,8 +34,8 @@
         "pointer": "/authoritative_ledger/usd_per_vcpu_hour"
       },
       "usd_per_gpu_hour": 0,
-      "max_memory_gb": 15,
-      "basis": "Cloud Run CPU cells as used by the Z1 sparse-DFT union campaign (129 anchors, 244 vCPU-h)."
+      "max_memory_gb": 32,
+      "basis": "Cloud Run CPU jobs (gcp/mlip-cell-runner): the Z1 sparse-DFT union ran 129 anchors in 244 vCPU-h; the Z2 SOC/Tc job is deployed at 8 vCPU and 32 GiB (cloudbuild.z2.yaml), the other jobs at 16 GiB."
     },
     "cloud_gpu": {
       "available": true,
@@ -54,7 +54,7 @@
         "pointer": "/authoritative_ledger/usd_per_vcpu_hour"
       },
       "usd_per_gpu_hour": 0,
-      "basis": "A machine above 15 GB RAM (the owner's GPU-class box or a dedicated CPU fleet, per data/candidates/z1-sparse-dft-deferred.json). Not checkable from the repository."
+      "basis": "Stronger hardware than the local pilot box (the owner's GPU-class box or a dedicated CPU fleet), as data/candidates/z1-sparse-dft-deferred.json names for the seven deferred 159-191-atom paths. Not checkable from the repository."
     },
     "hpc": {
       "available": false,

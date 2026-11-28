@@ -34,6 +34,7 @@ from .model import (
     GATED,
     MET,
     NEEDS_APPROVAL,
+    REMEDIATION_KINDS,
     REQUIREMENT_KINDS,
     RUNNABLE,
     UNCERTIFIED,
@@ -132,8 +133,8 @@ def parse_question(raw: dict[str, Any]) -> Question:
         kind=str(raw["kind"]),
         stage=str(raw["stage"]),
         requirements=requirements,
-        bindings={k: [str(v) for v in raw.get("bindings", {}).get(k, [])] for k in BINDING_KEYS
-                  if raw.get("bindings", {}).get(k)},
+        bindings={str(k): [str(v) for v in vals] for k, vals in sorted((raw.get("bindings") or {}).items())
+                  if vals},
         sources=[str(s) for s in raw.get("sources", [])],
         ledger_status=raw.get("ledger_status"),
         value=str(raw.get("value", "descriptive")),
@@ -182,6 +183,10 @@ def validate_questions(
             req_ids.add(r.id)
             if r.remediation and r.remediation.effort not in EFFORT_RANK:
                 problems.append(f"{q.id}/{r.id}: unknown remediation effort {r.remediation.effort!r}")
+            if r.remediation and r.remediation.kind not in REMEDIATION_KINDS:
+                problems.append(f"{q.id}/{r.id}: unknown remediation kind {r.remediation.kind!r}")
+        for key in sorted(set(q.bindings) - set(BINDING_KEYS)):
+            problems.append(f"{q.id}: unknown binding key {key!r}")
         if ontology is not None:
             for key, ids in q.bindings.items():
                 for cid in ids:

@@ -47,8 +47,50 @@ STOPWORDS = frozenset(
     meV ev mev gpa kelvin percent within held out held-out show shows find found true false
     correct correction corrected corrections systematic systematically bias biased material materials
     property properties energy energies structure structures system systems
+    reference references answerable
     """.split()
 )
+
+# When two terms match the same span, the more specific kind wins: "C11" is
+# the elastic constant before it is discovery chain C11.
+_KIND_RANK = {
+    "property": 0,
+    "material": 1,
+    "model": 2,
+    "capability": 3,
+    "method": 4,
+    "material_class": 5,
+    "excluded": 6,
+    "concept": 7,
+}
+
+ELEMENTS = frozenset(
+    """
+    H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr
+    Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm
+    Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No
+    Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og
+    """.split()
+)
+_FORMULA_PART = re.compile(r"([A-Z][a-z]?)(\d*)")
+
+
+def looks_like_formula(token: str) -> bool:
+    """True for a chemical formula such as MoS2, SiC or LiCoO2.
+
+    Every part must be a real element symbol, and the token needs two or more
+    elements or a stoichiometric digit, so words such as "In", "SOC" or "DFT"
+    are not read as formulas. All-capital tokens without digits (BN, CO) are
+    left alone for the same reason.
+    """
+    parts = _FORMULA_PART.findall(token)
+    if not parts or "".join(a + b for a, b in parts) != token:
+        return False
+    if any(a not in ELEMENTS for a, _b in parts):
+        return False
+    has_digit = any(b for _a, b in parts)
+    has_lower = any(len(a) == 2 for a, _b in parts)
+    return (len(parts) >= 2 and (has_digit or has_lower)) or (len(parts) == 1 and has_digit)
 
 
 def _stem(token: str) -> str:
@@ -160,12 +202,15 @@ class Vocabulary:
             terms = self._symbols.get(raw)
             if not terms:
                 continue
+            # A one-letter symbol inside a unit (the W of W/m/K) is not a material.
+            if len(raw) == 1 and (text[cs - 1 : cs] == "/" or text[ce : ce + 1] == "/"):
+                continue
             idx = [k for k, (_w, s, e) in enumerate(spans) if s >= cs and e <= ce]
             if not idx:
                 continue
             for term in terms:
                 candidates.append(Match(term, idx[0], idx[-1] + 1, raw))
-        candidates.sort(key=lambda m: (-(m.end - m.start), m.start, m.term.id))
+        candidates.sort(key=lambda m: (-(m.end - m.start), m.start, _KIND_RANK.get(m.term.kind, 9), m.term.id))
         taken = [False] * len(words)
         chosen: list[Match] = []
         seen_terms: set[str] = set()
@@ -182,6 +227,11 @@ class Vocabulary:
         unrecognized = []
         for k, w in enumerate(words):
             if taken[k]:
+                continue
+            if looks_like_formula(w):
+                # Kept in its own case so callers can tell an unknown formula
+                # from an unknown word.
+                unrecognized.append(w)
                 continue
             lw = w.lower()
             if lw in STOPWORDS or _stem(lw) in STOPWORDS or len(lw) < 3 or not lw.isalpha():
@@ -259,10 +309,21 @@ def ontology_terms(ontology: Ontology) -> list[Term]:
 
 def property_terms() -> list[Term]:
     terms = []
+    bases: dict[str, int] = {}
+    for label, _unit, _aliases in F.PROPERTIES.values():
+        base = _base_label(label)
+        bases[base] = bases.get(base, 0) + 1
     for pid, (label, _unit, aliases) in F.PROPERTIES.items():
-        base = re.sub(r"\s*\([^)]*\)", "", label).strip()
-        syns = sorted({base, label})
-        symbols = [pid] if re.fullmatch(r"[A-Z][A-Za-z0-9_]+", pid) and len(pid) >= 2 else []
+        base = _base_label(label)
+        # A base label shared by several ids ("bulk modulus", "surface
+        # energy") would make the winner an accident of id order.
+        syns = {label} if bases[base] > 1 else {base, label}
+        symbols = []
+        if "_" in pid:
+            # _WORD splits on "_", so E_coh only ever matches as a phrase.
+            syns.add(pid)
+        elif re.fullmatch(r"[A-Z][A-Za-z0-9]+", pid):
+            symbols.append(pid)
         for alias in aliases:
             if re.fullmatch(r"[CB][0-9]+", alias):
                 symbols.append(alias)
@@ -271,12 +332,16 @@ def property_terms() -> list[Term]:
                 id=f"property:{pid}",
                 kind="property",
                 label=label,
-                synonyms=syns,
+                synonyms=sorted(syns),
                 symbols=sorted(set(symbols)),
                 facets={"property": [pid]},
             )
         )
     return terms
+
+
+def _base_label(label: str) -> str:
+    return re.sub(r"\s*\([^)]*\)", "", label).strip().rstrip(",").strip()
 
 
 def model_terms() -> list[Term]:

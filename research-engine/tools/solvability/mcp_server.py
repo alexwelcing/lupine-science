@@ -157,6 +157,10 @@ def handle(engine: Engine, message: dict[str, Any]) -> dict[str, Any] | None:
     def err(code: int, text: str) -> dict[str, Any]:
         return {"jsonrpc": "2.0", "id": msg_id, "error": {"code": code, "message": text}}
 
+    params_value = message.get("params")
+    if params_value is not None and not isinstance(params_value, dict):
+        return err(-32602, "params must be an object") if is_request else None
+
     if method == "initialize":
         requested = (message.get("params") or {}).get("protocolVersion")
         version = requested if requested in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0]
@@ -178,6 +182,8 @@ def handle(engine: Engine, message: dict[str, Any]) -> dict[str, Any] | None:
         params = message.get("params") or {}
         name = str(params.get("name", ""))
         arguments = params.get("arguments") or {}
+        if not isinstance(arguments, dict):
+            return err(-32602, "arguments must be an object")
         if name not in {t["name"] for t in TOOLS}:
             return err(-32602, f"unknown tool {name}")
         try:
@@ -210,11 +216,25 @@ def serve(engine: Engine, stdin: TextIO | None = None, stdout: TextIO | None = N
                 "error": {"code": -32700, "message": f"parse error: {exc}"},
             }
         else:
-            response = handle(engine, message) if isinstance(message, dict) else {
-                "jsonrpc": "2.0",
-                "id": None,
-                "error": {"code": -32600, "message": "batch requests are not supported"},
-            }
+            if not isinstance(message, dict):
+                response = {
+                    "jsonrpc": "2.0",
+                    "id": None,
+                    "error": {"code": -32600, "message": "batch requests are not supported"},
+                }
+            else:
+                try:
+                    response = handle(engine, message)
+                except Exception as exc:  # noqa: BLE001 - one bad message must not end the server
+                    response = (
+                        {
+                            "jsonrpc": "2.0",
+                            "id": message.get("id"),
+                            "error": {"code": -32603, "message": f"internal error: {type(exc).__name__}: {exc}"},
+                        }
+                        if "id" in message
+                        else None
+                    )
         if response is not None:
             writer.write(json.dumps(response, ensure_ascii=False) + "\n")
             writer.flush()

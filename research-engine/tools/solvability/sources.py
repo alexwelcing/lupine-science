@@ -180,7 +180,7 @@ def readiness(sources: SourceSet, catalog_counts: dict[str, int] | None = None) 
 
     if catalog_counts is not None:
         facts["catalog"] = dict(sorted(catalog_counts.items()))
-        for kind in ("reference", "prediction", "capability", "model", "claim", "manifest"):
+        for kind in ("reference", "prediction", "capability", "model", "claim", "manifest", "panel", "formal"):
             if catalog_counts.get(kind, 0) == 0:
                 blockers.append(f"The catalog found no {kind} resources; an adapter failed or the root is wrong.")
 

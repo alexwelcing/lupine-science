@@ -40,18 +40,50 @@ sentence), optional `optional: true` (shown, not scored) and optional
 
 | Kind | Spec fields | Met when |
 | --- | --- | --- |
-| `artifact` | `path` or `glob` (+`min_matches`), `root` (default `rhizo`), `sidecar` (bool), `count` {`pointer`, `min`}, `must_contain` / `must_not_contain` (regex) | The file exists; the sidecar matches when asked; the count holds. A missing root gives `unverified`. A sidecar that is absent or mismatched gives `uncertified`. |
-| `reference` | `property` (id or list), `materials` or `class`, `min_materials`, `methods` | Enough materials have certified reference values (accepted method plus a citation). |
+| `artifact` | `path` or `glob` (+`min_matches`), `root` (default `rhizo`), `sidecar` (bool), `count` {`pointer`, `min`}, `must_contain` / `must_not_contain` (regex), `pins` (below), `skip_superseded` | The file exists; the sidecar matches when asked; the count holds; every hash pin matches the bytes it names. A missing root gives `unverified`. A sidecar that is absent or mismatched, or a drifted pin, gives `uncertified`. |
+| `reference` | `property` (id or list), `materials` or `class`, `min_materials`, `methods` | Enough materials have certified reference values (accepted method plus a citation). `methods` narrows to method ids such as `experiment` or `Heisenberg-fit-published`. |
 | `prediction` | `property`, `materials` or `class`, `models`, `min_models`, `min_materials` | Enough materials have predictions from enough of the named models. |
 | `bound` | same as `prediction` | The predictions are already paired with certified references. |
-| `capability` | `capability` (id from `facets.CAPABILITIES`), optional `structure` | An evidence-grade calculator or lane exists in code. |
-| `model` | `model` / `models`, or `feature` (`soc`, `spin`, `magmom`, ...) | The model is in a backend catalog and usable (pinned, not access-blocked). |
+| `capability` | `capability` (id from `facets.CAPABILITIES`), optional `structure` (string or list, any-of) | An evidence-grade calculator or lane exists in code. |
+| `model` | `model` / `models`, or `feature` (one of `facets.MODEL_FEATURES`: `dispersion`, `magmom`, `soc`, `spin`) | The model is in a backend catalog and usable (pinned, not access-blocked). An unknown feature is `unmet`. |
 | `gate` | `need` (`thresholds` or `license`), `class`, `property`, `min_license` | Thresholds exist, or the gate license is at least `min_license`. |
-| `claim` | `claim_id`, optional `outcome_in` | The ClaimContract exists (with an allowed outcome). |
-| `manifest` | `campaign_id`, optional `registered` | The CampaignManifest exists and its content hash verifies. |
-| `formal` | `declaration` or `declarations` | Each Lean declaration exists in `lean-spec`. |
+| `claim` | `claim_id`, optional `outcome_in` | The ClaimContract exists, its content hash verifies (otherwise `uncertified`) and its outcome is allowed. |
+| `manifest` | `campaign_id`, optional `registered`, `panel_verified`, `targets_exist` | The CampaignManifest exists and its content hash verifies; with `registered`, it is in `registry/campaigns.v1.json`; with `panel_verified`, its locked panel's pin matches; with `targets_exist`, every target ClaimContract exists. |
+| `formal` | `declaration` or `declarations` | Each Lean declaration exists in `lean-spec`; one that contains `sorry` is `uncertified`. |
 | `approval` | `decision`, optional `record` (an `artifact` spec), `cost_usd` | Never met unless the record exists: this is how owner gates are modelled. |
-| `compute` | `tier` (see `policy.v1.json`), `vcpu_hours`, `gpu_hours`, `memory_gb` | The tier is available and the spend fits the autonomy limit. An unknown tier availability gives `unverified`; spend above the limit gives `needs_approval`. |
+| `compute` | `tier` (see `policy.v1.json`), `vcpu_hours`, `gpu_hours`, `memory_gb`, `hours_unknown` | The tier is available and the spend fits the autonomy limit. An unknown tier availability gives `unverified`; spend above the limit gives `needs_approval`. With `hours_unknown: true` and no hours, the result is `unverified` ("hours not recorded"), never a `$0.00` met line. |
+
+A requirement missing a field its kind cannot do without (for example a
+`capability` without `capability`) resolves `unmet` as malformed instead of
+stopping the report.
+
+### Hash pins
+
+`pins` checks hashes a JSON record keeps against the raw sha256 of the
+files they name, so a question never hard-codes today's hash:
+
+```json
+{"id": "lock-source", "kind": "artifact", "path": "snapshots/ontology.lock.json",
+ "pins": [{"hash_pointer": "/source/sha256", "path": "content/ontology/lupine-ontology.json", "path_root": "ledger"}]}
+```
+
+Each pin gives `hash_pointer` and either `path_pointer` (both JSON pointers
+into the matched file) or a fixed `path`, with an optional `path_root`.
+With `"each": "/evidence_refs"` the pointers are relative to every element of
+that array. `skip_superseded` ({`id_pointer`, `supersedes_pointer`}) skips a
+record that another matched record supersedes, because immutable records are
+fixed by superseding them, not by editing them.
+
+### Preconditions no source has named yet
+
+When a plan needs a file that no document names yet (a protocol to be
+written, a panel to be locked), use an `artifact` `glob` for the pattern the
+file would plausibly have and say so in `remediation.note`:
+`"Placeholder pattern; no source names the future file."` A reviewer then
+knows the glob is not a claimed path. When the precondition is "a registered
+campaign other than X", use an `artifact` on `registry/campaigns.v1.json`
+with a `must_contain` regex that rejects the existing campaign ids and
+accepts the new one; test the regex on both before committing.
 
 Property ids, class ids, model ids and capability ids are the canonical ones
 in `tools/solvability/facets.py`. A source name the facet tables do not know
@@ -68,7 +100,8 @@ The first rule that fires wins:
 5. otherwise: **answerable_now**.
 
 Coverage is `met / required`. Blockers use the line format
-`INCOMPLETE: <requirement> | <what is missing>`. A verdict is a planning aid:
+`<TAG>: <requirement> | <what is missing>`, where TAG is `INCOMPLETE`
+(unmet), `UNCERTIFIED`, `UNVERIFIED` or `APPROVAL` (needs_approval). A verdict is a planning aid:
 it is not evidence and never changes a claim, ledger or readiness status.
 
 ## Rules for authors
