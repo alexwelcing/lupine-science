@@ -553,6 +553,67 @@ def test_z1_panel_without_sidecar_or_known_theory_is_uncertified(tmp_path: Path)
     assert not other.certified and "not an accepted reference method" in other.certification
 
 
+def _z2_provenance(root: Path, tamper: bool = False) -> Path:
+    path = write_json(
+        root,
+        refs.Z2_PROVENANCE,
+        {
+            "entries": [
+                {
+                    "formula": "CrI3",
+                    "mae_source": {
+                        "database": "C2DB",
+                        "doi": "10.1088/2053-1583/ab2c43",
+                        "url": "https://c2db.fysik.dtu.dk/material/2CrI3-1",
+                    },
+                }
+            ]
+        },
+    )
+    pin(path, tamper=tamper)
+    return path
+
+
+def _z2_mca_only(root: Path) -> None:
+    lock = write_json(
+        root,
+        "data/candidates/z2_soc_tc_panel.lock.json",
+        {
+            "reference_provenance": {
+                "doi": "10.1103/PhysRevResearch.3.043024",
+                "c2db_mae_method": (
+                    "PBE non-selfconsistent spin-orbit force theorem with magnetic field aligned x, y, and z"
+                ),
+            },
+            "materials": [
+                {"formula": "CrI3", "lattice": "honeycomb", "reference": {"mae_xz_mev_per_cell": -1.708}},
+                {"formula": "CrBr3", "lattice": "honeycomb", "reference": {"mae_xz_mev_per_cell": -0.4}},
+            ],
+        },
+    )
+    pin(lock)
+
+
+def test_z2_mca_needs_its_own_c2db_citation(tmp_path: Path) -> None:
+    """Without the provenance sidecar's mae_source the MCA rows cite nothing
+    (the Tc article's DOI is not their source), so they do not certify."""
+    _z2_mca_only(tmp_path)
+    res = by_id(run(tmp_path, refs.scan_z2_panel))
+    for formula in ("CrI3", "CrBr3"):
+        mca = res[f"reference:z2_soc_tc_panel:{formula}/MCA"]
+        assert not mca.certified and "is missing" in mca.certification, mca.certification
+    _z2_provenance(tmp_path)
+    res = by_id(run(tmp_path, refs.scan_z2_panel))
+    assert res["reference:z2_soc_tc_panel:CrI3/MCA"].certified
+    # A formula the sidecar does not list has no MAE source.
+    other = res["reference:z2_soc_tc_panel:CrBr3/MCA"]
+    assert not other.certified and other.certification == "no MAE source recorded in the provenance sidecar"
+    _z2_provenance(tmp_path, tamper=True)
+    res = by_id(run(tmp_path, refs.scan_z2_panel))
+    drifted = res["reference:z2_soc_tc_panel:CrI3/MCA"]
+    assert not drifted.certified and drifted.certification.startswith("sha256 sidecar mismatch")
+
+
 def test_z2_panel(tmp_path: Path) -> None:
     lock = write_json(
         tmp_path,
@@ -597,11 +658,15 @@ def test_z2_panel(tmp_path: Path) -> None:
         },
     )
     pin(lock)
+    _z2_provenance(tmp_path)
     result = run(tmp_path, refs.scan_z2_panel)
     assert result.errors == []
     res = by_id(result)
     mca = res["reference:z2_soc_tc_panel:CrI3/MCA"]
     assert mca.certified and mca.facets["method"] == "DFT-PBE-SOC"
+    # The MAE fields come from C2DB, not from the Tc article the lock cites.
+    assert mca.facets["source"] == "C2DB, https://c2db.fysik.dtu.dk/material/2CrI3-1; doi:10.1088/2053-1583/ab2c43"
+    assert "PhysRevResearch" not in mca.facets["source"]
     assert mca.facets["class"] == "2d-magnets" and mca.facets["structure"] == "honeycomb"
     assert "mae_xz_mev_per_cell -1.708" in mca.note
     # The envelope kind records the Tiwari et al. Heisenberg estimates, an accepted method.

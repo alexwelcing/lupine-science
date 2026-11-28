@@ -805,7 +805,7 @@ def test_manifest_states(roots: SourceSet) -> None:
     assert unverified_hash.remediation.kind == "certification"
     missing = resolve(req("manifest", campaign_id="z9"), ctx)
     assert missing.status == UNMET
-    assert missing.detail == "no CampaignManifest z9"
+    assert missing.detail == "no CampaignManifest z9 in campaigns/v1"
 
 
 def formal(name: str, *, certified: bool = True) -> Resource:

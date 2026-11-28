@@ -17,7 +17,7 @@ from __future__ import annotations
 import fnmatch
 import re
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -46,6 +46,10 @@ class Context:
     catalog: Catalog
     sources: SourceSet
     policy: dict[str, Any]
+    # Results already resolved for the question being assessed, by
+    # requirement id. A compute requirement's ``budget_from`` reads its
+    # approval here (assess resolves approvals before compute).
+    results: dict[str, RequirementResult] = field(default_factory=dict)
 
 
 def _listify(value: Any) -> list[str]:
@@ -63,8 +67,12 @@ def _result(
     evidence: list[str] | None = None,
     default: Remediation | None = None,
     cost_usd: float | None = None,
+    override: bool = True,
 ) -> RequirementResult:
-    remediation = req.remediation or default
+    """Build a result. The requirement's own remediation replaces ``default``
+    unless ``override`` is False (a missing root needs the checkout step,
+    whatever the author wrote for the missing work itself)."""
+    remediation = (req.remediation if override else None) or default
     return RequirementResult(
         requirement=req,
         status=status,
@@ -93,7 +101,30 @@ def _unverified_root(req: Requirement, root: str) -> RequirementResult:
             kind="provenance_recovery",
             effort="S",
         ),
+        override=False,
     )
+
+
+# The engine's own files, at the paths they have once ported into Rhizo
+# (PORTING.md). A glob or a directory requirement never matches them: the
+# engine must not satisfy a requirement with its own code, tests or docs
+# (a must_contain such as "cascade" would otherwise match the pattern
+# tables in tools/solvability). Naming one of them with "path" still works.
+ENGINE_OWNED: tuple[str, ...] = (
+    "tools/solvability/*",
+    "data/solvability/*",
+    "docs/solvability/*",
+    "schemas/solvability-*.v1.schema.json",
+    "python/tests/test_solvability_*.py",
+)
+
+
+def _engine_owned(base: Path, path: Path) -> bool:
+    try:
+        rel = path.relative_to(base).as_posix()
+    except ValueError:
+        return False
+    return any(fnmatch.fnmatch(rel, pattern) for pattern in ENGINE_OWNED)
 
 
 # ---------------------------------------------------------------------------
@@ -110,18 +141,23 @@ def resolve_artifact(req: Requirement, ctx: Context) -> RequirementResult:
     paths: list[Path]
     shown: str
     if "glob" in spec:
-        pattern = str(spec["glob"])
-        paths = sorted(p for p in base.glob(pattern) if p.is_file())
+        # A list of globs is any-of: the union of their matches.
+        patterns = _listify(spec["glob"])
+        guard = root_name == "rhizo"
+        paths = sorted(
+            {p for pattern in patterns for p in base.glob(pattern)
+             if p.is_file() and not (guard and _engine_owned(base, p))}
+        )
         if spec.get("sidecar"):
             paths = [p for p in paths if not p.name.endswith(".sha256")]
-        shown = pattern
+        shown = " or ".join(patterns)
         minimum = int(spec.get("min_matches", 1))
         if len(paths) < minimum:
             return _result(
                 req,
                 UNMET,
-                f"{len(paths)} file(s) match {pattern}; needs at least {minimum}",
-                default=Remediation(f"Create the files matching {pattern}.", "authoring", "M"),
+                f"{len(paths)} file(s) match {shown}; needs at least {minimum}",
+                default=Remediation(f"Create the files matching {shown}.", "authoring", "M"),
             )
     else:
         rel = str(spec["path"])
@@ -134,7 +170,15 @@ def resolve_artifact(req: Requirement, ctx: Context) -> RequirementResult:
                 f"missing {_prefix(root_name)}{rel}",
                 default=Remediation(f"Create or recover {_prefix(root_name)}{rel}.", "authoring", "M"),
             )
-        paths = [target] if target.is_file() else sorted(p for p in target.rglob("*") if p.is_file())
+        if target.is_file():
+            paths = [target]
+        else:
+            # A directory named outside the engine's own tree never lists the
+            # engine's files (see ENGINE_OWNED).
+            guard = root_name == "rhizo" and not _engine_owned(base, target / "_")
+            paths = sorted(
+                p for p in target.rglob("*") if p.is_file() and not (guard and _engine_owned(base, p))
+            )
         if spec.get("sidecar") and not target.is_file():
             paths = [p for p in paths if not p.name.endswith(".sha256")]
     evidence = [ctx.sources.display(p) for p in paths[:12]]
@@ -397,6 +441,9 @@ def _coverage_for_property(
     )
     if models and kind in ("prediction", "bound"):
         hits = [r for r in hits if r.matches("model", models)]
+    excluded = _excluded_materials(ctx, spec)
+    if excluded:
+        hits = [r for r in hits if not set(r.facet_values("material")) & excluded]
 
     def covered(certified_only: bool) -> dict[str, set[str]]:
         per_material: dict[str, set[str]] = defaultdict(set)
@@ -431,9 +478,18 @@ def _coverage_for_property(
     if absent:
         miss_text += f"; missing {_names(absent)}"
     model_text = f" with >= {min_models} model(s)" if kind in ("prediction", "bound") else ""
+    if excluded:
+        scope += f" outside {len(excluded)} excluded material(s)"
     if len(loose) >= min_materials:
+        # Reasons come from the uncertified rows of the materials that are
+        # still short, not from rows of materials other rows already cover.
+        short = set(uncertified_only) if materials else set(loose) - set(good)
+        blocking = [
+            r for r in hits
+            if not r.certified and (set(r.facet_values("material") or ["*"]) & (short | {"*"}))
+        ] or [r for r in hits if not r.certified]
         # One entry per distinct leading reason, so a shared prefix is not repeated.
-        uncert = sorted({_first_clause(r.certification or "uncertified") for r in hits if not r.certified})
+        uncert = sorted({_first_clause(r.certification or "uncertified") for r in blocking})
         return (
             UNCERTIFIED,
             f"{prop}: {len(loose)} material(s){scope}{model_text} found but not certified "
@@ -445,6 +501,36 @@ def _coverage_for_property(
         f"{prop}: {len(good)} certified material(s){scope}{model_text}; needs {min_materials}{miss_text}",
         evidence,
     )
+
+
+class SpecError(ValueError):
+    """A requirement spec that cannot be applied as written."""
+
+
+def _excluded_materials(ctx: Context, spec: dict[str, Any]) -> set[str]:
+    """Materials named by the files in ``exclude_materials_of`` (e.g. prior panels).
+
+    A file's materials are the material facets of every catalog resource read
+    from it. A listed file that is missing, or that no adapter catalogs,
+    cannot be applied, so the requirement fails closed (SpecError -> unmet).
+    """
+    files = _listify(spec.get("exclude_materials_of"))
+    if not files:
+        return set()
+    rhizo = ctx.sources.root("rhizo")
+    out: set[str] = set()
+    for rel in files:
+        if rhizo is not None and not (rhizo / rel).is_file():
+            raise SpecError(f"exclude_materials_of names {rel}, which does not exist")
+        named = {
+            m for kind in ("reference", "panel", "prediction")
+            for r in ctx.catalog.by_kind.get(kind, []) if r.path == rel
+            for m in r.facet_values("material")
+        }
+        if not named:
+            raise SpecError(f"exclude_materials_of: no cataloged materials for {rel}, so the exclusion cannot be applied")
+        out |= named
+    return out
 
 
 def resolve_data(req: Requirement, ctx: Context) -> RequirementResult:
@@ -525,19 +611,53 @@ def resolve_capability(req: Requirement, ctx: Context) -> RequirementResult:
         notes = "; ".join(sorted({r.note for r in certified if r.note})[:2])
         return _result(req, MET, f"{cap}{scope} available" + (f" ({notes})" if notes else ""), evidence)
     if hits:
-        why = "; ".join(sorted({r.certification for r in hits if r.certification})[:2])
+        reasons = sorted({r.certification for r in hits if r.certification})
+        why = "; ".join(reasons[:2])
         return _result(
             req,
             UNCERTIFIED,
             f"{cap} exists but is not usable as evidence ({why})",
             evidence,
-            Remediation(f"Make {cap} evidence-grade (remove the mock fallback or wire the backend).", "authoring", "M"),
+            _capability_fix(cap, hits),
         )
     return _result(
         req,
         UNMET,
         f"no calculator or compute lane provides {cap}{scope}",
         default=Remediation(f"Implement and test a {cap} calculator.", "authoring", "L"),
+    )
+
+
+# Why a capability is not evidence-grade -> the step that fixes it.
+_CAPABILITY_FIXES: tuple[tuple[str, str, str], ...] = (
+    ("no test file references", "S", "add a test that exercises {path}"),
+    ("archived only", "M", "port the archived code into active code, with tests"),
+    ("served only by the mock backend", "M", "wire a real backend for the suite (it is served only by the mock)"),
+    ("has no backend that serves it", "M", "implement a backend that serves the suite"),
+)
+
+
+def _capability_fix(cap: str, hits: list[Resource]) -> Remediation:
+    """One action per distinct certification reason, in the table's order."""
+    actions: list[str] = []
+    efforts: list[str] = []
+    reasons = sorted({r.certification for r in hits if r.certification})
+    for marker, effort, action in _CAPABILITY_FIXES:
+        for r in sorted(hits, key=lambda h: h.path):
+            if marker in (r.certification or ""):
+                text = action.format(path=r.path)
+                if text not in actions:
+                    actions.append(text)
+                    efforts.append(effort)
+    if not actions:
+        first = _first_clause(reasons[0]) if reasons else "see its recorded reason"
+        actions.append(f"resolve what keeps it from evidence grade ({first})")
+        efforts.append("M")
+    text = "; ".join(actions)
+    return Remediation(
+        f"Make {cap} evidence-grade: {text}.",
+        "authoring",
+        max(efforts, key=lambda e: EFFORT_RANK.get(e, 9)),
     )
 
 
@@ -576,12 +696,25 @@ def resolve_model(req: Requirement, ctx: Context) -> RequirementResult:
         elif not any(r.certified for r in hits):
             blocked.append(f"{model} ({'; '.join(sorted({r.certification for r in hits if r.certification}))})")
     if missing:
+        # A lane id that names the model but loads another checkpoint (the
+        # "m3gnet" lane runs the MatPES checkpoint) does not provide it.
+        hints = []
+        for model in missing:
+            for r in ctx.catalog.query("model", backend_ids=model):
+                hints.append(f"lane {model} runs {', '.join(r.facet_values('model'))}")
+                evidence.append(r.path)
         return _result(
             req,
             UNMET,
-            "model(s) not in any backend catalog: " + ", ".join(missing),
-            evidence,
-            Remediation("Register the model in a backend catalog with a pinned artifact hash.", "authoring", "M"),
+            "model(s) not in any backend catalog: " + ", ".join(missing)
+            + (f" ({'; '.join(sorted(set(hints)))})" if hints else ""),
+            sorted(set(evidence)),
+            Remediation(
+                "Register the model in a backend catalog with a pinned artifact hash"
+                + (" (or point the existing lane at its checkpoint)" if hints else "") + ".",
+                "authoring",
+                "M",
+            ),
         )
     if blocked:
         return _result(req, UNMET, "model(s) not usable: " + "; ".join(blocked), evidence, _model_fix(blocked))
@@ -730,7 +863,7 @@ def resolve_manifest(req: Requirement, ctx: Context) -> RequirementResult:
         return _result(
             req,
             UNMET,
-            f"no CampaignManifest {cid}",
+            f"no CampaignManifest {cid} in campaigns/v1",
             default=Remediation(f"Preregister CampaignManifest {cid} under campaigns/v1/.", "authoring", "M"),
         )
     evidence = [r.path for r in hits]
@@ -823,7 +956,10 @@ def resolve_approval(req: Requirement, ctx: Context) -> RequirementResult:
         if res.status == UNVERIFIED:
             # The record lives in a root this run cannot see: the decision
             # may already be recorded there.
-            return _result(req, UNVERIFIED, f"cannot check the record of: {decision} ({res.detail})", default=res.remediation)
+            return _result(
+                req, UNVERIFIED, f"cannot check the record of: {decision} ({res.detail})",
+                default=res.remediation, override=False,
+            )
     cost = req.spec.get("cost_usd")
     return _result(
         req,
@@ -847,6 +983,19 @@ def compute_cost(spec: dict[str, Any], policy: dict[str, Any]) -> tuple[float, f
 
 def resolve_compute(req: Requirement, ctx: Context) -> RequirementResult:
     tiers = ctx.policy["compute_tiers"]
+    if not req.spec.get("tier"):
+        # Only reachable with hours_unknown (REQUIRED_SPEC): no source names
+        # where or how long the job runs, so nothing can be checked.
+        return _result(
+            req,
+            UNVERIFIED,
+            "no compute tier or hours recorded, so neither availability nor the spend can be checked",
+            default=Remediation(
+                "Record where the run would execute (a policy compute tier) and a wall-time estimate.",
+                "compute",
+                "S",
+            ),
+        )
     tier_name = str(req.spec["tier"])
     if tier_name not in tiers:
         return _result(req, UNMET, f"unknown compute tier {tier_name!r}")
@@ -872,6 +1021,36 @@ def resolve_compute(req: Requirement, ctx: Context) -> RequirementResult:
                 "Run on a larger-memory machine or shard the job.", "hardware", "M", cost_usd=usd, compute_hours=hours
             ),
             cost_usd=usd,
+        )
+    budget = _approved_budget(req, ctx) if unknown else None
+    if budget is not None:
+        status, ceiling, source = budget
+        if status == NEEDS_APPROVAL:
+            return _result(
+                req,
+                NEEDS_APPROVAL,
+                f"{tier_name}: hours not recorded; the spend is capped by a ${ceiling:,.2f} ceiling "
+                f"that awaits approval ({source})",
+                default=Remediation(
+                    f"Run the {tier_name} job within the ${ceiling:,.2f} ceiling once {source} is approved.",
+                    "compute",
+                    "M",
+                    after=(source,),
+                ),
+            )
+        if tier.get("available") is None:
+            return _result(
+                req,
+                UNVERIFIED,
+                f"{tier_name}: spend capped at the approved ${ceiling:,.2f} ({source}); availability of "
+                f"{tier_name} cannot be checked from the repository ({tier.get('basis', '')})",
+                default=Remediation(f"Confirm {tier_name} is available.", "hardware", "S"),
+                cost_usd=ceiling,
+            )
+        # Approved by the owner: the autonomy limit does not apply again.
+        return _result(
+            req, MET, f"{tier_name}: hours not recorded; spend capped at the approved ${ceiling:,.2f} ({source})",
+            cost_usd=ceiling,
         )
     if unknown:
         # Tier and memory checks above do not need hours; the spend does.
@@ -905,6 +1084,35 @@ def resolve_compute(req: Requirement, ctx: Context) -> RequirementResult:
     return _result(req, MET, desc, cost_usd=usd)
 
 
+def approved_spend(result: RequirementResult, ctx: Context) -> bool:
+    """Whether a met compute result's spend is an approved ceiling (budget_from)."""
+    req = result.requirement
+    if req.kind != "compute" or result.status != MET or not req.spec.get("hours_unknown"):
+        return False
+    if req.spec.get("vcpu_hours") or req.spec.get("gpu_hours"):
+        return False
+    budget = _approved_budget(req, ctx)
+    return budget is not None and budget[0] == MET
+
+
+def _approved_budget(req: Requirement, ctx: Context) -> tuple[str, float, str] | None:
+    """(status, ceiling, approval id) when ``budget_from`` names an approval
+    whose recorded cost_usd caps this spend and that approval is met or
+    awaiting the owner. None otherwise (the hours stay unknown)."""
+    source = req.spec.get("budget_from")
+    if not source:
+        return None
+    approval = ctx.results.get(str(source))
+    if approval is None or approval.requirement.kind != "approval":
+        return None
+    ceiling = approval.requirement.spec.get("cost_usd")
+    if not isinstance(ceiling, (int, float)) or isinstance(ceiling, bool) or ceiling <= 0:
+        return None
+    if approval.status not in (MET, NEEDS_APPROVAL):
+        return None
+    return approval.status, float(ceiling), str(source)
+
+
 RESOLVERS = {
     "artifact": resolve_artifact,
     "reference": resolve_data,
@@ -935,6 +1143,13 @@ def resolve(req: Requirement, ctx: Context) -> RequirementResult:
         )
     try:
         return resolver(req, ctx)
+    except SpecError as exc:
+        return _result(
+            req,
+            UNMET,
+            _safe_text(exc, ctx),
+            default=Remediation(f"Fix requirement {req.id} in data/solvability/questions.v1.json.", "authoring", "S"),
+        )
     except Exception as exc:  # a malformed spec must not abort the whole report
         return _result(
             req,
@@ -964,7 +1179,7 @@ REQUIRED_SPEC: dict[str, tuple[str, ...]] = {
     "claim": ("claim_id",),
     "manifest": ("campaign_id",),
     "formal": ("declaration|declarations",),
-    "compute": ("tier",),
+    "compute": ("tier|hours_unknown",),
 }
 
 
@@ -972,4 +1187,4 @@ def glob_match(name: str, patterns: list[str]) -> bool:
     return any(fnmatch.fnmatch(name, p) for p in patterns)
 
 
-__all__ = ["Context", "resolve", "compute_cost", "RESOLVERS", "Resource"]
+__all__ = ["Context", "resolve", "compute_cost", "approved_spend", "RESOLVERS", "Resource"]

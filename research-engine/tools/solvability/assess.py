@@ -15,9 +15,17 @@ every requirement and folds the results:
 * **next steps** are the remediations of every non-met requirement, cheapest
   first, with known costs summed. Compute steps come after the other steps
   (compute is spent once its preconditions hold), and a remediation's
-  ``after`` list moves a step behind the steps it depends on;
+  ``after`` list moves a step behind the steps it depends on. Requirements
+  in the same missing root share one checkout step (``also`` lists the
+  others);
 * the **autonomy limit** applies to a question's total met compute spend, so
-  splitting a job across requirements cannot hide an over-limit total.
+  splitting a job across requirements cannot hide an over-limit total. A
+  spend capped by an approved ceiling (``budget_from``) is already approved
+  and is not counted again;
+* **optional steps**: when a question can proceed (answerable_now or
+  runnable), the authored remediations of its non-met optional requirements
+  (output markers such as an ingested bundle) are listed after the required
+  steps with ``optional: true``. They never count toward ``unblock``.
 
 Questions are ranked by (verdict, unblock effort, number of steps, known
 cost, execution effort, value, chain priority, id). The ranking is a
@@ -27,6 +35,7 @@ planning order, not a scientific judgement.
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -52,7 +61,7 @@ from .model import (
     Requirement,
 )
 from .ontology import Ontology
-from .resolve import Context, resolve
+from .resolve import REQUIRED_SPEC, Context, approved_spend, resolve
 
 QUESTIONS_SCHEMA = "lupine.solvability.questions.v1"
 POLICY_SCHEMA = "lupine.solvability.policy.v1"
@@ -193,10 +202,20 @@ def validate_questions(
                 problems.append(f"{q.id}/{r.id}: unknown remediation kind {r.remediation.kind!r}")
             problems.extend(f"{q.id}/{r.id}: {p}" for p in _spec_problems(r))
         all_ids = {r.id for r in q.requirements}
+        kinds = {r.id: r.kind for r in q.requirements}
         for r in q.requirements:
             for dep in (r.remediation.after if r.remediation else ()):
                 if dep == r.id or dep not in all_ids:
                     problems.append(f"{q.id}/{r.id}: remediation.after names {dep!r}, not another requirement")
+            if r.kind == "compute" and "budget_from" in r.spec:
+                src = str(r.spec["budget_from"])
+                approval = next((x for x in q.requirements if x.id == src), None)
+                if kinds.get(src) != "approval":
+                    problems.append(f"{q.id}/{r.id}: budget_from names {src!r}, not an approval requirement")
+                elif not isinstance(approval.spec.get("cost_usd"), (int, float)) or approval.spec["cost_usd"] <= 0:
+                    problems.append(f"{q.id}/{r.id}: budget_from approval {src!r} records no positive cost_usd")
+                if not r.spec.get("hours_unknown"):
+                    problems.append(f"{q.id}/{r.id}: budget_from applies only with hours_unknown")
         if _after_cycle(q.requirements):
             problems.append(f"{q.id}: remediation.after has a cycle")
         for key in sorted(set(q.bindings) - set(BINDING_KEYS)):
@@ -214,8 +233,20 @@ def validate_questions(
 
 
 def _spec_problems(req: Requirement) -> list[str]:
-    """Spec errors the schema cannot catch: bad regexes and malformed pins."""
+    """Spec errors that would make a requirement resolve as malformed:
+    missing required fields, bad regexes, bad globs, malformed pins."""
     out: list[str] = []
+    for key in REQUIRED_SPEC.get(req.kind, ()):
+        if not any(req.spec.get(a) for a in key.split("|")):
+            out.append(f"needs {key.replace('|', ' or ')}")
+    glob = req.spec.get("glob")
+    if glob is not None and not (
+        isinstance(glob, str) and glob or isinstance(glob, list) and glob and all(isinstance(g, str) and g for g in glob)
+    ):
+        out.append("glob must be a non-empty string or a non-empty list of strings")
+    excl = req.spec.get("exclude_materials_of")
+    if excl is not None and not (isinstance(excl, list) and excl and all(isinstance(x, str) and x for x in excl)):
+        out.append("exclude_materials_of must be a non-empty list of repository paths")
     specs = [req.spec]
     if isinstance(req.spec.get("record"), dict):
         specs.append(req.spec["record"])
@@ -278,7 +309,7 @@ def _order_steps(steps: list[dict[str, Any]], after: dict[str, tuple[str, ...]])
             s["requirement"],
         ),
     )
-    present = {s["requirement"] for s in ordered}
+    present = {rid for s in ordered for rid in (s["requirement"], *s.get("also", ()))}
     placed: list[dict[str, Any]] = []
     done: set[str] = set()
     pending = list(ordered)
@@ -292,7 +323,27 @@ def _order_steps(steps: list[dict[str, Any]], after: dict[str, tuple[str, ...]])
         step = pending.pop(i)
         placed.append(step)
         done.add(step["requirement"])
+        done.update(step.get("also", ()))
     return placed
+
+
+def _merge_checkouts(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One step per missing root: a single checkout verifies every
+    requirement that points into it. Other steps are never merged, even
+    with the same text, since each fixes its own requirement."""
+    out: list[dict[str, Any]] = []
+    seen: dict[str, dict[str, Any]] = {}
+    for step in sorted(steps, key=lambda s: s["requirement"]):
+        if step["kind"] != "provenance_recovery":
+            out.append(step)
+            continue
+        first = seen.get(step["action"])
+        if first is None:
+            seen[step["action"]] = step
+            out.append(step)
+        else:
+            first.setdefault("also", []).append(step["requirement"])
+    return out
 
 
 def _verdict(results: list) -> str:
@@ -321,7 +372,12 @@ _STATUS_TAG = {UNMET: "INCOMPLETE", UNCERTIFIED: "UNCERTIFIED", NEEDS_APPROVAL: 
 
 
 def assess_question(question: Question, ctx: Context, ontology: Ontology | None = None) -> Assessment:
-    results = [resolve(req, ctx) for req in question.requirements]
+    # Compute resolves after the other kinds, so a budget_from can read its
+    # approval; results keep the registry order.
+    qctx = replace(ctx, results={})
+    for req in sorted(question.requirements, key=lambda r: r.kind == "compute"):
+        qctx.results[req.id] = resolve(req, qctx)
+    results = [qctx.results[req.id] for req in question.requirements]
     required = [r for r in results if not r.requirement.optional]
     met = sum(1 for r in required if r.status == MET)
     coverage = round(met / len(required), 4) if required else 0.0
@@ -357,7 +413,8 @@ def assess_question(question: Question, ctx: Context, ontology: Ontology | None 
 
     compute_usd = sum(float(r.cost_usd or 0) for r in required if r.requirement.kind == "compute")
     met_spend = sum(
-        float(r.cost_usd or 0) for r in required if r.requirement.kind == "compute" and r.status == MET
+        float(r.cost_usd or 0) for r in required
+        if r.requirement.kind == "compute" and r.status == MET and not approved_spend(r, qctx)
     )
     limit = float(ctx.policy.get("autonomy_limit_usd", 0) or 0)
     if verdict == RUNNABLE and limit and met_spend > limit:
@@ -377,7 +434,8 @@ def assess_question(question: Question, ctx: Context, ontology: Ontology | None 
             }
         )
     steps = _order_steps(
-        steps, {r.requirement.id: r.remediation.after for r in required if r.remediation and r.remediation.after}
+        _merge_checkouts(steps),
+        {r.requirement.id: r.remediation.after for r in required if r.remediation and r.remediation.after},
     )
     unblock = {
         "steps": len(steps),
@@ -386,6 +444,26 @@ def assess_question(question: Question, ctx: Context, ontology: Ontology | None 
         "approvals": sum(1 for s in steps if s["kind"] == "approval"),
         "compute_usd": round(compute_usd, 2),
     }
+    if verdict in (ANSWERABLE_NOW, RUNNABLE):
+        optional = []
+        for r in results:
+            if not r.requirement.optional or r.status == MET or r.requirement.remediation is None:
+                continue
+            rem = r.requirement.remediation
+            step = {
+                "requirement": r.requirement.id,
+                "status": r.status,
+                "action": rem.action,
+                "kind": rem.kind,
+                "effort": rem.effort,
+                "optional": True,
+            }
+            if rem.cost_usd is not None:
+                step["cost_usd"] = round(float(rem.cost_usd), 2)
+            if rem.after:
+                step["after"] = list(rem.after)
+            optional.append(step)
+        steps += _order_steps(optional, {s["requirement"]: tuple(s.get("after", ())) for s in optional})
     return Assessment(
         question=question,
         results=results,

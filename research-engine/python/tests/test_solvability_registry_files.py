@@ -256,7 +256,8 @@ def test_registry_parses_and_validates_without_ontology() -> None:
 
 def test_compute_tiers_exist_in_policy() -> None:
     tiers = load(REGISTRY / "policy.v1.json")["compute_tiers"]
-    missing = sorted({(qid, r["tier"]) for qid, r in requirements("compute") if r["tier"] not in tiers})
+    missing = sorted({(qid, r.get("tier")) for qid, r in requirements("compute")
+                      if r.get("tier") not in tiers and not (r.get("tier") is None and r.get("hours_unknown"))})
     assert missing == []
 
 

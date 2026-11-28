@@ -151,8 +151,10 @@ STRUCTURE_RULES: dict[str, str] = {
     "calc.alloy.rss": "RSS_STRUCTURE_TYPES",
 }
 
-# Known-gap capability -> regex over exported compute_* names. A match is
-# treated like any other statics capability (tests decide certification).
+# Known-gap capability -> regex over exported compute_* and build_* names
+# (a structure builder such as an SRO supercell is a build_* export). A
+# match is treated like any other statics capability (tests decide
+# certification).
 GAP_EXPORT_PATTERNS: dict[str, str] = {
     "calc.phonon": r"(?<!electron_)phonon",
     "calc.elastic.noncubic": r"^compute_(?!cubic_).*elastic",
@@ -166,6 +168,18 @@ GAP_EXPORT_PATTERNS: dict[str, str] = {
     "calc.cascade": r"cascade|(?:^|_)pka(?:_|$)|primary_knock",
     "calc.okmc_rate_theory": r"okmc|kinetic_monte_carlo|rate_theory",
 }
+
+# Known-gap capabilities that would not be statics exports -> regex over
+# top-level function names in active code (tools/, python/, gcp/; tests,
+# archive and the engine itself excluded). Tests decide certification.
+GAP_FUNCTION_PATTERNS: dict[str, str] = {
+    "calc.delta.embedding_gpr": r"(?:delta|residual|embedding)\w*(?:gpr|gaussian_process)"
+    r"|(?:gpr|gaussian_process)\w*(?:delta|residual|embedding)",
+    "train.finetune": r"fine_?tun(?:e|ing)",
+    "dft.allelectron": r"all_?electron|fhi_?aims|wien2k",
+}
+GAP_FUNCTION_GLOBS: tuple[str, ...] = ("tools/**/*.py", "python/**/*.py", "gcp/**/*.py")
+TOP_LEVEL_DEF_RE = re.compile(r"^(?:async\s+)?def\s+(\w+)\s*\(", re.MULTILINE)
 
 # Cell-runner row id -> canonical properties it scores. Row ids the code
 # declares but this table does not know are recorded as unmapped.
@@ -674,7 +688,8 @@ def _scan_statics(ctx: _Ctx) -> None:
     for cap, pattern in sorted(GAP_EXPORT_PATTERNS.items()):
         regex = re.compile(pattern)
         hits = sorted(
-            name for name in exports if name.startswith("compute_") and regex.search(name) and impl(name)
+            name for name in exports
+            if name.startswith(("compute_", "build_")) and regex.search(name) and impl(name)
         )
         if not hits:
             continue
@@ -688,6 +703,48 @@ def _scan_statics(ctx: _Ctx) -> None:
                 terms=tuple(hits),
                 properties=list(facets.capability_properties(cap)),
                 family="statics",
+            ),
+        )
+
+
+# -- known gaps outside the statics package -----------------------------------
+
+
+def _scan_gap_functions(ctx: _Ctx) -> None:
+    pending = {cap: re.compile(p, re.IGNORECASE) for cap, p in GAP_FUNCTION_PATTERNS.items()
+               if f"capability:{NAME}:{cap}" not in ctx.ids}
+    if not pending:
+        return
+    found: dict[str, list[tuple[str, str]]] = defaultdict(list)
+    rels = sorted({rel for pattern in GAP_FUNCTION_GLOBS for rel in ctx.glob(pattern)})
+    for rel in rels:
+        if Path(rel).name.startswith("test_") or rel.startswith("tools/solvability/"):
+            continue
+        text = ctx.texts.get(rel)
+        if text is None:
+            path = ctx.path(rel)
+            try:
+                text = path.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+        for name in TOP_LEVEL_DEF_RE.findall(text):
+            for cap, regex in pending.items():
+                if regex.search(name):
+                    found[cap].append((rel, name))
+    for cap in sorted(found):
+        hits = found[cap]
+        rel = hits[0][0]
+        names = sorted({n for r, n in hits if r == rel})
+        ctx.result.scanned.append(rel)
+        _emit_capability(
+            ctx,
+            _Cap(
+                cap=cap,
+                path=rel,
+                note=f"{rel} defines {', '.join(names)}",
+                terms=tuple(names),
+                properties=list(facets.capability_properties(cap)),
+                family="gap",
             ),
         )
 
@@ -1047,6 +1104,28 @@ class _ModelInfo:
     exclusions: set[str] = field(default_factory=set)
 
 
+LANE_BRANCH_RE = re.compile(r'^\s*(?:el)?if mlip_id == "([^"]+)":', re.MULTILINE)
+CHECKPOINT_ENV_RE = re.compile(r'os\.environ\.get\(\s*"(\w+_MODEL_NAME)"\s*,\s*"([^"]+)"')
+
+
+def _lane_checkpoints(ctx: _Ctx) -> dict[str, tuple[str, str]]:
+    """Cell-runner lane id -> (env var, default checkpoint) where the lane loads a named checkpoint.
+
+    A lane is identified by the ``if mlip_id == "<id>":`` branch that builds
+    its calculator; the checkpoint is the default of an ``os.environ.get(
+    "<X>_MODEL_NAME", "<default>")`` call inside that branch.
+    """
+    text = ctx.text(CELL_RUNNER) or ""
+    marks = list(LANE_BRANCH_RE.finditer(text))
+    out: dict[str, tuple[str, str]] = {}
+    for i, mark in enumerate(marks):
+        end = marks[i + 1].start() if i + 1 < len(marks) else len(text)
+        found = CHECKPOINT_ENV_RE.search(text, mark.end(), end)
+        if found:
+            out.setdefault(mark.group(1), (found.group(1), found.group(2)))
+    return out
+
+
 def _model_registry_keys(module: _Py | None) -> list[str]:
     node = _assignments(module.tree).get("MODEL_REGISTRY") if module else None
     if not isinstance(node, ast.Dict):
@@ -1073,10 +1152,31 @@ def _scan_models(ctx: _Ctx) -> list[Resource]:
         entry.raw_ids.add(raw)
         return entry
 
+    # A lane id names the model the lane runs only when the lane loads no
+    # other checkpoint: the "m3gnet" lane loads M3GNet-PES-MatPES-PBE-2025.2
+    # by default, so it serves m3gnet-matpes-pbe, not the original M3GNet.
+    checkpoints = _lane_checkpoints(ctx)
+    lane_model: dict[str, str] = {}
+    lane_notes: dict[str, str] = {}
+    for lane, (env, checkpoint) in sorted(checkpoints.items()):
+        model = facets.canonical_model(checkpoint)
+        if model is None:
+            ctx.result.unmapped.append(f"{CELL_RUNNER}:checkpoint:{checkpoint}")
+            continue
+        if model != facets.canonical_model(lane):
+            lane_model[lane] = checkpoint
+            lane_notes[model] = f"lane {lane} loads {checkpoint} by default ({env} in {CELL_RUNNER})"
+
+    def lane_info(raw: str, where: str) -> _ModelInfo | None:
+        entry = info(lane_model.get(raw, raw), where)
+        if entry is not None:
+            entry.raw_ids.add(raw)
+        return entry
+
     catalog = ctx.json(BACKEND_CATALOG)
     for backend in catalog.get("backends", []) if isinstance(catalog, dict) else []:
         if isinstance(backend, dict) and backend.get("mlip_id"):
-            entry = info(str(backend["mlip_id"]), BACKEND_CATALOG)
+            entry = lane_info(str(backend["mlip_id"]), BACKEND_CATALOG)
             if entry is not None:
                 entry.catalog.append(backend)
 
@@ -1119,7 +1219,9 @@ def _scan_models(ctx: _Ctx) -> list[Resource]:
         for item in doc.get("mlips") or []:
             if not isinstance(item, dict) or not item.get("mlip_id"):
                 continue
-            model = facets.canonical_model(str(item["mlip_id"]))
+            # Evidence campaigns name cell-runner lanes.
+            lane = str(item["mlip_id"])
+            model = facets.canonical_model(lane_model.get(lane, lane))
             if model is None:
                 ctx.result.unmapped.append(f"{rel}:{item['mlip_id']}")
                 continue
@@ -1203,6 +1305,8 @@ def _scan_models(ctx: _Ctx) -> list[Resource]:
             sources_text.append(f"excluded (family) in {len(entry.exclusions)} campaign manifest(s)")
         if entry.enabled_in and entry.holds:
             sources_text.append(f"enabled in {', '.join(sorted(entry.enabled_in))}")
+        if model in lane_notes:
+            sources_text.append(lane_notes[model])
         facet_map: dict[str, Any] = {
             "model": model,
             "status": status,
@@ -1212,6 +1316,9 @@ def _scan_models(ctx: _Ctx) -> list[Resource]:
             "features": features,
             "family": "mlip_backends",
         }
+        backend_ids = sorted(str(b["mlip_id"]) for b in entry.catalog)
+        if backend_ids:
+            facet_map["backend_ids"] = backend_ids
         if local_status:
             facet_map["local_windows"] = local_status
         lineage: dict[str, Any] = {"source_ids": sorted(entry.raw_ids)}
@@ -1481,6 +1588,7 @@ def scan(sources: SourceSet) -> ScanResult:
         ("cell_runner", _scan_cell_runner),
         ("lammps", _scan_lammps),
         ("md", _scan_md),
+        ("gap_functions", _scan_gap_functions),
         ("lean", _scan_lean),
         ("thresholds", _scan_thresholds),
         ("licenses", _scan_licenses),

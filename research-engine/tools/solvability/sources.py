@@ -52,6 +52,16 @@ class SourceSet:
             return None
         return base / ref
 
+    def cited_exists(self, ref: str) -> bool:
+        """Whether a question's cited source exists ("name:path" names another root).
+
+        A source in a root this run was not given counts as present: its
+        absence cannot be shown.
+        """
+        root, _, rel = ref.partition(":") if ":" in ref.split("/")[0] else ("rhizo", "", ref)
+        base = self.root(root)
+        return True if base is None else (base / rel).exists()
+
     def display(self, path: Path) -> str:
         """Repo-relative display path; non-Rhizo roots get a ``name:`` prefix."""
         for name, base in (("rhizo", self.rhizo), ("ledger", self.ledger), *self.extras.items()):

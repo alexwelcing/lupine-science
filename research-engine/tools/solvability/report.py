@@ -119,12 +119,7 @@ def build_report(sources: SourceSet, as_of: str) -> dict[str, Any]:
     policy = load_policy(sources.registry_dir, sources.rhizo)
     questions, _doc = load_questions(sources.registry_dir)
 
-    def source_exists(ref: str) -> bool:
-        root, _, rel = ref.partition(":") if ":" in ref.split("/")[0] else ("rhizo", "", ref)
-        base = sources.root(root)
-        return True if base is None else (base / rel).exists()
-
-    problems = validate_questions(questions, ontology, source_exists)
+    problems = validate_questions(questions, ontology, sources.cited_exists)
     ctx = Context(catalog=catalog, sources=sources, policy=policy)
     assessments = assess_all(questions, ctx, ontology)
     ready = readiness(sources, catalog.counts())
@@ -238,13 +233,19 @@ def render_markdown(report: dict[str, Any]) -> str:
         add("| --- | --- | --- | --- | --- |")
         for q in items:
             chains = ", ".join(q["bindings"].get("chains", [])) or "-"
-            if q["next_steps"]:
-                first = q["next_steps"][0]
-                more = f" (+{len(q['next_steps']) - 1} more)" if len(q["next_steps"]) > 1 else ""
+            required = [st for st in q["next_steps"] if not st.get("optional")]
+            optional = [st for st in q["next_steps"] if st.get("optional")]
+            if required:
+                first = required[0]
+                more = f" (+{len(required) - 1} more)" if len(required) > 1 else ""
                 cost = f", ~${first['cost_usd']:,.2f}" if first.get("cost_usd") else ""
                 remains = f"{first['action']} [{first['kind']}, {first['effort']}{cost}]{more}"
             else:
-                remains = "Nothing: run the analysis"
+                remains = "Nothing required: run the analysis"
+            if optional:
+                remains += f" (optional: {optional[0]['action']}" + (
+                    f" +{len(optional) - 1} more)" if len(optional) > 1 else ")"
+                )
             add(
                 f"| {q['rank']} | **{_cell(q['id'])}**: {_cell(q['title'])} | {chains} | "
                 f"{q['coverage']:.2f} | {_cell(remains)} |"

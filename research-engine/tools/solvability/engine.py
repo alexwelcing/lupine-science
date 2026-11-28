@@ -58,7 +58,7 @@ class Engine:
         for name, entry in self.catalog.adapter_report.items():
             for err in entry.get("errors", []):
                 ready["blockers"].append(f"adapter {name} failed: {err}")
-        problems = validate_questions(self.questions, self.ontology)
+        problems = validate_questions(self.questions, self.ontology, self.sources.cited_exists)
         if problems:
             ready["blockers"].append(f"{len(problems)} question-registry problem(s)")
             ready["registry_problems"] = problems
@@ -89,7 +89,7 @@ class Engine:
                     "verdict": a.verdict,
                     "coverage": a.coverage,
                     "chains": a.question.bindings.get("chains", []),
-                    "next_step": a.next_steps[0]["action"] if a.next_steps else None,
+                    "next_step": next((st["action"] for st in a.next_steps if not st.get("optional")), None),
                 }
             )
         return out

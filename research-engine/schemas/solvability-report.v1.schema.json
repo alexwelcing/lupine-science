@@ -312,7 +312,13 @@
         "effort": {"$ref": "#/$defs/effort"},
         "cost_usd": {"$ref": "#/$defs/money"},
         "compute_hours": {"type": "number", "minimum": 0},
-        "after": {"type": "array", "items": {"type": "string", "minLength": 1}}
+        "after": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "optional": {"const": true, "description": "An optional requirement's step; not counted in unblock."},
+        "also": {
+          "description": "Other requirements the same step resolves (one checkout of a missing root).",
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        }
       }
     },
     "assessment": {
@@ -411,11 +417,11 @@
       "allOf": [
         {
           "if": {"properties": {"verdict": {"const": "answerable_now"}}},
-          "then": {"properties": {"blockers": {"maxItems": 0}, "next_steps": {"maxItems": 0}}}
+          "then": {"properties": {"blockers": {"maxItems": 0}, "next_steps": {"items": {"required": ["optional"]}}}}
         },
         {
           "if": {"properties": {"verdict": {"const": "runnable"}}},
-          "then": {"properties": {"blockers": {"maxItems": 0}, "next_steps": {"maxItems": 0}}}
+          "then": {"properties": {"blockers": {"maxItems": 0}, "next_steps": {"items": {"required": ["optional"]}}}}
         },
         {
           "if": {"properties": {"verdict": {"const": "blocked"}}},

@@ -362,12 +362,14 @@ def canonical_model(name: str | None) -> str | None:
 # 043024) nearest-neighbour Green / Monte Carlo / RNSW estimate that the Z2
 # lock registers as its T_c target. It is model-derived, not measured: a
 # requirement that needs measured T_c must filter on method "experiment".
-# The all-electron and spin-polarized ids are listed so requirements can ask
-# for them; no adapter emits them until such references exist.
+# The all-electron, spin-polarized ("DFT-PBE-spin") and non-spin-polarized
+# ("DFT-PBE-NM") ids are listed so requirements can ask for them. They are
+# never inferred from citation text: a row carries one only when its source
+# records that method id, and plain "DFT-PBE" says nothing about spin.
 CERTIFIED_REFERENCE_METHODS: frozenset[str] = frozenset(
     {"experiment", "exp", "DFT-PBE", "DFT-GGA-PW91", "DFT-PBE-SOC", "DFT-OptB88vdW", "VASP-PBE",
      "VASP-PBE+D2", "CI-NEB-PBE", "corpus-verified", "Heisenberg-fit-published", "DFT-PBE-AE",
-     "DFT-r2SCAN-AE", "DFT-PBE-spin"}
+     "DFT-r2SCAN-AE", "DFT-PBE-spin", "DFT-PBE-NM"}
 )
 
 # Campaign-target ``kind`` values recorded under another method id, and the

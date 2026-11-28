@@ -87,6 +87,7 @@ Z1_LOCKS: tuple[str, ...] = (
     "data/candidates/z1r5_correction_train.lock.json",
 )
 Z2_LOCK = "data/candidates/z2_soc_tc_panel.lock.json"
+Z2_PROVENANCE = "data/candidates/z2_soc_tc_panel.provenance.json"
 Z3_LOCK = "data/candidates/z3_catbench_bm_adsorption.lock.json"
 PUBLISHED_REFERENCE_GLOBS: tuple[str, ...] = (
     "data/mlip_benchmarks/*/*_results.json",
@@ -788,6 +789,7 @@ def _z2_lock(scan: _Scan, path: Path, doc: dict[str, Any]) -> None:
     source = ", ".join(p for p in parts if p) + (f"; doi:{doi}" if doi else "")
     mca_method = _theory_method(prov.get("c2db_mae_method"))
     lineage_base, sidecar_blocker = _lock_state(scan, path)
+    mae_sources = _z2_mae_sources(scan)
     materials = doc.get("materials")
     if not isinstance(materials, list):
         scan.result.errors.append(f"{scan.display(path)}: no materials array")
@@ -834,7 +836,12 @@ def _z2_lock(scan: _Scan, path: Path, doc: dict[str, Any]) -> None:
                 scan.unresolved(path, material, "/".join(names))
                 continue
             method = mca_method if pid == "MCA" else None
-            ok, reason = certify(method, doi, values[0], blockers=(sidecar_blocker,))
+            row_source, row_doi, row_blocker = source, doi, None
+            if pid == "MCA":
+                # The MAE fields come from C2DB, not from the Tc article: cite
+                # the provenance sidecar's mae_source, or nothing.
+                row_source, row_doi, row_blocker = mae_sources.get(material) or mae_sources["*"]
+            ok, reason = certify(method, row_doi, values[0], blockers=(sidecar_blocker, row_blocker))
             note = "; ".join(f"{n} {ref[n]}" for n in names)
             if _text(item.get("c2db_uid")):
                 note += f"; C2DB {_text(item.get('c2db_uid'))}"
@@ -850,7 +857,7 @@ def _z2_lock(scan: _Scan, path: Path, doc: dict[str, Any]) -> None:
                         structure=structure,
                         cls=facets.classify_material(material, structure, "2d-magnets"),
                         method=method,
-                        source=source,
+                        source=row_source,
                     ),
                     certified=ok,
                     certification=reason,
@@ -858,6 +865,33 @@ def _z2_lock(scan: _Scan, path: Path, doc: dict[str, Any]) -> None:
                     note=note,
                 )
             )
+
+
+def _z2_mae_sources(scan: _Scan) -> dict[str, tuple[str, str, str | None]]:
+    """formula -> (source, doi, blocker) for the MAE fields, from the provenance sidecar.
+
+    The key "*" carries a file-level blocker (missing, unparsable or drifted
+    sidecar) for formulas the sidecar does not list.
+    """
+    got = scan.read_json(Z2_PROVENANCE, required=False)
+    if got is None:
+        return {"*": ("", "", f"no MAE source: {Z2_PROVENANCE} is missing")}
+    path, doc = got
+    _lineage, blocker = _lock_state(scan, path)
+    blocker = blocker and f"{blocker} ({Z2_PROVENANCE})"
+    out: dict[str, tuple[str, str, str | None]] = {"*": ("", "", blocker or "no MAE source recorded in the provenance sidecar")}
+    entries = doc.get("entries") if isinstance(doc, dict) else None
+    for entry in entries if isinstance(entries, list) else []:
+        if not isinstance(entry, dict) or not isinstance(entry.get("mae_source"), dict):
+            continue
+        formula = _text(entry.get("formula"))
+        mae = entry["mae_source"]
+        doi = _text(mae.get("doi"))
+        parts = [_text(mae.get("database")), _text(mae.get("url"))]
+        source = ", ".join(p for p in parts if p) + (f"; doi:{doi}" if doi else "")
+        if formula:
+            out[formula] = (source, doi, blocker)
+    return out
 
 
 def _z2_tc(

@@ -117,7 +117,13 @@
       ],
       "properties": {
         "path": {"$ref": "#/$defs/relativePath"},
-        "glob": {"$ref": "#/$defs/relativePath"},
+        "glob": {
+          "description": "A glob, or a list of globs matched as any-of (the union of their matches).",
+          "oneOf": [
+            {"$ref": "#/$defs/relativePath"},
+            {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/relativePath"}}
+          ]
+        },
         "min_matches": {"$ref": "#/$defs/nonNegativeInteger"},
         "root": {"$ref": "#/$defs/rootName"},
         "sidecar": {"type": "boolean"},
@@ -174,7 +180,13 @@
         "models": {"$ref": "#/$defs/stringList"},
         "methods": {"$ref": "#/$defs/stringList"},
         "min_materials": {"$ref": "#/$defs/nonNegativeInteger"},
-        "min_models": {"$ref": "#/$defs/nonNegativeInteger"}
+        "min_models": {"$ref": "#/$defs/nonNegativeInteger"},
+        "exclude_materials_of": {
+          "description": "Repository files (e.g. prior panels) whose cataloged materials do not count toward coverage.",
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/relativePath"}
+        }
       }
     },
     "requirement": {
@@ -289,12 +301,21 @@
         {
           "if": {"properties": {"kind": {"const": "compute"}}, "required": ["kind"]},
           "then": {
-            "required": ["tier"],
+            "anyOf": [
+              {"required": ["tier"]},
+              {"required": ["hours_unknown"], "properties": {"hours_unknown": {"const": true}}}
+            ],
             "properties": {
               "tier": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
               "vcpu_hours": {"$ref": "#/$defs/nonNegativeNumber"},
               "gpu_hours": {"$ref": "#/$defs/nonNegativeNumber"},
-              "memory_gb": {"type": "number", "exclusiveMinimum": 0}
+              "memory_gb": {"type": "number", "exclusiveMinimum": 0},
+              "hours_unknown": {"type": "boolean"},
+              "budget_from": {
+                "description": "With hours_unknown: an approval requirement whose cost_usd caps this spend.",
+                "type": "string",
+                "minLength": 1
+              }
             }
           }
         }

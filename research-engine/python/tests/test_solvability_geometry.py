@@ -13,6 +13,7 @@ LUPINE_RHIZO_ROOT names a lupine-rhizo checkout.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -34,7 +35,7 @@ from tools.solvability.assess import (  # noqa: E402
     validate_questions,
 )
 from tools.solvability.catalog import Catalog  # noqa: E402
-from tools.solvability.model import MET, UNMET, UNVERIFIED, VERDICTS, Question  # noqa: E402
+from tools.solvability.model import MET, UNCERTIFIED, UNMET, UNVERIFIED, VERDICTS, Question  # noqa: E402
 from tools.solvability.resolve import Context, resolve  # noqa: E402
 from tools.solvability.sources import SourceSet  # noqa: E402
 
@@ -155,13 +156,19 @@ def test_placeholder_patterns_are_declared() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_omission_record_flips_only_when_lifted(tmp_path: Path) -> None:
-    req = next(r for r in _question("live-ledger-352-recovery").requirements if r.id == "omission-lifted")
-    record = tmp_path / "data" / "candidates" / "tms2027" / "RECOVERY_OMISSION.md"
-    record.parent.mkdir(parents=True)
-    record.write_text("# Recovery omission\n\nDecision: OMIT the unrecovered numbers.\n", encoding="utf-8")
+def test_recovered_snapshot_needs_a_matching_sidecar(tmp_path: Path) -> None:
+    """The omission record is a dated decision and is never re-read; the
+    recovered snapshot itself, hash-bound by its sidecar, is the precondition."""
+    q = _question("live-ledger-352-recovery")
+    assert not any("omission" in r.id for r in q.requirements)
+    req = next(r for r in q.requirements if r.id == "snapshot")
     assert resolve(req, _ctx(tmp_path)).status == UNMET
-    record.write_text("# Recovery\n\nDecision: RECOVERED intact.\n", encoding="utf-8")
+    snap = tmp_path / "data" / "candidates" / "tms2027" / "live_ledger_352_rows.json"
+    snap.parent.mkdir(parents=True)
+    snap.write_text("[]\n", encoding="utf-8")
+    assert resolve(req, _ctx(tmp_path)).status == UNCERTIFIED
+    digest = hashlib.sha256(snap.read_bytes()).hexdigest()
+    snap.with_name(snap.name + ".sha256").write_text(f"{digest}  {snap.name}\n", encoding="utf-8")
     assert resolve(req, _ctx(tmp_path)).status == MET
 
 
@@ -184,11 +191,19 @@ def test_empty_tree_never_yields_answerable(tmp_path: Path) -> None:
         assert verdict != "answerable_now", q.id
 
 
-def test_unverified_question_has_only_lupine_inputs(tmp_path: Path) -> None:
-    """The 16-metal no-target correction depends only on the lupine repository."""
+def test_blind_correction_needs_a_rhizo_prereg_then_lupine_inputs(tmp_path: Path) -> None:
+    """The 16-metal no-target correction needs a Rhizo preregistration (the
+    Y-matrix process note reserves thresholds for our own correction
+    operator); every other input lives in the lupine repository."""
     q = _question("elastic-blind-correction-16metal")
     required = [r for r in q.requirements if not r.optional]
-    assert required and all(r.spec.get("root") == "lupine" for r in required)
+    rhizo = [r for r in required if r.spec.get("root", "rhizo") == "rhizo"]
+    assert [r.id for r in rhizo] == ["no-target-prereg"]
+    assert all(r.spec.get("root") == "lupine" for r in required if r not in rhizo)
+    assert assess_question(q, _ctx(tmp_path)).verdict == "blocked"
+    plan = tmp_path / "docs" / "plans" / "y-matrix-no-target-preregistration.md"
+    plan.parent.mkdir(parents=True)
+    plan.write_text("# No-target estimator preregistration\n", encoding="utf-8")
     assert assess_question(q, _ctx(tmp_path)).verdict == "unverified"
 
 

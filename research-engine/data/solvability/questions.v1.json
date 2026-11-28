@@ -1550,6 +1550,17 @@
           }
         },
         {
+          "id": "compute",
+          "kind": "compute",
+          "hours_unknown": true,
+          "why": "The predictions requirement needs new model runs; no source records where they would run or for how long.",
+          "remediation": {
+            "action": "Estimate the runs: pick a policy compute tier and record a wall-time estimate (a pilot cell or a runner log).",
+            "kind": "compute",
+            "effort": "S"
+          }
+        },
+        {
           "id": "lit-to-manifest-path",
           "kind": "artifact",
           "path": "tools/lit_to_manifest.py",
@@ -1712,6 +1723,17 @@
             "action": "Run single-point energy cells on the locked benchmark subset.",
             "kind": "compute",
             "effort": "M"
+          }
+        },
+        {
+          "id": "compute",
+          "kind": "compute",
+          "hours_unknown": true,
+          "why": "The predictions requirement needs new model runs; no source records where they would run or for how long.",
+          "remediation": {
+            "action": "Estimate the runs: pick a policy compute tier and record a wall-time estimate (a pilot cell or a runner log).",
+            "kind": "compute",
+            "effort": "S"
           }
         },
         {
@@ -1988,6 +2010,17 @@
             "action": "Run the gap lane on the locked panel.",
             "kind": "compute",
             "effort": "L"
+          }
+        },
+        {
+          "id": "compute",
+          "kind": "compute",
+          "hours_unknown": true,
+          "why": "The predictions requirement needs new model runs; no source records where they would run or for how long.",
+          "remediation": {
+            "action": "Estimate the runs: pick a policy compute tier and record a wall-time estimate (a pilot cell or a runner log).",
+            "kind": "compute",
+            "effort": "S"
           }
         },
         {
@@ -2382,6 +2415,17 @@
           }
         },
         {
+          "id": "compute",
+          "kind": "compute",
+          "hours_unknown": true,
+          "why": "The predictions and exchange-predictions requirements need new model runs; no source records where they would run or for how long.",
+          "remediation": {
+            "action": "Estimate the runs: pick a policy compute tier and record a wall-time estimate (a pilot cell or a runner log).",
+            "kind": "compute",
+            "effort": "S"
+          }
+        },
+        {
           "id": "lit-to-manifest-path",
           "kind": "artifact",
           "path": "tools/lit_to_manifest.py",
@@ -2512,6 +2556,17 @@
             "action": "Run the spin-aware exchange lane on the locked oxide panel.",
             "kind": "compute",
             "effort": "L"
+          }
+        },
+        {
+          "id": "compute",
+          "kind": "compute",
+          "hours_unknown": true,
+          "why": "The predictions requirement needs new model runs; no source records where they would run or for how long.",
+          "remediation": {
+            "action": "Estimate the runs: pick a policy compute tier and record a wall-time estimate (a pilot cell or a runner log).",
+            "kind": "compute",
+            "effort": "S"
           }
         },
         {
@@ -2733,14 +2788,17 @@
         {
           "id": "shared-strain-logic",
           "kind": "artifact",
-          "glob": "[gt][co][po]*/**/*cross*mlip*.py",
+          "glob": [
+            "gcp/**/*cross*mlip*.py",
+            "tools/**/*cross*mlip*.py"
+          ],
           "min_matches": 1,
           "why": "Agenda next action: 'Refactor the cloud script into shared strain logic plus model wrappers, then rerun on a versioned GCS prefix.'",
           "remediation": {
             "action": "Write the refactored cross-MLIP elastic job per the runbook's promotion guidance (one shared strain-energy helper, a common model-wrapper interface, a dtype context manager that restores dtype in finally, a config file, versioned GCS artifacts, physical-sanity warnings).",
             "kind": "authoring",
             "effort": "M",
-            "note": "Placeholder pattern; no source names the future file. [gt][co][po]*/ matches the agenda's suggested surfaces gcp/ and tools/."
+            "note": "Placeholder pattern; no source names the future file. The two globs cover the suggested surfaces gcp/ and tools/."
           }
         },
         {
@@ -2835,14 +2893,17 @@
         {
           "id": "timing-harness",
           "kind": "artifact",
-          "glob": "[gt][co][po]*/**/*early*exit*.py",
+          "glob": [
+            "gcp/**/*early*exit*.py",
+            "tools/**/*early*exit*.py"
+          ],
           "min_matches": 1,
           "why": "Agenda next action: 'Port only the reusable timing harness, then evaluate deeper models with native readout support and explicit accuracy gates.'",
           "remediation": {
             "action": "Port the reusable glim_accel/ timing harness into tools/ or gcp/mlip-cell-runner/ with exception-safe dtype management and model-wrapper boundaries, reporting graph construction and model-forward time separately.",
             "kind": "authoring",
             "effort": "M",
-            "note": "Placeholder pattern; no source names the future file. [gt][co][po]*/ matches the suggested surfaces gcp/ and tools/."
+            "note": "Placeholder pattern; no source names the future file. The two globs cover the suggested surfaces gcp/ and tools/."
           }
         },
         {
@@ -3225,14 +3286,13 @@
             "Fe"
           ],
           "methods": [
-            "DFT-PBE"
+            "DFT-PBE-NM"
           ],
           "why": "2x2 prereg decision rule: 'compare against published non-spin-polarized DFT elastic constants before classifying a Born failure as model pathology'.",
           "remediation": {
-            "action": "Source cited non-spin-polarized PBE C11/C12/C44 for Fe and Cr.",
+            "action": "Source cited non-spin-polarized PBE C11/C12/C44 for Fe and Cr and record them with method DFT-PBE-NM.",
             "kind": "data_sourcing",
-            "effort": "M",
-            "note": "DFT-PBE does not mark spin polarization: a spin-polarized PBE tensor recorded as DFT-PBE would also satisfy this requirement."
+            "effort": "M"
           }
         },
         {
@@ -4985,13 +5045,17 @@
           ],
           "class": "ionics-rocksalt",
           "min_materials": 63,
-          "why": "63 ionics-rocksalt structures with non-null, provenance-accepted a0/C11/C12/C44.",
+          "why": "63 ionics-rocksalt structures with non-null, provenance-accepted a0/C11/C12/C44. Materials in the excluded prior panels (eligibility.excluded_prior_panels) do not count.",
           "remediation": {
             "action": "Source and cite provenance-accepted a0/C11/C12/C44 references for eligible materials outside the excluded prior panels.",
             "kind": "data_sourcing",
-            "effort": "M",
-            "note": "Counts include materials from the excluded prior panels (eligibility.excluded_prior_panels: round1_targets.json, round3_targets.json, round4_targets.lock.json, whose references are in round4_references.json); outside them, certified coverage is 6 ionics-rocksalt materials (LiBr, LiCl, LiF, LiI, MgO, NaCl) for each of a0, C11, C12 and C44."
-          }
+            "effort": "M"
+          },
+          "exclude_materials_of": [
+            "data/candidates/round1_targets.json",
+            "data/candidates/round3_targets.json",
+            "data/candidates/round4_targets.lock.json"
+          ]
         },
         {
           "id": "perovskite-references",
@@ -5004,13 +5068,17 @@
           ],
           "class": "perovskites",
           "min_materials": 62,
-          "why": "62 perovskite structures with non-null, provenance-accepted a0/C11/C12/C44.",
+          "why": "62 perovskite structures with non-null, provenance-accepted a0/C11/C12/C44. Materials in the excluded prior panels (eligibility.excluded_prior_panels) do not count.",
           "remediation": {
             "action": "Source and cite provenance-accepted a0/C11/C12/C44 references for eligible materials outside the excluded prior panels.",
             "kind": "data_sourcing",
-            "effort": "M",
-            "note": "Counts include materials from the excluded prior panels (eligibility.excluded_prior_panels: round1_targets.json, round3_targets.json, round4_targets.lock.json, whose references are in round4_references.json); outside them, certified coverage is 0 perovskites for each of a0, C11, C12 and C44."
-          }
+            "effort": "M"
+          },
+          "exclude_materials_of": [
+            "data/candidates/round1_targets.json",
+            "data/candidates/round3_targets.json",
+            "data/candidates/round4_targets.lock.json"
+          ]
         },
         {
           "id": "elastic-rocksalt",
@@ -6114,7 +6182,7 @@
         "docs/validation/z1-barrier-campaign-round4-results.md",
         "lean-spec/OpenDistillationFactory/Materials/Theory/UniversalCorrection/BarrierTransfer.lean"
       ],
-      "notes": "The verdict already states the model-level split: 'chgnet and mace-mp-medium located the true extrema on every guided path (0.0 meV ...); mace-mp-small and mace-mpa-0-medium missed extrema on some paths; their deficits (6.8 meV mean) are pure undercoverage error per barrier_mono_subset'. No document states the per-path decomposition, but the union record gives it: path-17 (mp-758282_0_2_0_0_0) is the only per-model entry with nonzero same-engine error, 142.0 meV for both mace-mp-small and mace-mpa-0-medium (142.0/21 guided paths = 6.76 meV, their same_engine_mae_mev), so the split rests on one path. There both models' maximum is endpoint image 0 (model_max_index 0, anchors [0,1,6]; the lock's VASP saddle_image_index is 2), while the [0,1,2,3,6] anchor sets of chgnet and mace-mp-medium recover the dense barrier (0.0 meV). The union record holds no per-image GPAW energies (the verdict's receipts are '`/tmp/z1-union-local/` anchors', outside the repository), so the account stops at anchor-set level. Standing caveat: 'on <=7-image paths ... the same-engine verdict is partly structural'. Descriptive only: no new compute.",
+      "notes": "The verdict already states the model-level split: 'chgnet and mace-mp-medium located the true extrema on every guided path (0.0 meV ...); mace-mp-small and mace-mpa-0-medium missed extrema on some paths; their deficits (6.8 meV mean) are pure undercoverage error per barrier_mono_subset'. No document states the per-path decomposition, but the union record gives it: path-17 (mp-758282_0_2_0_0_0) is the only per-model entry with nonzero same-engine error, 142.0 meV for both mace-mp-small and mace-mpa-0-medium (142.0/21 guided paths = 6.76 meV, their same_engine_mae_mev), so the split rests on one path. There both models' maximum is endpoint image 0 (model_max_index 0, anchors [0,1,6]; the lock's VASP saddle_image_index is 2), while the [0,1,2,3,6] anchor sets of chgnet and mace-mp-medium recover the dense barrier (0.0 meV). The union record holds no per-image GPAW energies (the verdict's receipts are anchors in a local scratch directory, z1-union-local, outside the repository), so the account stops at anchor-set level. Standing caveat: 'on <=7-image paths ... the same-engine verdict is partly structural'. Descriptive only: no new compute.",
       "requirements": [
         {
           "id": "union-record",
@@ -6311,7 +6379,7 @@
           "kind": "compute",
           "tier": "cloud_cpu",
           "hours_unknown": true,
-          "why": "GPAW single points on Cloud Run for the union anchors of all 30 paths ('Execute all 30 registered paths'); no hours are recorded because 'The exact anchor count is unknowable until the four locked models produce their preregistered guidance'.",
+          "why": "GPAW single points on Cloud Run for the union anchors of all 30 paths ('Execute all 30 registered paths'); no hours are recorded because 'The exact anchor count is unknowable until the four locked models produce their preregistered guidance'. The spend is capped by the owner's ceiling (spend-cap), so the compute is runnable once that ceiling is approved.",
           "remediation": {
             "action": "After execution approval, run the 30 registered paths on Cloud Run within the approved ceiling and record the measured vCPU-hours.",
             "kind": "compute",
@@ -6322,7 +6390,8 @@
               "spend-cap",
               "cost-conflict"
             ]
-          }
+          },
+          "budget_from": "spend-cap"
         }
       ]
     },

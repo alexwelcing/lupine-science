@@ -478,7 +478,7 @@ def test_markdown_format(tmp_path: Path, patched: dict[str, Any]) -> None:
     ):
         assert heading in lines, heading
     assert "| metals-fcc | C44 | 2 (+1 uncertified) | 2 (2) | 1 | yes |" in lines
-    assert "Nothing: run the analysis" in md
+    assert "Nothing required: run the analysis" in md
     table_rows = [line for line in lines if line.startswith("| ")]
     widths = {}
     for line in table_rows:

@@ -113,11 +113,24 @@ def test_every_chain_test_without_a_campaign_has_one_chain_question() -> None:
     for q in chain_questions:
         assert q["stage"] == "idea"
         assert "ledger:content/ontology/lupine-ontology.json" in q["sources"]
-        kinds = {r["kind"] for r in q["requirements"] if not r.get("optional")}
-        assert {"manifest", "claim"} <= kinds, q["id"]
+        required = {r["id"]: r for r in q["requirements"] if not r.get("optional")}
+        assert {"manifest", "claim"} <= set(required), q["id"]
         test_id = q["bindings"]["acceptanceTests"][0].lower()
-        manifest = next(r for r in q["requirements"] if r["kind"] == "manifest")
-        assert re.fullmatch(rf"discovery\.{test_id}\.[a-z0-9-]+\.v1", manifest["campaign_id"]), manifest
+        other = "z1" if test_id != "z1" else "z2"
+        # No campaign id exists yet, so both are placeholder patterns: the
+        # manifest follows Rhizo campaign naming (discovery.round-N.zN-<slug>.vN,
+        # not the ClaimContract pattern), the claim follows discovery.zN.<slug>.
+        manifest, claim = required["manifest"], required["claim"]
+        assert manifest["kind"] == "artifact" and manifest["path"] == "registry/campaigns.v1.json", manifest
+        regex = re.compile(manifest["must_contain"])
+        assert regex.search(f'"campaign_id": "discovery.round-9.{test_id}-probe.v1"'), manifest
+        assert not regex.search(f'"campaign_id": "discovery.round-9.{other}-probe.v1"'), manifest
+        assert not regex.search(f'"campaign_id": "discovery.round-9.{test_id}0-probe.v1"'), manifest
+        assert claim["kind"] == "artifact" and claim["glob"] == "registry/claims/*.json", claim
+        regex = re.compile(claim["must_contain"])
+        assert regex.search(f'"claim_id": "discovery.{test_id}.probe.v1"'), claim
+        assert not regex.search(f'"claim_id": "discovery.{other}.probe.v1"'), claim
+        assert "Placeholder" in manifest["remediation"].get("note", ""), manifest
 
 
 def test_properties_classes_models_and_methods_are_canonical() -> None:
@@ -150,8 +163,13 @@ def test_compute_tiers_and_remediations_are_known() -> None:
     tiers = set(policy["compute_tiers"])
     for qid, req in _requirements():
         if req["kind"] == "compute":
-            assert req["tier"] in tiers, f"{qid}/{req['id']}: unknown tier {req['tier']!r}"
-            assert float(req.get("gpu_hours", 0) or 0) + float(req.get("vcpu_hours", 0) or 0) > 0
+            if req.get("hours_unknown"):
+                # No source records the hours; a tier may also be unknown.
+                assert not (req.get("gpu_hours") or req.get("vcpu_hours")), f"{qid}/{req['id']}"
+                assert req.get("tier") is None or req["tier"] in tiers, f"{qid}/{req['id']}"
+            else:
+                assert req["tier"] in tiers, f"{qid}/{req['id']}: unknown tier {req['tier']!r}"
+                assert float(req.get("gpu_hours", 0) or 0) + float(req.get("vcpu_hours", 0) or 0) > 0
         rem = req.get("remediation")
         if rem:
             assert rem["kind"] in REMEDIATION_KINDS, f"{qid}/{req['id']}: unknown remediation kind"
@@ -164,8 +182,9 @@ def test_artifact_patterns_compile_and_paths_are_relative() -> None:
         for key in ("must_contain", "must_not_contain"):
             if key in req:
                 re.compile(req[key], re.MULTILINE)
-        target = str(req.get("path") or req.get("glob"))
-        assert not target.startswith("/") and ".." not in Path(target).parts, f"{qid}/{req['id']}: {target}"
+        globs = req.get("glob")
+        for target in [str(req["path"])] if "path" in req else (globs if isinstance(globs, list) else [str(globs)]):
+            assert not target.startswith("/") and ".." not in Path(target).parts, f"{qid}/{req['id']}: {target}"
         assert req.get("root", "rhizo") in ("rhizo", "ledger", "lupine"), f"{qid}/{req['id']}"
 
 
