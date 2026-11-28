@@ -661,9 +661,11 @@ def test_formal_declarations_namespaces_and_sorry(
     } <= kinds
     certified = {r.facet_values("declaration")[-1]: (r.certified, r.certification) for r in formal}
     assert certified["holey"] == (False, "contains sorry")
-    assert certified["filled"] == (True, "no active sorry token")
+    # filled may not use holey, but without a dependency analysis a sibling
+    # of a sorry'd declaration is held (fail-closed).
+    assert certified["filled"] == (False, "file contains sorry or admit")
     assert certified["alpha"][0] is True  # sorry in comments and strings does not count
-    assert certified["clean"] == (False, "file contains sorry")  # an example elsewhere in the file
+    assert certified["clean"] == (False, "file contains sorry or admit")  # an example elsewhere in the file
     alpha = next(r for r in formal if "Demo.Core.alpha" in r.facet_values("declaration"))
     assert alpha.facets["epistemic_grade"] == "pureMathematical"
     assert alpha.facets["module"] == "lean-spec/OpenDistillationFactory/Core.lean"

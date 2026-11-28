@@ -227,7 +227,8 @@
       "required": ["commit", "dirty"],
       "properties": {
         "commit": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40,64}$"},
-        "dirty": {"type": ["boolean", "null"]}
+        "dirty": {"type": ["boolean", "null"]},
+        "self": {"const": true, "description": "The root is the repository that holds this report (ported layout)."}
       }
     },
     "kindCounts": {
@@ -271,7 +272,8 @@
         "effort": {"$ref": "#/$defs/effort"},
         "cost_usd": {"$ref": "#/$defs/money"},
         "compute_hours": {"type": "number", "minimum": 0},
-        "note": {"type": "string"}
+        "note": {"type": "string"},
+        "after": {"type": "array", "items": {"type": "string", "minLength": 1}}
       }
     },
     "requirementResult": {
@@ -309,7 +311,8 @@
         "kind": {"$ref": "#/$defs/remediationKind"},
         "effort": {"$ref": "#/$defs/effort"},
         "cost_usd": {"$ref": "#/$defs/money"},
-        "compute_hours": {"type": "number", "minimum": 0}
+        "compute_hours": {"type": "number", "minimum": 0},
+        "after": {"type": "array", "items": {"type": "string", "minLength": 1}}
       }
     },
     "assessment": {

@@ -34,9 +34,11 @@ exists" is a requirement; "the models pass the gate" is not.
 Every requirement has `id` (unique within the question), `kind`, `why` (one
 sentence), optional `optional: true` (shown, not scored) and optional
 `remediation` (`action`, `kind`, `effort`, `cost_usd`, `compute_hours`,
-`note`) to override the default next step. Remediation kinds: `authoring`,
+`note`, `after`) to override the default next step. Remediation kinds: `authoring`,
 `data_sourcing`, `certification`, `compute`, `hardware`, `approval`, `formal`,
-`provenance_recovery`, `access`, `ingestion`.
+`provenance_recovery`, `access`, `ingestion`. `after` lists the requirement
+ids whose steps must come first (a plan's own order, such as "after the owner
+cap is recorded"); a dependency that is already met does not hold a step back.
 
 | Kind | Spec fields | Met when |
 | --- | --- | --- |
@@ -44,18 +46,19 @@ sentence), optional `optional: true` (shown, not scored) and optional
 | `reference` | `property` (id or list), `materials` or `class`, `min_materials`, `methods` | Enough materials have certified reference values (accepted method plus a citation). `methods` narrows to method ids such as `experiment` or `Heisenberg-fit-published`. |
 | `prediction` | `property`, `materials` or `class`, `models`, `min_models`, `min_materials` | Enough materials have predictions from enough of the named models. |
 | `bound` | same as `prediction` | The predictions are already paired with certified references. |
-| `capability` | `capability` (id from `facets.CAPABILITIES`), optional `structure` (string or list, any-of) | An evidence-grade calculator or lane exists in code. |
-| `model` | `model` / `models`, or `feature` (one of `facets.MODEL_FEATURES`: `dispersion`, `magmom`, `soc`, `spin`) | The model is in a backend catalog and usable (pinned, not access-blocked). An unknown feature is `unmet`. |
-| `gate` | `need` (`thresholds` or `license`), `class`, `property`, `min_license` | Thresholds exist, or the gate license is at least `min_license`. |
+| `capability` | `capability` (id from `facets.CAPABILITIES`), optional `structure` (string or list, any-of), optional `property` (string or list, all-of) | An evidence-grade calculator or lane exists in code; with `property`, it produces those properties (a GPAW barrier lane does not produce `forces`). |
+| `model` | `model` / `models`, or `feature` (one of `facets.MODEL_FEATURES`: `dispersion`, `magmom`, `soc`, `spin`) | The model is in a backend catalog and usable (pinned, not access-blocked). An unknown feature is `unmet`. The default next step follows the recorded reason: access for an HTTP 403, a canary for a held lane, a manifest pin for an available but unpinned model. |
+| `gate` | `need` (`thresholds` or `license`), `class` (string or list, all-of), `property`, `min_license` | Thresholds exist, or the gate license is at least `min_license`, for every listed class. |
 | `claim` | `claim_id`, optional `outcome_in` | The ClaimContract exists, its content hash verifies (otherwise `uncertified`) and its outcome is allowed. |
 | `manifest` | `campaign_id`, optional `registered`, `panel_verified`, `targets_exist` | The CampaignManifest exists and its content hash verifies; with `registered`, it is in `registry/campaigns.v1.json`; with `panel_verified`, its locked panel's pin matches; with `targets_exist`, every target ClaimContract exists. |
 | `formal` | `declaration` or `declarations` | Each Lean declaration exists in `lean-spec`; one that contains `sorry` is `uncertified`. |
-| `approval` | `decision`, optional `record` (an `artifact` spec), `cost_usd` | Never met unless the record exists: this is how owner gates are modelled. |
-| `compute` | `tier` (see `policy.v1.json`), `vcpu_hours`, `gpu_hours`, `memory_gb`, `hours_unknown` | The tier is available and the spend fits the autonomy limit. An unknown tier availability gives `unverified`; spend above the limit gives `needs_approval`. With `hours_unknown: true` and no hours, the result is `unverified` ("hours not recorded"), never a `$0.00` met line. |
+| `approval` | `decision`, optional `record` (an `artifact` spec), `cost_usd` | Never met unless the record exists: this is how owner gates are modelled. A record in a root this run was not given is `unverified`. |
+| `compute` | `tier` (see `policy.v1.json`), `vcpu_hours`, `gpu_hours`, `memory_gb`, `hours_unknown` | The tier is available and the spend fits the autonomy limit. An unknown tier availability gives `unverified`; spend above the limit gives `needs_approval`. With `hours_unknown: true` and no hours, the result is `unverified` ("hours not recorded"), never a `$0.00` met line; an unavailable tier or too little memory is still `unmet`. |
 
 A requirement missing a field its kind cannot do without (for example a
-`capability` without `capability`) resolves `unmet` as malformed instead of
-stopping the report.
+`capability` without `capability`), or one whose spec cannot be evaluated (a
+bad regex, malformed `pins`), resolves `unmet` as malformed instead of
+stopping the report; `validate_questions` reports both.
 
 ### Hash pins
 
@@ -72,7 +75,10 @@ into the matched file) or a fixed `path`, with an optional `path_root`.
 With `"each": "/evidence_refs"` the pointers are relative to every element of
 that array. `skip_superseded` ({`id_pointer`, `supersedes_pointer`}) skips a
 record that another matched record supersedes, because immutable records are
-fixed by superseding them, not by editing them.
+fixed by superseding them, not by editing them. Only a successor whose own
+content address verifies (the id equals the sha256 of the rest of the record)
+can retire a record. A pin path that is absolute or climbs out of its root is
+`unmet`.
 
 ### Preconditions no source has named yet
 
@@ -93,11 +99,17 @@ is an error, never a guess.
 
 The first rule that fires wins:
 
-1. any required input `unmet` or `uncertified`: **blocked**;
+1. any required input `unmet` or `uncertified`, or no required input at all: **blocked**;
 2. any required input `unverified`: **unverified**;
-3. any owner decision or over-limit spend outstanding: **gated**;
+3. any owner decision or over-limit spend outstanding: **gated**. The
+   autonomy limit applies to the question's total met compute spend, so a job
+   split across requirements is still gated when the sum is over the limit;
 4. any compute still to spend: **runnable**;
 5. otherwise: **answerable_now**.
+
+Next steps are listed cheapest first, compute (and hardware) steps last
+because compute is spent once its preconditions hold, then reordered so each
+step follows the steps its `after` names.
 
 Coverage is `met / required`. Blockers use the line format
 `<TAG>: <requirement> | <what is missing>`, where TAG is `INCOMPLETE`
@@ -112,7 +124,17 @@ it is not evidence and never changes a claim, ledger or readiness status.
   engine will report it as missing and flip the verdict when it lands.
 - Model an owner gate as an `approval` requirement, even when the spend is
   small. Model spend as a `compute` requirement with hours, never as a guess
-  in prose.
+  in prose; when no source records the hours, use `hours_unknown: true` rather
+  than leaving the compute out, or the question would skip `runnable`.
+- A placeholder `campaign_id` for a future manifest must follow Rhizo's
+  campaign naming (`discovery.round-N.zN-<slug>.v1`,
+  `correction.round-N.<slug>.vN` or `literature.<id>.v1`, as in
+  `campaigns/v1`), not the ClaimContract id pattern, or a real manifest would
+  never satisfy it. When the round is not known, use an `artifact` glob such
+  as `campaigns/v1/z4*.json` with a `must_contain` on the campaign id instead.
+- A precondition the question's own notes call optional must carry
+  `optional: true`; an alternative route that the notes accept must not be a
+  scored requirement.
 - Prefer catalog requirements (`reference`, `prediction`, `bound`,
   `capability`) over `artifact` paths when the question is about coverage of
   a property: they keep working when files move.

@@ -29,7 +29,7 @@ from typing import Any
 from . import facets as F
 from .catalog import Catalog
 from .model import ANSWERABLE_NOW, BLOCKED, RUNNABLE, Assessment, Resource
-from .vocabulary import Vocabulary, looks_like_formula
+from .vocabulary import ELEMENTS, Vocabulary, looks_like_formula
 
 OUT_OF_SCOPE = "out_of_scope"
 UNDERSPECIFIED = "underspecified"
@@ -140,7 +140,7 @@ def check_answerable(
     models = sorted(merged.get("model", set()))
     capabilities = sorted(merged.get("capability", set()))
     methods = sorted(merged.get("method", set()))
-    unknown_formulas = [w for w in unrecognized if looks_like_formula(w)]
+    unknown_formulas = [w for w in unrecognized if looks_like_formula(w) or w in ELEMENTS]
 
     blockers: list[str] = []
     caveats: list[str] = []
@@ -171,9 +171,27 @@ def check_answerable(
             for m in sorted(set(models) - usable):
                 notes = sorted({r.certification for r in model_hits if m in r.facet_values("model") and r.certification})
                 model_why.append(f"{m}: {notes[0]}" if notes else f"{m}: not in any backend catalog")
-        ref_ok = any(r.certified for r in refs)
-        pred_models = {v for r in preds if r.certified for v in r.facet_values("model")}
-        pred_ok = bool(pred_models) and (not models or set(models) <= pred_models)
+        # References and predictions are paired per material: one
+        # well-covered material must not make an uncovered one answerable.
+        ref_mats = {m for r in refs if r.certified for m in r.facet_values("material")}
+        pred_by_mat: dict[str, set[str]] = defaultdict(set)
+        for r in preds:
+            if r.certified:
+                for m in r.facet_values("material"):
+                    pred_by_mat[m].update(r.facet_values("model"))
+
+        def _preds_ok(material: str) -> bool:
+            have = pred_by_mat.get(material, set())
+            return bool(have) and (not models or set(models) <= have)
+
+        if materials:
+            ref_missing = [m for m in materials if m not in ref_mats]
+            pred_missing = [m for m in materials if not _preds_ok(m)]
+            ref_ok, pred_ok = not ref_missing, not pred_missing
+        else:
+            ref_missing, pred_missing = [], []
+            ref_ok = bool(ref_mats)
+            pred_ok = any(_preds_ok(m) for m in ref_mats)
         calc_ok = any(r.certified for r in calcs)
         joint[prop] = {
             "label": F.property_label(prop),
@@ -181,22 +199,32 @@ def check_answerable(
             "prediction": _summarise(preds),
             "bound": _summarise(bound),
             "calculator": sorted({v for r in calcs if r.certified for v in r.facet_values("capability")}),
+            "paired_materials": sorted(m for m in ref_mats if _preds_ok(m))[:40],
         }
-        where = f" for {', '.join(materials or classes)}" if (materials or classes) else ""
-        if methods:
-            where += f" (method {', '.join(methods)})"
+        method_text = f" (method {', '.join(methods)})" if methods else ""
+
+        def _where(missing: list[str]) -> str:
+            scope = missing or materials or classes
+            return (f" for {', '.join(scope)}" if scope else "") + method_text
+
         if ref_ok and pred_ok:
             verdicts.append(ANSWERABLE_NOW)
         elif ref_ok and calc_ok and model_ok:
             verdicts.append(RUNNABLE)
-            blockers.append(f"COMPUTE: {prop} | predictions{where} must be computed (calculator and references exist)")
+            blockers.append(
+                f"COMPUTE: {prop} | predictions{_where(pred_missing)} must be computed (calculator and references exist)"
+            )
         else:
             verdicts.append(BLOCKED)
             if not ref_ok:
-                tag = "UNCERTIFIED" if refs else "INCOMPLETE"
-                blockers.append(f"{tag}: {prop} | no certified reference values{where}")
+                missing_set = set(ref_missing)
+                loose = [r for r in refs if not missing_set or missing_set & set(r.facet_values("material"))]
+                tag = "UNCERTIFIED" if loose else "INCOMPLETE"
+                blockers.append(f"{tag}: {prop} | no certified reference values{_where(ref_missing)}")
             if not pred_ok and not calc_ok:
-                blockers.append(f"INCOMPLETE: {prop} | no predictions{where} and no calculator that can produce them")
+                blockers.append(
+                    f"INCOMPLETE: {prop} | no predictions{_where(pred_missing)} and no calculator that can produce them"
+                )
             if models and not model_ok:
                 blockers.append(f"INCOMPLETE: {', '.join(models)} | model not usable ({'; '.join(model_why)})")
 

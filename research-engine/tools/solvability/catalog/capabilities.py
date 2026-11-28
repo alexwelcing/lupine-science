@@ -161,6 +161,10 @@ GAP_EXPORT_PATTERNS: dict[str, str] = {
     "calc.thermal_conductivity": r"thermal_conductivity|kappa",
     "calc.electron_phonon": r"electron_phonon",
     "calc.finite_t": r"melting|thermal_expansion|finite_t",
+    "calc.apb": r"apb|antiphase",
+    "calc.alloy.sro": r"(?:^|_)sro(?:_|$)|short_range_order|warren_cowley",
+    "calc.cascade": r"cascade|(?:^|_)pka(?:_|$)|primary_knock",
+    "calc.okmc_rate_theory": r"okmc|kinetic_monte_carlo|rate_theory",
 }
 
 # Cell-runner row id -> canonical properties it scores. Row ids the code

@@ -13,7 +13,11 @@ every requirement and folds the results:
 * **blockers** use the line format ``INCOMPLETE: <requirement> | <what is
   missing>`` so a scheduler can consume them as gap records;
 * **next steps** are the remediations of every non-met requirement, cheapest
-  first, with known costs summed.
+  first, with known costs summed. Compute steps come after the other steps
+  (compute is spent once its preconditions hold), and a remediation's
+  ``after`` list moves a step behind the steps it depends on;
+* the **autonomy limit** applies to a question's total met compute spend, so
+  splitting a job across requirements cannot hide an over-limit total.
 
 Questions are ranked by (verdict, unblock effort, number of steps, known
 cost, execution effort, value, chain priority, id). The ranking is a
@@ -174,6 +178,8 @@ def validate_questions(
             problems.append(f"{q.id}: unknown effort {q.effort!r}")
         if not q.requirements:
             problems.append(f"{q.id}: no requirements")
+        elif all(r.optional for r in q.requirements):
+            problems.append(f"{q.id}: every requirement is optional")
         req_ids: set[str] = set()
         for r in q.requirements:
             if r.kind not in REQUIREMENT_KINDS:
@@ -185,6 +191,14 @@ def validate_questions(
                 problems.append(f"{q.id}/{r.id}: unknown remediation effort {r.remediation.effort!r}")
             if r.remediation and r.remediation.kind not in REMEDIATION_KINDS:
                 problems.append(f"{q.id}/{r.id}: unknown remediation kind {r.remediation.kind!r}")
+            problems.extend(f"{q.id}/{r.id}: {p}" for p in _spec_problems(r))
+        all_ids = {r.id for r in q.requirements}
+        for r in q.requirements:
+            for dep in (r.remediation.after if r.remediation else ()):
+                if dep == r.id or dep not in all_ids:
+                    problems.append(f"{q.id}/{r.id}: remediation.after names {dep!r}, not another requirement")
+        if _after_cycle(q.requirements):
+            problems.append(f"{q.id}: remediation.after has a cycle")
         for key in sorted(set(q.bindings) - set(BINDING_KEYS)):
             problems.append(f"{q.id}: unknown binding key {key!r}")
         if ontology is not None:
@@ -199,8 +213,92 @@ def validate_questions(
     return problems
 
 
+def _spec_problems(req: Requirement) -> list[str]:
+    """Spec errors the schema cannot catch: bad regexes and malformed pins."""
+    out: list[str] = []
+    specs = [req.spec]
+    if isinstance(req.spec.get("record"), dict):
+        specs.append(req.spec["record"])
+    for spec in specs:
+        for key in ("must_contain", "must_not_contain"):
+            if key in spec:
+                try:
+                    re.compile(str(spec[key]))
+                except re.error as exc:
+                    out.append(f"{key} is not a valid regex ({exc})")
+        pins = spec.get("pins")
+        if pins is not None:
+            if not isinstance(pins, list) or not pins:
+                out.append("pins must be a non-empty list")
+            else:
+                for i, pin in enumerate(pins):
+                    if not isinstance(pin, dict) or "hash_pointer" not in pin or not (
+                        ("path" in pin) ^ ("path_pointer" in pin)
+                    ):
+                        out.append(f"pins[{i}] needs hash_pointer and exactly one of path, path_pointer")
+        sup = spec.get("skip_superseded")
+        if sup is not None and not (
+            isinstance(sup, dict) and "id_pointer" in sup and "supersedes_pointer" in sup
+        ):
+            out.append("skip_superseded needs id_pointer and supersedes_pointer")
+    return out
+
+
+def _after_cycle(requirements: list[Requirement]) -> bool:
+    deps = {r.id: set(r.remediation.after) if r.remediation else set() for r in requirements}
+    state: dict[str, int] = {}
+
+    def visit(node: str) -> bool:
+        if state.get(node) == 1:
+            return True
+        if state.get(node) == 2 or node not in deps:
+            return False
+        state[node] = 1
+        if any(visit(d) for d in sorted(deps[node])):
+            return True
+        state[node] = 2
+        return False
+
+    return any(visit(n) for n in sorted(deps))
+
+
+def _order_steps(steps: list[dict[str, Any]], after: dict[str, tuple[str, ...]]) -> list[dict[str, Any]]:
+    """Cheapest first, compute last, then honour each step's ``after`` list.
+
+    A stable topological pass: repeatedly take the first step (in the cheap
+    order) whose dependencies among the listed steps are already placed. A
+    dependency that is met (absent from ``steps``) does not hold a step back.
+    """
+    ordered = sorted(
+        steps,
+        key=lambda s: (
+            s["kind"] in ("compute", "hardware"),
+            EFFORT_RANK.get(s["effort"], 9),
+            s.get("cost_usd", 0.0),
+            s["requirement"],
+        ),
+    )
+    present = {s["requirement"] for s in ordered}
+    placed: list[dict[str, Any]] = []
+    done: set[str] = set()
+    pending = list(ordered)
+    while pending:
+        for i, step in enumerate(pending):
+            deps = {d for d in after.get(step["requirement"], ()) if d in present}
+            if deps <= done:
+                break
+        else:  # a cycle (validate_questions reports it): keep the cheap order
+            i = 0
+        step = pending.pop(i)
+        placed.append(step)
+        done.add(step["requirement"])
+    return placed
+
+
 def _verdict(results: list) -> str:
     required = [r for r in results if not r.requirement.optional]
+    if not required:
+        return BLOCKED
     statuses = {r.status for r in required}
     if statuses & {UNMET, UNCERTIFIED}:
         return BLOCKED
@@ -234,6 +332,8 @@ def assess_question(question: Question, ctx: Context, ontology: Ontology | None 
         for r in required
         if r.status != MET
     ]
+    if not required:
+        blockers.append("INCOMPLETE: requirements | every requirement is optional, so nothing is scored")
     steps = []
     for r in required:
         if r.status == MET:
@@ -251,10 +351,34 @@ def assess_question(question: Question, ctx: Context, ontology: Ontology | None 
             step["cost_usd"] = round(float(cost), 2)
         if rem.compute_hours is not None:
             step["compute_hours"] = round(float(rem.compute_hours), 2)
+        if rem.after:
+            step["after"] = list(rem.after)
         steps.append(step)
-    steps.sort(key=lambda s: (EFFORT_RANK.get(s["effort"], 9), s.get("cost_usd", 0.0), s["requirement"]))
 
     compute_usd = sum(float(r.cost_usd or 0) for r in required if r.requirement.kind == "compute")
+    met_spend = sum(
+        float(r.cost_usd or 0) for r in required if r.requirement.kind == "compute" and r.status == MET
+    )
+    limit = float(ctx.policy.get("autonomy_limit_usd", 0) or 0)
+    if verdict == RUNNABLE and limit and met_spend > limit:
+        verdict = GATED
+        detail = (
+            f"~${met_spend:,.2f} across compute requirements is above the ${limit:,.2f} autonomy limit"
+        )
+        blockers.append(f"APPROVAL: compute-total | {detail}")
+        steps.append(
+            {
+                "requirement": "compute-total",
+                "status": NEEDS_APPROVAL,
+                "action": f"Owner approves the combined compute spend (~${met_spend:,.2f}).",
+                "kind": "approval",
+                "effort": "S",
+                "cost_usd": round(met_spend, 2),
+            }
+        )
+    steps = _order_steps(
+        steps, {r.requirement.id: r.remediation.after for r in required if r.remediation and r.remediation.after}
+    )
     unblock = {
         "steps": len(steps),
         "effort": max((s["effort"] for s in steps), key=lambda e: EFFORT_RANK.get(e, 9), default="none"),

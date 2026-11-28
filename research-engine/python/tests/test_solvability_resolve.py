@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from tools.solvability.catalog import Catalog  # noqa: E402
+from tools.solvability.lineage import content_hash  # noqa: E402
 from tools.solvability.model import (  # noqa: E402
     MET,
     NEEDS_APPROVAL,
@@ -1008,11 +1009,14 @@ def test_malformed_requirement_is_unmet_not_a_crash(roots: SourceSet, kind: str)
 
 
 def _bundle(bid: str, artifact: str, digest: str, supersedes: list[str] | None = None) -> dict[str, Any]:
-    return {
-        "bundle_id": bid,
+    """A content-addressed bundle (bundle_id = sha256 of the rest), as Rhizo mints them."""
+    doc: dict[str, Any] = {
+        "label": bid,
         "supersedes": supersedes or [],
         "evidence_refs": [{"artifact": artifact, "artifact_hash": digest}],
     }
+    doc["bundle_id"] = content_hash(doc)
+    return doc
 
 
 BUNDLE_PINS = [{"each": "/evidence_refs", "hash_pointer": "/artifact_hash", "path_pointer": "/artifact"}]
@@ -1039,12 +1043,44 @@ def test_pins_report_drift_as_uncertified(roots: SourceSet) -> None:
 def test_pins_skip_superseded_records(roots: SourceSet) -> None:
     data = write(roots.rhizo, "data/a.json", '{"x": 3}\n')
     digest = "sha256:" + hashlib.sha256(data.read_bytes()).hexdigest()
-    write_json(roots.rhizo, "evidence/b1.json", _bundle("b1", "data/a.json", "sha256:" + "0" * 64))
-    write_json(roots.rhizo, "evidence/b2.json", _bundle("b2", "data/a.json", digest, supersedes=["b1"]))
+    old = _bundle("b1", "data/a.json", "sha256:" + "0" * 64)
+    write_json(roots.rhizo, "evidence/b1.json", old)
+    write_json(roots.rhizo, "evidence/b2.json", _bundle("b2", "data/a.json", digest, supersedes=[old["bundle_id"]]))
     spec = {"glob": "evidence/*.json", "pins": BUNDLE_PINS}
     assert resolve(req("artifact", **spec), ctx_for(roots)).status == UNCERTIFIED
     skip = {"id_pointer": "/bundle_id", "supersedes_pointer": "/supersedes"}
     assert resolve(req("artifact", skip_superseded=skip, **spec), ctx_for(roots)).status == MET
+
+
+def test_pins_ignore_a_successor_whose_own_id_does_not_verify(roots: SourceSet) -> None:
+    data = write(roots.rhizo, "data/a.json", '{"x": 3}\n')
+    digest = "sha256:" + hashlib.sha256(data.read_bytes()).hexdigest()
+    old = _bundle("b1", "data/a.json", "sha256:" + "0" * 64)
+    forged = _bundle("b2", "data/a.json", digest, supersedes=[old["bundle_id"]])
+    forged["bundle_id"] = "sha256:" + "f" * 64  # hand-written, not content-addressed
+    write_json(roots.rhizo, "evidence/b1.json", old)
+    write_json(roots.rhizo, "evidence/b2.json", forged)
+    skip = {"id_pointer": "/bundle_id", "supersedes_pointer": "/supersedes"}
+    result = resolve(req("artifact", glob="evidence/*.json", pins=BUNDLE_PINS, skip_superseded=skip), ctx_for(roots))
+    assert result.status == UNMET and "does not verify" in result.detail
+
+
+def test_pins_on_an_empty_directory_are_unmet(roots: SourceSet) -> None:
+    (roots.rhizo / "empty").mkdir(parents=True)
+    pins = [{"hash_pointer": "/h", "path": "data/a.txt"}]
+    result = resolve(req("artifact", path="empty", pins=pins), ctx_for(roots))
+    assert result.status == UNMET and "holds no file to verify" in result.detail
+
+
+def test_pins_that_escape_the_root_are_unmet(roots: SourceSet, tmp_path: Path) -> None:
+    outside = tmp_path / "outside.txt"
+    outside.write_text("x", encoding="utf-8")
+    digest = "sha256:" + hashlib.sha256(b"x").hexdigest()
+    for rel in (str(outside), "../outside.txt"):
+        write_json(roots.rhizo, "evidence/b1.json", _bundle("b1", rel, digest))
+        result = resolve(req("artifact", glob="evidence/*.json", pins=BUNDLE_PINS), ctx_for(roots))
+        assert result.status == UNMET and "escapes the rhizo root" in result.detail, rel
+        assert str(tmp_path) not in result.detail
 
 
 def test_pins_into_a_missing_root_are_unverified(roots: SourceSet) -> None:

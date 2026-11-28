@@ -68,6 +68,28 @@ class SourceSet:
         except ValueError:
             return path.name
 
+    def redact(self, text: str) -> str:
+        """Replace every local root in ``text`` with its display prefix.
+
+        Error strings (an OSError's filename, a traceback) carry absolute
+        paths; outputs must stay repo-relative (architecture invariant 5).
+        """
+        roots: list[tuple[str, str]] = []
+        for name, base in (("rhizo", self.rhizo), ("ledger", self.ledger), *self.extras.items()):
+            if base is None:
+                continue
+            prefix = "" if name == "rhizo" else f"{name}:"
+            for form in {str(base), str(base.resolve())}:
+                roots.append((form.rstrip("/"), prefix))
+        for form in {str(ENGINE_ROOT), str(ENGINE_ROOT.resolve())}:
+            roots.append((form.rstrip("/"), ""))
+        # Longest first, so a root nested inside another is replaced whole.
+        for form, prefix in sorted(roots, key=lambda r: -len(r[0])):
+            if not form or form == "/":
+                continue
+            text = text.replace(form + "/", prefix).replace(form, prefix.rstrip(":") or ".")
+        return text
+
 
 def looks_like_rhizo(path: Path) -> bool:
     return all((path / marker).exists() for marker in RHIZO_MARKERS)
@@ -112,10 +134,35 @@ def discover(
     )
 
 
+def _toplevel(path: Path) -> str | None:
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(path), "rev-parse", "--show-toplevel"],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=20,
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return str(Path(out).resolve()) if out else None
+
+
 def git_fingerprint(path: Path | None) -> dict[str, Any]:
-    """Commit and cleanliness of a checkout, or nulls outside git."""
+    """Commit and cleanliness of a checkout, or nulls outside git.
+
+    When the root is the repository that holds the engine itself (the
+    ported layout), the report is committed into that same repository, so
+    its HEAD and dirty flag change with every regenerate-and-commit cycle.
+    The fingerprint is then ``{"commit": null, "dirty": null, "self": true}``:
+    the report describes the commit that contains it, and ``report --check``
+    stays byte-stable.
+    """
     if path is None or not path.exists():
         return {"commit": None, "dirty": None}
+    top = _toplevel(path)
+    if top is not None and top == _toplevel(ENGINE_ROOT):
+        return {"commit": None, "dirty": None, "self": True}
     try:
         commit = subprocess.run(
             ["git", "-C", str(path), "rev-parse", "HEAD"],

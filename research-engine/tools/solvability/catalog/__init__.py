@@ -81,15 +81,20 @@ def build_catalog(sources: SourceSet, modules: tuple[str, ...] = ADAPTER_MODULES
             module = importlib.import_module(f"{__name__}.{name}")
             result: ScanResult = module.scan(sources)
         except Exception as exc:  # noqa: BLE001 - recorded, never swallowed
-            entry["errors"] = [f"{type(exc).__name__}: {exc}"]
+            entry["errors"] = [sources.redact(f"{type(exc).__name__}: {exc}")]
             report[name] = entry
             continue
+        # Adapter text can carry an OSError's absolute filename: outputs
+        # must stay repo-relative.
+        for r in result.resources:
+            r.certification = sources.redact(r.certification)
+            r.note = sources.redact(r.note)
         resources.extend(result.resources)
         entry["resources"] = len(result.resources)
         entry["kinds"] = dict(sorted(Counter(r.kind for r in result.resources).items()))
         entry["unmapped"] = sorted(set(result.unmapped))[:50]
         entry["unmapped_total"] = len(set(result.unmapped))
-        entry["errors"] = sorted(set(result.errors))
+        entry["errors"] = sorted({sources.redact(e) for e in result.errors})
         entry["scanned"] = len(set(result.scanned))
         report[name] = entry
     resources.sort(key=lambda r: (r.kind, r.id))

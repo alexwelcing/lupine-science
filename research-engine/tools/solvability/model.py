@@ -148,6 +148,7 @@ class Remediation:
     cost_usd: float | None = None
     compute_hours: float | None = None
     note: str = ""
+    after: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         out: dict[str, Any] = {"action": self.action, "kind": self.kind, "effort": self.effort}
@@ -157,6 +158,8 @@ class Remediation:
             out["compute_hours"] = round(float(self.compute_hours), 2)
         if self.note:
             out["note"] = self.note
+        if self.after:
+            out["after"] = list(self.after)
         return out
 
     @staticmethod
@@ -170,6 +173,7 @@ class Remediation:
             cost_usd=data.get("cost_usd"),
             compute_hours=data.get("compute_hours"),
             note=str(data.get("note", "")),
+            after=tuple(str(a) for a in (data.get("after") or ())),
         )
 
 

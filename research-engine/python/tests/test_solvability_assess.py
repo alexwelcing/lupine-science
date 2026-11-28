@@ -222,7 +222,7 @@ def test_verdict_helper_on_raw_results() -> None:
     assert _verdict([rr(MET), rr(UNMET, optional=True)]) == ANSWERABLE_NOW
     assert _verdict([rr(UNCERTIFIED)]) == BLOCKED
     assert _verdict([rr(UNVERIFIED), rr(NEEDS_APPROVAL)]) == UNVERIFIED_VERDICT
-    assert _verdict([]) == ANSWERABLE_NOW
+    assert _verdict([]) == BLOCKED  # nothing scored is not an answer
 
 
 # ---------------------------------------------------------------------------

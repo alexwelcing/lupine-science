@@ -54,6 +54,9 @@ def report_to_sql(report: dict[str, Any], transaction: bool = True) -> str:
     lines = []
     if transaction:
         lines.append("BEGIN TRANSACTION;")
+    # A cycle's rows are exactly the current report: a removed or renamed
+    # question must not keep its old row (and rank) for this cycle.
+    lines.append(f"DELETE FROM solvability_assessments WHERE cycle_date = {_q(cycle)};")
     for q in report["questions"]:
         row = {
             "question_id": q["id"],

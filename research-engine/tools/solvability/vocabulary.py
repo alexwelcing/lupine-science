@@ -75,6 +75,11 @@ ELEMENTS = frozenset(
 _FORMULA_PART = re.compile(r"([A-Z][a-z]?)(\d*)")
 
 
+# Two-letter element symbols that are also ordinary capitalised words or
+# units ("In practice", "As", "At", "Be", "He", "No", "Am", "Pa").
+AMBIGUOUS_SYMBOL_WORDS: frozenset[str] = frozenset({"In", "As", "At", "Be", "He", "No", "Am", "Pa"})
+
+
 def looks_like_formula(token: str) -> bool:
     """True for a chemical formula such as MoS2, SiC or LiCoO2.
 
@@ -227,6 +232,20 @@ class Vocabulary:
         unrecognized = []
         for k, w in enumerate(words):
             if taken[k]:
+                continue
+            _w, ws, we = spans[k]
+            if (
+                len(w) == 2
+                and w in ELEMENTS
+                and w not in AMBIGUOUS_SYMBOL_WORDS
+                and text[ws - 1 : ws] != "/"
+                and text[we : we + 1] != "/"
+            ):
+                # An element the catalog does not know (Mg, Os, Hg) must not
+                # vanish and silently widen the check to every material.
+                # One-letter symbols are skipped: K, C, S, V, W, I double as
+                # units, variables and words too often to call them materials.
+                unrecognized.append(w)
                 continue
             if looks_like_formula(w):
                 # Kept in its own case so callers can tell an unknown formula

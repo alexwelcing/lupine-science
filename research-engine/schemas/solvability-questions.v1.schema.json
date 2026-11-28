@@ -99,7 +99,13 @@
         "effort": {"$ref": "#/$defs/effort"},
         "cost_usd": {"$ref": "#/$defs/nonNegativeNumber"},
         "compute_hours": {"$ref": "#/$defs/nonNegativeNumber"},
-        "note": {"type": "string"}
+        "note": {"type": "string"},
+        "after": {
+          "description": "Requirement ids (in the same question) whose next steps must come first.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/requirementId"}
+        }
       }
     },
     "artifactSpec": {
@@ -124,7 +130,37 @@
           }
         },
         "must_contain": {"type": "string", "minLength": 1},
-        "must_not_contain": {"type": "string", "minLength": 1}
+        "must_not_contain": {"type": "string", "minLength": 1},
+        "pins": {
+          "description": "Hash pins checked against the raw sha256 of the files they name (docs/solvability/authoring.md).",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["hash_pointer"],
+            "oneOf": [
+              {"required": ["path"], "not": {"required": ["path_pointer"]}},
+              {"required": ["path_pointer"], "not": {"required": ["path"]}}
+            ],
+            "properties": {
+              "hash_pointer": {"type": "string", "pattern": "^/.*$"},
+              "path_pointer": {"type": "string", "pattern": "^/.*$"},
+              "path": {"$ref": "#/$defs/relativePath"},
+              "path_root": {"$ref": "#/$defs/rootName"},
+              "each": {"type": "string", "pattern": "^/.*$"}
+            }
+          }
+        },
+        "skip_superseded": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id_pointer", "supersedes_pointer"],
+          "properties": {
+            "id_pointer": {"type": "string", "pattern": "^/.*$"},
+            "supersedes_pointer": {"type": "string", "pattern": "^/.*$"}
+          }
+        }
       }
     },
     "dataSpec": {
@@ -181,7 +217,8 @@
             "required": ["capability"],
             "properties": {
               "capability": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$"},
-              "structure": {"$ref": "#/$defs/stringOrList"}
+              "structure": {"$ref": "#/$defs/stringOrList"},
+              "property": {"$ref": "#/$defs/stringOrList"}
             }
           }
         },

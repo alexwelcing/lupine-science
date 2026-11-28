@@ -1160,6 +1160,19 @@ COUNT_DECL_RE = re.compile(
 COUNT_SORRY_RE = re.compile(r"\bsorry\b", re.ASCII)
 # check_no_sorry.sh: a sorry token not preceded or followed by an identifier character.
 SORRY_RE = re.compile(r"(?<![A-Za-z0-9_'])sorry(?![A-Za-z0-9_'])")
+# The ``admit`` tactic is a synonym for sorry. A constructor of that name
+# (``| admit`` in an inductive, ``.admit`` / ``X.admit`` in terms) is not.
+ADMIT_RE = re.compile(r"(?<![.A-Za-z0-9_'])admit(?![A-Za-z0-9_'])")
+
+
+def _admits(code: str) -> int:
+    count = 0
+    for m in ADMIT_RE.finditer(code):
+        line_start = code.rfind("\n", 0, m.start()) + 1
+        if code[line_start : m.start()].rstrip().endswith("|"):
+            continue
+        count += 1
+    return count
 
 _MODIFIERS = r"(?:(?:private|protected|noncomputable|unsafe|partial|nonrec|scoped|local)[ \t]+)*"
 DECL_RE = re.compile(
@@ -1347,6 +1360,9 @@ def _scan_formal(state: _Scan) -> set[str]:
         rel = path.relative_to(spec).as_posix()
         module = _lean_module(rel)
         decls, stray = parse_declarations(code)
+        # A theorem may use a sorry'd or admitted lemma from the same file;
+        # without a dependency analysis, every declaration there is held.
+        file_sorry = stray or any(d.sorry for d in decls) or _admits(code)
         digest = state.file_hash(path)
         for d in decls:
             names = sorted({d.name, d.fqn})
@@ -1370,10 +1386,12 @@ def _scan_formal(state: _Scan) -> set[str]:
                     facet_map["contract_id"] = grade[1]
             if d.sorry:
                 certified, why = False, "contains sorry"
-            elif stray:
-                certified, why = False, "file contains sorry"
+            elif d.kind == "axiom":
+                certified, why = False, "axiom: unproven by definition"
+            elif file_sorry:
+                certified, why = False, "file contains sorry or admit"
             else:
-                certified, why = True, "no active sorry token"
+                certified, why = True, "no active sorry or admit token in the file (same-file check; cross-file use needs a lake build)"
             state.add(
                 Resource(
                     id=f"formal:{NAME}:{module}:{d.fqn}",

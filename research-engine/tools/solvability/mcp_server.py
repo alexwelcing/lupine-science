@@ -189,7 +189,8 @@ def handle(engine: Engine, message: dict[str, Any]) -> dict[str, Any] | None:
         try:
             result = call_tool(engine, name, arguments)
         except (KeyError, ValueError, OSError) as exc:
-            return ok({"content": [{"type": "text", "text": f"{type(exc).__name__}: {exc}"}], "isError": True})
+            text = engine.sources.redact(f"{type(exc).__name__}: {exc}")
+            return ok({"content": [{"type": "text", "text": text}], "isError": True})
         text = json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2)
         payload: dict[str, Any] = {"content": [{"type": "text", "text": text}], "isError": False}
         if isinstance(result, dict):

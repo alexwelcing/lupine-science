@@ -556,9 +556,10 @@ def test_sql_content_hash_tracks_the_row(tmp_path: Path, patched: dict[str, Any]
     changed = json.loads(json_text(report))
     changed["questions"][0]["blockers"] = ["INCOMPLETE: x | y"]
     moved = report_to_sql(changed, transaction=False).splitlines()
-    assert base[0] != moved[0]
-    assert base[0].rsplit("'sha256:", 1)[1] != moved[0].rsplit("'sha256:", 1)[1]
-    assert base[1:] == moved[1:]
+    assert base[0] == moved[0] and base[0].startswith("DELETE FROM solvability_assessments")
+    assert base[1] != moved[1]
+    assert base[1].rsplit("'sha256:", 1)[1] != moved[1].rsplit("'sha256:", 1)[1]
+    assert base[2:] == moved[2:]
 
 
 # ---------------------------------------------------------------------------

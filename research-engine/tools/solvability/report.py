@@ -197,7 +197,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines: list[str] = []
     add = lines.append
     src = report["sources"]
-    rhizo = src["rhizo"].get("commit") or "unknown"
+    rhizo = src["rhizo"].get("commit") or ("this commit" if src["rhizo"].get("self") else "unknown")
     ledger = src["ledger"].get("commit") or "not supplied"
     s = report["summary"]
     add("# Solvability report")

@@ -504,6 +504,7 @@ def _bound_y_matrix(scan: _Scan) -> None:
         model = scan.model(path, (doc.get("source") or {}).get("model_id") or raw_model)
         if model is None:
             continue
+        synthetic = _synthetic_reason(doc)
         for item in doc.get("properties") or []:
             ref_value = _num(item.get("reference_value"))
             if item.get("reference_value") is None:
@@ -521,6 +522,8 @@ def _bound_y_matrix(scan: _Scan) -> None:
                 certified, reason = False, "cell not listed in binding_report.json"
             elif _text(entry.get("status")) != "bound":
                 certified, reason = False, f"binding_report status '{_text(entry.get('status'))}'"
+            elif synthetic:
+                certified, reason = False, synthetic
             elif value is None:
                 certified, reason = False, "prediction value is null or non-numeric"
             lineage = scan.lineage(path)
@@ -1568,15 +1571,19 @@ def _error_geometry_file(scan: _Scan, path: Path, group: str, label: str) -> Non
         items = raw_failures if isinstance(raw_failures, list) else ([raw_failures] if raw_failures else [])
         failures = [_text(f) for f in items if _text(f)]
         error = _text(row.get("error"))
+        # The frozen protocol screens by Born stability only (README:
+        # "Born screen applied identically to every model"); the harness's
+        # fit-quality flags are diagnostics its analysis keeps, so they
+        # become a note, not an uncertification.
         row_reasons = [
             text
             for text in (
                 born_reason,
                 f"cell recorded an error: {error[:120]}" if error else "",
-                "cell recorded fit failure(s): " + "; ".join(failures)[:150] if failures else "",
             )
             if text
         ]
+        fit_note = ("; harness fit flag(s): " + "; ".join(failures)[:150]) if failures else ""
         c11, c12 = _num(row.get("C11")), _num(row.get("C12"))
         ref_block = published.get(element)
         ref_block = ref_block if isinstance(ref_block, dict) else {}
@@ -1617,7 +1624,7 @@ def _error_geometry_file(scan: _Scan, path: Path, group: str, label: str) -> Non
             )
             unit = F.PROPERTIES[pid][1] if pid in F.PROPERTIES else ""
             born_note = f"; Born stability {born}" if born else ""
-            note = _fmt(value, unit) + born_note
+            note = _fmt(value, unit) + born_note + fit_note
             if pid == "B0_Cij":
                 note += "; isotropic-strain modulus, (C11 + 2 C12) / 3 by construction (harness.py)"
             key = f"{family}/{label}/{element}_{structure or 'unknown'}/{pid}"

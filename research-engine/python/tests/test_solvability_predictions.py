@@ -546,9 +546,11 @@ def test_error_geometry_failure_and_born_fail_rows_are_uncertified(tmp_path: Pat
     got = _by_id(_scan(tmp_path))
     key = "prediction:predictions:error_geometry/anchors/orb_v3/{}/{}"
     assert got[key.format("Ni_fcc", "C44")].certified
+    # The frozen protocol screens by Born stability only: a harness fit flag
+    # is kept as a note, not an uncertification.
     cu = got[key.format("Cu_fcc", "a0")]
-    assert not cu.certified and cu.certification == "cell recorded fit failure(s): a0 fit R^2=0.990 < 0.99"
-    assert cu.facets["born"] == "pass" and not got[key.format("Cu_fcc", "C44")].certified
+    assert cu.certified and "harness fit flag(s): a0 fit R^2=0.990 < 0.99" in cu.note
+    assert cu.facets["born"] == "pass" and got[key.format("Cu_fcc", "C44")].certified
     for cell, needle in (
         ("Nb_bcc", "C44 = -16.7 GPa <= 0"),
         ("Pt_fcc", "C11 = 194.1 GPa <= |C12| = 246.8 GPa"),
@@ -560,7 +562,7 @@ def test_error_geometry_failure_and_born_fail_rows_are_uncertified(tmp_path: Pat
             assert res.note.endswith("Born stability fail") or "Born stability fail;" in res.note
     al = got[key.format("Al_fcc", "C11")]
     assert (
-        not al.certified and "Born screen fails" in al.certification and "shear R^2=0.744" in al.certification
+        not al.certified and "Born screen fails" in al.certification and "shear R^2=0.744" in al.note
     )
     nb_bound = got["bound:predictions:error_geometry/anchors/orb_v3/Nb_bcc/C44"]
     assert (
@@ -818,23 +820,12 @@ def test_real_error_geometry_orb_v3_tensors_and_born_screen(real) -> None:
     for prop in ("a0", "C11", "C12", "C44"):
         cells = [r for r in orb if r.facets["property"] == prop]
         assert len(cells) == 15 and {r.facets["material"] for r in cells} == IMMI_ELEMENTS, prop
-        assert {r.facets["material"] for r in cells if r.certified} == {
-            "Ag",
-            "Au",
-            "Fe",
-            "Mo",
-            "Ni",
-            "Pd",
-            "Ta",
-            "V",
-            "W",
-        }, prop
+        assert {r.facets["material"] for r in cells if r.certified} == IMMI_ELEMENTS - {"Al", "Nb", "Pb", "Pt"}, prop
     assert {r.facets["material"] for r in orb if r.facets.get("born") == "fail"} == {"Al", "Nb", "Pb", "Pt"}
-    # Cu and Cr pass the Born screen but carry an a0 fit failure.
-    assert {r.facets["material"] for r in orb if r.facets.get("born") == "pass" and not r.certified} == {
-        "Cr",
-        "Cu",
-    }
+    # Cu and Cr pass the Born screen and carry an a0 fit flag, which the
+    # frozen protocol keeps (Born screen only): 11 Orb-v3 tensors certify.
+    assert not [r for r in orb if r.facets.get("born") == "pass" and not r.certified]
+    assert all("harness fit flag" in r.note for r in orb if r.facets["material"] in ("Cr", "Cu"))
     # The re-audit's 7 of 45 Born-unstable anchor tensors.
     unstable = {
         (r.facets["model"], r.facets["material"])
@@ -854,7 +845,7 @@ def test_real_error_geometry_orb_v3_tensors_and_born_screen(real) -> None:
     }
     eg = [r for r in real.resources if str(r.facets.get("family", "")).startswith("error_geometry/")]
     preds = [r for r in eg if r.kind == "prediction"]
-    assert len(preds) == 11 * 15 * 5 and sum(r.certified for r in preds) == 560  # 112 of 165 rows certify
+    assert len(preds) == 11 * 15 * 5 and sum(r.certified for r in preds) == 770  # 154 of 165 rows certify
     assert {r.facets["model"] for r in preds if r.facets["family"] == "error_geometry/cells"} == {
         f"{arch}-matpes-{fn}" for arch in ("chgnet", "m3gnet", "qet", "tensornet") for fn in ("pbe", "r2scan")
     }
