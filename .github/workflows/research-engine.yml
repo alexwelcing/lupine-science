@@ -1,0 +1,85 @@
+name: Research engine
+
+# Tests and reproduces the solvability engine staged in research-engine/
+# (to be ported into lupine-rhizo; see research-engine/PORTING.md). It never
+# touches the site build or deploy.
+
+on:
+  pull_request:
+    paths:
+      - 'research-engine/**'
+      - '.github/workflows/research-engine.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research-engine/**'
+      - '.github/workflows/research-engine.yml'
+
+concurrency:
+  group: research-engine-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pytest jsonschema
+      - name: Unit tests (synthetic fixtures only)
+        working-directory: research-engine
+        run: python -m pytest python/tests -q -o markers='unit: no I/O beyond tmp_path'
+      - name: Port script refuses a non-Rhizo target
+        run: |
+          if research-engine/port.sh . ; then
+            echo "::error::port.sh accepted a non-Rhizo target"; exit 1
+          fi
+
+  reproduce:
+    name: Reproduce the committed report
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pytest jsonschema
+      - name: Read the pinned source commits from the report
+        id: pins
+        run: |
+          python - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json
+          report = json.load(open("research-engine/data/solvability/report.v1.json"))
+          print("rhizo=" + report["sources"]["rhizo"]["commit"])
+          print("ledger=" + report["sources"]["ledger"]["commit"])
+          EOF
+      - uses: actions/checkout@v4
+        with:
+          repository: alexwelcing/lupine-rhizo
+          ref: ${{ steps.pins.outputs.rhizo }}
+          path: _sources/lupine-rhizo
+      - uses: actions/checkout@v4
+        with:
+          repository: alexwelcing/lupine-ledger
+          ref: ${{ steps.pins.outputs.ledger }}
+          path: _sources/lupine-ledger
+      - name: Regenerate and compare bytes
+        working-directory: research-engine
+        env:
+          LUPINE_RHIZO_ROOT: ${{ github.workspace }}/_sources/lupine-rhizo
+          LUPINE_LEDGER_ROOT: ${{ github.workspace }}/_sources/lupine-ledger
+        run: python -m tools.solvability report --check
+      - name: Real-data tests
+        working-directory: research-engine
+        env:
+          LUPINE_RHIZO_ROOT: ${{ github.workspace }}/_sources/lupine-rhizo
+          LUPINE_LEDGER_ROOT: ${{ github.workspace }}/_sources/lupine-ledger
+        run: python -m pytest python/tests -q -o markers='unit: no I/O beyond tmp_path'

@@ -37,3 +37,4 @@ media/projects/article-video-replacements/*/
 !media/projects/article-video-replacements/inventory.json
 !media/projects/article-video-replacements/known-defects.json
 !media/projects/article-video-replacements/system-contract.json
+.pytest_cache/

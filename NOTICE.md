@@ -34,3 +34,14 @@ CC BY-SA 4.0 / ODbL).
   time.
 - Cited papers, datasets and reference values keep their original notices and
   licences; each article credits its sources.
+
+## Design attribution
+
+- `research-engine/` (the solvability engine, staged here for
+  lupine-rhizo) reimplements ideas from NVIDIA Auto Ontology
+  (<https://github.com/NVIDIA/auto-ontology>, Apache-2.0, commit `086b25ec`,
+  read 2026-11-28): an answerability pre-flight that grades how much of a
+  question a governed vocabulary covers and returns what it does not, a
+  readiness fold of blockers and unverified facts, and certification flags.
+  No upstream code is copied. "NVIDIA" and "Auto Ontology" are trademarks of
+  their owners; this project is not affiliated with or endorsed by NVIDIA.

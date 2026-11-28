@@ -1,0 +1,81 @@
+{
+  "schema": "lupine.solvability.policy.v1",
+  "description": "Verdict policy for the solvability engine: compute tiers, rates and the autonomy limit above which spend needs an owner decision. Values written as {from, pointer} are read from the Rhizo tree at run time so the policy cannot drift from the recorded cost basis.",
+  "autonomy_limit_usd": {
+    "from": "gcp/mlip-cell-runner/policies/cost-basis.json",
+    "pointer": "/owner_note_gate/usd",
+    "basis": "Rhizo cost basis: an owner note is required above 10x the verified unit. Campaign-specific owner gates are separate approval requirements."
+  },
+  "compute_tiers": {
+    "none": {
+      "available": true,
+      "usd_per_vcpu_hour": 0,
+      "usd_per_gpu_hour": 0,
+      "basis": "Analysis of files already on disk."
+    },
+    "local_cpu": {
+      "available": true,
+      "usd_per_vcpu_hour": 0,
+      "usd_per_gpu_hour": 0,
+      "max_memory_gb": 15,
+      "basis": "Any development box or CI runner; 15 GB is the box size recorded in sparse-DFT amendment 01 (path 16 peaked at ~8.8 GB RSS)."
+    },
+    "local_gpu": {
+      "available": true,
+      "usd_per_vcpu_hour": 0,
+      "usd_per_gpu_hour": 0,
+      "max_memory_gb": 20,
+      "basis": "Declared, not checkable from the repository: the owner's workstation GPU ran all 84 Y-matrix statics cells (data/y_matrix_runs, device cuda)."
+    },
+    "cloud_cpu": {
+      "available": true,
+      "usd_per_vcpu_hour": {
+        "from": "gcp/mlip-cell-runner/policies/cost-basis.json",
+        "pointer": "/authoritative_ledger/usd_per_vcpu_hour"
+      },
+      "usd_per_gpu_hour": 0,
+      "max_memory_gb": 15,
+      "basis": "Cloud Run CPU cells as used by the Z1 sparse-DFT union campaign (129 anchors, 244 vCPU-h)."
+    },
+    "cloud_gpu": {
+      "available": true,
+      "usd_per_vcpu_hour": 0,
+      "usd_per_gpu_hour": {
+        "from": "gcp/mlip-cell-runner/policies/cost-basis.json",
+        "pointer": "/gpu_estimate/usd_per_gpu_hour"
+      },
+      "max_memory_gb": 24,
+      "basis": "Cloud Run L4 GPU cells (gcp/mlip-cell-runner); daily GPU budget in policies/nightly-baseline.yml."
+    },
+    "large_memory": {
+      "available": null,
+      "usd_per_vcpu_hour": {
+        "from": "gcp/mlip-cell-runner/policies/cost-basis.json",
+        "pointer": "/authoritative_ledger/usd_per_vcpu_hour"
+      },
+      "usd_per_gpu_hour": 0,
+      "basis": "A machine above 15 GB RAM (the owner's GPU-class box or a dedicated CPU fleet, per data/candidates/z1-sparse-dft-deferred.json). Not checkable from the repository."
+    },
+    "hpc": {
+      "available": false,
+      "usd_per_vcpu_hour": 0,
+      "usd_per_gpu_hour": 0,
+      "basis": "The offline Apptainer/SLURM lane exists as code, but its container has not been built on a facility cluster (Rhizo README)."
+    }
+  },
+  "effort_scale": {
+    "none": "nothing to do",
+    "S": "under a day",
+    "M": "a few days",
+    "L": "weeks",
+    "XL": "months or an external dependency"
+  },
+  "value_scale": {
+    "confirmatory": "would move a registered test or ledger row",
+    "replication": "an independent re-run of a registered result",
+    "descriptive": "a measured but non-confirmatory result",
+    "integrity": "registry, provenance or data hygiene that unblocks other work",
+    "formal": "a Lean statement over recorded values",
+    "infrastructure": "a calculator, lane or adapter other questions need"
+  }
+}
