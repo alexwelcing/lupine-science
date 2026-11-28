@@ -39,6 +39,47 @@ The latest run against Rhizo is in
 [docs/solvability/latest.md](docs/solvability/latest.md) (machine-readable:
 [data/solvability/report.v1.json](data/solvability/report.v1.json)).
 
+## What the latest run found
+
+As of 2026-11-28, against lupine-rhizo `03a3c63f1047` and lupine-ledger
+`1e148fdc5b12`: of 60 registered questions, 4 are answerable now, 1 is
+gated, none is runnable or unverified, and 55 are blocked. Mean coverage
+is 0.42. A verdict is a planning aid, not a result.
+
+Answerable now (every input on disk; analysis only, no new compute):
+
+- `z1-guidance-quality-split`: the per-path anatomy of the Z1
+  guidance-quality split.
+- `ingest-round4-a0-rows`: ingesting the Round-4 a0 negative rows into
+  the registry. The optional step is the ingester command that mints the
+  bundle.
+- `anchor-interval-brackets-ranking`: interval anchors and the
+  bracket-driven cross-model cell preference.
+- `weak-form-lipschitz-reach`: the Lipschitz and reach definitions for the
+  weak acceleration gate.
+
+Gated: `refresh-ontology-lock` is waiting on the owner to decide how a
+refreshed lock passes the anti-laundering rule. The live ledger source
+retires a corpus document, and `tools/check_status_evidence.py` rejects a
+status change that carries no new EvidenceBundle.
+
+The cheapest blocked questions need one or two small steps each:
+
+| Question | Coverage | Next step |
+| --- | --- | --- |
+| `cross-mlip-ensemble-gain` | 0.80 | Certify the found reference values (per-value citations). |
+| `gate-covalent-intermetallic-thresholds` | 0.75 | Add two cubic covalent or intermetallic baseline materials and run their eight cells. |
+| `access-uma-model` | 0.67 | Request access to the gated UMA checkpoint repository. |
+| `meam-bounded-pr` | 0.60 | Record the duplicate rule and recompute the interval, then certify the found reference values. |
+| `z2-soc-mae-ranking`, `z2-tc-prediction` | 0.80, 0.82 | Rebuild and redeploy the Z2 image from the current tree and re-mint `z2_endpoints.lock.json`, which does not record the current panel hash. The scientific run then waits on the owner's execution approval. |
+
+The `lupine` monorepo was not available to this run, so requirements that
+live there are unverified, and their questions show a checkout step
+first. These are `roster-dedup-qet-tensornet`,
+`elastic-blind-correction-16metal`, `pl-r2-h3-allelectron-anchor` and the
+optional targets of `bind-metal-elastic-cij`. Run again with
+`--extra-root lupine=<path>` to resolve them.
+
 ## Where the idea comes from
 
 [NVIDIA Auto Ontology](https://github.com/NVIDIA/auto-ontology) (Apache-2.0)
