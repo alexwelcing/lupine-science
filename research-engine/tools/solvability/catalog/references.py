@@ -1193,7 +1193,8 @@ def _error_geometry_module(scan: _Scan, path: Path, text: str, tree: ast.Module)
     for key_node, value_node in zip(table.keys, table.values):
         if key_node is None:
             scan.result.errors.append(
-                f"{shown}: {ERROR_GEOMETRY_TABLE} unpacks another mapping at line {value_node.lineno}; not read"
+                f"{shown}: {ERROR_GEOMETRY_TABLE} unpacks another mapping at line {value_node.lineno}; "
+                "not read"
             )
             continue
         try:
@@ -1212,9 +1213,9 @@ def _error_geometry_module(scan: _Scan, path: Path, text: str, tree: ast.Module)
         elif isinstance(value, (tuple, list)) and len(value) == len(ERROR_GEOMETRY_COLUMNS):
             cells = [(col, str(i), v) for i, (col, v) in enumerate(zip(ERROR_GEOMETRY_COLUMNS, value))]
         else:
+            columns = ", ".join(ERROR_GEOMETRY_COLUMNS)
             scan.result.errors.append(
-                f"{shown}: {ERROR_GEOMETRY_TABLE}[{element!r}] is not a ({', '.join(ERROR_GEOMETRY_COLUMNS)}) "
-                "tuple or a labelled dict"
+                f"{shown}: {ERROR_GEOMETRY_TABLE}[{element!r}] is not a ({columns}) tuple or a labelled dict"
             )
             continue
         # An inline comment on the entry's own lines is that entry's citation.

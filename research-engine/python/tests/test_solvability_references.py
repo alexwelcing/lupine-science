@@ -391,7 +391,12 @@ def test_kinetics_targets(tmp_path: Path) -> None:
                 "NaCl": {
                     "a0": {"value": 5.642, "unit": "angstrom", "kind": "corpus-verified", "source": "Reused"},
                     "C44": {"value": None, "unit": "GPa", "kind": "exp", "source": None},
-                    "dft_neb_cation_vacancy": {"value": None, "unit": "eV", "kind": "DFT-PBE", "source": None},
+                    "dft_neb_cation_vacancy": {
+                        "value": None,
+                        "unit": "eV",
+                        "kind": "DFT-PBE",
+                        "source": None,
+                    },
                 },
             },
             "targets": {"LiF": {"barrier_ev": 0.66, "source": "dup"}},
@@ -763,7 +768,9 @@ def test_error_geometry_table_is_parsed_never_executed(tmp_path: Path) -> None:
     assert cu.lineage["sha256"] == "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
     assert cu.lineage["line"] == 12
     # The published_reference_cij comparison is stated per value.
-    assert cu.note == "value 169.0 GPa; identical to published_reference_cij (1 MLIP result file(s)): one shared source"
+    assert cu.note == (
+        "value 169.0 GPa; identical to published_reference_cij (1 MLIP result file(s)): one shared source"
+    )
     assert res["reference:error_geometry_reference_c:Cu/C12"].note.endswith(
         "differs from published_reference_cij (120.0)"
     )
@@ -846,7 +853,10 @@ def test_error_geometry_method_only_when_the_module_says_experimental(tmp_path: 
     [
         (None, f"missing reference family file {EG_FILE}"),
         ("REFERENCE_C_GPA = {\n", f"{EG_FILE}: cannot parse Python (SyntaxError"),
-        ("OTHER = {}\n", f"{EG_FILE}: expected one module-level dict literal REFERENCE_C_GPA, found 0 assignments"),
+        (
+            "OTHER = {}\n",
+            f"{EG_FILE}: expected one module-level dict literal REFERENCE_C_GPA, found 0 assignments",
+        ),
         (
             "REFERENCE_C_GPA = dict(Cu=(1.0, 2.0, 3.0))\n",
             f"{EG_FILE}: expected one module-level dict literal REFERENCE_C_GPA, found a non-literal value",
@@ -983,8 +993,10 @@ def test_real_rhizo_reference_catalog() -> None:
     assert {r.facets["method"] for r in eg} == {"experiment"}
     assert all(r.certification.startswith(refs.ERROR_GEOMETRY_CERTIFICATION) for r in eg)
     assert {r.facets["source"] for r in eg} == {
-        "Single-crystal elastic constants in GPa, experimental (Simmons & Wang 1971 lineage; "
-        "Cr from the 350/67.8/100 experimental compilation)."
+        (
+            "Single-crystal elastic constants in GPa, experimental (Simmons & Wang 1971 lineage; "
+            "Cr from the 350/67.8/100 experimental compilation)."
+        )
     }
     assert sum(r.facets["structure"] == "fcc" for r in eg) == 24
     assert sum(r.facets["structure"] == "bcc" for r in eg) == 21
