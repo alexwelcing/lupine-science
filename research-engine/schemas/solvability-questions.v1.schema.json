@@ -303,8 +303,15 @@
           "then": {
             "anyOf": [
               {"required": ["tier"]},
-              {"required": ["hours_unknown"], "properties": {"hours_unknown": {"const": true}}}
+              {
+                "required": ["hours_unknown"],
+                "properties": {"hours_unknown": {"const": true}},
+                "not": {"anyOf": [{"required": ["vcpu_hours"]}, {"required": ["gpu_hours"]}, {"required": ["budget_from"]}]}
+              }
             ],
+            "dependentSchemas": {
+              "budget_from": {"required": ["tier", "hours_unknown"], "properties": {"hours_unknown": {"const": true}}}
+            },
             "properties": {
               "tier": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
               "vcpu_hours": {"$ref": "#/$defs/nonNegativeNumber"},
@@ -312,7 +319,7 @@
               "memory_gb": {"type": "number", "exclusiveMinimum": 0},
               "hours_unknown": {"type": "boolean"},
               "budget_from": {
-                "description": "With hours_unknown: an approval requirement whose cost_usd caps this spend.",
+                "description": "With a tier and hours_unknown: a scored approval requirement whose cost_usd caps this spend. One approval caps one compute requirement.",
                 "type": "string",
                 "minLength": 1
               }

@@ -553,11 +553,16 @@ def test_z1_panel_without_sidecar_or_known_theory_is_uncertified(tmp_path: Path)
     assert not other.certified and "not an accepted reference method" in other.certification
 
 
-def _z2_provenance(root: Path, tamper: bool = False) -> Path:
+def _z2_provenance(root: Path, tamper: bool = False, panel_sha256: str | None = None) -> Path:
+    """The provenance sidecar, pinning the lock already written under root
+    (as Rhizo's own panel test requires) unless panel_sha256 overrides it."""
+    lock = root / refs.Z2_LOCK
+    pinned = panel_sha256 or "sha256:" + hashlib.sha256(lock.read_bytes()).hexdigest()
     path = write_json(
         root,
         refs.Z2_PROVENANCE,
         {
+            "panel": {"path": refs.Z2_LOCK, "sha256": pinned},
             "entries": [
                 {
                     "formula": "CrI3",
@@ -612,6 +617,26 @@ def test_z2_mca_needs_its_own_c2db_citation(tmp_path: Path) -> None:
     res = by_id(run(tmp_path, refs.scan_z2_panel))
     drifted = res["reference:z2_soc_tc_panel:CrI3/MCA"]
     assert not drifted.certified and drifted.certification.startswith("sha256 sidecar mismatch")
+
+
+def test_z2_mca_needs_the_provenance_to_pin_the_current_lock(tmp_path: Path) -> None:
+    """A lock edited and re-hashed after the transcription no longer holds
+    the values the C2DB citation names, so the MCA rows stop certifying."""
+    _z2_mca_only(tmp_path)
+    _z2_provenance(tmp_path, panel_sha256="sha256:" + "0" * 64)
+    res = by_id(run(tmp_path, refs.scan_z2_panel))
+    mca = res["reference:z2_soc_tc_panel:CrI3/MCA"]
+    assert not mca.certified
+    assert mca.certification.startswith(f"{refs.Z2_PROVENANCE} pins {refs.Z2_LOCK} at sha256:000"), mca.certification
+
+
+def test_z2_mca_names_an_unparsable_provenance(tmp_path: Path) -> None:
+    _z2_mca_only(tmp_path)
+    (tmp_path / refs.Z2_PROVENANCE).write_text("{bad", encoding="utf-8")
+    result = run(tmp_path, refs.scan_z2_panel)
+    mca = by_id(result)["reference:z2_soc_tc_panel:CrI3/MCA"]
+    assert not mca.certified and mca.certification.endswith("is unparsable"), mca.certification
+    assert any("provenance.json" in e for e in result.errors)
 
 
 def test_z2_panel(tmp_path: Path) -> None:

@@ -24,7 +24,7 @@ exists" is a requirement; "the models pass the gate" is not.
 | `value` | `confirmatory`, `replication`, `descriptive`, `integrity`, `formal` or `infrastructure`. |
 | `effort` | Effort to execute once unblocked: `none`, `S` (under a day), `M` (days), `L` (weeks), `XL`. |
 | `bindings` | Ontology ids: `errorTypes` (T1-T7), `emblems` (E1-E9), `materialClasses` (MC1-MC9), `chains` (C1-C11), `acceptanceTests` (Z1-Z11), `dataLevers` (L1-L3), `killCriteria` (K1-K3). |
-| `sources` | Rhizo-relative paths that state the question or its blocker. Other roots use a prefix: `ledger:content/...`, `lupine:paper2/...`. Every path is checked. |
+| `sources` | Rhizo-relative paths that state the question or its blocker. Other roots use a prefix: `ledger:content/...`, `lupine:paper2/...`. Every path in a root this run was given is checked; sources in other roots are listed under readiness `unverified` as not checked. |
 | `terms` | Optional extra vocabulary term ids (`property:C44`, `class:perovskites`). |
 | `notes` | Optional caveats, quoted from sources where possible. |
 | `requirements` | The typed preconditions (below). |
@@ -42,32 +42,34 @@ cap is recorded"); a dependency that is already met does not hold a step back.
 
 | Kind | Spec fields | Met when |
 | --- | --- | --- |
-| `artifact` | `path` or `glob` (a string, or a list matched as any-of; +`min_matches`), `root` (default `rhizo`), `sidecar` (bool), `count` {`pointer`, `min`}, `must_contain` / `must_not_contain` (regex), `pins` (below), `skip_superseded` | The file exists; the sidecar matches when asked; the count holds; every hash pin matches the bytes it names. A missing root gives `unverified`. A sidecar that is absent or mismatched, or a drifted pin, gives `uncertified`. |
+| `artifact` | `path` or `glob` (a string, or a list matched as any-of; +`min_matches`; never absolute and never with a `..` component, which is `unmet` as malformed), `root` (default `rhizo`), `sidecar` (bool), `count` {`pointer`, `min`}, `must_contain` / `must_not_contain` (regex), `pins` (below), `skip_superseded` | The file exists; the sidecar matches when asked; the count holds; every hash pin matches the bytes it names. A missing root gives `unverified`. A sidecar that is absent or mismatched, or a drifted pin, gives `uncertified`. |
 | `reference` | `property` (id or list), `materials` or `class`, `min_materials`, `methods`, `exclude_materials_of` | Enough materials have certified reference values (accepted method plus a citation). `methods` narrows to method ids such as `experiment` or `Heisenberg-fit-published`; `DFT-PBE-spin` and `DFT-PBE-NM` match only rows whose source records that id, since plain `DFT-PBE` says nothing about spin. `exclude_materials_of` lists repository files (prior panels) whose cataloged materials do not count; a listed file that is missing or uncataloged makes the requirement `unmet`. |
-| `prediction` | `property`, `materials` or `class`, `models`, `min_models`, `min_materials` | Enough materials have predictions from enough of the named models. |
+| `prediction` | `property`, `materials` or `class`, `models`, `min_models`, `min_materials`, `exclude_materials_of` (as for `reference`) | Enough materials have predictions from enough of the named models. |
 | `bound` | same as `prediction` | The predictions are already paired with certified references. |
-| `capability` | `capability` (id from `facets.CAPABILITIES`), optional `structure` (string or list, any-of), optional `property` (string or list, all-of) | An evidence-grade calculator or lane exists in code; with `property`, it produces those properties (a GPAW barrier lane does not produce `forces`). The default next step follows the recorded reason: a test for untested code, a port for archived code, a real backend for a mock-only suite. Known gaps are detected when their code lands: statics `compute_*` or `build_*` exports for physics calculators, top-level function names in `tools/`, `python/` and `gcp/` for `calc.delta.embedding_gpr`, `train.finetune` and `dft.allelectron`. |
-| `model` | `model` / `models`, or `feature` (one of `facets.MODEL_FEATURES`: `dispersion`, `magmom`, `soc`, `spin`) | The model is in a backend catalog and usable (pinned, not access-blocked). An unknown feature is `unmet`. The default next step follows the recorded reason: access for an HTTP 403, a canary for a held lane, a manifest pin for an available but unpinned model. A cell-runner lane serves the checkpoint it loads, not the model its id names: the `m3gnet` lane loads `M3GNet-PES-MatPES-PBE-2025.2` by default, so it is `m3gnet-matpes-pbe`, and a requirement for the original `m3gnet` is `unmet` with a hint naming the lane. |
+| `capability` | `capability` (id from `facets.CAPABILITIES`), optional `structure` (string or list, any-of), optional `property` (string or list, all-of) | An evidence-grade calculator or lane exists in code; with `property`, it produces those properties (a GPAW barrier lane does not produce `forces`). The default next step follows the recorded reason: a test for untested code, a port for archived code, a real backend for a mock-only suite. Known gaps are detected when their code lands: statics `compute_*` exports for physics calculators (`build_*` only for the `calc.alloy.sro` structure builder, since a builder produces no property), and top-level function names in `tools/`, `python/` and `gcp/` for `calc.delta.embedding_gpr`, `train.finetune` and `dft.allelectron`, matched on whole name tokens (`define_tuning_grid` is not a fine-tune). Tests decide certification, and the engine's own tests never count. |
+| `model` | `model` / `models`, or `feature` (one of `facets.MODEL_FEATURES`: `dispersion`, `magmom`, `soc`, `spin`) | The model is in a backend catalog and usable (pinned, not access-blocked). An unknown feature is `unmet`. The default next step follows the recorded reason: access for an HTTP 403, a canary for a held lane, a manifest pin for an available but unpinned model. A cell-runner lane serves the checkpoint it loads, not the model its id names: the `m3gnet` lane loads `M3GNet-PES-MatPES-PBE-2025.2` by default, so it is `m3gnet-matpes-pbe`, and a requirement for the original `m3gnet` is `unmet` with a hint naming the lane and any hold it carries. The checkpoint is read from the lane's own `if mlip_id == "<id>":` branch; a lane whose checkpoint facets does not know serves no known model until the alias is added, and one with two defaults is recorded as unmapped. A campaigns/v1 `model_id` names a lane too, so its pin certifies the lane's checkpoint. |
 | `gate` | `need` (`thresholds` or `license`), `class` (string or list, all-of), `property`, `min_license` | Thresholds exist, or the gate license is at least `min_license`, for every listed class. |
 | `claim` | `claim_id`, optional `outcome_in` | The ClaimContract exists, its content hash verifies (otherwise `uncertified`) and its outcome is allowed. |
 | `manifest` | `campaign_id`, optional `registered`, `panel_verified`, `targets_exist` | The CampaignManifest exists and its content hash verifies; with `registered`, it is in `registry/campaigns.v1.json`; with `panel_verified`, its locked panel's pin matches; with `targets_exist`, every target ClaimContract exists. |
 | `formal` | `declaration` or `declarations` | Each Lean declaration exists in `lean-spec`; one that contains `sorry` is `uncertified`. |
 | `approval` | `decision`, optional `record` (an `artifact` spec), `cost_usd` | Never met unless the record exists: this is how owner gates are modelled. A record in a root this run was not given is `unverified`. |
-| `compute` | `tier` (see `policy.v1.json`), `vcpu_hours`, `gpu_hours`, `memory_gb`, `hours_unknown`, `budget_from` | The tier is available and the spend fits the autonomy limit. An unknown tier availability gives `unverified`; spend above the limit gives `needs_approval`. With `hours_unknown: true` and no hours, the result is `unverified` ("hours not recorded"), never a `$0.00` met line; an unavailable tier or too little memory is still `unmet`. `tier` may be left out only with `hours_unknown: true`, when no source names where the job runs (`unverified`, "no compute tier or hours recorded"). `budget_from` names an `approval` requirement whose `cost_usd` caps the spend: while that approval is outstanding the compute is `needs_approval`; once it is recorded the compute is `met` at the ceiling and is not counted against the autonomy limit again. |
+| `compute` | `tier` (see `policy.v1.json`), `vcpu_hours`, `gpu_hours`, `memory_gb`, `hours_unknown`, `budget_from` | The tier is available and the spend fits the autonomy limit. An unknown tier availability gives `unverified`; spend above the limit gives `needs_approval`. With `hours_unknown: true` and no hours, the result is `unverified` ("hours not recorded"), never a `$0.00` met line; an unavailable tier or too little memory is still `unmet`. `tier` may be left out only with `hours_unknown: true`, when no source names where the job runs (`unverified`, "no compute tier or hours recorded"). `budget_from` (with a `tier` and `hours_unknown: true`) names a scored `approval` requirement whose `cost_usd` caps the spend: while that approval is outstanding the compute is `needs_approval`; once it is recorded the compute is `met` at the ceiling and is not counted against the autonomy limit again. An approval caps at most one compute requirement: a second compute naming it is `unmet` as malformed. An optional approval caps nothing. A tierless compute with hours or a `budget_from` is reported, since the resolver cannot use either. |
 
 A requirement missing a field its kind cannot do without (for example a
 `capability` without `capability`), or one whose spec cannot be evaluated (a
 bad regex, malformed `pins`), resolves `unmet` as malformed instead of
 stopping the report. `validate_questions` reports both, and so do `readiness`
 and `report`, together with cited sources that do not exist and a
-`budget_from` that names no costed approval.
+`budget_from` that names no costed, scored approval or shares one with
+another compute.
 
 A glob, or a directory given as `path`, never matches the engine's own files
 (`tools/solvability/`, `data/solvability/`, `docs/solvability/`, the
 `solvability-*` schemas and `python/tests/test_solvability_*.py`) once the
-engine lives in the Rhizo tree: the engine must not satisfy a requirement
-with its own pattern tables, tests or docs. Naming one of them as `path`
-still works.
+engine lives in the Rhizo tree, and the capability test index skips the
+engine's tests: the engine must not satisfy a requirement with its own
+pattern tables, test fixtures or docs. Naming one of them as `path` still
+works.
 
 ### Hash pins
 
@@ -118,13 +120,19 @@ The first rule that fires wins:
 
 Next steps are listed cheapest first, compute (and hardware) steps last
 because compute is spent once its preconditions hold, then reordered so each
-step follows the steps its `after` names. A requirement in a root this run
-was not given always shows the checkout step, whatever remediation the
-author wrote, and requirements in the same missing root share one step
-(`also` lists the others). When a question can proceed (answerable_now or
-runnable), the authored remediations of its non-met optional requirements
-follow with `optional: true` (for example the ingestion that would mint the
-result bundle); they never count toward `unblock`.
+step follows the steps its `after` names. Requirements in a root this run
+was not given share one `checkout:<root>` step, whose `also` lists them;
+the step names the flag that supplies the root (`--ledger-root`,
+`--extra-root <name>=<path>`), or uses the author's own access or recovery
+step when that already names the flag. Any other authored remediation for
+such a requirement still follows the checkout, with `after` naming it,
+because the work it names may be missing in that root too; a step that
+depends on it waits for it, not just for the checkout. When a question
+can proceed (answerable_now or runnable), the steps of its non-met optional
+requirements that have an authored remediation follow with `optional: true`
+(for example the ingestion that would mint the result bundle), built the
+same way (a missing root gives its checkout first); they never count toward
+`unblock`.
 
 Coverage is `met / required`. Blockers use the line format
 `<TAG>: <requirement> | <what is missing>`, where TAG is `INCOMPLETE`

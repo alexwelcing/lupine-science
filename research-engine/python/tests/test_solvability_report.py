@@ -470,7 +470,7 @@ def test_markdown_format(tmp_path: Path, patched: dict[str, Any]) -> None:
         "## Answerable now (no new compute)",
         "## Runnable (inputs in hand; compute inside the autonomy budget)",
         "## Gated on an owner decision",
-        "## Unverified (depends on a source this run could not see)",
+        "## Unverified (an input cannot be checked from what this run was given)",
         "## Blocked (cheapest unblocking steps first)",
         "## Discovery chains",
         "## Coverage matrix",

@@ -206,8 +206,10 @@ def test_readiness_reports_missing_sources_and_spec_fields(sources: SourceSet) -
     problems = ready["registry_problems"]
     assert "q: cited source tools/does_not_exist.py does not exist" in problems
     assert "q/cap: needs capability" in problems
-    # A source in a root this run was not given cannot be shown missing.
+    # A source in a root this run was not given cannot be shown missing;
+    # readiness says it was not checked.
     assert not any("lupine:paper/x.md" in p for p in problems)
+    assert "cited sources in root(s) lupine not checked: root not given" in ready["unverified"]
     assert ready["ready"] is False
 
 
@@ -243,9 +245,12 @@ def test_requirements_in_one_missing_root_share_one_checkout_step(sources: Sourc
     ]
     a = assess_question(question(reqs), ctx(sources))
     checkouts = [s for s in a.next_steps if s["kind"] == "provenance_recovery"]
-    assert [(s["requirement"], s.get("also")) for s in checkouts] == [("in-1", ["in-2", "in-3"]), ("other-root", None)]
+    assert sorted((s["requirement"], s.get("also")) for s in checkouts) == [
+        ("checkout:gcs", ["other-root"]),
+        ("checkout:lupine", ["in-1", "in-2", "in-3"]),
+    ]
     assert a.unblock["steps"] == 3
-    # A dependency on a merged requirement is satisfied by the merged step.
+    # A dependency on a requirement with no authored step is satisfied by its checkout.
     assert [s["requirement"] for s in a.next_steps][-1] == "run"
 
 
@@ -462,8 +467,12 @@ def test_lane_is_attributed_to_the_checkpoint_it_loads(tmp_path: Path) -> None:
     c = Context(catalog=Catalog(result.resources), sources=SourceSet(rhizo=root), policy=POLICY)
     r = resolve(one("model", model="m3gnet"), c)
     assert r.status == UNMET
-    assert r.detail == "model(s) not in any backend catalog: m3gnet (lane m3gnet runs m3gnet-matpes-pbe)"
-    assert "point the existing lane at its checkpoint" in r.remediation.action
+    # The lane's recorded hold still applies after a repoint, so the hint carries it.
+    assert r.detail == (
+        "model(s) not in any backend catalog: m3gnet (lane m3gnet runs m3gnet-matpes-pbe); "
+        "lane m3gnet: cloud lane held: c1: 'image canary'"
+    )
+    assert "point the existing lane at its checkpoint, then clear its recorded hold" in r.remediation.action
 
 
 # ---------------------------------------------------------------------------

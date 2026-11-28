@@ -789,7 +789,7 @@ def _z2_lock(scan: _Scan, path: Path, doc: dict[str, Any]) -> None:
     source = ", ".join(p for p in parts if p) + (f"; doi:{doi}" if doi else "")
     mca_method = _theory_method(prov.get("c2db_mae_method"))
     lineage_base, sidecar_blocker = _lock_state(scan, path)
-    mae_sources = _z2_mae_sources(scan)
+    mae_sources = _z2_mae_sources(scan, path)
     materials = doc.get("materials")
     if not isinstance(materials, list):
         scan.result.errors.append(f"{scan.display(path)}: no materials array")
@@ -867,18 +867,27 @@ def _z2_lock(scan: _Scan, path: Path, doc: dict[str, Any]) -> None:
             )
 
 
-def _z2_mae_sources(scan: _Scan) -> dict[str, tuple[str, str, str | None]]:
+def _z2_mae_sources(scan: _Scan, lock_path: Path) -> dict[str, tuple[str, str, str | None]]:
     """formula -> (source, doi, blocker) for the MAE fields, from the provenance sidecar.
 
     The key "*" carries a file-level blocker (missing, unparsable or drifted
-    sidecar) for formulas the sidecar does not list.
+    sidecar) for formulas the sidecar does not list. The sidecar must also
+    pin the lock bytes it was transcribed for (``panel.sha256``, as Rhizo's
+    own panel test asserts): a lock edited and re-hashed after the
+    transcription no longer holds the values the citation names.
     """
     got = scan.read_json(Z2_PROVENANCE, required=False)
     if got is None:
-        return {"*": ("", "", f"no MAE source: {Z2_PROVENANCE} is missing")}
+        state = "unparsable" if (scan.root / Z2_PROVENANCE).is_file() else "missing"
+        return {"*": ("", "", f"no MAE source: {Z2_PROVENANCE} is {state}")}
     path, doc = got
     _lineage, blocker = _lock_state(scan, path)
     blocker = blocker and f"{blocker} ({Z2_PROVENANCE})"
+    panel = doc.get("panel") if isinstance(doc, dict) else None
+    pinned = _text(panel.get("sha256")) if isinstance(panel, dict) else ""
+    actual = scan.sha256(lock_path)
+    if not blocker and (not isinstance(panel, dict) or _text(panel.get("path")) != Z2_LOCK or pinned != actual):
+        blocker = f"{Z2_PROVENANCE} pins {Z2_LOCK} at {pinned or 'no hash'}, not {actual}"
     out: dict[str, tuple[str, str, str | None]] = {"*": ("", "", blocker or "no MAE source recorded in the provenance sidecar")}
     entries = doc.get("entries") if isinstance(doc, dict) else None
     for entry in entries if isinstance(entries, list) else []:

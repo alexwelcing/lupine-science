@@ -62,8 +62,10 @@ scientific registry.
 5. No local paths. Roots come from flags or environment variables; all
    reported paths are repo-relative.
 6. No self-evidence. Once ported, the engine's own code, tests, docs and
-   data sit inside the Rhizo tree; globs, directory requirements and gap
-   detectors skip them, so a pattern table can never satisfy a requirement.
+   data sit inside the Rhizo tree; globs, directory requirements, gap
+   detectors and the test index that certifies capabilities skip them (a
+   '..' spelling is normalized first), so neither a pattern table nor an
+   engine test fixture can satisfy a requirement.
 
 ## Alternatives considered
 

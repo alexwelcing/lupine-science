@@ -25,7 +25,9 @@ mechanically. For every registered research question it answers:
 Verdicts, best first: `answerable_now` (all inputs on disk; analysis only),
 `runnable` (inputs in hand; compute inside the autonomy budget), `gated`
 (technically ready; an owner decision is outstanding), `unverified` (an
-input lives in a source this run was not given) and `blocked`.
+input cannot be checked from what this run was given: a missing root,
+unrecorded compute hours or tier, or unknown tier availability) and
+`blocked`.
 
 It also answers free-text questions nobody registered:
 

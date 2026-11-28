@@ -18,7 +18,9 @@ root is not given and cannot be inferred, readiness reports a blocker.
 
 from __future__ import annotations
 
+import fnmatch
 import os
+import posixpath
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -30,6 +32,49 @@ REGISTRY_DIR = ENGINE_ROOT / "data" / "solvability"
 RHIZO_MARKERS = ("registry/claims", "campaigns/v1", "data/candidates")
 LEDGER_ONTOLOGY = "content/ontology/lupine-ontology.json"
 LEDGER_PROVENANCE = "content/ontology/PROVENANCE.sha256"
+
+# The engine's own files, at the paths they have once ported into Rhizo
+# (PORTING.md). Globs, directory requirements, the capability test index and
+# the gap detectors skip them: the engine must not satisfy a requirement
+# with its own code, tests or docs (a must_contain such as "cascade" would
+# otherwise match the pattern tables in tools/solvability, and an engine
+# fixture naming a function would certify it). Naming one of them with an
+# artifact "path" still works.
+ENGINE_OWNED: tuple[str, ...] = (
+    "tools/solvability/*",
+    "data/solvability/*",
+    "docs/solvability/*",
+    "schemas/solvability-*.v1.schema.json",
+    "python/tests/test_solvability_*.py",
+)
+
+
+def engine_owned(rel: str) -> bool:
+    """Whether a Rhizo-relative path is one of the engine's own files.
+
+    The path is normalized first, so ``tools/../tools/solvability/x.py`` is
+    still recognized.
+    """
+    norm = posixpath.normpath(rel.replace("\\", "/"))
+    return any(fnmatch.fnmatch(norm, pattern) for pattern in ENGINE_OWNED)
+
+
+def root_flag(root: str) -> str:
+    """The command-line flag that supplies a root."""
+    if root in ("rhizo", ""):
+        return "--rhizo-root <path> (or set LUPINE_RHIZO_ROOT)"
+    if root == "ledger":
+        return "--ledger-root <path> (or set LUPINE_LEDGER_ROOT)"
+    return f"--extra-root {root}=<path>"
+
+
+def root_flag_marker(root: str) -> str:
+    """The part of :func:`root_flag` an authored checkout step must name."""
+    if root in ("rhizo", ""):
+        return "--rhizo-root"
+    if root == "ledger":
+        return "--ledger-root"
+    return f"--extra-root {root}="
 
 
 @dataclass
@@ -61,6 +106,12 @@ class SourceSet:
         root, _, rel = ref.partition(":") if ":" in ref.split("/")[0] else ("rhizo", "", ref)
         base = self.root(root)
         return True if base is None else (base / rel).exists()
+
+    def unchecked_roots(self, refs: Any) -> list[str]:
+        """Roots named by cited sources ("name:path") that this run was not
+        given, so :meth:`cited_exists` could not check them."""
+        names = {ref.partition(":")[0] for ref in refs if ":" in ref.split("/")[0]}
+        return sorted(name for name in names if self.root(name) is None)
 
     def display(self, path: Path) -> str:
         """Repo-relative display path; non-Rhizo roots get a ``name:`` prefix."""

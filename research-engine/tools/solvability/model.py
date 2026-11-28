@@ -195,6 +195,10 @@ class RequirementResult:
     evidence: list[str] = field(default_factory=list)
     remediation: Remediation | None = None
     cost_usd: float | None = None
+    # The root this run was not given, when that is why the result is
+    # unverified. Not serialized: assess folds these into one checkout step
+    # per root.
+    missing_root: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         out: dict[str, Any] = {

@@ -77,7 +77,7 @@ from .. import facets
 from ..catalog import ScanResult
 from ..lineage import load_json, sha256_file, sidecar_status
 from ..model import Resource
-from ..sources import SourceSet
+from ..sources import SourceSet, engine_owned
 
 NAME = "capabilities"
 NOTE_MAX = 200
@@ -151,10 +151,8 @@ STRUCTURE_RULES: dict[str, str] = {
     "calc.alloy.rss": "RSS_STRUCTURE_TYPES",
 }
 
-# Known-gap capability -> regex over exported compute_* and build_* names
-# (a structure builder such as an SRO supercell is a build_* export). A
-# match is treated like any other statics capability (tests decide
-# certification).
+# Known-gap capability -> regex over exported compute_* names. A match is
+# treated like any other statics capability (tests decide certification).
 GAP_EXPORT_PATTERNS: dict[str, str] = {
     "calc.phonon": r"(?<!electron_)phonon",
     "calc.elastic.noncubic": r"^compute_(?!cubic_).*elastic",
@@ -168,15 +166,23 @@ GAP_EXPORT_PATTERNS: dict[str, str] = {
     "calc.cascade": r"cascade|(?:^|_)pka(?:_|$)|primary_knock",
     "calc.okmc_rate_theory": r"okmc|kinetic_monte_carlo|rate_theory",
 }
+# Gaps whose deliverable is a structure, so a build_* export closes them too
+# (an SRO supercell builder). A builder computes nothing, so it never stands
+# in for a calculator that produces a property (build_phonon_supercell is
+# not calc.phonon).
+GAP_BUILD_CAPS: frozenset[str] = frozenset({"calc.alloy.sro"})
 
 # Known-gap capabilities that would not be statics exports -> regex over
 # top-level function names in active code (tools/, python/, gcp/; tests,
 # archive and the engine itself excluded). Tests decide certification.
+# Terms are anchored on identifier-token boundaries, so define_tuning_grid
+# is not a fine-tune and overall_electronegativity is not all-electron; an
+# all-electron density helper (a PAW reconstruction) is not FHI-aims/WIEN2k.
 GAP_FUNCTION_PATTERNS: dict[str, str] = {
-    "calc.delta.embedding_gpr": r"(?:delta|residual|embedding)\w*(?:gpr|gaussian_process)"
-    r"|(?:gpr|gaussian_process)\w*(?:delta|residual|embedding)",
-    "train.finetune": r"fine_?tun(?:e|ing)",
-    "dft.allelectron": r"all_?electron|fhi_?aims|wien2k",
+    "calc.delta.embedding_gpr": r"(?:^|_)(?:delta|residual|embedding)s?(?:_\w+)?_(?:gpr|gaussian_process)(?:_|$)"
+    r"|(?:^|_)(?:gpr|gaussian_process)(?:_\w+)?_(?:delta|residual|embedding)s?(?:_|$)",
+    "train.finetune": r"(?:^|_)fine_?tun(?:e|ed|ing)(?:_|$)",
+    "dft.allelectron": r"(?:^|_)(?:all_?electron(?!_density)|fhi_?aims|wien2k)(?:_|$)",
 }
 GAP_FUNCTION_GLOBS: tuple[str, ...] = ("tools/**/*.py", "python/**/*.py", "gcp/**/*.py")
 TOP_LEVEL_DEF_RE = re.compile(r"^(?:async\s+)?def\s+(\w+)\s*\(", re.MULTILINE)
@@ -320,7 +326,11 @@ class _Ctx:
 
     def test_index(self) -> list[tuple[str, str]]:
         if self.tests is None:
-            rels = sorted({rel for pattern in TEST_GLOBS for rel in self.glob(pattern)})
+            # The engine's own tests (once ported) never certify Rhizo code:
+            # their fixtures name the functions the detectors look for.
+            rels = sorted(
+                {rel for pattern in TEST_GLOBS for rel in self.glob(pattern) if not engine_owned(rel)}
+            )
             self.tests = [(rel, text) for rel in rels if (text := self.text(rel)) is not None]
         return self.tests
 
@@ -689,7 +699,8 @@ def _scan_statics(ctx: _Ctx) -> None:
         regex = re.compile(pattern)
         hits = sorted(
             name for name in exports
-            if name.startswith(("compute_", "build_")) and regex.search(name) and impl(name)
+            if (name.startswith("compute_") or (name.startswith("build_") and cap in GAP_BUILD_CAPS))
+            and regex.search(name) and impl(name)
         )
         if not hits:
             continue
@@ -718,7 +729,7 @@ def _scan_gap_functions(ctx: _Ctx) -> None:
     found: dict[str, list[tuple[str, str]]] = defaultdict(list)
     rels = sorted({rel for pattern in GAP_FUNCTION_GLOBS for rel in ctx.glob(pattern)})
     for rel in rels:
-        if Path(rel).name.startswith("test_") or rel.startswith("tools/solvability/"):
+        if Path(rel).name.startswith("test_") or engine_owned(rel):
             continue
         text = ctx.texts.get(rel)
         if text is None:
@@ -1104,25 +1115,54 @@ class _ModelInfo:
     exclusions: set[str] = field(default_factory=set)
 
 
-LANE_BRANCH_RE = re.compile(r'^\s*(?:el)?if mlip_id == "([^"]+)":', re.MULTILINE)
-CHECKPOINT_ENV_RE = re.compile(r'os\.environ\.get\(\s*"(\w+_MODEL_NAME)"\s*,\s*"([^"]+)"')
+CHECKPOINT_GETTERS = ("os.environ.get", "os.getenv")
 
 
 def _lane_checkpoints(ctx: _Ctx) -> dict[str, tuple[str, str]]:
     """Cell-runner lane id -> (env var, default checkpoint) where the lane loads a named checkpoint.
 
-    A lane is identified by the ``if mlip_id == "<id>":`` branch that builds
-    its calculator; the checkpoint is the default of an ``os.environ.get(
-    "<X>_MODEL_NAME", "<default>")`` call inside that branch.
+    A lane is an ``if mlip_id == "<id>":`` branch anywhere in the runner;
+    its checkpoint is the default of an ``os.environ.get("<X>_MODEL_NAME",
+    "<default>")`` call in that branch's own body (its elif and else are
+    other branches) or in a module-level function the body calls. A lane
+    with more than one such default is ambiguous and recorded as unmapped
+    rather than guessed.
     """
-    text = ctx.text(CELL_RUNNER) or ""
-    marks = list(LANE_BRANCH_RE.finditer(text))
+    module = ctx.parse(CELL_RUNNER)
+    if module is None:
+        return {}
+    helpers = {f.name: f for f in module.tree.body if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    found: dict[str, set[tuple[str, str]]] = defaultdict(set)
+    for node in ast.walk(module.tree):
+        test = node.test if isinstance(node, ast.If) else None
+        if not (
+            isinstance(test, ast.Compare) and isinstance(test.left, ast.Name) and test.left.id == "mlip_id"
+            and len(test.ops) == 1 and isinstance(test.ops[0], ast.Eq)
+            and isinstance(test.comparators[0], ast.Constant) and isinstance(test.comparators[0].value, str)
+        ):
+            continue
+        lane = test.comparators[0].value
+        stmts: list[ast.AST] = list(node.body)
+        stmts += [
+            helpers[call.func.id]
+            for stmt in node.body for call in ast.walk(stmt)
+            if isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id in helpers
+        ]
+        for stmt in stmts:
+            for call in ast.walk(stmt):
+                if (
+                    isinstance(call, ast.Call) and ast.unparse(call.func) in CHECKPOINT_GETTERS
+                    and len(call.args) == 2
+                    and all(isinstance(a, ast.Constant) and isinstance(a.value, str) for a in call.args)
+                    and call.args[0].value.endswith("_MODEL_NAME")
+                ):
+                    found[lane].add((call.args[0].value, call.args[1].value))
     out: dict[str, tuple[str, str]] = {}
-    for i, mark in enumerate(marks):
-        end = marks[i + 1].start() if i + 1 < len(marks) else len(text)
-        found = CHECKPOINT_ENV_RE.search(text, mark.end(), end)
-        if found:
-            out.setdefault(mark.group(1), (found.group(1), found.group(2)))
+    for lane, calls in sorted(found.items()):
+        if len(calls) == 1:
+            out[lane] = next(iter(calls))
+        else:
+            ctx.result.unmapped.append(f"{CELL_RUNNER}:lane:{lane}:ambiguous checkpoint")
     return out
 
 
@@ -1155,19 +1195,25 @@ def _scan_models(ctx: _Ctx) -> list[Resource]:
     # A lane id names the model the lane runs only when the lane loads no
     # other checkpoint: the "m3gnet" lane loads M3GNet-PES-MatPES-PBE-2025.2
     # by default, so it serves m3gnet-matpes-pbe, not the original M3GNet.
+    # A lane whose checkpoint facets does not know serves no known model
+    # (not the one its id names): it is opaque until the alias is added.
     checkpoints = _lane_checkpoints(ctx)
     lane_model: dict[str, str] = {}
     lane_notes: dict[str, str] = {}
+    opaque: set[str] = set()
     for lane, (env, checkpoint) in sorted(checkpoints.items()):
         model = facets.canonical_model(checkpoint)
         if model is None:
             ctx.result.unmapped.append(f"{CELL_RUNNER}:checkpoint:{checkpoint}")
+            opaque.add(lane)
             continue
         if model != facets.canonical_model(lane):
             lane_model[lane] = checkpoint
             lane_notes[model] = f"lane {lane} loads {checkpoint} by default ({env} in {CELL_RUNNER})"
 
     def lane_info(raw: str, where: str) -> _ModelInfo | None:
+        if raw in opaque:
+            return None  # the checkpoint is already recorded as unmapped
         entry = info(lane_model.get(raw, raw), where)
         if entry is not None:
             entry.raw_ids.add(raw)
@@ -1194,7 +1240,9 @@ def _scan_models(ctx: _Ctx) -> list[Resource]:
         for item in doc.get("available_models") or []:
             if not isinstance(item, dict) or not item.get("model_id"):
                 continue
-            entry = info(str(item["model_id"]), rel)
+            # campaigns/v1 model_ids name cell-runner lanes, as evidence
+            # campaigns do (the launchers pass them to load_calculator).
+            entry = lane_info(str(item["model_id"]), rel)
             if entry is None:
                 continue
             if item.get("artifact_hash"):
@@ -1221,6 +1269,8 @@ def _scan_models(ctx: _Ctx) -> list[Resource]:
                 continue
             # Evidence campaigns name cell-runner lanes.
             lane = str(item["mlip_id"])
+            if lane in opaque:
+                continue
             model = facets.canonical_model(lane_model.get(lane, lane))
             if model is None:
                 ctx.result.unmapped.append(f"{rel}:{item['mlip_id']}")

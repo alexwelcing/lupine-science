@@ -315,7 +315,9 @@
         "after": {"type": "array", "items": {"type": "string", "minLength": 1}},
         "optional": {"const": true, "description": "An optional requirement's step; not counted in unblock."},
         "also": {
-          "description": "Other requirements the same step resolves (one checkout of a missing root).",
+          "description": "On a checkout:<root> step: the requirements this checkout lets the engine verify. An authored step for one of them follows it.",
+          "minItems": 1,
+          "uniqueItems": true,
           "type": "array",
           "items": {"type": "string", "minLength": 1}
         }

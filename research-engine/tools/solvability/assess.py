@@ -16,8 +16,9 @@ every requirement and folds the results:
   first, with known costs summed. Compute steps come after the other steps
   (compute is spent once its preconditions hold), and a remediation's
   ``after`` list moves a step behind the steps it depends on. Requirements
-  in the same missing root share one checkout step (``also`` lists the
-  others);
+  in the same missing root share one ``checkout:<root>`` step (``also``
+  lists them); an authored remediation for one of them follows the
+  checkout, since the work it names may be missing there too;
 * the **autonomy limit** applies to a question's total met compute spend, so
   splitting a job across requirements cannot hide an over-limit total. A
   spend capped by an approved ceiling (``budget_from``) is already approved
@@ -61,7 +62,7 @@ from .model import (
     Requirement,
 )
 from .ontology import Ontology
-from .resolve import REQUIRED_SPEC, Context, approved_spend, resolve
+from .resolve import REQUIRED_SPEC, Context, _climbs, approved_spend, authored_checkout, resolve
 
 QUESTIONS_SCHEMA = "lupine.solvability.questions.v1"
 POLICY_SCHEMA = "lupine.solvability.policy.v1"
@@ -203,6 +204,7 @@ def validate_questions(
             problems.extend(f"{q.id}/{r.id}: {p}" for p in _spec_problems(r))
         all_ids = {r.id for r in q.requirements}
         kinds = {r.id: r.kind for r in q.requirements}
+        capped: dict[str, str] = {}
         for r in q.requirements:
             for dep in (r.remediation.after if r.remediation else ()):
                 if dep == r.id or dep not in all_ids:
@@ -212,10 +214,27 @@ def validate_questions(
                 approval = next((x for x in q.requirements if x.id == src), None)
                 if kinds.get(src) != "approval":
                     problems.append(f"{q.id}/{r.id}: budget_from names {src!r}, not an approval requirement")
-                elif not isinstance(approval.spec.get("cost_usd"), (int, float)) or approval.spec["cost_usd"] <= 0:
+                elif not isinstance(approval.spec.get("cost_usd"), (int, float)) or isinstance(
+                    approval.spec["cost_usd"], bool
+                ) or approval.spec["cost_usd"] <= 0:
                     problems.append(f"{q.id}/{r.id}: budget_from approval {src!r} records no positive cost_usd")
+                elif approval.optional:
+                    problems.append(
+                        f"{q.id}/{r.id}: budget_from approval {src!r} is optional; "
+                        "the ceiling it gates must be a scored requirement"
+                    )
                 if not r.spec.get("hours_unknown"):
                     problems.append(f"{q.id}/{r.id}: budget_from applies only with hours_unknown")
+                if src in capped:
+                    problems.append(
+                        f"{q.id}/{r.id}: budget_from {src!r} already caps {capped[src]}; "
+                        "one approved ceiling caps one compute requirement"
+                    )
+                capped.setdefault(src, r.id)
+            if r.kind == "compute" and not r.spec.get("tier") and any(
+                r.spec.get(k) for k in ("budget_from", "vcpu_hours", "gpu_hours")
+            ):
+                problems.append(f"{q.id}/{r.id}: a compute with budget_from or recorded hours needs a tier")
         if _after_cycle(q.requirements):
             problems.append(f"{q.id}: remediation.after has a cycle")
         for key in sorted(set(q.bindings) - set(BINDING_KEYS)):
@@ -230,6 +249,14 @@ def validate_questions(
                 if not sources_check(ref):
                     problems.append(f"{q.id}: cited source {ref} does not exist")
     return problems
+
+
+def unchecked_sources(questions: list[Question], sources: Any) -> list[str]:
+    """Readiness notes for cited sources in roots this run was not given:
+    validate_questions counts them as present because their absence cannot
+    be shown, so readiness says they were not checked."""
+    roots = sources.unchecked_roots(ref for q in questions for ref in q.sources)
+    return [f"cited sources in root(s) {', '.join(roots)} not checked: root not given"] if roots else []
 
 
 def _spec_problems(req: Requirement) -> list[str]:
@@ -251,6 +278,12 @@ def _spec_problems(req: Requirement) -> list[str]:
     if isinstance(req.spec.get("record"), dict):
         specs.append(req.spec["record"])
     for spec in specs:
+        if spec is not req.spec or req.kind == "artifact":
+            for key in ("path", "glob"):
+                values = spec.get(key)
+                for value in values if isinstance(values, list) else [values] if isinstance(values, str) else []:
+                    if _climbs(value):
+                        out.append(f"{key} {value} climbs out of its root ('..' or an absolute path)")
         for key in ("must_contain", "must_not_contain"):
             if key in spec:
                 try:
@@ -310,6 +343,9 @@ def _order_steps(steps: list[dict[str, Any]], after: dict[str, tuple[str, ...]])
         ),
     )
     present = {rid for s in ordered for rid in (s["requirement"], *s.get("also", ()))}
+    # A checkout marks the requirements it lets the engine verify as done,
+    # unless one has its own (authored) step, which must be placed first.
+    own = {s["requirement"] for s in ordered}
     placed: list[dict[str, Any]] = []
     done: set[str] = set()
     pending = list(ordered)
@@ -323,27 +359,62 @@ def _order_steps(steps: list[dict[str, Any]], after: dict[str, tuple[str, ...]])
         step = pending.pop(i)
         placed.append(step)
         done.add(step["requirement"])
-        done.update(step.get("also", ()))
+        done.update(a for a in step.get("also", ()) if a not in own)
     return placed
 
 
-def _merge_checkouts(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """One step per missing root: a single checkout verifies every
-    requirement that points into it. Other steps are never merged, even
-    with the same text, since each fixes its own requirement."""
-    out: list[dict[str, Any]] = []
-    seen: dict[str, dict[str, Any]] = {}
-    for step in sorted(steps, key=lambda s: s["requirement"]):
-        if step["kind"] != "provenance_recovery":
-            out.append(step)
+def _step(rid: str, status: str, rem: Remediation, cost: float | None = None) -> dict[str, Any]:
+    step: dict[str, Any] = {"requirement": rid, "status": status, "action": rem.action, "kind": rem.kind, "effort": rem.effort}
+    cost = rem.cost_usd if rem.cost_usd is not None else cost
+    if cost is not None:
+        step["cost_usd"] = round(float(cost), 2)
+    if rem.compute_hours is not None:
+        step["compute_hours"] = round(float(rem.compute_hours), 2)
+    return step
+
+
+def _build_steps(results: list) -> tuple[list[dict[str, Any]], dict[str, tuple[str, ...]]]:
+    """The steps for non-met results, and each step's ``after`` list.
+
+    Requirements in a root this run was not given share one
+    ``checkout:<root>`` step; its ``also`` lists the requirements it lets
+    the engine verify. An author's remediation that already says how to
+    supply the root stands in for the generic checkout text. Any other
+    authored remediation for such a requirement is still listed, after the
+    checkout, because the work it names may be missing in that root too (a
+    runner the sources call uncommitted is not committed by a checkout).
+    """
+    steps: list[dict[str, Any]] = []
+    after: dict[str, tuple[str, ...]] = {}
+    by_root: dict[str, list] = {}
+    for r in sorted(results, key=lambda r: r.requirement.id):
+        if r.missing_root is not None:
+            by_root.setdefault(r.missing_root, []).append(r)
             continue
-        first = seen.get(step["action"])
-        if first is None:
-            seen[step["action"]] = step
-            out.append(step)
-        else:
-            first.setdefault("also", []).append(step["requirement"])
-    return out
+        rid = r.requirement.id
+        rem = r.remediation or Remediation(action=f"Resolve {rid}.", kind="authoring", effort="M")
+        step = _step(rid, r.status, rem, r.cost_usd)
+        if rem.after:
+            step["after"] = list(rem.after)
+            after[rid] = rem.after
+        steps.append(step)
+    for root, members in sorted(by_root.items()):
+        key = f"checkout:{root}"
+        source = next((r for r in members if authored_checkout(r.requirement, root)), None)
+        rem = source.requirement.remediation if source is not None else members[0].remediation
+        checkout = _step(key, UNVERIFIED, rem or Remediation(f"Supply the '{root}' root.", "provenance_recovery", "S"))
+        checkout["also"] = [r.requirement.id for r in members]
+        steps.append(checkout)
+        for r in members:
+            authored = r.requirement.remediation
+            if authored is None or r is source:
+                continue
+            rid = r.requirement.id
+            step = _step(rid, r.status, authored)
+            step["after"] = [key, *authored.after]
+            after[rid] = tuple(step["after"])
+            steps.append(step)
+    return steps, after
 
 
 def _verdict(results: list) -> str:
@@ -390,26 +461,7 @@ def assess_question(question: Question, ctx: Context, ontology: Ontology | None 
     ]
     if not required:
         blockers.append("INCOMPLETE: requirements | every requirement is optional, so nothing is scored")
-    steps = []
-    for r in required:
-        if r.status == MET:
-            continue
-        rem = r.remediation or Remediation(action=f"Resolve {r.requirement.id}.", kind="authoring", effort="M")
-        step = {
-            "requirement": r.requirement.id,
-            "status": r.status,
-            "action": rem.action,
-            "kind": rem.kind,
-            "effort": rem.effort,
-        }
-        cost = rem.cost_usd if rem.cost_usd is not None else r.cost_usd
-        if cost is not None:
-            step["cost_usd"] = round(float(cost), 2)
-        if rem.compute_hours is not None:
-            step["compute_hours"] = round(float(rem.compute_hours), 2)
-        if rem.after:
-            step["after"] = list(rem.after)
-        steps.append(step)
+    steps, after = _build_steps([r for r in required if r.status != MET])
 
     compute_usd = sum(float(r.cost_usd or 0) for r in required if r.requirement.kind == "compute")
     met_spend = sum(
@@ -433,10 +485,7 @@ def assess_question(question: Question, ctx: Context, ontology: Ontology | None 
                 "cost_usd": round(met_spend, 2),
             }
         )
-    steps = _order_steps(
-        _merge_checkouts(steps),
-        {r.requirement.id: r.remediation.after for r in required if r.remediation and r.remediation.after},
-    )
+    steps = _order_steps(steps, after)
     unblock = {
         "steps": len(steps),
         "effort": max((s["effort"] for s in steps), key=lambda e: EFFORT_RANK.get(e, 9), default="none"),
@@ -445,25 +494,14 @@ def assess_question(question: Question, ctx: Context, ontology: Ontology | None 
         "compute_usd": round(compute_usd, 2),
     }
     if verdict in (ANSWERABLE_NOW, RUNNABLE):
-        optional = []
-        for r in results:
-            if not r.requirement.optional or r.status == MET or r.requirement.remediation is None:
-                continue
-            rem = r.requirement.remediation
-            step = {
-                "requirement": r.requirement.id,
-                "status": r.status,
-                "action": rem.action,
-                "kind": rem.kind,
-                "effort": rem.effort,
-                "optional": True,
-            }
-            if rem.cost_usd is not None:
-                step["cost_usd"] = round(float(rem.cost_usd), 2)
-            if rem.after:
-                step["after"] = list(rem.after)
-            optional.append(step)
-        steps += _order_steps(optional, {s["requirement"]: tuple(s.get("after", ())) for s in optional})
+        # No required input is unverified here, so no required checkout step
+        # exists for an optional requirement in a missing root to share.
+        optional, opt_after = _build_steps(
+            [r for r in results if r.requirement.optional and r.status != MET and r.requirement.remediation is not None]
+        )
+        for step in optional:
+            step["optional"] = True
+        steps += _order_steps(optional, opt_after)
     return Assessment(
         question=question,
         results=results,

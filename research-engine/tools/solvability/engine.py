@@ -6,7 +6,14 @@ from functools import cached_property
 from typing import Any
 
 from .ask import check_answerable
-from .assess import assess_all, assessment_to_dict, load_policy, load_questions, validate_questions
+from .assess import (
+    assess_all,
+    assessment_to_dict,
+    load_policy,
+    load_questions,
+    unchecked_sources,
+    validate_questions,
+)
 from .catalog import Catalog, build_catalog
 from .graph import Graph, build_graph
 from .model import Assessment
@@ -59,6 +66,7 @@ class Engine:
             for err in entry.get("errors", []):
                 ready["blockers"].append(f"adapter {name} failed: {err}")
         problems = validate_questions(self.questions, self.ontology, self.sources.cited_exists)
+        ready["unverified"].extend(unchecked_sources(self.questions, self.sources))
         if problems:
             ready["blockers"].append(f"{len(problems)} question-registry problem(s)")
             ready["registry_problems"] = problems

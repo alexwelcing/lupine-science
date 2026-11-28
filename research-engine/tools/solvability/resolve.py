@@ -36,7 +36,7 @@ from .model import (
     RequirementResult,
     Resource,
 )
-from .sources import SourceSet
+from .sources import ENGINE_OWNED, SourceSet, engine_owned, root_flag, root_flag_marker
 
 LICENSE_ORDER = {"anti-correlated": 0, "descriptive": 1, "licensed": 2}
 
@@ -91,32 +91,38 @@ def _first_clause(reason: str) -> str:
     return _CLAUSE_SPLIT.split(reason, maxsplit=1)[0]
 
 
-def _unverified_root(req: Requirement, root: str) -> RequirementResult:
-    return _result(
-        req,
-        UNVERIFIED,
-        f"needs the '{root}' root, which this run was not given",
-        default=Remediation(
-            action=f"Check out the '{root}' source and pass --extra-root {root}=<path> to verify.",
-            kind="provenance_recovery",
-            effort="S",
-        ),
-        override=False,
+def checkout_step(root: str) -> Remediation:
+    """The engine's own step for a root this run was not given."""
+    return Remediation(
+        action=f"Check out the '{root}' source and pass {root_flag(root)} to verify.",
+        kind="provenance_recovery",
+        effort="S",
     )
 
 
-# The engine's own files, at the paths they have once ported into Rhizo
-# (PORTING.md). A glob or a directory requirement never matches them: the
-# engine must not satisfy a requirement with its own code, tests or docs
-# (a must_contain such as "cascade" would otherwise match the pattern
-# tables in tools/solvability). Naming one of them with "path" still works.
-ENGINE_OWNED: tuple[str, ...] = (
-    "tools/solvability/*",
-    "data/solvability/*",
-    "docs/solvability/*",
-    "schemas/solvability-*.v1.schema.json",
-    "python/tests/test_solvability_*.py",
-)
+def authored_checkout(req: Requirement, root: str) -> bool:
+    """Whether the author's remediation already says how to supply the root
+    (an access or recovery step naming its flag), so it can stand in for
+    the generic checkout step and keep its detail (which bucket to mirror)."""
+    rem = req.remediation
+    return bool(
+        rem and rem.kind in ("provenance_recovery", "access") and root_flag_marker(root) in rem.action
+    )
+
+
+def _unverified_root(req: Requirement, root: str) -> RequirementResult:
+    """A requirement in a root this run was not given. The step is the
+    checkout (assess lists the author's remediation after it, since the
+    work it names may still be missing in that root)."""
+    result = _result(
+        req,
+        UNVERIFIED,
+        f"needs the '{root}' root, which this run was not given",
+        default=req.remediation if authored_checkout(req, root) else checkout_step(root),
+        override=False,
+    )
+    result.missing_root = root
+    return result
 
 
 def _engine_owned(base: Path, path: Path) -> bool:
@@ -124,7 +130,14 @@ def _engine_owned(base: Path, path: Path) -> bool:
         rel = path.relative_to(base).as_posix()
     except ValueError:
         return False
-    return any(fnmatch.fnmatch(rel, pattern) for pattern in ENGINE_OWNED)
+    return engine_owned(rel)
+
+
+def _climbs(pattern: str) -> bool:
+    """Whether a path or glob has a '..' component (or is absolute), which
+    could step around the root or the ENGINE_OWNED guard."""
+    parts = pattern.replace("\\", "/").split("/")
+    return pattern.startswith(("/", "\\")) or ".." in parts
 
 
 # ---------------------------------------------------------------------------
@@ -135,6 +148,14 @@ def _engine_owned(base: Path, path: Path) -> bool:
 def resolve_artifact(req: Requirement, ctx: Context) -> RequirementResult:
     spec = req.spec
     root_name = str(spec.get("root", "rhizo"))
+    climbing = [s for s in (_listify(spec["glob"]) if "glob" in spec else [str(spec["path"])]) if _climbs(s)]
+    if climbing:
+        return _result(
+            req,
+            UNMET,
+            f"malformed artifact requirement: {climbing[0]} climbs out of its root ('..' or an absolute path)",
+            default=Remediation(f"Fix requirement {req.id} in data/solvability/questions.v1.json.", "authoring", "S"),
+        )
     base = ctx.sources.root(root_name)
     if base is None:
         return _unverified_root(req, root_name)
@@ -698,20 +719,30 @@ def resolve_model(req: Requirement, ctx: Context) -> RequirementResult:
     if missing:
         # A lane id that names the model but loads another checkpoint (the
         # "m3gnet" lane runs the MatPES checkpoint) does not provide it.
-        hints = []
+        # Its recorded hold or missing pin still applies after a repoint.
+        hints, held = [], []
         for model in missing:
             for r in ctx.catalog.query("model", backend_ids=model):
                 hints.append(f"lane {model} runs {', '.join(r.facet_values('model'))}")
                 evidence.append(r.path)
+                if not r.certified and r.certification:
+                    held.append(f"lane {model}: {_first_clause(r.certification)}")
+        held = sorted(set(held))
+        alternative = ""
+        if hints:
+            alternative = (
+                " (or point the existing lane at its checkpoint, then clear its recorded hold and pin the artifact hash)"
+                if held else " (or point the existing lane at its checkpoint)"
+            )
         return _result(
             req,
             UNMET,
             "model(s) not in any backend catalog: " + ", ".join(missing)
-            + (f" ({'; '.join(sorted(set(hints)))})" if hints else ""),
+            + (f" ({'; '.join(sorted(set(hints)))})" if hints else "")
+            + (f"; {'; '.join(held)}" if held else ""),
             sorted(set(evidence)),
             Remediation(
-                "Register the model in a backend catalog with a pinned artifact hash"
-                + (" (or point the existing lane at its checkpoint)" if hints else "") + ".",
+                "Register the model in a backend catalog with a pinned artifact hash" + alternative + ".",
                 "authoring",
                 "M",
             ),
@@ -956,10 +987,12 @@ def resolve_approval(req: Requirement, ctx: Context) -> RequirementResult:
         if res.status == UNVERIFIED:
             # The record lives in a root this run cannot see: the decision
             # may already be recorded there.
-            return _result(
+            out = _result(
                 req, UNVERIFIED, f"cannot check the record of: {decision} ({res.detail})",
                 default=res.remediation, override=False,
             )
+            out.missing_root = res.missing_root
+            return out
     cost = req.spec.get("cost_usd")
     return _result(
         req,
@@ -1025,6 +1058,22 @@ def resolve_compute(req: Requirement, ctx: Context) -> RequirementResult:
     budget = _approved_budget(req, ctx) if unknown else None
     if budget is not None:
         status, ceiling, source = budget
+        # One approved ceiling caps one compute requirement; computes resolve
+        # in registry order, so the first keeps it (validate_questions also
+        # reports the sharing).
+        sharing = sorted(
+            other.requirement.id for other in ctx.results.values()
+            if other.requirement.kind == "compute" and other.requirement.id != req.id
+            and str(other.requirement.spec.get("budget_from", "")) == source
+        )
+        if sharing:
+            return _result(
+                req,
+                UNMET,
+                f"malformed compute requirement: budget_from {source!r} already caps {', '.join(sharing)}; "
+                "one approved ceiling caps one compute requirement",
+                default=Remediation(f"Fix requirement {req.id} in data/solvability/questions.v1.json.", "authoring", "S"),
+            )
         if status == NEEDS_APPROVAL:
             return _result(
                 req,
@@ -1103,7 +1152,9 @@ def _approved_budget(req: Requirement, ctx: Context) -> tuple[str, float, str] |
     if not source:
         return None
     approval = ctx.results.get(str(source))
-    if approval is None or approval.requirement.kind != "approval":
+    # An optional approval is never scored, so its ceiling would gate the
+    # spend without ever appearing as a step (validate_questions reports it).
+    if approval is None or approval.requirement.kind != "approval" or approval.requirement.optional:
         return None
     ceiling = approval.requirement.spec.get("cost_usd")
     if not isinstance(ceiling, (int, float)) or isinstance(ceiling, bool) or ceiling <= 0:
@@ -1187,4 +1238,14 @@ def glob_match(name: str, patterns: list[str]) -> bool:
     return any(fnmatch.fnmatch(name, p) for p in patterns)
 
 
-__all__ = ["Context", "resolve", "compute_cost", "approved_spend", "RESOLVERS", "Resource"]
+__all__ = [
+    "ENGINE_OWNED",
+    "Context",
+    "resolve",
+    "compute_cost",
+    "approved_spend",
+    "authored_checkout",
+    "checkout_step",
+    "RESOLVERS",
+    "Resource",
+]

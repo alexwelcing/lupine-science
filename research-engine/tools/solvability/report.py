@@ -20,7 +20,14 @@ from typing import Any
 
 from . import __version__
 from . import facets as F
-from .assess import assess_all, assessment_to_dict, load_policy, load_questions, validate_questions
+from .assess import (
+    assess_all,
+    assessment_to_dict,
+    load_policy,
+    load_questions,
+    unchecked_sources,
+    validate_questions,
+)
 from .catalog import Catalog, build_catalog
 from .lineage import sha256_file
 from .model import ANSWERABLE_NOW, BLOCKED, GATED, RUNNABLE, UNVERIFIED_VERDICT, VERDICT_RANK, VERDICTS, Assessment
@@ -126,6 +133,7 @@ def build_report(sources: SourceSet, as_of: str) -> dict[str, Any]:
     for name, entry in catalog.adapter_report.items():
         for err in entry.get("errors", []):
             ready["blockers"].append(f"adapter {name} failed: {err}")
+    ready["unverified"].extend(unchecked_sources(questions, sources))
     if problems:
         ready["blockers"].append(f"{len(problems)} question-registry problem(s); see registry_problems")
     ready["ready"] = not ready["blockers"]
@@ -179,7 +187,7 @@ VERDICT_TITLES = {
     ANSWERABLE_NOW: "Answerable now (no new compute)",
     RUNNABLE: "Runnable (inputs in hand; compute inside the autonomy budget)",
     GATED: "Gated on an owner decision",
-    UNVERIFIED_VERDICT: "Unverified (depends on a source this run could not see)",
+    UNVERIFIED_VERDICT: "Unverified (an input cannot be checked from what this run was given)",
     BLOCKED: "Blocked (cheapest unblocking steps first)",
 }
 
@@ -289,7 +297,10 @@ def render_markdown(report: dict[str, Any]) -> str:
     add("- **answerable_now**: every input is on disk and certified; the work left is analysis.")
     add("- **runnable**: inputs are in hand; compute is still needed but fits the autonomy budget.")
     add("- **gated**: technically ready; an owner decision or a spend above the limit is outstanding.")
-    add("- **unverified**: an input lives in a source this run was not given.")
+    add(
+        "- **unverified**: an input cannot be checked from what this run was given (a missing root, "
+        "unrecorded compute hours or tier, or unknown tier availability)."
+    )
     add("- **blocked**: an input is missing or uncertified; the first step listed is the cheapest.")
     add("")
     return "\n".join(lines).rstrip() + "\n"
