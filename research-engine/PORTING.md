@@ -73,7 +73,11 @@ Add to `verify.yml`'s `evidence-formal-bridge` job, next to
 
 The workflow in lupine-science (`.github/workflows/research-engine.yml`)
 already reads both pinned commits out of the report and does exactly this;
-copy its `reproduce` job.
+copy its `reproduce` job, minus the Rhizo checkout. Inside Rhizo the report
+records the Rhizo root as `{"commit": null, "dirty": null, "self": true}`:
+the report describes the commit that contains it, because committing the
+report changes HEAD and would otherwise make `report --check` fail on every
+regenerate-and-commit cycle. Only the ledger commit is pinned.
 
 The anti-laundering workflow does not need to change: the engine writes
 nothing under `registry/`, `snapshots/` or `evidence/`.
