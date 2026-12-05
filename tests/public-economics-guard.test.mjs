@@ -95,6 +95,48 @@ describe('unapproved economics stay off public surfaces', () => {
     assert.equal(surfaces.some((relative) => relative.startsWith('public/venture/')), false);
   });
 
+  it('uses committed PDF receipts when pdftotext is unavailable', () => {
+    const surfaces = validatePublicSurfaceInventory(ROOT, { pdfTextExtractor: () => null });
+    assert.ok(surfaces.includes('public/booklets/the-savings-stack.pdf'));
+  });
+
+  it('fails closed for an added or mutated public PDF', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lupine-economics-pdf-mutation-'));
+    try {
+      const publicRoot = path.join(root, 'public');
+      const fixtureRoot = path.join(root, 'tests', 'fixtures');
+      fs.mkdirSync(publicRoot, { recursive: true });
+      fs.mkdirSync(fixtureRoot, { recursive: true });
+      fs.writeFileSync(path.join(publicRoot, 'new.pdf'), 'unreviewed PDF bytes');
+      fs.writeFileSync(path.join(fixtureRoot, 'public-economics-pdf-receipts.json'), JSON.stringify({
+        schema: 'lupine.public_economics_pdf_receipts.v1',
+        extraction: 'pdftotext -layout',
+        pdfs: {
+          'public/new.pdf': {
+            sha256: '0'.repeat(64),
+            text: 'tests/fixtures/public-economics-pdf-text/new.txt',
+            text_sha256: '0'.repeat(64),
+          },
+        },
+      }));
+      assert.throws(
+        () => validatePublicSurfaceInventory(root, { pdfTextExtractor: () => null }),
+        /public\/new\.pdf: digest mismatch/,
+      );
+      fs.writeFileSync(path.join(fixtureRoot, 'public-economics-pdf-receipts.json'), JSON.stringify({
+        schema: 'lupine.public_economics_pdf_receipts.v1',
+        extraction: 'pdftotext -layout',
+        pdfs: {},
+      }));
+      assert.throws(
+        () => validatePublicSurfaceInventory(root, { pdfTextExtractor: () => null }),
+        /does not exactly match the public PDF inventory/,
+      );
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it('supports selected immutable video rerenders without overwriting prior evidence', () => {
     const help = fs.readFileSync(path.join(ROOT, 'media/brand-campaign-2026-07-27/render_campaign_videos.py'), 'utf8');
     assert.match(help, /--qa-attempt/);

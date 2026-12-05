@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { JSDOM } from 'jsdom';
 
 export const APPROVED_PUBLIC_ECONOMICS = [
@@ -23,6 +24,57 @@ const ECONOMIC_CLAIM_PATTERNS = [
   { label: 'blocked reduction multiplier', pattern: /\b\d+(?:\.\d+)?\s*[×x]\s+(?:(?:reduction|decrease|savings?|cheaper)(?:\s+in)?|fewer)(?:\s+DFT\s+evaluations)?\b/i },
   { label: 'blocked local electricity', pattern: /sixty\s+cents\s+of\s+local\s+electricity/i },
 ];
+
+const PDF_RECEIPT = 'tests/fixtures/public-economics-pdf-receipts.json';
+
+function sha256(bytes) {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+function readPdfReceipts(root, pdfSurfaces) {
+  if (pdfSurfaces.length === 0) return {};
+  const receiptPath = path.join(root, PDF_RECEIPT);
+  if (!fs.existsSync(receiptPath)) {
+    throw new Error(`${PDF_RECEIPT} is missing for the public PDF inventory`);
+  }
+  const receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8'));
+  if (receipt.schema !== 'lupine.public_economics_pdf_receipts.v1'
+      || receipt.extraction !== 'pdftotext -layout') {
+    throw new Error(`${PDF_RECEIPT} has an unsupported or incomplete contract`);
+  }
+  const receipts = receipt.pdfs;
+  if (!receipts || Array.isArray(receipts) || typeof receipts !== 'object') {
+    throw new Error(`${PDF_RECEIPT} must contain a pdfs object`);
+  }
+  const expected = [...pdfSurfaces].sort();
+  const recorded = Object.keys(receipts).sort();
+  if (JSON.stringify(recorded) !== JSON.stringify(expected)) {
+    throw new Error(`${PDF_RECEIPT} does not exactly match the public PDF inventory`);
+  }
+  for (const relative of recorded) {
+    const record = receipts[relative];
+    if (!record || typeof record !== 'object'
+        || !/^[a-f0-9]{64}$/.test(record.sha256 || '')
+        || !/^[a-f0-9]{64}$/.test(record.text_sha256 || '')
+        || !record.text?.startsWith('tests/fixtures/public-economics-pdf-text/')) {
+      throw new Error(`${PDF_RECEIPT} has an incomplete receipt for ${relative}`);
+    }
+  }
+  return receipts;
+}
+
+function extractPdfText(absolute) {
+  const result = spawnSync('pdftotext', ['-layout', absolute, '-'], {
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  if (result.error?.code === 'ENOENT') return null;
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    throw new Error(`pdftotext failed for ${absolute}: ${result.stderr.trim() || `exit ${result.status}`}`);
+  }
+  return result.stdout;
+}
 
 export function walkFiles(directory) {
   if (!fs.existsSync(directory)) return [];
@@ -100,13 +152,33 @@ export function assertPublicEconomics(relative, raw) {
   throw new Error(`${relative}: ${details} is not approved public economics`);
 }
 
-export function validatePublicSurfaceInventory(root) {
+export function validatePublicSurfaceInventory(root, { pdfTextExtractor = extractPdfText } = {}) {
   const surfaces = scanPublicSurfaces(root);
+  const pdfSurfaces = surfaces.filter((relative) => relative.endsWith('.pdf'));
+  const pdfReceipts = readPdfReceipts(root, pdfSurfaces);
   for (const relative of surfaces) {
     const absolute = path.join(root, relative);
-    const raw = relative.endsWith('.pdf')
-      ? execFileSync('pdftotext', ['-layout', absolute, '-'], { encoding: 'utf8' })
-      : fs.readFileSync(absolute, 'utf8');
+    if (relative.endsWith('.pdf')) {
+      const receipt = pdfReceipts[relative];
+      const actual = sha256(fs.readFileSync(absolute));
+      if (actual !== receipt.sha256) {
+        throw new Error(`${relative}: digest mismatch against ${PDF_RECEIPT}`);
+      }
+      const receiptTextPath = path.resolve(root, receipt.text);
+      const receiptTextRoot = path.resolve(root, 'tests/fixtures/public-economics-pdf-text');
+      if (!receiptTextPath.startsWith(`${receiptTextRoot}${path.sep}`) || !fs.existsSync(receiptTextPath)) {
+        throw new Error(`${relative}: extracted-text receipt is missing or escapes its fixture root`);
+      }
+      const receiptText = fs.readFileSync(receiptTextPath);
+      if (sha256(receiptText) !== receipt.text_sha256) {
+        throw new Error(`${relative}: extracted-text digest mismatch against ${PDF_RECEIPT}`);
+      }
+      assertPublicEconomics(relative, receiptText.toString('utf8'));
+    }
+    const raw = relative.endsWith('.pdf') ? pdfTextExtractor(absolute) : fs.readFileSync(absolute, 'utf8');
+    // CI images without Poppler scan the hash-bound committed extraction.
+    // PDF QA also extracts and scans the current bytes wherever available.
+    if (raw === null) continue;
     assertPublicEconomics(relative, raw);
   }
   return surfaces;

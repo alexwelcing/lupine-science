@@ -1,0 +1,181 @@
+       Lupine Science                                              EVIDENCE PROOF PACK · V1.0
+
+
+
+
+SCIENTIFIC PROOF PACK
+
+
+
+
+A smooth,
+environment-
+resolved
+error field
+A fail-closed record of the article figures, cited prior art, and the
+limits of the current review state.
+
+
+
+
+   EVIDENCE STATUS              FIGURES                         REFERENCES
+
+   Needs independent            3 selected                      1 cited
+   verification
+
+
+PUBLISHED                                    DOCUMENT ID
+July 2, 2026                                 LS-PP-2026-EEF
+
+AUTHOR / INSTITUTION                         CANONICAL SOURCE
+Alex Welcing · Lupine Science                lupine.science
+LUPINE SCIENCE / PROOF PACK
+
+
+
+01 / EXECUTIVE SUMMARY
+
+
+What the evidence supports
+This pack preserves the published
+                                                           EVIDENCE VERDICT
+article's three scientific figures without                 Open pending independent
+upgrading internally reported results into                 reproduction.
+independently verified facts.
+                                                           Repository-local figures are byte-
+                                                           pinned below. Their integrity does not
+·   Prior art. Peer-reviewed literature documents
+                                                           by itself verify the scientific claims
+    systematic softening in universal machine-
+                                                           encoded in them.
+    learning interatomic potentials away from
+    equilibrium.
+
+
+·   Article report. The blind-prediction and run-
+    time-correction values are carried as reported
+    results and remain needs-verification here.
+
+
+·   Boundary. No claim is made beyond the fcc first-
+    shell scope described by the article.
+
+
+
+Reader orientation
+Figures with independent prior-art support cite that source. Figures containing Lupine's own results
+deliberately carry no external source ID and remain explicitly needs-verification.
+
+
+
+
+A smooth, environment-resolv… · 02
+LUPINE SCIENCE / PROOF PACK
+
+
+
+02 / KEY FIGURES
+
+
+
+The claim, then the mechanism
+
+
+
+
+Figure 1. Article Figure 1, preserved as published. The qualitative softening context is independently sourced; the plotted
+article values remain needs-verification in this pack.
+Source: npj Computational Materials
+
+
+
+
+Figure 2. Article Figure 4, preserved as published. The reported blind-test result remains needs-verification in this pack.
+Source: Article source notes
+Figure 3. Article Figure 5, preserved as published. The correction and overhead results remain needs-verification in this
+pack.
+Source: Article source notes
+
+
+
+
+A smooth, environment-resolv… · 03
+LUPINE SCIENCE / PROOF PACK
+
+
+
+03 / DATA AND METHOD
+
+
+
+Inspectable values and assumptions
+METHOD RECORD
+
+UNIT OF ANALYSIS
+                                          Methodology note
+Reported model-material result and fcc
+                                          Carry the article's selected figures into an offline dossier,
+local environment
+                                          pin their repository bytes, distinguish external prior art
+EVIDENCE CUTOFF
+                                          from internal results, and retain explicit uncertainty
+2026-07-02
+                                          labels.
+VERSIONING
+
+Repository-local manifest and figure      Builds run entirely from repository assets. No runtime
+SHA-256 digests                           network requests, remote fonts, analytics, animation, or
+                                          hidden interactive state are permitted in the PDF path.
+KNOWN LIMITATIONS
+
+This pack performs integrity and
+provenance checks, not an
+independent scientific reproduction.
+
+
+AUTHOR AND INSTITUTION CREDITS
+
+Author                                              Institution
+Alex Welcing                                        Lupine Science
+
+Editorial review                                    Data and figure provenance
+Independent scientific review status: needs         Published article and byte-pinned repository-
+verification                                        local figures
+
+
+
+
+A smooth, environment-resolv… · 04
+LUPINE SCIENCE / PROOF PACK
+
+
+
+04 / BIBLIOGRAPHY
+
+
+
+Sources and audit trail
+  1. Systematic softening in universal machine learning interatomic potentials npj Computational Materials, 2025.
+     https://doi.org/10.1038/s41524-024-01500-6
+
+
+Audit links
+Canonical article: https://lupine.science/articles/a-smooth-environment-resolved-error-field/
+
+Every production pack must add links to the underlying dataset, analysis/code, and archived figure
+manifest when those artifacts exist.
+
+
+
+REQUIRED FONT AND EXTRACTION TEST STRING
+CO₂ · CH₄ · GtCO₂/year · en dash – · em dash — · “curly quotes” · α β γ Δ μ σ ∑ ∂ ≈ ≤ ≥ ± × · José García · Zoë Šimůnková ·
+François L’Écuyer
+
+All production PDFs must embed Unicode-capable font subsets with ToUnicode maps. No remote font fallback is
+allowed.
+
+
+
+
+A smooth, environment-resolv… · 05
+
