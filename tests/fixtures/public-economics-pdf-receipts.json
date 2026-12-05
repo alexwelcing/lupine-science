@@ -11,21 +11,6 @@
       "sha256": "e86806fe242b83ccd5491e155d7d3282a79de2da595d17f9d09987f41ce715a0",
       "text": "tests/fixtures/public-economics-pdf-text/papers__memorandum-correction-boundary-2026-07-20.txt",
       "text_sha256": "01bcf4f968b7ec4addf47d7f11e267cd92968e65f12208676a45c95aa885cae0"
-    },
-    "public/proof-packs/a-smooth-environment-resolved-error-field.proofpack.pdf": {
-      "sha256": "1e228a0f5120f6123d96645f1a4ec0c7611d134e85af483635bc24d9da7541c4",
-      "text": "tests/fixtures/public-economics-pdf-text/proof-packs__a-smooth-environment-resolved-error-field.proofpack.txt",
-      "text_sha256": "f023136c9a5e6baea937e05758169a92f2e983db2c279559f0d700f6d0e4731d"
-    },
-    "public/proof-packs/five-materials-for-5-to-12-gtco2-year.proofpack.pdf": {
-      "sha256": "57eab1438ed9ce5597bef885a9e5373f9d9fb0105db32e13148f338240d4052a",
-      "text": "tests/fixtures/public-economics-pdf-text/proof-packs__five-materials-for-5-to-12-gtco2-year.proofpack.txt",
-      "text_sha256": "3869db3ede11223cebff2ac81afe56bb86de10d5a95bd157b8d7d8516bd5fb4d"
-    },
-    "public/proof-packs/the-materials-we-test-against.proofpack.pdf": {
-      "sha256": "6ab16d44ce4b1c6756eb9bd90bb9cb429860a90ad99c19f3477322d20e45e389",
-      "text": "tests/fixtures/public-economics-pdf-text/proof-packs__the-materials-we-test-against.proofpack.txt",
-      "text_sha256": "6e66d0415f94ec66b3f4ad421243f0d421d97302015dd8edbe6c84fef925f3f2"
     }
   }
 }
