@@ -6,15 +6,6 @@
   },
   "promotions": [
     {
-      "film_id": "01-z1-campaign-story",
-      "public": "public/videos/z1-union-debrief.mp4",
-      "sha256": "c7da8e7ccdbde5d32059fa3b41635377f4ef47fc420d0179b27f50465a48f186",
-      "verified_frame_text": [
-        "72.4% fewer DFT evaluations",
-        "$14.65 per 129 anchors"
-      ]
-    },
-    {
       "film_id": "02-savings-stack",
       "public": "public/videos/the-savings-stack.mp4",
       "sha256": "51ac0922192dd2cfeff447c10913233bd82fe101d3deeb53479bab9ba22f1c73",

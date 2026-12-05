@@ -1,10 +1,13 @@
 # The Savings Stack: A Booklet on Doing Less, and the Commons That Makes Everyone Faster
 
-> **Release:** Savings Stack v1 — booklet + data pack
+> **Type:** Release note
+> **Release:** Savings Stack v1 data pack; booklet v1.1 (2026-11-12)
 > **Date:** 2026-07-21  
-> **Deck:** Seven savings layers from the literature, one measured sharing economy, and the theorem commons — as a free, designed booklet with a hashable data pack  
-> **Summary:** The Savings Stack v1 release: a 16-page booklet on compute-savings in atomistic simulation — 72.4% fewer DFT evaluations when four models share anchors, 163 citations verified, every approved public number hashable and reproducible.
-> **Status:** Final
+> **Updated:** 2026-11-12
+> **Deck:** Seven savings layers from the literature, the reviewed sharing result, and the limits of both — a free booklet with a hashable public claim pack  
+> **Summary:** The Savings Stack release: a 16-page booklet on compute savings in atomistic simulation, bounded to the reviewed result of 72.4% fewer DFT evaluations.
+> **Status:** Published
+> **Evidence Status:** Booklet v1.1 (2026-11-12) is fail-closed to the reviewed public economics contract. Supporting counts, ratios, multipliers, runtime conversions, and substitute percentages remain withheld pending a newly reviewed source contract. Not peer-reviewed.
 > **OG Image:** /articles/the-savings-stack/hero.jpg
 > **Artifacts:** [the booklet (PDF)](/booklets/the-savings-stack.pdf) and [the reviewed public claim pack](/data/savings-stack-v1/README.md) with sha256 manifest; supporting quantitative evidence is withheld pending a newly reviewed source contract
 > **Ontology:** T6, MC4
@@ -13,7 +16,7 @@
 
 <div class="cta">
   <p><strong>Download:</strong> The Savings Stack — 16 pages, US Letter, free.</p>
-  <a href="/booklets/the-savings-stack.pdf" download>Get the booklet (PDF, 748 KB) →</a>
+  <a href="/booklets/the-savings-stack.pdf" download>Get the booklet (PDF, 739 KB) →</a>
 </div>
 
 ## Inside the booklet

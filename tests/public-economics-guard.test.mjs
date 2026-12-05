@@ -40,17 +40,24 @@ describe('unapproved economics stay off public surfaces', () => {
   });
 
   it('rejects arbitrary anchor costs and savings percentages', () => {
-    assert.match(failureText('Measured execution guardrail: $99.99 per 129 anchors.'), /unapproved cost claim/);
+    assert.match(failureText('Measured execution guardrail: $99.99 per 129 anchors.'), /unapproved dollar claim/);
     assert.match(failureText('Sharing required 81.25% fewer DFT evaluations.'), /unapproved savings claim/);
+    assert.match(
+      failureText('Sharing required 70% fewer DFT evaluations.', 'public/articles/the-savings-stack/index.html'),
+      /unapproved savings claim/,
+    );
   });
 
   it('rejects arbitrary derived economics and concise count comparisons', () => {
     const mutations = [
       'The run cost $88.88 cloud-equivalent.',
+      'This run cost $91.25.',
       'Sharing anchors delivered a 4.2× reduction in DFT evaluations.',
+      'Sharing anchors delivered a 3.62× reduction.',
       'The comparison used 777 naive evaluations versus 111 shared anchors.',
       '558 naive vs 154 union',
       'The frozen run consumed 62 CPU-hours.',
+      'The frozen run consumed 44 GPU-hours.',
       'The adopted settings ran at about five minutes an anchor.',
       'The next panel is plausibly ~2–4 h/path locally.',
       'Wavefunction reuse is a 20–33% lever.',
@@ -84,7 +91,8 @@ describe('unapproved economics stay off public surfaces', () => {
   it('scans the complete current public text and PDF inventory', () => {
     const surfaces = validatePublicSurfaceInventory(ROOT);
     assert.ok(surfaces.includes('public/index.html'));
-    assert.ok(surfaces.includes('public/venture/lupine-science-venture-deck.pdf'));
+    assert.ok(surfaces.includes('public/booklets/the-savings-stack.pdf'));
+    assert.equal(surfaces.some((relative) => relative.startsWith('public/venture/')), false);
   });
 
   it('supports selected immutable video rerenders without overwriting prior evidence', () => {
@@ -103,6 +111,7 @@ describe('unapproved economics stay off public surfaces', () => {
       assert.equal(sha256(path.join(ROOT, promotion.public)), promotion.sha256, `${promotion.public} is stale`);
       assert.equal('render' in promotion, false, 'quarantined campaign rerenders must not be publication dependencies');
     }
+    assert.equal(fs.existsSync(path.join(ROOT, 'public/videos/z1-union-debrief.mp4')), false);
     assert.equal(fs.existsSync(path.join(ROOT, 'public/videos/campaign-2026-07-27')), false);
   });
 

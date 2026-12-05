@@ -402,6 +402,25 @@ test('two-pass normalization is deterministic', () => {
   assert.ok(Number(after.input_tp) <= TRUE_PEAK_TARGET_DBTP, `true peak ${after.input_tp} dBTP`);
 });
 
+test('stereo sources are downmixed before loudness measurement', () => {
+  const dir = tmpdir();
+  const src = path.join(dir, 'stereo.wav');
+  const out = path.join(dir, 'mono-normalized.wav');
+  const r = spawnSync(FFMPEG, [
+    '-hide_banner', '-loglevel', 'error', '-y',
+    '-f', 'lavfi', '-i', 'sine=frequency=220:sample_rate=44100:duration=6',
+    '-af', 'volume=0.9', '-c:a', 'pcm_s16le', '-ac', '2', src,
+  ], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+
+  normalizeLoudness({ inPath: src, outPath: out });
+  const after = measureLoudness(out);
+  assert.ok(
+    Math.abs(Number(after.input_i) - LOUDNESS_TARGET_LUFS) <= 0.5,
+    `stereo-to-mono loudness ${after.input_i} LUFS`,
+  );
+});
+
 test('peaks are limited to the target without sacrificing loudness', () => {
   // A quiet body with loud transients: normalizing its LOUDNESS up to -16 LUFS
   // would drive its PEAKS past the target, so the true-peak constraint has to bind.
@@ -595,18 +614,34 @@ test('the true-peak target leaves room for the AAC overshoot', () => {
 
 test('generate-motion-vtt refuses to overwrite a narration transcript', () => {
   // The regression that destroyed ten narration scripts and put scene titles
-  // on screen under a `default` track.
-  const root = path.resolve(import.meta.dirname, '..');
-  const slug = 'a-field-not-a-neural-net';
+  // on screen under a `default` track. Runs against a scratch copy of the
+  // script: the films it destroyed were removed on 2026-11-12, so no committed
+  // narration transcript remains to protect in place.
+  const repo = path.resolve(import.meta.dirname, '..');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'motion-vtt-'));
+  const slug = 'narrated-film';
+  fs.mkdirSync(path.join(root, 'scripts'));
+  fs.mkdirSync(path.join(root, 'data', 'video-motion'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'public', 'videos'), { recursive: true });
+  fs.copyFileSync(path.join(repo, 'scripts', 'generate-motion-vtt.mjs'), path.join(root, 'scripts', 'generate-motion-vtt.mjs'));
+  fs.writeFileSync(path.join(root, 'data', 'video-motion', `${slug}.json`), JSON.stringify({
+    slug,
+    scenes: [{ image: 'unused.jpg', duration: 5, text: ['Scene title'] }],
+  }));
+  fs.writeFileSync(path.join(root, 'public', 'videos', `${slug}.mp4`), 'not a real video');
   const vttPath = path.join(root, 'public', 'videos', `${slug}.vtt`);
+  fs.writeFileSync(vttPath, 'WEBVTT\n\nNOTE Narration transcript. Synthesized narration.\n\n1\n00:00:00.000 --> 00:00:02.000\nMeasure the error.\n');
   const before = fs.readFileSync(vttPath, 'utf8');
-  assert.match(before, /^NOTE Narration transcript\./m, 'published VTT should be a real transcript');
 
-  const r = spawnSync('node', [path.join(root, 'scripts', 'generate-motion-vtt.mjs'), '--slug', slug], {
-    encoding: 'utf8', cwd: root,
-  });
-  assert.equal(r.status, 1, 'must refuse');
-  assert.match(r.stderr, /REFUSED/);
-  assert.match(r.stderr, /narration transcript/);
-  assert.equal(fs.readFileSync(vttPath, 'utf8'), before, 'file must be untouched');
+  try {
+    const r = spawnSync('node', [path.join(root, 'scripts', 'generate-motion-vtt.mjs'), '--slug', slug], {
+      encoding: 'utf8', cwd: root,
+    });
+    assert.equal(r.status, 1, 'must refuse');
+    assert.match(r.stderr, /REFUSED/);
+    assert.match(r.stderr, /narration transcript/);
+    assert.equal(fs.readFileSync(vttPath, 'utf8'), before, 'file must be untouched');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });

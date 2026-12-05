@@ -1,40 +1,72 @@
-# Lupine Science — unlocking the materials that build the future
+# Lupine Science
 
-Lupine Science is accelerating materials discovery. AI is learning to design
-matter — the batteries, catalysts, alloys and chips a civilization runs on —
-but on simulations that are wrong in structured ways. We make those predictions
-trustworthy so discovery accelerates instead of stalling on guesswork. The
-mathematics (the error geometry of interatomic potentials) is how; the materials
-are why.
+> Lupine Science measures where machine-learned models of atoms go wrong, against published references and pass/fail gates set in advance, and publishes every verdict, failures included. It is an early-stage, founder-led research company. We independently measure the errors of machine-learned interatomic potentials (MLIPs), test corrections against preregistered gates, record any amendment made after results are seen, and publish the verdict: pass, fail or abstain. Correction is a research question here, not a product: it has held only in narrow, stated cases. Nothing we have published is peer-reviewed yet.
 
-Public entry point for the Lupine Library research corpus, LUPI evidence viewer,
-and open repository.
+Updated: 2026-11-12
 
-Canonical surfaces:
+## Company facts
 
+- Mission: Make AI predictions of new materials checkable before a lab commits to them.
+- Stage: Early stage, founder-led
+- Founder: Alex Welcing
+- Contact: Research partners, model builders, press and investors: alex@lupinesci.com
+- Phone: 940-400-0727 (https://lupine.science/contact/)
+- Next public appearance: TMS2027 Annual Meeting & Exhibition, Orlando, 14–18 March 2027; poster presentation: https://lupine.science/articles/tms-2027-measuring-what-we-can-trust/
+- Licences: You can reuse our code (MIT) and our first-party text and data (CC BY 4.0) with attribution and no share-alike obligations.
+
+## Publication status
+
+No Lupine paper has been peer-reviewed or accepted yet. Articles on
+lupine.science are published on this site only, and each carries its own
+status label.
+
+A poster abstract was accepted for TMS2027 (Orlando, 14–18 March 2027). It is a conference presentation, not a paper. The accepted abstract described a universal error 'hyper-ribbon'; our record no longer supports that, and the proceedings manuscript replaces it with narrower measurement claims.
+
+Lean 4 checks the arithmetic and stated inequalities behind published numbers; it does not check the physics, the reference data or the pipeline.
+
+## Key links
+
+- Results (what held and what did not, each with its scope): https://lupine.science/results/
+- Company facts: https://lupine.science/about/
+- Corrections log (retired public claims, with dates and reasons): https://lupine.science/corrections/
 - Articles: https://lupine.science/articles/
-- Library: https://library.lupine.science
-- LUPI: https://lupi.live
+- Atom feed: https://lupine.science/feed.xml
+- Library (research corpus): https://library.lupine.science
+- LUPI (browser structure viewer): https://lupi.live
+- Research code, data and the hypothesis ledger: https://github.com/alexwelcing/lupine-rhizo
 - Repository: https://github.com/alexwelcing/lupine
-- Hyper-Ribbon theorem demo: https://library.lupine.science/reports/hyper-ribbon-theorem.html
 
-Articles:
+## Articles
 
-- The Trust Layer (2026-07-05) — the founding thesis:
-  https://lupine.science/articles/the-trust-layer/
-- The Order Is Right, the Size Is Wrong (2026-07-02):
-  https://lupine.science/articles/the-order-is-right-the-size-is-wrong/
-- Why Lupine Science? (2026-06-30):
-  https://lupine.science/articles/why-lupine-science/
-- From Fantasy Frameworks to Makeable Materials (2026-06-25):
-  https://lupine.science/articles/from-fantasy-frameworks-to-makeable-materials/
+Newest first. Published: current statement on this site, not peer-reviewed. Working draft: may change, not for citation.
 
-The homepage renders one cavity of MOF-5 (Zn4O(BDC)3) live from the committed
-crystal structure at /data/mof5_structure.json (COD 1516287; Li, Eddaoudi,
-O'Keeffe & Yaghi, Nature 402, 276 (1999)), and computes its benchmark figures
-in the browser from /data/benchmark_manifold.json.
+- [Learning What an Error Pattern Can Tell Us](https://lupine.science/articles/what-error-patterns-can-tell-us/): Published
+- [Lupine Science is heading to TMS2027](https://lupine.science/articles/tms-2027-measuring-what-we-can-trust/): Published
+- [What the Cap Was Hiding](https://lupine.science/articles/what-the-cap-was-hiding/): Published
+- [Sharing DFT anchors: the reviewed public result](https://lupine.science/articles/shared-dft-anchors/): Published
+- [The Small Cell Held: A 16-Element MLIP Elastic Benchmark](https://lupine.science/articles/the-small-cell-held-mlip-elastic-benchmark/): Published
+- [The Savings Stack: A Booklet on Doing Less, and the Commons That Makes Everyone Faster](https://lupine.science/articles/the-savings-stack/): Published
+- [A Seven-Tier Map of MLIP Error, by Property Type (July 2026)](https://lupine.science/articles/an-order-of-effort/): Published
+- [The Z1 Barrier Panel: 42 Li-ion Migration Paths from a Published DFT-NEB Benchmark](https://lupine.science/articles/the-materials-we-test-against/): Published
+- [Round 4: Three Failures and One Abstention, Preregistered](https://lupine.science/articles/four-gates-three-honest-failures-one-live-experiment/): Published
+- [The Correction That Hurt, and the Claim We Narrowed](https://lupine.science/articles/the-correction-that-hurt-and-the-theorem-that-stopped-it/): Published
+- [LUPI Gains HFC Refrigerant Research Payloads](https://lupine.science/articles/lupi-hfc-refrigerant-research-payloads/): Published
+- [A smooth, environment-resolved error field behind uMLIP errors on fcc metals](https://lupine.science/articles/a-smooth-environment-resolved-error-field/): Published
+- [The Order Is Right, the Size Is Wrong](https://lupine.science/articles/the-order-is-right-the-size-is-wrong/): Published
+- [Why LUPI?](https://lupine.science/articles/why-lupi/): Published
 
-Public paper status: working draft in preparation; no peer review, no
-acceptance, and no journal or venue assignment. Prefer Library and repository
-pages for current claim labels, Lean status, and evidence details.
+## Direction
 
+Describes where this work is aimed. Not a result. Any capability these pieces describe is a hypothesis to test.
+
+- [Beyond Carbon: The Error Geometry of Environmental Materials](https://lupine.science/articles/beyond-carbon-the-error-geometry-of-environmental-materials/): Direction
+- [Cement, Concrete, and the Weight of the Built World](https://lupine.science/articles/cement-concrete-and-the-weight-of-the-built-world/): Direction
+- [Critical Minerals, PFAS, and the Remediation Imperative](https://lupine.science/articles/critical-minerals-pfas-and-the-remediation-imperative/): Direction
+- [Methane and Refrigerants: Cutting the Non-CO₂ Climate Forcers](https://lupine.science/articles/methane-and-refrigerants-cutting-the-non-co2-climate-forcers/): Direction
+- [Water and Air: The Materials Behind What We Drink and Breathe](https://lupine.science/articles/water-and-air-correcting-the-molecules-we-drink-and-breathe/): Direction
+- [Five Materials Worth Getting Right: Cathodes, Electrolytes, Sorbents, Catalysts and Absorbers](https://lupine.science/articles/five-materials-for-5-to-12-gtco2-year/): Direction
+- [From Predicted Crystal to Commercial Cell](https://lupine.science/articles/from-predicted-crystal-to-commercial-cell/): Direction
+- [The 0.2% Synthesis Problem](https://lupine.science/articles/the-02-percent-synthesis-problem/): Direction
+- [The Trust Layer](https://lupine.science/articles/the-trust-layer/): Direction
+- [Why Lupine Science?](https://lupine.science/articles/why-lupine-science/): Direction
+- [From Fantasy Frameworks to Makeable Materials: A Prospectus for Formalized MOF Discovery](https://lupine.science/articles/from-fantasy-frameworks-to-makeable-materials/): Direction
