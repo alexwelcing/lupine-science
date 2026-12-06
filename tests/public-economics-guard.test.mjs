@@ -92,7 +92,38 @@ describe('unapproved economics stay off public surfaces', () => {
     const surfaces = validatePublicSurfaceInventory(ROOT);
     assert.ok(surfaces.includes('public/index.html'));
     assert.ok(surfaces.includes('public/booklets/the-savings-stack.pdf'));
+    assert.ok(surfaces.includes('public/og-lupine-science.jpg'));
+    assert.ok(surfaces.includes('public/videos/the-savings-stack.mp4'));
     assert.equal(surfaces.some((relative) => relative.startsWith('public/venture/')), false);
+  });
+
+  it('fails closed for an added or changed opaque public surface', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lupine-economics-opaque-mutation-'));
+    try {
+      const publicRoot = path.join(root, 'public');
+      const fixtureRoot = path.join(root, 'tests', 'fixtures');
+      fs.mkdirSync(publicRoot, { recursive: true });
+      fs.mkdirSync(fixtureRoot, { recursive: true });
+      fs.writeFileSync(path.join(publicRoot, 'campaign.jpg'), 'unreviewed raster bytes');
+      fs.writeFileSync(path.join(fixtureRoot, 'public-economics-opaque-receipts.json'), JSON.stringify({
+        schema: 'lupine.public_economics_opaque_receipts.v1',
+        files: { 'public/campaign.jpg': '0'.repeat(64) },
+      }));
+      assert.throws(
+        () => validatePublicSurfaceInventory(root),
+        /public\/campaign\.jpg: digest mismatch/,
+      );
+      fs.writeFileSync(path.join(fixtureRoot, 'public-economics-opaque-receipts.json'), JSON.stringify({
+        schema: 'lupine.public_economics_opaque_receipts.v1',
+        files: {},
+      }));
+      assert.throws(
+        () => validatePublicSurfaceInventory(root),
+        /does not exactly match the opaque public inventory/,
+      );
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it('uses committed PDF receipts when pdftotext is unavailable', () => {

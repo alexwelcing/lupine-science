@@ -26,6 +26,7 @@ const ECONOMIC_CLAIM_PATTERNS = [
 ];
 
 const PDF_RECEIPT = 'tests/fixtures/public-economics-pdf-receipts.json';
+const OPAQUE_RECEIPT = 'tests/fixtures/public-economics-opaque-receipts.json';
 
 function sha256(bytes) {
   return createHash('sha256').update(bytes).digest('hex');
@@ -76,6 +77,30 @@ function extractPdfText(absolute) {
   return result.stdout;
 }
 
+function readOpaqueReceipts(root, opaqueSurfaces) {
+  if (opaqueSurfaces.length === 0) return {};
+  const receiptPath = path.join(root, OPAQUE_RECEIPT);
+  if (!fs.existsSync(receiptPath)) {
+    throw new Error(`${OPAQUE_RECEIPT} is missing for opaque public surfaces`);
+  }
+  const receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8'));
+  if (receipt.schema !== 'lupine.public_economics_opaque_receipts.v1'
+      || !receipt.files || Array.isArray(receipt.files) || typeof receipt.files !== 'object') {
+    throw new Error(`${OPAQUE_RECEIPT} has an unsupported or incomplete contract`);
+  }
+  const expected = [...opaqueSurfaces].sort();
+  const recorded = Object.keys(receipt.files).sort();
+  if (JSON.stringify(recorded) !== JSON.stringify(expected)) {
+    throw new Error(`${OPAQUE_RECEIPT} does not exactly match the opaque public inventory`);
+  }
+  for (const relative of recorded) {
+    if (!/^[a-f0-9]{64}$/.test(receipt.files[relative])) {
+      throw new Error(`${OPAQUE_RECEIPT} has an invalid digest for ${relative}`);
+    }
+  }
+  return receipt.files;
+}
+
 export function walkFiles(directory) {
   if (!fs.existsSync(directory)) return [];
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -90,10 +115,6 @@ export function scanPublicSurfaces(root) {
     throw new Error('public publication root is missing');
   }
   const surfaces = walkFiles(publicRoot)
-    .filter((absolute) => {
-      const ext = path.extname(absolute).toLowerCase();
-      return PUBLIC_TEXT_EXTENSIONS.has(ext) || absolute.endsWith('.pdf');
-    })
     .sort()
     .map((absolute) => path.relative(root, absolute).split(path.sep).join('/'));
 
@@ -104,7 +125,7 @@ export function scanPublicSurfaces(root) {
 }
 
 export function publicEconomicsTextSurfaces(root) {
-  return scanPublicSurfaces(root).filter((relative) => !relative.endsWith('.pdf'));
+  return scanPublicSurfaces(root).filter((relative) => PUBLIC_TEXT_EXTENSIONS.has(path.extname(relative).toLowerCase()));
 }
 
 export function publicText(relative, raw) {
@@ -155,7 +176,12 @@ export function assertPublicEconomics(relative, raw) {
 export function validatePublicSurfaceInventory(root, { pdfTextExtractor = extractPdfText } = {}) {
   const surfaces = scanPublicSurfaces(root);
   const pdfSurfaces = surfaces.filter((relative) => relative.endsWith('.pdf'));
+  const opaqueSurfaces = surfaces.filter((relative) => {
+    const extension = path.extname(relative).toLowerCase();
+    return extension !== '.pdf' && !PUBLIC_TEXT_EXTENSIONS.has(extension);
+  });
   const pdfReceipts = readPdfReceipts(root, pdfSurfaces);
+  const opaqueReceipts = readOpaqueReceipts(root, opaqueSurfaces);
   for (const relative of surfaces) {
     const absolute = path.join(root, relative);
     if (relative.endsWith('.pdf')) {
@@ -174,6 +200,14 @@ export function validatePublicSurfaceInventory(root, { pdfTextExtractor = extrac
         throw new Error(`${relative}: extracted-text digest mismatch against ${PDF_RECEIPT}`);
       }
       assertPublicEconomics(relative, receiptText.toString('utf8'));
+    }
+    const extension = path.extname(relative).toLowerCase();
+    if (opaqueReceipts[relative]) {
+      const actual = sha256(fs.readFileSync(absolute));
+      if (actual !== opaqueReceipts[relative]) {
+        throw new Error(`${relative}: digest mismatch against ${OPAQUE_RECEIPT}`);
+      }
+      continue;
     }
     const raw = relative.endsWith('.pdf') ? pdfTextExtractor(absolute) : fs.readFileSync(absolute, 'utf8');
     // CI images without Poppler scan the hash-bound committed extraction.

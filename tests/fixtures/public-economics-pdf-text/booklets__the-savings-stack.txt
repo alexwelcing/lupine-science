@@ -6,7 +6,7 @@ LUPINE   SCIENCE   ·   RESEARCH   BOOKLET   ·   V1.1
 The Savings
 Stack
 Seven ways atomistic simulation learned to do less — the
-measured economics of sharing the expensive part, and the
+projected accounting for sharing the expensive part, and the
 commons that makes every team faster.
 
 
@@ -22,15 +22,15 @@ commons that makes every team faster.
 Evidence before claim,
 in a portable form.
 This booklet is the public edition of the Savings Stack v1 release: ten citation-verified chapters on
-compute-savings techniques in atomistic simulation, one machine-readable measurement of
-cross-model anchor sharing, and the identifier audit that checked every citation. It is a research
-release note, not a peer-reviewed publication — every number traces to a committed record you
-can download, hash, and recompute.
+compute-savings techniques in atomistic simulation, one reviewed projection for cross-model
+anchor sharing, and the identifier audit that checked every citation. It is a research release note,
+not a peer-reviewed publication. The detailed accounting record is withheld pending ledger
+verification.
 
 
 
 The one-sentence version. The field independently invented seven layers of compute savings,
-every layer ships without a correctness certificate, and our reviewed measurement says verified
+every layer ships without a correctness certificate, and our reviewed projection says verified
 gating shared across models delivers 72.4% fewer DFT evaluations.
 
 CONTENTS
@@ -48,7 +48,7 @@ The big number                                                                  
 
 The chart                                                                                                   08
 
-The measurement, stated plainly                                                                             09
+The projection, stated plainly                                                                              09
 
 The theorem commons                                                                                         10
 
@@ -72,7 +72,7 @@ page 14.
 
 
 02                                                                                                 COLOPHON
-THE   SAVINGS   STACK                                        LUPINE     SCIENCE
+THE   SAVINGS   STACK                                         LUPINE    SCIENCE
 
 
 
@@ -93,11 +93,10 @@ active learning, surrogate transition-state search, Δ-learning,
 abstention gates — is an evaluation-count reduction with an unpriced
 correctness risk attached.
 
-Our measured contribution: correctness-gated evaluation, shared
-across models, is itself a savings technology — and it scales sub-
-linearly. If that property generalizes, a commons in which teams
-contribute theorems and anchors back is a machine where we all get
-faster together, at no marginal cost to anyone.
+Our projected contribution: correctness-gated evaluation, shared
+across models, is itself a savings technology. If that property
+generalizes, a commons in which teams contribute theorems and
+anchors back is a machine where we all get faster together.
 
 That is the whole argument. The rest of this booklet is the evidence.
 
@@ -247,11 +246,11 @@ renewed review.
 fewer DFT evaluations when four models share
 their anchors instead of each paying for its own.
 
-The reviewed result is bounded to 29 analyzable diffusion paths on the
-locked Z1 panel. It was measured from recorded campaign artifacts; no
-new DFT was run to produce it. Detailed arithmetic remains in the
-hashable evidence record rather than being restated as substitute public
-economics.
+The reviewed projection is bounded to 29 analyzable diffusion paths on
+the locked Z1 panel. It was computed from recorded model-guidance
+artifacts; no new DFT was run to produce it. Detailed arithmetic remains
+in the withheld evidence record rather than being restated as substitute
+public economics.
 
 
 
@@ -298,12 +297,12 @@ The detailed analysis record is preserved outside the public pack pending ledger
 
 
 08                                                                                               THE   CHART
-THE    SAVINGS    STACK                                                                   LUPINE    SCIENCE
+THE    SAVINGS    STACK                                                                    LUPINE     SCIENCE
 
 
 
 
-07     ·   THE   MEASUREMENT,          STATED   PLAINLY
+07     ·   THE   PROJECTION,        STATED     PLAINLY
 
 
 
@@ -327,13 +326,13 @@ DO THE MODELS EVEN AGREE? PREDICTED SADDLE/EXTREMA COINCIDENCE OVER 29 PATHS
 
 STATISTIC                                                   AVAILABLE-MODELS              ALL-FOUR-REQUIRED
 
-Saddle (argmax) exact                                                 23/29                           20/29
+Saddle (argmax) exact                                                 23/29                             20/29
 
-Saddle within ±1 image                                                26/29                           23/29
+Saddle within ±1 image                                                26/29                             23/29
 
-Both extrema exact                                                    10/29                            9/29
+Both extrema exact                                                    10/29                              9/29
 
-Both extrema within ±1                                                12/29                           11/29
+Both extrema within ±1                                                12/29                             11/29
 
 
 The anchor rule is frozen: per model and path, endpoints plus the model-predicted minimum
@@ -347,15 +346,16 @@ against a frozen 40 meV gate.
       PUBLIC   ECONOMICS    BOUNDARY
 
       Ratios, rounded substitutes, curve comparisons, and compounded estimates remain outside
-      approved public copy. The downloadable record preserves the underlying measurements for review
-      without turning them into additional public claims.
+      approved public copy. The detailed accounting record is withheld pending ledger verification.
+
 
 The public claim contract is approved-public-economics.json in the pack. Detailed arithmetic and per-path
 tables are withheld from deployment pending a newly reviewed source contract.
 
 
 
-09                                                                                        THE   MEASUREMENT
+
+09                                                                                          THE   PROJECTION
 THE   SAVINGS    STACK                                     LUPINE    SCIENCE
 
 
@@ -412,12 +412,12 @@ pays you back in everyone else’s theorems.
 The commons has two tiers, and members choose their exposure. Theorems are zero-leak by
 construction. Anchor libraries — a content-addressed store mapping structure-hash to DFT
 energy and forces — are opt-in per project: one team’s anchor validates every other team’s model
-on the same path, under the same arithmetic measured on page 07.
+on the same path, under the projected accounting on page 07.
 
 
 
 
-The reviewed union-anchor result — 72.4% fewer DFT evaluations — is the measured instance of the evaluation-
+The reviewed union-anchor result — 72.4% fewer DFT evaluations — is the projected instance of the evaluation-
 side commons. Theorem layer: the machine-generated Lean inventory in the open library, zero sorry.
 
 
@@ -463,9 +463,9 @@ the supply for a demand the field has been circling for five years.
 
 
 What we do not claim.
-01        Not generality beyond the measured basis.
-          Our measurement is one 30-path barrier panel, four universal MLIPs, one DFT engine (GPAW, frozen
-          PBE/fd settings), one chemistry family. The union scaling curve is four points deep.
+01        Not generality beyond the projected basis.
+          Our projection is one 30-path barrier panel, four universal MLIPs, one DFT engine (GPAW, frozen PBE/fd
+          settings), one chemistry family. The union scaling curve is four points deep.
 
 
 

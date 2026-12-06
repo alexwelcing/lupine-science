@@ -3,9 +3,9 @@
   "extraction": "pdftotext -layout",
   "pdfs": {
     "public/booklets/the-savings-stack.pdf": {
-      "sha256": "58244cec0b6e80cd2a98bb1149b62efebc8f8f2960d21d0c31acf4821350086e",
+      "sha256": "b349c7375bbba355da1b4c8833a668a3e2524c8739ebc468c3b36b84d2880a47",
       "text": "tests/fixtures/public-economics-pdf-text/booklets__the-savings-stack.txt",
-      "text_sha256": "c90791f741d682304deb3e98ca94aeccf4dc1e935041906f85275e09d9bb9bea"
+      "text_sha256": "3f5a45b4b9330b3ba15d117aab43ace9952e7c193b06cf0a2da0381f08cb6060"
     },
     "public/papers/memorandum-correction-boundary-2026-07-20.pdf": {
       "sha256": "e86806fe242b83ccd5491e155d7d3282a79de2da595d17f9d09987f41ce715a0",
