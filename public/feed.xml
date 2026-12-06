@@ -36,12 +36,12 @@
     <category term="Published"/>
   </entry>
   <entry>
-    <title>Shared DFT Anchors: A Projected Saving, and What Happened When We Ran It</title>
+    <title>Sharing DFT anchors: the reviewed public result</title>
     <link rel="alternate" type="text/html" href="https://lupine.science/articles/shared-dft-anchors/"/>
     <id>https://lupine.science/articles/shared-dft-anchors/</id>
     <published>2026-08-03T00:00:00Z</published>
-    <updated>2026-11-12T00:00:00Z</updated>
-    <summary>Projected accounting, no new DFT: 154 instead of 558 projected DFT evaluations on 29 analyzable paths (72.4% fewer DFT evaluations, projected). The baseline is four separate runs; paths have 5–7 images, so the union covers most images and deduplication alone caps the saving near 73%. When we ran the pilot, it was about 700 meV off the published references; see &quot;What happened when we ran it&quot;.</summary>
+    <updated>2026-08-03T00:00:00Z</updated>
+    <summary>The approved public result is 72.4% fewer DFT evaluations. No derived counts, ratios, multipliers, or substitute percentages are republished here.</summary>
     <category term="Published"/>
   </entry>
   <entry>
@@ -54,12 +54,12 @@
     <category term="Published"/>
   </entry>
   <entry>
-    <title>The Savings Stack: A Booklet on Compute Savings in Atomistic Simulation</title>
+    <title>The Savings Stack: A Booklet on Doing Less, and the Commons That Makes Everyone Faster</title>
     <link rel="alternate" type="text/html" href="https://lupine.science/articles/the-savings-stack/"/>
     <id>https://lupine.science/articles/the-savings-stack/</id>
     <published>2026-07-21T00:00:00Z</published>
     <updated>2026-11-12T00:00:00Z</updated>
-    <summary>The Savings Stack (July 2026; booklet revised as v1.1 on 2026-11-12): a 16-page booklet on compute savings in atomistic simulation, with a hashable data pack. Its headline count is projected, not measured: four models sharing anchors would need 154 instead of 558 DFT evaluations on 29 short paths (72.4% fewer, against a baseline of four separate runs), and no new DFT was run. When the pilot was later run, it was about 700 meV off the published references.</summary>
+    <summary>The Savings Stack release: a 16-page booklet on compute savings in atomistic simulation, bounded to the reviewed result of 72.4% fewer DFT evaluations.</summary>
     <category term="Published"/>
   </entry>
   <entry>

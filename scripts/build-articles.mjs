@@ -19,6 +19,7 @@ import {
 } from './lib/discovery.mjs';
 import { renderSiteHeader, renderSiteFooter } from './lib/brand-header.mjs';
 import { filmListed, listedFilmSlugs, RETIRED_FILMS } from './lib/film-listing.mjs';
+import { validatePublicSurfaceInventory } from './lib/public-economics-guard.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'articles');
@@ -222,7 +223,7 @@ const HERO_CAPTIONS = {
   'what-the-cap-was-hiding':
     'A dense field of refused cases banked against a single indigo gate, and the three that were let through continuing across open paper.',
   'shared-dft-anchors':
-    'The locked Z1 evaluation-count comparison: 558 projected separate-model anchors and 154 projected shared-union anchors, labeled 72.4% fewer DFT evaluations.',
+    'Many pale compute lanes converge into one shared reference backbone, showing reuse without publishing substitute economics.',
   'z1-union-debrief':
     'A row of solid-electrolyte coupons mounted in identical diffusion rigs, with a sparse set of shared reference pins anchoring the barrier comparison across the whole panel.',
   'an-order-of-effort':
@@ -1130,6 +1131,10 @@ for (const article of videos) {
 writeAtomic(path.join(videosRoot, 'index.html'), buildVideoIndex(videos));
 writeAtomic(path.join(PUBLIC_ROOT, '404.html'), buildNotFoundPage());
 buildDiscoverySurfaces(listedArticles);
+if (PUBLIC_ROOT === path.join(ROOT, 'public')) {
+  const surfaces = validatePublicSurfaceInventory(ROOT);
+  console.log(`validated ${surfaces.length} public economics surfaces`);
+}
 console.log(`built /videos/index.html (${videos.length} videos)`);
 
 // /results/, /about/, /corrections/, llms.txt, the Atom feed, and the

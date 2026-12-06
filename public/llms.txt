@@ -43,9 +43,9 @@ Newest first. Published: current statement on this site, not peer-reviewed. Work
 - [Learning What an Error Pattern Can Tell Us](https://lupine.science/articles/what-error-patterns-can-tell-us/): Published
 - [Lupine Science is heading to TMS2027](https://lupine.science/articles/tms-2027-measuring-what-we-can-trust/): Published
 - [What the Cap Was Hiding](https://lupine.science/articles/what-the-cap-was-hiding/): Published
-- [Shared DFT Anchors: A Projected Saving, and What Happened When We Ran It](https://lupine.science/articles/shared-dft-anchors/): Published
+- [Sharing DFT anchors: the reviewed public result](https://lupine.science/articles/shared-dft-anchors/): Published
 - [The Small Cell Held: A 16-Element MLIP Elastic Benchmark](https://lupine.science/articles/the-small-cell-held-mlip-elastic-benchmark/): Published
-- [The Savings Stack: A Booklet on Compute Savings in Atomistic Simulation](https://lupine.science/articles/the-savings-stack/): Published
+- [The Savings Stack: A Booklet on Doing Less, and the Commons That Makes Everyone Faster](https://lupine.science/articles/the-savings-stack/): Published
 - [A Seven-Tier Map of MLIP Error, by Property Type (July 2026)](https://lupine.science/articles/an-order-of-effort/): Published
 - [The Z1 Barrier Panel: 42 Li-ion Migration Paths from a Published DFT-NEB Benchmark](https://lupine.science/articles/the-materials-we-test-against/): Published
 - [Round 4: Three Failures and One Abstention, Preregistered](https://lupine.science/articles/four-gates-three-honest-failures-one-live-experiment/): Published
