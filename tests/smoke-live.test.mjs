@@ -38,7 +38,7 @@ before(async () => {
     if (request.url === '/contact-metadata/') {
       return send(200, 'text/html', page({ path: '/contact-metadata/' })
         .replace('<title>Test page</title>', '<title>Editor&#39;s picks &amp; Contact</title>')
-        .replace('property="og:title" content="Test page"', `content="Editor's picks &#38; Contact" property="og:title"`));
+        .replace('<meta property="og:title" content="Test page">', `<meta-card property="og:title" content="Not metadata"></meta-card><meta content="Editor's picks &#38; Contact" property="og:title">`));
     }
     if (request.url === '/literal-og-title/') {
       return send(200, 'text/html', page({ path: '/literal-og-title/' })

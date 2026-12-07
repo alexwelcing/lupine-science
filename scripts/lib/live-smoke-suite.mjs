@@ -24,7 +24,7 @@ const normalize = (value) => normalizeWhitespace(decodeHTML(value.replace(/<scri
 export const normalizeExtractedText = (value) => value.replace(/\s+/g, ' ').trim();
 
 const tagValue = (html, attribute, name, valueAttribute = 'content') => {
-  for (const [tag] of html.matchAll(/<(?:meta|link)\b(?:[^<>"']|"[^"]*"|'[^']*')*>/gi)) {
+  for (const [tag] of html.matchAll(/<(?:meta|link)(?=[\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>/gi)) {
     const attributes = new Map();
     for (const [, key, doubleQuoted, singleQuoted, unquoted] of tag.matchAll(/\s+([^\s=<>"'/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) {
       const normalizedKey = key.toLowerCase();
