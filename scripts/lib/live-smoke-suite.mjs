@@ -168,7 +168,7 @@ function validateMetadata(checks, { html, pageUrl, route, canonicalOrigin, targe
   const values = {
     title,
     description: tagValue(html, 'name', 'description'),
-    ogTitle: tagValue(html, 'property', 'og:title'),
+    ogTitle: normalize(tagValue(html, 'property', 'og:title')),
     ogDescription: tagValue(html, 'property', 'og:description'),
     ogType: tagValue(html, 'property', 'og:type'),
     ogUrl: tagValue(html, 'property', 'og:url'),

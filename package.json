@@ -10,7 +10,7 @@
     "build:graphics": "node scripts/build-result-graphics.mjs",
     "build:posters": "node scripts/build-video-posters.mjs",
     "lint": "node scripts/lint.mjs",
-    "typecheck": "node scripts/typecheck.mjs",
+    "typecheck": "tsc --project tsconfig.ci.json",
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.mjs\"",
     "verify": "node scripts/check-static.mjs && node scripts/verify-article-images.mjs && node scripts/verify-motion-manifests.mjs && node scripts/perf-budget.mjs",
     "smoke": "node scripts/smoke-live.mjs",

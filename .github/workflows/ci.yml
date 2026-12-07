@@ -1,13 +1,13 @@
 name: CI
 
-# One path from commit to site: build, check, deploy. Pull requests get a
-# preview; main goes straight to production. Film, audio and image review
-# lives in media-review.yml and runs only when media changes.
+# Build and validate every PR. Ready same-repo human PRs get a preview;
+# main goes to production. Slower media review lives in media-review.yml.
 
 on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
 
 concurrency:
   group: lupine-science-${{ github.event.pull_request.number || github.ref }}
@@ -20,6 +20,76 @@ env:
   CF_PAGES_PROJECT: lupine-science
 
 jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+
+  typecheck:
+    name: Type check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      # Narration verification re-derives the reviewed scripts from this commit.
+      - run: git fetch --depth=1 origin 4641d96269617a365346b4ff7feead54f026c6a9
+      - run: sudo apt-get update && sudo apt-get install --yes poppler-utils ffmpeg
+      - run: npx --yes playwright@1.61.1 install chromium
+      - run: npm run build
+      - run: npm test
+
+  publication-visual-checks:
+    name: Publication visual checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: release/visual-checks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: release/visual-checks/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run visual:selftest
+      - name: Upload visual gate decision and evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: publication-visual-gate-${{ github.sha }}
+          path: release/visual-checks/visual-results/
+          if-no-files-found: error
+          retention-days: 90
+
   build:
     name: Build site
     runs-on: ubuntu-latest
@@ -40,7 +110,6 @@ jobs:
       - run: npx --yes playwright@1.61.1 install chromium
 
       - run: npm run build
-      - run: npm run lint
       - run: npm run verify
 
       - uses: actions/upload-artifact@v4
@@ -50,14 +119,56 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
+  publication-smoke-checks:
+    name: Publication route, media, PDF, and OG smoke checks
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: sudo apt-get update && sudo apt-get install --yes poppler-utils
+      # Extract into an empty directory so tracked files cannot mask missing artifact files.
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: ${{ runner.temp }}/publication-site
+      - name: Smoke test the exact site artifact without deploying
+        env:
+          SMOKE_BASE_URL: http://127.0.0.1:4174
+          SMOKE_REPORT_PATH: ${{ runner.temp }}/publication-smoke-gate.json
+          SMOKE_ATTEMPTS: '1'
+          SMOKE_DELAY_MS: '0'
+        run: |
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory "$RUNNER_TEMP/publication-site" >"$RUNNER_TEMP/publication-smoke-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 5 --retry-connrefused "$SMOKE_BASE_URL/health" >/dev/null
+          npm run smoke
+      - name: Upload smoke gate decision and evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: publication-smoke-gate-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/publication-smoke-gate.json
+            ${{ runner.temp }}/publication-smoke-server.log
+          if-no-files-found: error
+          retention-days: 90
+
   deploy:
     name: Deploy
-    needs: build
-    # Deploy credentials never reach fork or bot pull requests, and this job
-    # never runs repository code: it ships the artifact the build job made.
+    needs: [build, lint]
+    # Drafts run all required checks without publishing a preview. Fork and bot
+    # PRs also skip deployment. This job only ships the built artifact.
     if: >-
       (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
       (github.event_name == 'pull_request' &&
+       !github.event.pull_request.draft &&
        github.event.pull_request.head.repo.full_name == github.repository &&
        github.event.pull_request.user.type != 'Bot')
     runs-on: ubuntu-latest

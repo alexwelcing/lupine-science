@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "scripts/lib/chromium-executable.mjs",
+    "scripts/lib/proof-pack-metadata.mjs",
+    "**/*.ts",
+    "**/*.tsx",
+    "**/*.mts",
+    "**/*.cts"
+  ],
+  "exclude": ["**/node_modules", ".worktrees"]
+}

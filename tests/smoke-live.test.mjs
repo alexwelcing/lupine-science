@@ -35,6 +35,11 @@ before(async () => {
     if (request.url === '/missing.mp4') return send(404, 'text/plain', 'missing');
     if (request.url === '/missing-share.jpg') return send(404, 'text/plain', 'missing');
     if (request.url === '/infrastructure/') return send(503, 'text/plain', 'temporarily unavailable');
+    if (request.url === '/contact-metadata/') {
+      return send(200, 'text/html', page({ path: '/contact-metadata/' })
+        .replace('<title>Test page</title>', '<title>Phone &amp; Contact</title>')
+        .replace('property="og:title" content="Test page"', 'property="og:title" content="Phone &amp; Contact"'));
+    }
     if (request.url === '/healthy/') {
       return send(200, 'text/html', page({
         path: '/healthy/',
@@ -166,6 +171,11 @@ test('runSmokeSuite validates pages, OG metadata, canonical/share URLs, videos, 
     `${baseUrl}/paper.pdf`,
     `${baseUrl}/share.jpg`
   ].sort());
+});
+
+test('runSmokeSuite compares entity-encoded titles as rendered text', async () => {
+  const result = await runSmokeSuite({ baseUrl, paths: ['/contact-metadata/'] });
+  assert.equal(result.checks.find(check => check.id === 'meta:/contact-metadata/:title-consistency').status, 'pass');
 });
 
 test('runSmokeSuite returns actionable diagnostics for an unresolved video', async () => {

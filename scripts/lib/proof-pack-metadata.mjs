@@ -2,6 +2,7 @@ import fs from 'node:fs';
 
 import { PDFDocument } from 'pdf-lib';
 
+/** @param {string} pdfPath */
 export async function readProofPackMetadata(pdfPath) {
   const pdf = fs.readFileSync(pdfPath);
   let document;
