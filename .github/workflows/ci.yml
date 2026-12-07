@@ -79,6 +79,7 @@ jobs:
           cache: npm
           cache-dependency-path: release/visual-checks/package-lock.json
       - run: npm ci
+      - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run visual:selftest
       - name: Upload visual gate decision and evidence
@@ -173,6 +174,9 @@ jobs:
        github.event.pull_request.user.type != 'Bot')
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
     # No GitHub environment on purpose: the `production` environment carries a
     # required-reviewer rule, and production deploys are fully automatic
     # (see PR #103). The `if:` above is what limits production to main.
@@ -181,6 +185,18 @@ jobs:
         with:
           name: site
           path: public
+
+      # A rerun can reuse an old ready-for-review event after the PR changes.
+      - name: Confirm preview is still authorized by PR state
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" |
+            jq -e --arg sha "$EXPECTED_HEAD" --arg repo "$GITHUB_REPOSITORY" \
+              '.state == "open" and .draft == false and .head.sha == $sha and .head.repo.full_name == $repo and .user.type != "Bot"' >/dev/null
 
       - name: Deploy to Cloudflare Pages
         id: deploy

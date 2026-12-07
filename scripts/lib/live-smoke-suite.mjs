@@ -10,15 +10,18 @@ const MEDIA_TYPES = {
   pdf: 'application/pdf',
 };
 
-const normalize = (value) => value.replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
-  .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
-  .replace(/<[^>]+>/g, ' ')
-  .replace(/&nbsp;/gi, ' ')
-  .replace(/&amp;/gi, '&')
-  .replace(/&quot;/gi, '"')
-  .replace(/&#(?:39|x27);/gi, "'")
+/** @type {Record<string, string>} */
+const TEXT_ENTITIES = { '&nbsp;': ' ', '&amp;': '&', '&quot;': '"', '&#39;': "'", '&#x27;': "'", '&lt;': '<', '&gt;': '>' };
+/** @param {string} value */
+const normalizeTitleText = (value) => value
+  .replace(/&(?:nbsp|amp|quot|#39|#x27|lt|gt);/gi, (entity) => TEXT_ENTITIES[entity.toLowerCase()])
   .replace(/\s+/g, ' ')
   .trim();
+
+/** @param {string} value */
+const normalize = (value) => normalizeTitleText(value.replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
+  .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
+  .replace(/<[^>]+>/g, ' '));
 
 export const normalizeExtractedText = (value) => value.replace(/\s+/g, ' ').trim();
 
@@ -164,11 +167,11 @@ function assetUrlForTarget(rawUrl, canonicalOrigin, target) {
 }
 
 function validateMetadata(checks, { html, pageUrl, route, canonicalOrigin, target }) {
-  const title = normalize(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '');
+  const title = normalizeTitleText(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '');
   const values = {
     title,
     description: tagValue(html, 'name', 'description'),
-    ogTitle: normalize(tagValue(html, 'property', 'og:title')),
+    ogTitle: normalizeTitleText(tagValue(html, 'property', 'og:title')),
     ogDescription: tagValue(html, 'property', 'og:description'),
     ogType: tagValue(html, 'property', 'og:type'),
     ogUrl: tagValue(html, 'property', 'og:url'),
@@ -330,7 +333,8 @@ export async function runSmokeSuite({
       if (ogImageUrl) assets.set(ogImageUrl, { kind: 'image', source: pageUrl });
     }
     for (const resource of extractResources(pageUrl, result.body)) {
-      if (!assets.has(resource.url)) assets.set(resource.url, { ...resource, source: pageUrl });
+      const url = resource.invalid ? resource.url : assetUrlForTarget(resource.url, canonicalOrigin, target) ?? resource.url;
+      if (!assets.has(url)) assets.set(url, { kind: resource.kind, invalid: resource.invalid, source: pageUrl });
     }
   }
 

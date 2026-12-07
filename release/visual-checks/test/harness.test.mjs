@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -9,6 +9,7 @@ import { deterministicInitScript } from '../visual/lib/determinism.mjs';
 import { assertBaselineUpdateAllowed } from '../visual/lib/baseline-policy.mjs';
 import { buildGateReport, toJUnit } from '../visual/lib/gate-report.mjs';
 import { validateR3FSnapshot } from '../visual/lib/r3f.mjs';
+import GateReporter from '../visual/gate-reporter.mjs';
 
 test('manifest applies fixed defaults and rejects duplicate check ids', async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'visual-manifest-'));
@@ -63,6 +64,22 @@ test('gate report and JUnit expose pass/fail per check', () => {
   assert.match(junit, /tests="2"/);
   assert.match(junit, /failures="1"/);
   assert.match(junit, /pixel mismatch/);
+});
+
+test('visual reporter refuses failed startup, missing results, and skipped checks', async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'visual-reporter-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  for (const [runStatus, testStatus] of [['failed', null], ['passed', null], ['passed', 'skipped'], ['passed', 'passed']]) {
+    const reporter = new GateReporter({ outputDir: dir });
+    const check = { id: 'example', title: 'example' };
+    reporter.onBegin({}, { allTests: () => [check] });
+    if (testStatus) reporter.onTestEnd(check, { status: testStatus, attachments: [] });
+    const result = await reporter.onEnd({ status: runStatus });
+    const passed = testStatus === 'passed';
+    assert.equal(JSON.parse(await readFile(path.join(dir, 'visual-gate.json'), 'utf8')).passed, passed);
+    assert.match(await readFile(path.join(dir, 'visual-gate.junit.xml'), 'utf8'), new RegExp(`failures="${passed ? 0 : 1}"`));
+    if (!passed && runStatus === 'passed') assert.equal(result.status, 'failed');
+  }
 });
 
 test('R3F inspection fails closed when the scene probe or expected objects are missing', () => {

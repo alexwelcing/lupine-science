@@ -5,7 +5,7 @@ import http from 'node:http';
 import { resolveBaseUrls, runSmokeSuite } from '../scripts/smoke-live.mjs';
 import { normalizeExtractedText } from '../scripts/lib/live-smoke-suite.mjs';
 
-let baseUrl;
+let baseUrl = '';
 let externalBaseUrl;
 let server;
 
@@ -39,6 +39,14 @@ before(async () => {
       return send(200, 'text/html', page({ path: '/contact-metadata/' })
         .replace('<title>Test page</title>', '<title>Phone &amp; Contact</title>')
         .replace('property="og:title" content="Test page"', 'property="og:title" content="Phone &amp; Contact"'));
+    }
+    if (request.url === '/literal-og-title/') {
+      return send(200, 'text/html', page({ path: '/literal-og-title/' })
+        .replace('property="og:title" content="Test page"', 'property="og:title" content="Test <b>page</b>"'));
+    }
+    if (request.url === '/canonical-media/') {
+      return send(200, 'text/html', page({ path: '/canonical-media/', links: '<a href="https://example.test/paper.pdf">Paper</a>' })
+        .replaceAll(baseUrl, 'https://example.test'));
     }
     if (request.url === '/healthy/') {
       return send(200, 'text/html', page({
@@ -176,6 +184,20 @@ test('runSmokeSuite validates pages, OG metadata, canonical/share URLs, videos, 
 test('runSmokeSuite compares entity-encoded titles as rendered text', async () => {
   const result = await runSmokeSuite({ baseUrl, paths: ['/contact-metadata/'] });
   assert.equal(result.checks.find(check => check.id === 'meta:/contact-metadata/:title-consistency').status, 'pass');
+});
+
+test('runSmokeSuite does not strip literal tags from OG title attributes', async () => {
+  const result = await runSmokeSuite({ baseUrl, paths: ['/literal-og-title/'] });
+  assert.equal(result.checks.find(check => check.id === 'meta:/literal-og-title/:title-consistency').status, 'fail');
+});
+
+test('runSmokeSuite checks canonical-origin linked media on the artifact server', async () => {
+  const result = await runSmokeSuite({
+    baseUrl,
+    expectations: { canonicalOrigin: 'https://example.test', routes: [{ path: '/canonical-media/', sitemap: false }] },
+  });
+  assert.deepEqual(result.failures, []);
+  assert.ok(result.assetsChecked.includes(`${baseUrl}/paper.pdf`));
 });
 
 test('runSmokeSuite returns actionable diagnostics for an unresolved video', async () => {
