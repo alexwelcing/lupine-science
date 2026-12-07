@@ -24,10 +24,15 @@ const normalize = (value) => normalizeWhitespace(decodeHTML(value.replace(/<scri
 export const normalizeExtractedText = (value) => value.replace(/\s+/g, ' ').trim();
 
 const tagValue = (html, attribute, name, valueAttribute = 'content') => {
-  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const first = new RegExp(`<[^>]+\\b${attribute}=["']${escaped}["'][^>]+\\b${valueAttribute}=["']([^"']+)["'][^>]*>`, 'i');
-  const second = new RegExp(`<[^>]+\\b${valueAttribute}=["']([^"']+)["'][^>]+\\b${attribute}=["']${escaped}["'][^>]*>`, 'i');
-  return (html.match(first) || html.match(second))?.[1]?.trim() || '';
+  for (const [tag] of html.matchAll(/<(?:meta|link)\b(?:[^<>"']|"[^"]*"|'[^']*')*>/gi)) {
+    const attributes = new Map();
+    for (const [, key, doubleQuoted, singleQuoted, unquoted] of tag.matchAll(/\s+([^\s=<>"'/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) {
+      const normalizedKey = key.toLowerCase();
+      if (!attributes.has(normalizedKey)) attributes.set(normalizedKey, doubleQuoted ?? singleQuoted ?? unquoted ?? '');
+    }
+    if (attributes.get(attribute)?.toLowerCase() === name) return (attributes.get(valueAttribute) ?? '').trim();
+  }
+  return '';
 };
 
 const classifyFailure = (status, error) => {
