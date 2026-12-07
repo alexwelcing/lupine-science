@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { decodeHTML, decodeHTMLAttribute } from 'entities';
 
 const MEDIA_TYPES = {
   audio: 'audio/',
@@ -10,23 +11,28 @@ const MEDIA_TYPES = {
   pdf: 'application/pdf',
 };
 
-const normalize = (value) => value.replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
-  .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
-  .replace(/<[^>]+>/g, ' ')
-  .replace(/&nbsp;/gi, ' ')
-  .replace(/&amp;/gi, '&')
-  .replace(/&quot;/gi, '"')
-  .replace(/&#(?:39|x27);/gi, "'")
+/** @param {string} value */
+const normalizeWhitespace = (value) => value
   .replace(/\s+/g, ' ')
   .trim();
+
+/** @param {string} value */
+const normalize = (value) => normalizeWhitespace(decodeHTML(value.replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
+  .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
+  .replace(/<[^>]+>/g, ' ')));
 
 export const normalizeExtractedText = (value) => value.replace(/\s+/g, ' ').trim();
 
 const tagValue = (html, attribute, name, valueAttribute = 'content') => {
-  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const first = new RegExp(`<[^>]+\\b${attribute}=["']${escaped}["'][^>]+\\b${valueAttribute}=["']([^"']+)["'][^>]*>`, 'i');
-  const second = new RegExp(`<[^>]+\\b${valueAttribute}=["']([^"']+)["'][^>]+\\b${attribute}=["']${escaped}["'][^>]*>`, 'i');
-  return (html.match(first) || html.match(second))?.[1]?.trim() || '';
+  for (const [tag] of html.matchAll(/<(?:meta|link)(?=[\t\n\f\r />])(?:[^<>"']|"[^"]*"|'[^']*')*>/gi)) {
+    const attributes = new Map();
+    for (const [, key, doubleQuoted, singleQuoted, unquoted] of tag.matchAll(/\s+([^\s=<>"'/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) {
+      const normalizedKey = key.toLowerCase();
+      if (!attributes.has(normalizedKey)) attributes.set(normalizedKey, doubleQuoted ?? singleQuoted ?? unquoted ?? '');
+    }
+    if (attributes.get(attribute)?.toLowerCase() === name) return (attributes.get(valueAttribute) ?? '').trim();
+  }
+  return '';
 };
 
 const classifyFailure = (status, error) => {
@@ -157,18 +163,22 @@ function assetUrlForTarget(rawUrl, canonicalOrigin, target) {
     const assetUrl = new URL(rawUrl);
     const canonical = new URL(canonicalOrigin);
     if (assetUrl.origin !== canonical.origin) return assetUrl.toString();
-    return new URL(`${assetUrl.pathname}${assetUrl.search}${assetUrl.hash}`, `${target}/`).toString();
+    const local = new URL(target);
+    local.pathname = assetUrl.pathname;
+    local.search = assetUrl.search;
+    local.hash = assetUrl.hash;
+    return local.toString();
   } catch {
     return null;
   }
 }
 
 function validateMetadata(checks, { html, pageUrl, route, canonicalOrigin, target }) {
-  const title = normalize(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '');
+  const title = normalizeWhitespace(decodeHTML(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] || ''));
   const values = {
     title,
     description: tagValue(html, 'name', 'description'),
-    ogTitle: tagValue(html, 'property', 'og:title'),
+    ogTitle: normalizeWhitespace(decodeHTMLAttribute(tagValue(html, 'property', 'og:title'))),
     ogDescription: tagValue(html, 'property', 'og:description'),
     ogType: tagValue(html, 'property', 'og:type'),
     ogUrl: tagValue(html, 'property', 'og:url'),
@@ -330,7 +340,8 @@ export async function runSmokeSuite({
       if (ogImageUrl) assets.set(ogImageUrl, { kind: 'image', source: pageUrl });
     }
     for (const resource of extractResources(pageUrl, result.body)) {
-      if (!assets.has(resource.url)) assets.set(resource.url, { ...resource, source: pageUrl });
+      const url = resource.invalid ? resource.url : assetUrlForTarget(resource.url, canonicalOrigin, target) ?? resource.url;
+      if (!assets.has(url)) assets.set(url, { kind: resource.kind, invalid: resource.invalid, source: pageUrl });
     }
   }
 

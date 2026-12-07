@@ -6,25 +6,28 @@ branch previews are served by Pages.
 
 ## CI
 
-One workflow, `.github/workflows/ci.yml`, a few minutes end to end:
+`.github/workflows/ci.yml` runs six required checks on every PR, including drafts:
 
-1. **Build site**: `npm ci`, `npm run build`, `npm run lint`, `npm run verify`
-   (static checks and the perf budget), then upload `public/` as the `site`
-   artifact.
-2. **Deploy**: ships that exact artifact to Cloudflare Pages. Pull requests from
-   this repository get a preview URL (in the run summary and the PR's
-   deployments); a push to `main` deploys production, purges the
-   `lupine.science` cache, and checks `/health`. Fork and bot pull requests
-   never reach deploy credentials, and the deploy job never runs repository
-   code.
+- **Lint**, **Type check**, and **Unit tests**: run the matching npm commands.
+  `tsconfig.ci.json` checks the annotated Chromium and proof-pack metadata
+  helpers and any TypeScript sources. It does not claim to check all legacy JS.
+- **Build site**: builds and verifies `public/`, then uploads the `site` artifact.
+- **Publication visual checks**: checks the component, R3F scene, and video-frame
+  fixtures against the approved baselines in `release/visual-checks/`.
+- **Publication route, media, PDF, and OG smoke checks**: serves the downloaded
+  `site` artifact locally and runs `npm run smoke` with PDF text validation.
+
+**Deploy** ships the same artifact to Cloudflare Pages after build and lint pass.
+Only non-draft, same-repo human PRs publish a preview; use a draft PR for CI-only
+validation. Marking it ready for review can publish a preview. A push to `main`
+deploys production, purges the cache, and checks `/health`.
 
 Film, narration-audio and image-text review is `.github/workflows/media-review.yml`.
 It runs only when a pull request touches media, and it never blocks merging or
 deploying. Run it on demand from the Actions tab.
 
 `npm run ci` polls the newest run for your branch and prints a per-job
-breakdown (`--once`, `--branch main`, `--sha <sha>`). Unit tests are not part of
-CI; run `npm test` locally when it helps.
+breakdown (`--once`, `--branch main`, `--sha <sha>`).
 
 ## Local Checks
 
