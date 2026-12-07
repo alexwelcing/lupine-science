@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { writeFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { loadManifest } from './lib/config.mjs';
 import { deterministicInitScript } from './lib/determinism.mjs';
@@ -42,12 +43,14 @@ for (const check of manifest.checks) {
         return typeof probe === 'function' ? await probe() : null;
       });
       validateR3FSnapshot(snapshot, check.scene || {});
-      await testInfo.attach('r3f-scene.json', { body: Buffer.from(`${JSON.stringify(snapshot, null, 2)}\n`), contentType: 'application/json' });
+      const scenePath = testInfo.outputPath('r3f-scene.json');
+      await writeFile(scenePath, `${JSON.stringify(snapshot, null, 2)}\n`);
+      await testInfo.attach('r3f-scene.json', { path: scenePath, contentType: 'application/json' });
     }
 
     const target = check.selector ? page.locator(check.selector) : page;
     await expect(target).toHaveScreenshot(`${check.id}.png`, {
-      maxDiffPixelRatio: check.threshold,
+      ...(check.threshold === undefined ? {} : { maxDiffPixelRatio: check.threshold }),
       ...(check.maxDiffPixels === undefined ? {} : { maxDiffPixels: check.maxDiffPixels })
     });
   });

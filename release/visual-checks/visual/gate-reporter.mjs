@@ -19,7 +19,9 @@ export default class GateReporter {
       id: test.title,
       status,
       ...(result.error ? { error: result.error.message || String(result.error) } : {}),
-      attachments: result.attachments.map(({ name, path: attachmentPath, contentType }) => ({ name, path: attachmentPath, contentType }))
+      attachments: result.attachments.map(({ name, path: attachmentPath, contentType }) => ({
+        name, path: attachmentPath && path.relative(this.outputDir, attachmentPath), contentType
+      }))
     });
   }
 

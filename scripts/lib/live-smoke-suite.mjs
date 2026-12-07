@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { decodeHTML, decodeHTMLAttribute } from 'entities';
 
 const MEDIA_TYPES = {
   audio: 'audio/',
@@ -10,18 +11,15 @@ const MEDIA_TYPES = {
   pdf: 'application/pdf',
 };
 
-/** @type {Record<string, string>} */
-const TEXT_ENTITIES = { '&nbsp;': ' ', '&amp;': '&', '&quot;': '"', '&#39;': "'", '&#x27;': "'", '&lt;': '<', '&gt;': '>' };
 /** @param {string} value */
-const normalizeTitleText = (value) => value
-  .replace(/&(?:nbsp|amp|quot|#39|#x27|lt|gt);/gi, (entity) => TEXT_ENTITIES[entity.toLowerCase()])
+const normalizeWhitespace = (value) => value
   .replace(/\s+/g, ' ')
   .trim();
 
 /** @param {string} value */
-const normalize = (value) => normalizeTitleText(value.replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
+const normalize = (value) => normalizeWhitespace(decodeHTML(value.replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
   .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
-  .replace(/<[^>]+>/g, ' '));
+  .replace(/<[^>]+>/g, ' ')));
 
 export const normalizeExtractedText = (value) => value.replace(/\s+/g, ' ').trim();
 
@@ -160,18 +158,22 @@ function assetUrlForTarget(rawUrl, canonicalOrigin, target) {
     const assetUrl = new URL(rawUrl);
     const canonical = new URL(canonicalOrigin);
     if (assetUrl.origin !== canonical.origin) return assetUrl.toString();
-    return new URL(`${assetUrl.pathname}${assetUrl.search}${assetUrl.hash}`, `${target}/`).toString();
+    const local = new URL(target);
+    local.pathname = assetUrl.pathname;
+    local.search = assetUrl.search;
+    local.hash = assetUrl.hash;
+    return local.toString();
   } catch {
     return null;
   }
 }
 
 function validateMetadata(checks, { html, pageUrl, route, canonicalOrigin, target }) {
-  const title = normalizeTitleText(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '');
+  const title = normalizeWhitespace(decodeHTML(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] || ''));
   const values = {
     title,
     description: tagValue(html, 'name', 'description'),
-    ogTitle: normalizeTitleText(tagValue(html, 'property', 'og:title')),
+    ogTitle: normalizeWhitespace(decodeHTMLAttribute(tagValue(html, 'property', 'og:title'))),
     ogDescription: tagValue(html, 'property', 'og:description'),
     ogType: tagValue(html, 'property', 'og:type'),
     ogUrl: tagValue(html, 'property', 'og:url'),

@@ -8,9 +8,11 @@ export default defineConfig({
   testDir: './visual',
   testMatch: 'visual.spec.mjs',
   fullyParallel: false,
+  forbidOnly: Boolean(process.env.CI),
   workers: 1,
   retries: 0,
   outputDir: 'visual-results/artifacts',
+  preserveOutput: 'always',
   snapshotPathTemplate: '{testDir}/baselines/{arg}{ext}',
   reporter: [
     ['list'],

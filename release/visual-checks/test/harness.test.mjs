@@ -38,6 +38,16 @@ test('deterministic init script fixes random, time, animation, and device settin
   assert.match(script, /1234567890/);
 });
 
+test('pixel-only tolerance does not impose a zero ratio', async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'visual-tolerance-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const manifestPath = path.join(dir, 'manifest.json');
+  await writeFile(manifestPath, JSON.stringify({ checks: [{ id: 'hero', kind: 'page', url: 'http://localhost:4173', maxDiffPixels: 1 }] }));
+  const { checks: [check] } = await loadManifest(manifestPath);
+  assert.equal(check.threshold, undefined);
+  assert.equal(check.maxDiffPixels, 1);
+});
+
 test('baseline updates require an explicit review acknowledgement', () => {
   assert.throws(
     () => assertBaselineUpdateAllowed({ VISUAL_UPDATE_BASELINES: '1' }),
@@ -64,6 +74,12 @@ test('gate report and JUnit expose pass/fail per check', () => {
   assert.match(junit, /tests="2"/);
   assert.match(junit, /failures="1"/);
   assert.match(junit, /pixel mismatch/);
+});
+
+test('JUnit drops XML-invalid controls from Playwright errors', () => {
+  const junit = toJUnit(buildGateReport([{ id: 'hero', status: 'failed', error: '\u001b[31mPixel < limit\u0000' }]));
+  assert.doesNotMatch(junit, /[\u0000\u001b]/);
+  assert.match(junit, /Pixel &lt; limit/);
 });
 
 test('visual reporter refuses failed startup, missing results, and skipped checks', async (t) => {

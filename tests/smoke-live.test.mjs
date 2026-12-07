@@ -38,14 +38,15 @@ before(async () => {
     if (request.url === '/contact-metadata/') {
       return send(200, 'text/html', page({ path: '/contact-metadata/' })
         .replace('<title>Test page</title>', '<title>Phone &amp; Contact</title>')
-        .replace('property="og:title" content="Test page"', 'property="og:title" content="Phone &amp; Contact"'));
+        .replace('property="og:title" content="Test page"', 'property="og:title" content="Phone &#38; Contact"'));
     }
     if (request.url === '/literal-og-title/') {
       return send(200, 'text/html', page({ path: '/literal-og-title/' })
         .replace('property="og:title" content="Test page"', 'property="og:title" content="Test <b>page</b>"'));
     }
+    if (request.url === '//paper.pdf') return send(200, 'application/pdf', 'pdf');
     if (request.url === '/canonical-media/') {
-      return send(200, 'text/html', page({ path: '/canonical-media/', links: '<a href="https://example.test/paper.pdf">Paper</a>' })
+      return send(200, 'text/html', page({ path: '/canonical-media/', links: '<a href="https://example.test//paper.pdf">Paper</a>' })
         .replaceAll(baseUrl, 'https://example.test'));
     }
     if (request.url === '/healthy/') {
@@ -197,7 +198,7 @@ test('runSmokeSuite checks canonical-origin linked media on the artifact server'
     expectations: { canonicalOrigin: 'https://example.test', routes: [{ path: '/canonical-media/', sitemap: false }] },
   });
   assert.deepEqual(result.failures, []);
-  assert.ok(result.assetsChecked.includes(`${baseUrl}/paper.pdf`));
+  assert.ok(result.assetsChecked.includes(`${baseUrl}//paper.pdf`));
 });
 
 test('runSmokeSuite returns actionable diagnostics for an unresolved video', async () => {

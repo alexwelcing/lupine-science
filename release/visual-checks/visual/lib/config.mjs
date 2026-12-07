@@ -29,7 +29,8 @@ export async function loadManifest(manifestPath) {
     if (check.kind === 'video-frame' && (!check.selector || !Number.isFinite(check.timeSeconds))) {
       throw new Error(`video-frame check ${check.id} requires selector and timeSeconds`);
     }
-    return { threshold: manifest.threshold ?? DEFAULTS.threshold, ...check };
+    const threshold = check.threshold ?? manifest.threshold ?? (check.maxDiffPixels === undefined ? DEFAULTS.threshold : undefined);
+    return { ...check, threshold };
   });
 
   return {

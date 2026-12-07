@@ -193,10 +193,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+          EXPECTED_MERGE: ${{ github.sha }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" |
-            jq -e --arg sha "$EXPECTED_HEAD" --arg repo "$GITHUB_REPOSITORY" \
-              '.state == "open" and .draft == false and .head.sha == $sha and .head.repo.full_name == $repo and .user.type != "Bot"' >/dev/null
+            jq -e --arg sha "$EXPECTED_HEAD" --arg merge "$EXPECTED_MERGE" --arg repo "$GITHUB_REPOSITORY" \
+              '.state == "open" and .draft == false and .head.sha == $sha and .merge_commit_sha == $merge and .head.repo.full_name == $repo and .user.type != "Bot"' >/dev/null
 
       - name: Deploy to Cloudflare Pages
         id: deploy
