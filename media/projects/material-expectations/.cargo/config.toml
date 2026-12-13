@@ -1,0 +1,6 @@
+# The prebuilt FFmpeg that ffmpeg-sys-fframes downloads is linked against the x264
+# ABI 163, while Ubuntu 24.04 ships libx264 ABI 164 (the link fails with
+# "undefined reference: x264_encoder_open_163"). Compiling FFmpeg from source once
+# (a few minutes, needs nasm and clang) links it against the system's x264.
+[env]
+FFMPEG_FORCE_BUILD = "1"

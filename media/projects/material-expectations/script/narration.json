@@ -1,0 +1,142 @@
+{
+  "title": "Material Expectations",
+  "voice": "bm_george",
+  "speed": 0.9,
+  "scenes": [
+    {
+      "id": "title",
+      "heading": [
+        { "text": "Material Expectations." },
+        { "text": "Or, the personal history of Thallium Fenn, foundling.", "pause": 0.5 },
+        { "text": "Written by himself." }
+      ],
+      "lines": []
+    },
+    {
+      "id": "ch01",
+      "number": "Chapter the First",
+      "title": "In Which I Am Named by a Machine",
+      "lines": [
+        { "text": "Whether I was born, or merely arrived, I cannot say with any confidence." },
+        { "text": "For I was found, in the bitter winter of two thousand and thirty-one, upon the steps of the Municipal Intake at Canvey Marsh, in a crate that had once held batteries, and smelt of them still." },
+        { "text": "The Intake was governed by an Algorithm, which named every foundling, without fear or favour, from the Table of the Elements." },
+        { "text": "It had arrived, that night, at the letter T." },
+        { "text": "And so I was entered into the ledger of the world as Thallium Fenn: Thallium being, as the night porter remarked, a poison, though a very pretty word for one." },
+        { "text": "Nobody told me that the name came from the Greek for a green shoot. I found that out for myself, many years later, and it pleased me more than I can say." }
+      ]
+    },
+    {
+      "id": "ch02",
+      "number": "Chapter the Second",
+      "title": "The Heap",
+      "lines": [
+        { "text": "The world, in those years, was hungry for metal." },
+        { "text": "It wanted cobalt and lithium and copper, for its carriages and its clocks and its countless glowing panes of glass; and when it had worn them out, it threw them on the Heap at Erith, which rose above the marshes like a black and glittering alp." },
+        { "text": "We foundlings were sent to pick it." },
+        { "text": "Cell-larks, they called us, as once they had called the children of the river mudlarks." },
+        { "text": "We stripped the dead batteries with our small hands, and coughed, and were paid in soup." },
+        { "text": "It was upon the Heap that I first met Selenium Brack, who was named for the moon, and who sang to the dead cells as she worked, as though they might wake, if only they were asked kindly." }
+      ]
+    },
+    {
+      "id": "ch03",
+      "number": "Chapter the Third",
+      "title": "The Assayer",
+      "lines": [
+        { "text": "In my eleventh year I was sold, though the Intake called it apprenticed, to Mr. Ambrose Thrum, Assayer of Predicted Matter." },
+        { "text": "His narrow shop on Lime Street Wharf bore a sign in faded gold: We Weigh What the Machines Dream." },
+        { "text": "For the machines, you must understand, had begun to dream." },
+        { "text": "Vast and patient minds, fed upon every crystal ever measured, now imagined millions more that no one had ever made; and they imagined them far faster than all the laboratories of the earth could test them." },
+        { "text": "“They are very clever,” said Mr. Thrum, polishing his spectacles, “and very often wrong. Our trade, Tally, is to find out which.”", "say": "They are very clever, said Mister Thrum, polishing his spectacles. And very often wrong. Our trade, Tally, is to find out which." }
+      ]
+    },
+    {
+      "id": "ch04",
+      "number": "Chapter the Fourth",
+      "title": "The Ledger",
+      "lines": [
+        { "text": "He taught me to grow crystals in the dark, slowly, as frost grows upon a window." },
+        { "text": "He taught me to read the bright rings that X-rays scatter from a lattice, as a sailor reads the stars." },
+        { "text": "But above everything, he taught me the Ledger." },
+        { "text": "“Every failure goes in, boy,” he would say, tapping the great book with one bent finger. “A failure honestly written down is a fact. And a fact is a kind of treasure.”", "say": "Every failure goes in, boy, he would say, tapping the great book with one bent finger. A failure, honestly written down, is a fact. And a fact is a kind of treasure." },
+        { "text": "I wrote down a great many failures in those years. I came, in time, to love them, as a gardener loves his compost." }
+      ]
+    },
+    {
+      "id": "ch05",
+      "number": "Chapter the Fifth",
+      "title": "In Which the World Begins to Change",
+      "lines": [
+        { "text": "And then, one by one, the true dreams began to come true." },
+        { "text": "A battery of salt and iron, as dull as a doorstop, that wanted no cobalt at all; and the Heap at Erith fell silent, and the cell-larks were sent to school." },
+        { "text": "A crystal sponge, that drank water from the desert air." },
+        { "text": "A paint that turned every roof in London into a quiet field of power." },
+        { "text": "A concrete, quick with living things, that mended its own cracks; so that the sea wall stood firm, at last, against the greedy river." },
+        { "text": "Each of them passed across our little bench, and was weighed, and was found true." }
+      ]
+    },
+    {
+      "id": "ch06",
+      "number": "Chapter the Sixth",
+      "title": "Mr. Glister",
+      "title_say": "Mister Glister.",
+      "lines": [
+        { "text": "But wherever there is true gold, there will always be a gilder." },
+        { "text": "Mr. Quillon Glister arrived in the spring of my seventeenth year, in a coat the colour of ambition, with a machine he called the Oracle, and a little grey pellet he called Glisterium.", "say": "Mister Quillon Glister arrived in the spring of my seventeenth year, in a coat the colour of ambition, with a machine he called the Oracle, and a little grey pellet he called Glisteerium." },
+        { "text": "It would carry electricity without the smallest loss, he said, in the warmth of an ordinary room. It would make the whole city rich." },
+        { "text": "And half the city, believing him, bought shares in it; Selenium among them, with every penny she had saved." },
+        { "text": "He wanted only one thing more. He wanted the Assayer’s seal." }
+      ]
+    },
+    {
+      "id": "ch07",
+      "number": "Chapter the Seventh",
+      "title": "The Weighing",
+      "lines": [
+        { "text": "Mr. Thrum was ill that spring, and so the weighing fell to me.", "say": "Mister Thrum was ill that spring, and so the weighing fell to me." },
+        { "text": "I cooled the pellet until frost bloomed upon the glass, and set it on the magnet, as Mr. Glister had.", "say": "I cooled the pellet until frost bloomed upon the glass, and set it on the magnet, as Mister Glister had." },
+        { "text": "It lifted a little, at one corner, the way a common iron filing lifts; and no more." },
+        { "text": "I watched its resistance fall with the cold; and fall; and fall; and never, ever reach nothing.", "say": "I watched its resistance fall with the cold. And fall. And fall. And never, ever, reach nothing." },
+        { "text": "That night Mr. Glister came to the shop, and laid a paper on the bench, with a sum upon it that would have made me a gentleman for the rest of my days.", "say": "That night, Mister Glister came to the shop, and laid a paper on the bench, with a sum upon it that would have made me a gentleman for the rest of my days." },
+        { "text": "“Only sign,” he said softly. “Who will ever know?”", "say": "Only sign, he said softly. Who will ever know?" },
+        { "text": "I would know, I thought. And so would the Ledger." }
+      ]
+    },
+    {
+      "id": "ch08",
+      "number": "Chapter the Eighth",
+      "title": "Failed",
+      "lines": [
+        { "text": "I wrote the word FAILED in the Ledger, in a hand that shook rather less than I had expected, and I sent the measurements to every newspaper in London.", "say": "I wrote the word, failed, in the Ledger, in a hand that shook rather less than I had expected, and I sent the measurements to every newspaper in London." },
+        { "text": "The Glisterium bubble burst within the week.", "say": "The Glisteerium bubble burst within the week." },
+        { "text": "I was not thanked for it. There were stones through our window, and worse words through the letterbox; and Selenium did not speak to me for a year." },
+        { "text": "But the ruin stopped where it was, and went no further." },
+        { "text": "And Mr. Thrum, who died that winter, with the snow coming down over Lime Street, pressed the Ledger into my hands, and said it had never been in better keeping.", "say": "And Mister Thrum, who died that winter, with the snow coming down over Lime Street, pressed the Ledger into my hands, and said it had never been in better keeping." }
+      ]
+    },
+    {
+      "id": "ch09",
+      "number": "Chapter the Ninth",
+      "title": "Ten Thousand Honest Failures",
+      "lines": [
+        { "text": "The true wonder came at last, as true wonders do: not from an oracle, but from ten thousand honest failures, written down by a great many patient people, until the pattern showed through." },
+        { "text": "In the year two thousand and sixty-one, a real crystal carried a real current, without loss, in an ordinary room; and the wires of the world began to hum a new and quieter note." },
+        { "text": "Trains floated above their rails. The river ran clean." },
+        { "text": "And upon the Heap at Erith, where I had coughed as a child, a forest grew." }
+      ]
+    },
+    {
+      "id": "ch10",
+      "number": "Chapter the Last",
+      "title": "The Green Line",
+      "lines": [
+        { "text": "I keep the shop still. The sign has changed a little: Fenn and Thrum, Assayers." },
+        { "text": "I take in foundlings for apprentices, and I let them choose their own names." },
+        { "text": "Selenium, who forgave me in time, and then married me, which I thought very handsome of her, builds sea walls that heal themselves." },
+        { "text": "And sometimes, when I hold a grain of thallium in the flame, I see the line it makes: a single, perfect stroke of green. A green shoot, after all." },
+        { "text": "The machines dream still. Somebody must always weigh the dreams." },
+        { "text": "I am glad, so very glad, that somebody was me." }
+      ]
+    }
+  ]
+}

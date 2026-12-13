@@ -1,0 +1,1021 @@
+{
+  "xfade": 1.2,
+  "lead_in": 1.9,
+  "total": 556.56,
+  "scenes": [
+    {
+      "id": "title",
+      "number": "",
+      "title": "Material Expectations",
+      "audio": "vo_title.ogg",
+      "audio_len": 8.362,
+      "heading_end": 10.262,
+      "length": 12.862,
+      "lines": [],
+      "overlap": 0.0,
+      "start": 0.0,
+      "duration": 12.862
+    },
+    {
+      "id": "ch01",
+      "number": "Chapter the First",
+      "title": "In Which I Am Named by a Machine",
+      "audio": "vo_ch01.ogg",
+      "audio_len": 60.124,
+      "heading_end": 6.508,
+      "length": 64.624,
+      "lines": [
+        {
+          "text": "Whether I was born, or merely arrived, I cannot say with any confidence.",
+          "start": 7.508,
+          "end": 12.733,
+          "cues": [
+            {
+              "start": 7.508,
+              "end": 12.733,
+              "text": "Whether I was born, or merely arrived, I cannot say with any confidence."
+            }
+          ]
+        },
+        {
+          "text": "For I was found, in the bitter winter of two thousand and thirty-one, upon the steps of the Municipal Intake at Canvey Marsh, in a crate that had once held batteries, and smelt of them still.",
+          "start": 13.353,
+          "end": 26.459,
+          "cues": [
+            {
+              "start": 13.353,
+              "end": 17.788,
+              "text": "For I was found, in the bitter winter of two thousand and thirty-one,"
+            },
+            {
+              "start": 17.788,
+              "end": 21.858,
+              "text": "upon the steps of the Municipal Intake at Canvey Marsh,"
+            },
+            {
+              "start": 21.858,
+              "end": 26.459,
+              "text": "in a crate that had once held batteries, and smelt of them still."
+            }
+          ]
+        },
+        {
+          "text": "The Intake was governed by an Algorithm, which named every foundling, without fear or favour, from the Table of the Elements.",
+          "start": 27.079,
+          "end": 35.629,
+          "cues": [
+            {
+              "start": 27.079,
+              "end": 31.829,
+              "text": "The Intake was governed by an Algorithm, which named every foundling,"
+            },
+            {
+              "start": 31.829,
+              "end": 35.629,
+              "text": "without fear or favour, from the Table of the Elements."
+            }
+          ]
+        },
+        {
+          "text": "It had arrived, that night, at the letter T.",
+          "start": 36.249,
+          "end": 39.294,
+          "cues": [
+            {
+              "start": 36.249,
+              "end": 39.294,
+              "text": "It had arrived, that night, at the letter T."
+            }
+          ]
+        },
+        {
+          "text": "And so I was entered into the ledger of the world as Thallium Fenn: Thallium being, as the night porter remarked, a poison, though a very pretty word for one.",
+          "start": 40.314,
+          "end": 50.855,
+          "cues": [
+            {
+              "start": 40.314,
+              "end": 45.614,
+              "text": "And so I was entered into the ledger of the world as Thallium Fenn: Thallium being,"
+            },
+            {
+              "start": 45.614,
+              "end": 50.855,
+              "text": "as the night porter remarked, a poison, though a very pretty word for one."
+            }
+          ]
+        },
+        {
+          "text": "Nobody told me that the name came from the Greek for a green shoot. I found that out for myself, many years later, and it pleased me more than I can say.",
+          "start": 51.475,
+          "end": 62.024,
+          "cues": [
+            {
+              "start": 51.475,
+              "end": 56.075,
+              "text": "Nobody told me that the name came from the Greek for a green shoot."
+            },
+            {
+              "start": 56.075,
+              "end": 62.024,
+              "text": "I found that out for myself, many years later, and it pleased me more than I can say."
+            }
+          ]
+        }
+      ],
+      "overlap": 1.2,
+      "start": 11.662,
+      "duration": 63.424
+    },
+    {
+      "id": "ch02",
+      "number": "Chapter the Second",
+      "title": "The Heap",
+      "audio": "vo_ch02.ogg",
+      "audio_len": 51.736,
+      "heading_end": 4.666,
+      "length": 56.236,
+      "lines": [
+        {
+          "text": "The world, in those years, was hungry for metal.",
+          "start": 5.666,
+          "end": 9.179,
+          "cues": [
+            {
+              "start": 5.666,
+              "end": 9.179,
+              "text": "The world, in those years, was hungry for metal."
+            }
+          ]
+        },
+        {
+          "text": "It wanted cobalt and lithium and copper, for its carriages and its clocks and its countless glowing panes of glass; and when it had worn them out, it threw them on the Heap at Erith, which rose above the marshes like a black and glittering alp.",
+          "start": 9.799,
+          "end": 25.636,
+          "cues": [
+            {
+              "start": 9.799,
+              "end": 12.389,
+              "text": "It wanted cobalt and lithium and copper,"
+            },
+            {
+              "start": 12.389,
+              "end": 17.554,
+              "text": "for its carriages and its clocks and its countless glowing panes of glass;"
+            },
+            {
+              "start": 17.554,
+              "end": 21.469,
+              "text": "and when it had worn them out, it threw them on the Heap at Erith,"
+            },
+            {
+              "start": 21.469,
+              "end": 25.636,
+              "text": "which rose above the marshes like a black and glittering alp."
+            }
+          ]
+        },
+        {
+          "text": "We foundlings were sent to pick it.",
+          "start": 26.256,
+          "end": 28.753,
+          "cues": [
+            {
+              "start": 26.256,
+              "end": 28.753,
+              "text": "We foundlings were sent to pick it."
+            }
+          ]
+        },
+        {
+          "text": "Cell-larks, they called us, as once they had called the children of the river mudlarks.",
+          "start": 29.373,
+          "end": 34.929,
+          "cues": [
+            {
+              "start": 29.373,
+              "end": 34.929,
+              "text": "Cell-larks, they called us, as once they had called the children of the river mudlarks."
+            }
+          ]
+        },
+        {
+          "text": "We stripped the dead batteries with our small hands, and coughed, and were paid in soup.",
+          "start": 35.549,
+          "end": 40.848,
+          "cues": [
+            {
+              "start": 35.549,
+              "end": 40.848,
+              "text": "We stripped the dead batteries with our small hands, and coughed, and were paid in soup."
+            }
+          ]
+        },
+        {
+          "text": "It was upon the Heap that I first met Selenium Brack, who was named for the moon, and who sang to the dead cells as she worked, as though they might wake, if only they were asked kindly.",
+          "start": 41.768,
+          "end": 53.636,
+          "cues": [
+            {
+              "start": 41.768,
+              "end": 46.768,
+              "text": "It was upon the Heap that I first met Selenium Brack, who was named for the moon,"
+            },
+            {
+              "start": 46.768,
+              "end": 51.428,
+              "text": "and who sang to the dead cells as she worked, as though they might wake,"
+            },
+            {
+              "start": 51.428,
+              "end": 53.636,
+              "text": "if only they were asked kindly."
+            }
+          ]
+        }
+      ],
+      "overlap": 1.2,
+      "start": 75.086,
+      "duration": 55.036
+    },
+    {
+      "id": "ch03",
+      "number": "Chapter the Third",
+      "title": "The Assayer",
+      "audio": "vo_ch03.ogg",
+      "audio_len": 50.161,
+      "heading_end": 4.957,
+      "length": 54.661,
+      "lines": [
+        {
+          "text": "In my eleventh year I was sold, though the Intake called it apprenticed, to Mr. Ambrose Thrum, Assayer of Predicted Matter.",
+          "start": 5.957,
+          "end": 15.144,
+          "cues": [
+            {
+              "start": 5.957,
+              "end": 11.412,
+              "text": "In my eleventh year I was sold, though the Intake called it apprenticed, to Mr."
+            },
+            {
+              "start": 11.412,
+              "end": 15.144,
+              "text": "Ambrose Thrum, Assayer of Predicted Matter."
+            }
+          ]
+        },
+        {
+          "text": "His narrow shop on Lime Street Wharf bore a sign in faded gold: We Weigh What the Machines Dream.",
+          "start": 15.764,
+          "end": 22.726,
+          "cues": [
+            {
+              "start": 15.764,
+              "end": 20.659,
+              "text": "His narrow shop on Lime Street Wharf bore a sign in faded gold:"
+            },
+            {
+              "start": 20.659,
+              "end": 22.726,
+              "text": "We Weigh What the Machines Dream."
+            }
+          ]
+        },
+        {
+          "text": "For the machines, you must understand, had begun to dream.",
+          "start": 23.346,
+          "end": 27.497,
+          "cues": [
+            {
+              "start": 23.346,
+              "end": 27.497,
+              "text": "For the machines, you must understand, had begun to dream."
+            }
+          ]
+        },
+        {
+          "text": "Vast and patient minds, fed upon every crystal ever measured, now imagined millions more that no one had ever made; and they imagined them far faster than all the laboratories of the earth could test them.",
+          "start": 28.417,
+          "end": 42.585,
+          "cues": [
+            {
+              "start": 28.417,
+              "end": 32.952,
+              "text": "Vast and patient minds, fed upon every crystal ever measured,"
+            },
+            {
+              "start": 32.952,
+              "end": 37.117,
+              "text": "now imagined millions more that no one had ever made;"
+            },
+            {
+              "start": 37.117,
+              "end": 42.585,
+              "text": "and they imagined them far faster than all the laboratories of the earth could test them."
+            }
+          ]
+        },
+        {
+          "text": "“They are very clever,” said Mr. Thrum, polishing his spectacles, “and very often wrong. Our trade, Tally, is to find out which.”",
+          "start": 43.205,
+          "end": 52.061,
+          "cues": [
+            {
+              "start": 43.205,
+              "end": 49.165,
+              "text": "“They are very clever,” said Mr. Thrum, polishing his spectacles, “and very often wrong."
+            },
+            {
+              "start": 49.165,
+              "end": 52.061,
+              "text": "Our trade, Tally, is to find out which.”"
+            }
+          ]
+        }
+      ],
+      "overlap": 1.2,
+      "start": 130.122,
+      "duration": 53.461
+    },
+    {
+      "id": "ch04",
+      "number": "Chapter the Fourth",
+      "title": "The Ledger",
+      "audio": "vo_ch04.ogg",
+      "audio_len": 41.334,
+      "heading_end": 4.745,
+      "length": 45.834,
+      "lines": [
+        {
+          "text": "He taught me to grow crystals in the dark, slowly, as frost grows upon a window.",
+          "start": 5.745,
+          "end": 11.334,
+          "cues": [
+            {
+              "start": 5.745,
+              "end": 11.334,
+              "text": "He taught me to grow crystals in the dark, slowly, as frost grows upon a window."
+            }
+          ]
+        },
+        {
+          "text": "He taught me to read the bright rings that X-rays scatter from a lattice, as a sailor reads the stars.",
+          "start": 11.954,
+          "end": 18.727,
+          "cues": [
+            {
+              "start": 11.954,
+              "end": 16.419,
+              "text": "He taught me to read the bright rings that X-rays scatter from a lattice,"
+            },
+            {
+              "start": 16.419,
+              "end": 18.727,
+              "text": "as a sailor reads the stars."
+            }
+          ]
+        },
+        {
+          "text": "But above everything, he taught me the Ledger.",
+          "start": 19.347,
+          "end": 22.321,
+          "cues": [
+            {
+              "start": 19.347,
+              "end": 22.321,
+              "text": "But above everything, he taught me the Ledger."
+            }
+          ]
+        },
+        {
+          "text": "“Every failure goes in, boy,” he would say, tapping the great book with one bent finger. “A failure honestly written down is a fact. And a fact is a kind of treasure.”",
+          "start": 23.341,
+          "end": 34.36,
+          "cues": [
+            {
+              "start": 23.341,
+              "end": 28.871,
+              "text": "“Every failure goes in, boy,” he would say, tapping the great book with one bent finger."
+            },
+            {
+              "start": 28.871,
+              "end": 34.36,
+              "text": "“A failure honestly written down is a fact. And a fact is a kind of treasure.”"
+            }
+          ]
+        },
+        {
+          "text": "I wrote down a great many failures in those years. I came, in time, to love them, as a gardener loves his compost.",
+          "start": 34.98,
+          "end": 43.234,
+          "cues": [
+            {
+              "start": 34.98,
+              "end": 40.905,
+              "text": "I wrote down a great many failures in those years. I came, in time, to love them,"
+            },
+            {
+              "start": 40.905,
+              "end": 43.234,
+              "text": "as a gardener loves his compost."
+            }
+          ]
+        }
+      ],
+      "overlap": 1.2,
+      "start": 183.583,
+      "duration": 44.634
+    },
+    {
+      "id": "ch05",
+      "number": "Chapter the Fifth",
+      "title": "In Which the World Begins to Change",
+      "audio": "vo_ch05.ogg",
+      "audio_len": 48.616,
+      "heading_end": 6.31,
+      "length": 53.116,
+      "lines": [
+        {
+          "text": "And then, one by one, the true dreams began to come true.",
+          "start": 7.31,
+          "end": 11.479,
+          "cues": [
+            {
+              "start": 7.31,
+              "end": 11.479,
+              "text": "And then, one by one, the true dreams began to come true."
+            }
+          ]
+        },
+        {
+          "text": "A battery of salt and iron, as dull as a doorstop, that wanted no cobalt at all; and the Heap at Erith fell silent, and the cell-larks were sent to school.",
+          "start": 12.599,
+          "end": 23.019,
+          "cues": [
+            {
+              "start": 12.599,
+              "end": 18.589,
+              "text": "A battery of salt and iron, as dull as a doorstop, that wanted no cobalt at all;"
+            },
+            {
+              "start": 18.589,
+              "end": 23.019,
+              "text": "and the Heap at Erith fell silent, and the cell-larks were sent to school."
+            }
+          ]
+        },
+        {
+          "text": "A crystal sponge, that drank water from the desert air.",
+          "start": 24.239,
+          "end": 28.045,
+          "cues": [
+            {
+              "start": 24.239,
+              "end": 28.045,
+              "text": "A crystal sponge, that drank water from the desert air."
+            }
+          ]
+        },
+        {
+          "text": "A paint that turned every roof in London into a quiet field of power.",
+          "start": 29.265,
+          "end": 34.097,
+          "cues": [
+            {
+              "start": 29.265,
+              "end": 34.097,
+              "text": "A paint that turned every roof in London into a quiet field of power."
+            }
+          ]
+        },
+        {
+          "text": "A concrete, quick with living things, that mended its own cracks; so that the sea wall stood firm, at last, against the greedy river.",
+          "start": 35.317,
+          "end": 44.326,
+          "cues": [
+            {
+              "start": 35.317,
+              "end": 39.792,
+              "text": "A concrete, quick with living things, that mended its own cracks;"
+            },
+            {
+              "start": 39.792,
+              "end": 44.326,
+              "text": "so that the sea wall stood firm, at last, against the greedy river."
+            }
+          ]
+        },
+        {
+          "text": "Each of them passed across our little bench, and was weighed, and was found true.",
+          "start": 45.346,
+          "end": 50.516,
+          "cues": [
+            {
+              "start": 45.346,
+              "end": 50.516,
+              "text": "Each of them passed across our little bench, and was weighed, and was found true."
+            }
+          ]
+        }
+      ],
+      "overlap": 1.2,
+      "start": 228.217,
+      "duration": 51.916
+    },
+    {
+      "id": "ch06",
+      "number": "Chapter the Sixth",
+      "title": "Mr. Glister",
+      "audio": "vo_ch06.ogg",
+      "audio_len": 44.042,
+      "heading_end": 5.151,
+      "length": 48.542,
+      "lines": [
+        {
+          "text": "But wherever there is true gold, there will always be a gilder.",
+          "start": 6.151,
+          "end": 10.17,
+          "cues": [
+            {
+              "start": 6.151,
+              "end": 10.17,
+              "text": "But wherever there is true gold, there will always be a gilder."
+            }
+          ]
+        },
+        {
+          "text": "Mr. Quillon Glister arrived in the spring of my seventeenth year, in a coat the colour of ambition, with a machine he called the Oracle, and a little grey pellet he called Glisterium.",
+          "start": 11.29,
+          "end": 23.674,
+          "cues": [
+            {
+              "start": 11.29,
+              "end": 15.57,
+              "text": "Mr. Quillon Glister arrived in the spring of my seventeenth year,"
+            },
+            {
+              "start": 15.57,
+              "end": 20.5,
+              "text": "in a coat the colour of ambition, with a machine he called the Oracle,"
+            },
+            {
+              "start": 20.5,
+              "end": 23.674,
+              "text": "and a little grey pellet he called Glisterium."
+            }
+          ]
+        },
+        {
+          "text": "It would carry electricity without the smallest loss, he said, in the warmth of an ordinary room. It would make the whole city rich.",
+          "start": 24.294,
+          "end": 33.15,
+          "cues": [
+            {
+              "start": 24.294,
+              "end": 28.474,
+              "text": "It would carry electricity without the smallest loss, he said,"
+            },
+            {
+              "start": 28.474,
+              "end": 33.15,
+              "text": "in the warmth of an ordinary room. It would make the whole city rich."
+            }
+          ]
+        },
+        {
+          "text": "And half the city, believing him, bought shares in it; Selenium among them, with every penny she had saved.",
+          "start": 33.77,
+          "end": 40.927,
+          "cues": [
+            {
+              "start": 33.77,
+              "end": 39.005,
+              "text": "And half the city, believing him, bought shares in it; Selenium among them,"
+            },
+            {
+              "start": 39.005,
+              "end": 40.927,
+              "text": "with every penny she had saved."
+            }
+          ]
+        },
+        {
+          "text": "He wanted only one thing more. He wanted the Assayer’s seal.",
+          "start": 41.947,
+          "end": 45.942,
+          "cues": [
+            {
+              "start": 41.947,
+              "end": 45.942,
+              "text": "He wanted only one thing more. He wanted the Assayer’s seal."
+            }
+          ]
+        }
+      ],
+      "overlap": 1.2,
+      "start": 280.133,
+      "duration": 47.342
+    },
+    {
+      "id": "ch07",
+      "number": "Chapter the Seventh",
+      "title": "The Weighing",
+      "audio": "vo_ch07.ogg",
+      "audio_len": 51.879,
+      "heading_end": 4.848,
+      "length": 56.379,
+      "lines": [
+        {
+          "text": "Mr. Thrum was ill that spring, and so the weighing fell to me.",
+          "start": 5.848,
+          "end": 10.211,
+          "cues": [
+            {
+              "start": 5.848,
+              "end": 10.21,
+              "text": "Mr. Thrum was ill that spring, and so the weighing fell to me."
+            }
+          ]
+        },
+        {
+          "text": "I cooled the pellet until frost bloomed upon the glass, and set it on the magnet, as Mr. Glister had.",
+          "start": 10.831,
+          "end": 17.87,
+          "cues": [
+            {
+              "start": 10.831,
+              "end": 16.335,
+              "text": "I cooled the pellet until frost bloomed upon the glass, and set it on the magnet, as Mr."
+            },
+            {
+              "start": 16.335,
+              "end": 17.87,
+              "text": "Glister had."
+            }
+          ]
+        },
+        {
+          "text": "It lifted a little, at one corner, the way a common iron filing lifts; and no more.",
+          "start": 18.89,
+          "end": 24.641,
+          "cues": [
+            {
+              "start": 18.89,
+              "end": 24.641,
+              "text": "It lifted a little, at one corner, the way a common iron filing lifts; and no more."
+            }
+          ]
+        },
+        {
+          "text": "I watched its resistance fall with the cold; and fall; and fall; and never, ever reach nothing.",
+          "start": 26.161,
+          "end": 32.926,
+          "cues": [
+            {
+              "start": 26.161,
+              "end": 31.651,
+              "text": "I watched its resistance fall with the cold; and fall; and fall; and never,"
+            },
+            {
+              "start": 31.651,
+              "end": 32.926,
+              "text": "ever reach nothing."
+            }
+          ]
+        },
+        {
+          "text": "That night Mr. Glister came to the shop, and laid a paper on the bench, with a sum upon it that would have made me a gentleman for the rest of my days.",
+          "start": 34.446,
+          "end": 44.059,
+          "cues": [
+            {
+              "start": 34.446,
+              "end": 39.051,
+              "text": "That night Mr. Glister came to the shop, and laid a paper on the bench,"
+            },
+            {
+              "start": 39.051,
+              "end": 44.059,
+              "text": "with a sum upon it that would have made me a gentleman for the rest of my days."
+            }
+          ]
+        },
+        {
+          "text": "“Only sign,” he said softly. “Who will ever know?”",
+          "start": 45.179,
+          "end": 48.533,
+          "cues": [
+            {
+              "start": 45.179,
+              "end": 48.533,
+              "text": "“Only sign,” he said softly. “Who will ever know?”"
+            }
+          ]
+        },
+        {
+          "text": "I would know, I thought. And so would the Ledger.",
+          "start": 50.553,
+          "end": 53.779,
+          "cues": [
+            {
+              "start": 50.553,
+              "end": 53.779,
+              "text": "I would know, I thought. And so would the Ledger."
+            }
+          ]
+        }
+      ],
+      "overlap": 1.2,
+      "start": 327.475,
+      "duration": 55.179
+    },
+    {
+      "id": "ch08",
+      "number": "Chapter the Eighth",
+      "title": "Failed",
+      "audio": "vo_ch08.ogg",
+      "audio_len": 44.078,
+      "heading_end": 4.623,
+      "length": 48.578,
+      "lines": [
+        {
+          "text": "I wrote the word FAILED in the Ledger, in a hand that shook rather less than I had expected, and I sent the measurements to every newspaper in London.",
+          "start": 5.623,
+          "end": 15.746,
+          "cues": [
+            {
+              "start": 5.623,
+              "end": 12.243,
+              "text": "I wrote the word FAILED in the Ledger, in a hand that shook rather less than I had expected,"
+            },
+            {
+              "start": 12.243,
+              "end": 15.746,
+              "text": "and I sent the measurements to every newspaper in London."
+            }
+          ]
+        },
+        {
+          "text": "The Glisterium bubble burst within the week.",
+          "start": 16.966,
+          "end": 20.005,
+          "cues": [
+            {
+              "start": 16.966,
+              "end": 20.005,
+              "text": "The Glisterium bubble burst within the week."
+            }
+          ]
+        },
+        {
+          "text": "I was not thanked for it. There were stones through our window, and worse words through the letterbox; and Selenium did not speak to me for a year.",
+          "start": 20.625,
+          "end": 29.697,
+          "cues": [
+            {
+              "start": 20.625,
+              "end": 24.215,
+              "text": "I was not thanked for it. There were stones through our window,"
+            },
+            {
+              "start": 24.215,
+              "end": 29.697,
+              "text": "and worse words through the letterbox; and Selenium did not speak to me for a year."
+            }
+          ]
+        },
+        {
+          "text": "But the ruin stopped where it was, and went no further.",
+          "start": 30.817,
+          "end": 34.31,
+          "cues": [
+            {
+              "start": 30.817,
+              "end": 34.31,
+              "text": "But the ruin stopped where it was, and went no further."
+            }
+          ]
+        },
+        {
+          "text": "And Mr. Thrum, who died that winter, with the snow coming down over Lime Street, pressed the Ledger into my hands, and said it had never been in better keeping.",
+          "start": 35.63,
+          "end": 45.978,
+          "cues": [
+            {
+              "start": 35.63,
+              "end": 41.31,
+              "text": "And Mr. Thrum, who died that winter, with the snow coming down over Lime Street,"
+            },
+            {
+              "start": 41.31,
+              "end": 45.978,
+              "text": "pressed the Ledger into my hands, and said it had never been in better keeping."
+            }
+          ]
+        }
+      ],
+      "overlap": 1.2,
+      "start": 382.654,
+      "duration": 47.378
+    },
+    {
+      "id": "ch09",
+      "number": "Chapter the Ninth",
+      "title": "Ten Thousand Honest Failures",
+      "audio": "vo_ch09.ogg",
+      "audio_len": 42.842,
+      "heading_end": 6.151,
+      "length": 47.342,
+      "lines": [
+        {
+          "text": "The true wonder came at last, as true wonders do: not from an oracle, but from ten thousand honest failures, written down by a great many patient people, until the pattern showed through.",
+          "start": 7.151,
+          "end": 19.635,
+          "cues": [
+            {
+              "start": 7.151,
+              "end": 12.251,
+              "text": "The true wonder came at last, as true wonders do: not from an oracle,"
+            },
+            {
+              "start": 12.251,
+              "end": 17.746,
+              "text": "but from ten thousand honest failures, written down by a great many patient people,"
+            },
+            {
+              "start": 17.746,
+              "end": 19.635,
+              "text": "until the pattern showed through."
+            }
+          ]
+        },
+        {
+          "text": "In the year two thousand and sixty-one, a real crystal carried a real current, without loss, in an ordinary room; and the wires of the world began to hum a new and quieter note.",
+          "start": 20.855,
+          "end": 33.152,
+          "cues": [
+            {
+              "start": 20.855,
+              "end": 27.12,
+              "text": "In the year two thousand and sixty-one, a real crystal carried a real current, without loss,"
+            },
+            {
+              "start": 27.12,
+              "end": 33.152,
+              "text": "in an ordinary room; and the wires of the world began to hum a new and quieter note."
+            }
+          ]
+        },
+        {
+          "text": "Trains floated above their rails. The river ran clean.",
+          "start": 34.372,
+          "end": 38.46,
+          "cues": [
+            {
+              "start": 34.372,
+              "end": 38.46,
+              "text": "Trains floated above their rails. The river ran clean."
+            }
+          ]
+        },
+        {
+          "text": "And upon the Heap at Erith, where I had coughed as a child, a forest grew.",
+          "start": 39.68,
+          "end": 44.742,
+          "cues": [
+            {
+              "start": 39.68,
+              "end": 44.742,
+              "text": "And upon the Heap at Erith, where I had coughed as a child, a forest grew."
+            }
+          ]
+        }
+      ],
+      "overlap": 1.2,
+      "start": 430.032,
+      "duration": 46.142
+    },
+    {
+      "id": "ch10",
+      "number": "Chapter the Last",
+      "title": "The Green Line",
+      "audio": "vo_ch10.ogg",
+      "audio_len": 48.286,
+      "heading_end": 5.02,
+      "length": 52.786,
+      "lines": [
+        {
+          "text": "I keep the shop still. The sign has changed a little: Fenn and Thrum, Assayers.",
+          "start": 6.02,
+          "end": 11.805,
+          "cues": [
+            {
+              "start": 6.02,
+              "end": 11.805,
+              "text": "I keep the shop still. The sign has changed a little: Fenn and Thrum, Assayers."
+            }
+          ]
+        },
+        {
+          "text": "I take in foundlings for apprentices, and I let them choose their own names.",
+          "start": 12.425,
+          "end": 17.7,
+          "cues": [
+            {
+              "start": 12.425,
+              "end": 17.7,
+              "text": "I take in foundlings for apprentices, and I let them choose their own names."
+            }
+          ]
+        },
+        {
+          "text": "Selenium, who forgave me in time, and then married me, which I thought very handsome of her, builds sea walls that heal themselves.",
+          "start": 18.72,
+          "end": 27.441,
+          "cues": [
+            {
+              "start": 18.72,
+              "end": 24.695,
+              "text": "Selenium, who forgave me in time, and then married me, which I thought very handsome of her,"
+            },
+            {
+              "start": 24.695,
+              "end": 27.441,
+              "text": "builds sea walls that heal themselves."
+            }
+          ]
+        },
+        {
+          "text": "And sometimes, when I hold a grain of thallium in the flame, I see the line it makes: a single, perfect stroke of green. A green shoot, after all.",
+          "start": 28.561,
+          "end": 38.767,
+          "cues": [
+            {
+              "start": 28.561,
+              "end": 34.891,
+              "text": "And sometimes, when I hold a grain of thallium in the flame, I see the line it makes:"
+            },
+            {
+              "start": 34.891,
+              "end": 38.767,
+              "text": "a single, perfect stroke of green. A green shoot, after all."
+            }
+          ]
+        },
+        {
+          "text": "The machines dream still. Somebody must always weigh the dreams.",
+          "start": 40.287,
+          "end": 44.929,
+          "cues": [
+            {
+              "start": 40.287,
+              "end": 44.929,
+              "text": "The machines dream still. Somebody must always weigh the dreams."
+            }
+          ]
+        },
+        {
+          "text": "I am glad, so very glad, that somebody was me.",
+          "start": 46.549,
+          "end": 50.186,
+          "cues": [
+            {
+              "start": 46.549,
+              "end": 50.186,
+              "text": "I am glad, so very glad, that somebody was me."
+            }
+          ]
+        }
+      ],
+      "overlap": 1.2,
+      "start": 476.174,
+      "duration": 51.586
+    },
+    {
+      "id": "coda",
+      "number": "",
+      "title": "",
+      "audio": "",
+      "audio_len": 0.0,
+      "heading_end": 0.0,
+      "length": 13.0,
+      "lines": [],
+      "overlap": 1.2,
+      "start": 527.76,
+      "duration": 11.8
+    },
+    {
+      "id": "credits",
+      "number": "",
+      "title": "",
+      "audio": "",
+      "audio_len": 0.0,
+      "heading_end": 0.0,
+      "length": 17.0,
+      "lines": [],
+      "overlap": 1.2,
+      "start": 539.56,
+      "duration": 15.8
+    }
+  ]
+}
