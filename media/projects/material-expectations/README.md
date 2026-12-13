@@ -50,7 +50,8 @@ cargo run --release -- audio analyze         # loudness and peaks of the mix
 cargo run --release -- render -o material-expectations.mp4
 ```
 
-The film renders 13,353 frames (1920 x 1080, 24 fps) with the CPU backend.
+The film is 13,353 frames (1920 x 1080, 24 fps, 9 min 16 s). With the CPU backend it
+renders in about 13 minutes on four cores, to a 218 MB H.264/AAC file.
 
 ## Change it
 
