@@ -90,7 +90,8 @@ glittering; small fires smoking.*
 > countless glowing panes of glass; and when it had worn them out, it threw them on the
 > Heap at Erith, which rose above the marshes like a black and glittering alp.
 
-*Children with sacks on the slope, an overseer in a bowler, a steaming soup cauldron and a
+*Children with sacks on the slope, an overseer in a bowler, a board stuck in the Heap:
+ERITH RECLAMATION CO., CELL-LARKS WANTED, PAID IN KIND. Then a steaming soup cauldron and a
 queue of bowls.*
 
 > We foundlings were sent to pick it.
@@ -134,9 +135,11 @@ halls on the horizon and fill the sky.*
 
 ## Chapter the Fourth: The Ledger
 
-*A crystal grows like frost in a jar; X-ray rings appear on a film like stars; the great
-Ledger lies open, and every entry ends in FAILED. Mr. Thrum's bent finger taps the page.
-On the windowsill a green shoot rises out of compost.*
+*A crystal grows like frost in a jar. X-ray rings appear on a film, and the film becomes
+a night sky with a constellation, a ship and a compass rose. The great Ledger lies open,
+and every entry is stamped FAILED; Mr. Thrum's bent finger taps the page. The volumes pile
+up, the entries pass three thousand, and on the windowsill a green shoot rises out of
+compost.*
 
 > He taught me to grow crystals in the dark, slowly, as frost grows upon a window.
 >
@@ -153,8 +156,9 @@ On the windowsill a green shoot rises out of compost.*
 
 ## Chapter the Fifth: In Which the World Begins to Change
 
-*Colour comes into the book. TRUE, in green ink. A dull battery of sodium and iron, and
-the Heap falling silent as children walk to school. A crystal sponge drinking water from
+*Colour comes into the book. TRUE, in green ink. A dull battery of sodium and iron,
+"Fig. II: a doorstop", and a cobalt tile struck through; the Heap falling silent as
+children walk to school. A crystal sponge drinking water from
 desert air. Blue-violet paint running across the roofs of London. A living sea wall
 mending its cracks against the river. At the bench, a balance and two assayers.*
 
@@ -219,10 +223,12 @@ million pounds; a pen in the inkwell. On the shelf the Ledger glows.*
 
 ## Chapter the Eighth: Failed
 
-*FAILED in red ink; letters flying out into the night. Newspapers spin in: GLISTERIUM
-FAILS ASSAY. A stone through the window, letters through the door, Selenium walking away
-as the leaves fall. The falling chart stops falling. Snow on Lime Street; by one candle,
-Mr. Thrum gives Tally the Ledger, and the candle goes out.*
+*FAILED in red ink, with a flourish and a blot; the letters fly out over night London
+like paper birds. Newspapers spin in: The London Lattice, GLISTERIUM FAILS ASSAY; The
+Evening Crucible, BUBBLE BURSTS; The Daily Assay, SHARES IN FREEFALL. A stone through the
+window, worse words through the letterbox, Selenium walking away as the leaves fall. The
+falling chart stops falling, and went no further. Snow on Lime Street; by one candle,
+Mr. Thrum in his nightcap gives Tally the Ledger, and the candle goes out.*
 
 > I wrote the word FAILED in the Ledger, in a hand that shook rather less than I had
 > expected, and I sent the measurements to every newspaper in London.
@@ -239,9 +245,12 @@ Mr. Thrum gives Tally the Ledger, and the candle goes out.*
 
 ## Chapter the Ninth: Ten Thousand Honest Failures
 
-*Lamplit windows everywhere; tally marks by the thousand, until a lattice shows through
-them. A real crystal floats steadily over a magnet in blue light, and a pulse runs along
-the wires of the world. A maglev train beside a clean river. Trees grow over the Heap.*
+*The Oracle, cracked and cobwebbed, tagged Lot 41, no reserve. Lamplit windows
+everywhere, a figure at every desk; tally marks by the thousand, until a lattice shows
+through them. In an ordinary room at 21 degrees, June 2061, a pellet floats steadily
+over a magnet in blue light: Assay No. 61,014, true. The power lines become a musical
+stave, birds perched on it like notes. A maglev train beside a clean river. Trees grow
+over the Heap, and children fly a kite.*
 
 > The true wonder came at last, as true wonders do: not from an oracle, but from ten
 > thousand honest failures, written down by a great many patient people, until the pattern
@@ -256,10 +265,12 @@ the wires of the world. A maglev train beside a clean river. Trees grow over the
 
 ## Chapter the Last: The Green Line
 
-*Sunshine on the new sign, FENN & THRUM, ASSAYERS. Apprentices chalk their own chosen
-names. Selenium on a sea wall that heals itself. A Bunsen flame turns green, and the
-spectroscope shows one green line. The dreaming sky again, and a balance against it.
-Tally at the door, looking up, as the green line crosses the whole plate.*
+*Sunshine on the new sign, FENN & THRUM, ASSAYERS, the "Fenn &" in fresher gold. In the
+workshop the apprentices' chosen names go up in chalk: Ada, Kit, Moss, Wren, Juniper.
+Selenium on a sea wall that heals itself. A Bunsen flame turns green, and the
+spectroscope shows one green line at 535 nm, which puts out two leaves. The dreaming sky
+again, and a great balance weighing a lattice against a weight marked Fact. Tally at the
+door at dusk, looking up, as the green line crosses the whole sky.*
 
 > I keep the shop still. The sign has changed a little: Fenn and Thrum, Assayers.
 >

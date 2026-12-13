@@ -7,11 +7,11 @@ Whether I was born, or merely arrived, I cannot say with any confidence.
 For I was found, in the bitter winter of two thousand and thirty-one,
 
 3
-00:00:29,450 --> 00:00:33,520
+00:00:29,450 --> 00:00:33,515
 upon the steps of the Municipal Intake at Canvey Marsh,
 
 4
-00:00:33,520 --> 00:00:38,121
+00:00:33,515 --> 00:00:38,121
 in a crate that had once held batteries, and smelt of them still.
 
 5
@@ -88,11 +88,11 @@ if only they were asked kindly.
 
 23
 00:02:16,079 --> 00:02:21,534
-In my eleventh year I was sold, though the Intake called it apprenticed, to Mr.
+In my eleventh year I was sold, though the Intake called it apprenticed,
 
 24
 00:02:21,534 --> 00:02:25,266
-Ambrose Thrum, Assayer of Predicted Matter.
+to Mr. Ambrose Thrum, Assayer of Predicted Matter.
 
 25
 00:02:25,886 --> 00:02:30,781
@@ -119,11 +119,11 @@ now imagined millions more that no one had ever made;
 and they imagined them far faster than all the laboratories of the earth could test them.
 
 31
-00:02:53,327 --> 00:02:59,287
+00:02:53,327 --> 00:02:59,292
 “They are very clever,” said Mr. Thrum, polishing his spectacles, “and very often wrong.
 
 32
-00:02:59,287 --> 00:03:02,183
+00:02:59,292 --> 00:03:02,183
 Our trade, Tally, is to find out which.”
 
 33
@@ -227,16 +227,16 @@ with every penny she had saved.
 He wanted only one thing more. He wanted the Assayer’s seal.
 
 58
-00:05:33,323 --> 00:05:37,685
+00:05:33,323 --> 00:05:37,686
 Mr. Thrum was ill that spring, and so the weighing fell to me.
 
 59
-00:05:38,306 --> 00:05:43,810
-I cooled the pellet until frost bloomed upon the glass, and set it on the magnet, as Mr.
+00:05:38,306 --> 00:05:43,811
+I cooled the pellet until frost bloomed upon the glass, and set it on the magnet,
 
 60
-00:05:43,810 --> 00:05:45,345
-Glister had.
+00:05:43,811 --> 00:05:45,345
+as Mr. Glister had.
 
 61
 00:05:46,365 --> 00:05:52,116
@@ -311,11 +311,11 @@ but from ten thousand honest failures, written down by a great many patient peop
 until the pattern showed through.
 
 79
-00:07:30,887 --> 00:07:37,152
+00:07:30,887 --> 00:07:37,157
 In the year two thousand and sixty-one, a real crystal carried a real current, without loss,
 
 80
-00:07:37,152 --> 00:07:43,184
+00:07:37,157 --> 00:07:43,184
 in an ordinary room; and the wires of the world began to hum a new and quieter note.
 
 81

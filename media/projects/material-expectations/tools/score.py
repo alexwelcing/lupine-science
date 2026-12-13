@@ -42,6 +42,12 @@ def beat_end(scene: str, i: int) -> float:
     return g(scene, SCENES[scene]["lines"][i]["end"])
 
 
+def cue_start(scene: str, line: int, cue: int) -> float:
+    """Global start of caption cue `cue` of narration line `line`."""
+    cues = SCENES[scene]["lines"][line]["cues"]
+    return g(scene, cues[min(cue, len(cues) - 1)]["start"])
+
+
 def scene_end(scene: str) -> float:
     return SCENES[scene]["start"] + SCENES[scene]["length"]
 
@@ -626,6 +632,9 @@ def chapter_5() -> None:
     for k in range(1, 6):
         ambience(highpass(noise(2.5), 5000) * np.exp(-times(2.5) * 1.6) * 0.06, b[k] - 0.1, 1.0, 0.0, 0.6)
     ambience(waves(b[5] - b[4]), b[4] - 0.5, 1.2, -0.3)
+    school = cue_start(s, 1, 1) + 2.2
+    for k in range(4):
+        add(school + k * 0.42, bell(91, 1.6, 0.35), 1.0, 0.5, 0.4)
 
 
 def strings_melody(m: float, dur: float, vel: float = 1.0) -> np.ndarray:
@@ -662,7 +671,11 @@ def chapter_6() -> None:
     arpeggio(b[2] - 0.2, 2.5, [94, 98, 101, 106], 0.06, celesta, 0.3, True, 0.8)
     ambience(crowd(b[4] - b[3] + 1.0), b[3] - 0.5, 1.0)
     add(b[3] + 0.3, cheer(), 1.0, 0.0, 0.3)
-    add(b[3] + 4.6, coins(), 1.0, 0.3, 0.2)
+    coins_at = cue_start(s, 3, 1)
+    for k in range(7):
+        t = times(0.3)
+        ping = np.sin(2 * np.pi * rng.uniform(4200, 5600) * t) * np.exp(-t * 24) * 0.07
+        add(coins_at + 0.15 + k * 0.24 + 0.45, ping.astype(np.float32), 1.0, 0.3, 0.2)
     # the seal: the tune sours
     chord_pad(b[4] - 0.2, scene_end(s) - b[4] + 0.5, "Edim", 0.55, attack=0.8, release=2.0, bright=900, octave=-12)
     add(b[4] - 0.2, brass(46 - 12, 2.5, 0.9), 1.0, -0.2, 0.4)
@@ -717,9 +730,9 @@ def chapter_8() -> None:
     end = scene_end(s)
     # FAILED
     for m in (26, 33, 38, 41):
-        add(b[0] + 0.15, piano(m, 4.0, 0.9), 1.0, 0.0, 0.5)
-    add(b[0] + 0.15, thump(1.0), 1.0, 0.0, 0.3)
-    ambience(scratch(1.6), b[0] + 0.3, 1.0, 0.2)
+        add(b[0] + 1.0, piano(m, 4.0, 0.9), 1.0, 0.0, 0.5)
+    add(b[0] + 1.0, thump(1.0), 1.0, 0.0, 0.3)
+    ambience(scratch(2.8), b[0] + 1.0, 1.0, 0.2)
     chord_pad(b[0] + 1.0, b[1] - b[0], "Dm", 0.4, attack=2.5, release=1.5, bright=700, octave=-12)
     for k in range(4):
         ambience(whoosh(0.7, 500, 3000, 0.6), b[0] + 6.5 + k * 0.6, 1.0, 0.6 - k * 0.4)
@@ -729,7 +742,7 @@ def chapter_8() -> None:
     add(b[1] + 1.4, thump(1.2), 1.0, 0.0, 0.5)
     add(b[1] + 1.4, lowpass(noise(2.0), 200, 2) * np.exp(-times(2.0) * 2.0) * 0.5, 1.0, 0.0, 0.5)
     # stones and letters
-    add(b[2] + 0.3, glass(1.0), 1.0, 0.3, 0.3)
+    add(b[2] + 2.3, glass(1.0), 1.0, 0.3, 0.3)
     for k in range(4):
         add(b[2] + 3.5 + k * 0.9, thump(0.25), 1.0, -0.3, 0.2)
     theme(b[2] + 1.5, 54, (8, 16), "minor", cello, 0.75, send=0.4, pad=800, pad_vel=0.35)
@@ -738,6 +751,7 @@ def chapter_8() -> None:
     theme(b[4] + 0.2, 50, (0, 4), "minor", music_box, 0.6, send=0.6)
     chord_pad(b[4] - 0.5, end - b[4] + 1.0, "Dm", 0.45, attack=3.0, release=2.5, bright=800)
     add(beat_end(s, 4) + 0.2, bell(50, 9.0, 0.9), 1.0, -0.4, 0.6)
+    add(beat_end(s, 4) + 0.3, lowpass(noise(0.5), 1200, 2) * np.exp(-times(0.5) * 9) * 0.12, 1.0, -0.6, 0.2)
 
 
 def chapter_9() -> None:
@@ -773,11 +787,11 @@ def chapter_10() -> None:
     t = theme(b[0] - 0.6, 80, (0, 16), "major", music_box, 0.8, send=0.45, accomp="waltz", accomp_vel=0.6, pad=1700, pad_vel=0.5)
     _ = t
     for k in range(5):
-        add(b[1] + 1.0 + k * 0.9, tick(True), 1.4, 0.3, 0.2)
+        ambience(bandpass(noise(0.65), 1500, 5000) * 0.05 * np.abs(np.sin(2 * np.pi * 7 * times(0.65))), b[1] + 0.9 + k * 0.75, 1.0, 0.3)
     # the flame test
     ambience(hiss(b[4] - b[3], 900), b[3], 1.0, 0.1)
-    add(b[3] + 4.0, lowpass(noise(0.8), 600, 2) * np.exp(-times(0.8) * 5) * 0.4, 1.0, 0.0, 0.4)
-    arpeggio(b[3] + 4.0, 2.4, [81, 86, 90, 93], 0.09, celesta, 0.4, True, 0.5)
+    add(b[3] + 2.4, lowpass(noise(0.8), 600, 2) * np.exp(-times(0.8) * 5) * 0.4, 1.0, 0.0, 0.4)
+    arpeggio(b[3] + 2.4, 2.4, [81, 86, 90, 93], 0.09, celesta, 0.4, True, 0.5)
     # the machines dream still
     arpeggio(b[4], 4.0, [74, 78, 81, 85, 88], 0.15, celesta, 0.35, True, 0.6)
     # somebody was me: the final cadence

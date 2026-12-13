@@ -12,6 +12,7 @@ files `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the kokoro-onnx GitHub relea
 pass their folder with --model-dir.
 
     python3 tools/narrate.py --model-dir /path/to/kokoro-model
+    python3 tools/narrate.py --captions-only    # new caption cuts, same narration
 """
 import argparse
 import json
@@ -102,8 +103,13 @@ def caption_chunks(text: str) -> list:
     """Splits a line into caption chunks of at most CAPTION_MAX_CHARS, at punctuation."""
     if len(text) <= CAPTION_MAX_CHARS:
         return [text]
-    # candidate cut points after ; : , — and sentence ends
-    parts = re.split(r"(?<=[;:,.!?”])\s+", text)
+    # candidate cut points after ; : , — and sentence ends, but not after "Mr." and the like
+    parts = []
+    for part in re.split(r"(?<=[;:,.!?”])\s+", text):
+        if parts and re.search(r"\b(Mr|Mrs|Dr|St)\.$", parts[-1]):
+            parts[-1] = f"{parts[-1]} {part}"
+        else:
+            parts.append(part)
     chunks, current = [], ""
     for part in parts:
         candidate = f"{current} {part}".strip()
@@ -147,10 +153,36 @@ def rust_str(text: str) -> str:
     return json.dumps(text, ensure_ascii=False)
 
 
+def recaption() -> list:
+    """Rebuilds the caption cues of every line from the narration already in media/,
+    keeping all timings: for caption changes that need no new speech."""
+    layout = json.loads((ROOT / "script/layout.json").read_text())["scenes"]
+    for scene in layout:
+        if not scene["lines"]:
+            continue
+        audio, sr = sf.read(ROOT / "media" / scene["audio"], dtype="float32")
+        assert sr == SR, sr
+        for line in scene["lines"]:
+            a = int(round((line["start"] - LEAD_IN) * SR))
+            b = int(round((line["end"] - LEAD_IN) * SR))
+            line["cues"] = [
+                {"start": round(x, 3), "end": round(y, 3), "text": t}
+                for x, y, t in timed_chunks(line["text"], audio[a:b], line["start"])
+            ]
+    return layout
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model-dir", required=True)
+    parser.add_argument("--model-dir", help="folder of kokoro-v1.0.onnx and voices-v1.0.bin")
+    parser.add_argument("--captions-only", action="store_true",
+                        help="keep the narration in media/ and only rebuild the caption cues")
     args = parser.parse_args()
+    if args.captions_only:
+        write_outputs([s for s in recaption()])
+        return
+    if not args.model_dir:
+        parser.error("--model-dir is required unless --captions-only is given")
 
     from kokoro_onnx import Kokoro
 
@@ -228,7 +260,12 @@ def main() -> None:
     for sid, seconds in SILENT_SCENES:
         layout.append({"id": sid, "number": "", "title": "", "audio": "", "audio_len": 0.0,
                        "heading_end": 0.0, "length": seconds, "lines": []})
+    write_outputs(layout)
 
+
+def write_outputs(layout: list) -> None:
+    """Places the scenes on the film's timeline and writes layout.json, the SRT and
+    narration.rs."""
     # Global placement: every scene but the first starts XFADE before the previous ends.
     t = 0.0
     for i, scene in enumerate(layout):

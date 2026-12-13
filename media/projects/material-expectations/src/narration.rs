@@ -76,8 +76,8 @@ pub const CH01: SceneTiming = SceneTiming {
             text: "For I was found, in the bitter winter of two thousand and thirty-one, upon the steps of the Municipal Intake at Canvey Marsh, in a crate that had once held batteries, and smelt of them still.",
             cues: &[
                 Cue { start: 13.353, end: 17.788, text: "For I was found, in the bitter winter of two thousand and thirty-one," },
-                Cue { start: 17.788, end: 21.858, text: "upon the steps of the Municipal Intake at Canvey Marsh," },
-                Cue { start: 21.858, end: 26.459, text: "in a crate that had once held batteries, and smelt of them still." },
+                Cue { start: 17.788, end: 21.853, text: "upon the steps of the Municipal Intake at Canvey Marsh," },
+                Cue { start: 21.853, end: 26.459, text: "in a crate that had once held batteries, and smelt of them still." },
             ],
         },
         Line {
@@ -199,8 +199,8 @@ pub const CH03: SceneTiming = SceneTiming {
             end: 15.144,
             text: "In my eleventh year I was sold, though the Intake called it apprenticed, to Mr. Ambrose Thrum, Assayer of Predicted Matter.",
             cues: &[
-                Cue { start: 5.957, end: 11.412, text: "In my eleventh year I was sold, though the Intake called it apprenticed, to Mr." },
-                Cue { start: 11.412, end: 15.144, text: "Ambrose Thrum, Assayer of Predicted Matter." },
+                Cue { start: 5.957, end: 11.412, text: "In my eleventh year I was sold, though the Intake called it apprenticed," },
+                Cue { start: 11.412, end: 15.144, text: "to Mr. Ambrose Thrum, Assayer of Predicted Matter." },
             ],
         },
         Line {
@@ -235,8 +235,8 @@ pub const CH03: SceneTiming = SceneTiming {
             end: 52.061,
             text: "“They are very clever,” said Mr. Thrum, polishing his spectacles, “and very often wrong. Our trade, Tally, is to find out which.”",
             cues: &[
-                Cue { start: 43.205, end: 49.165, text: "“They are very clever,” said Mr. Thrum, polishing his spectacles, “and very often wrong." },
-                Cue { start: 49.165, end: 52.061, text: "Our trade, Tally, is to find out which.”" },
+                Cue { start: 43.205, end: 49.17, text: "“They are very clever,” said Mr. Thrum, polishing his spectacles, “and very often wrong." },
+                Cue { start: 49.17, end: 52.061, text: "Our trade, Tally, is to find out which.”" },
             ],
         },
     ],
@@ -433,7 +433,7 @@ pub const CH07: SceneTiming = SceneTiming {
             end: 10.211,
             text: "Mr. Thrum was ill that spring, and so the weighing fell to me.",
             cues: &[
-                Cue { start: 5.848, end: 10.21, text: "Mr. Thrum was ill that spring, and so the weighing fell to me." },
+                Cue { start: 5.848, end: 10.211, text: "Mr. Thrum was ill that spring, and so the weighing fell to me." },
             ],
         },
         Line {
@@ -441,8 +441,8 @@ pub const CH07: SceneTiming = SceneTiming {
             end: 17.87,
             text: "I cooled the pellet until frost bloomed upon the glass, and set it on the magnet, as Mr. Glister had.",
             cues: &[
-                Cue { start: 10.831, end: 16.335, text: "I cooled the pellet until frost bloomed upon the glass, and set it on the magnet, as Mr." },
-                Cue { start: 16.335, end: 17.87, text: "Glister had." },
+                Cue { start: 10.831, end: 16.336, text: "I cooled the pellet until frost bloomed upon the glass, and set it on the magnet," },
+                Cue { start: 16.336, end: 17.87, text: "as Mr. Glister had." },
             ],
         },
         Line {
@@ -571,8 +571,8 @@ pub const CH09: SceneTiming = SceneTiming {
             end: 33.152,
             text: "In the year two thousand and sixty-one, a real crystal carried a real current, without loss, in an ordinary room; and the wires of the world began to hum a new and quieter note.",
             cues: &[
-                Cue { start: 20.855, end: 27.12, text: "In the year two thousand and sixty-one, a real crystal carried a real current, without loss," },
-                Cue { start: 27.12, end: 33.152, text: "in an ordinary room; and the wires of the world began to hum a new and quieter note." },
+                Cue { start: 20.855, end: 27.125, text: "In the year two thousand and sixty-one, a real crystal carried a real current, without loss," },
+                Cue { start: 27.125, end: 33.152, text: "in an ordinary room; and the wires of the world began to hum a new and quieter note." },
             ],
         },
         Line {

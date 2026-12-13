@@ -49,11 +49,11 @@
             },
             {
               "start": 17.788,
-              "end": 21.858,
+              "end": 21.853,
               "text": "upon the steps of the Municipal Intake at Canvey Marsh,"
             },
             {
-              "start": 21.858,
+              "start": 21.853,
               "end": 26.459,
               "text": "in a crate that had once held batteries, and smelt of them still."
             }
@@ -255,12 +255,12 @@
             {
               "start": 5.957,
               "end": 11.412,
-              "text": "In my eleventh year I was sold, though the Intake called it apprenticed, to Mr."
+              "text": "In my eleventh year I was sold, though the Intake called it apprenticed,"
             },
             {
               "start": 11.412,
               "end": 15.144,
-              "text": "Ambrose Thrum, Assayer of Predicted Matter."
+              "text": "to Mr. Ambrose Thrum, Assayer of Predicted Matter."
             }
           ]
         },
@@ -322,11 +322,11 @@
           "cues": [
             {
               "start": 43.205,
-              "end": 49.165,
+              "end": 49.17,
               "text": "“They are very clever,” said Mr. Thrum, polishing his spectacles, “and very often wrong."
             },
             {
-              "start": 49.165,
+              "start": 49.17,
               "end": 52.061,
               "text": "Our trade, Tally, is to find out which.”"
             }
@@ -632,7 +632,7 @@
           "cues": [
             {
               "start": 5.848,
-              "end": 10.21,
+              "end": 10.211,
               "text": "Mr. Thrum was ill that spring, and so the weighing fell to me."
             }
           ]
@@ -644,13 +644,13 @@
           "cues": [
             {
               "start": 10.831,
-              "end": 16.335,
-              "text": "I cooled the pellet until frost bloomed upon the glass, and set it on the magnet, as Mr."
+              "end": 16.336,
+              "text": "I cooled the pellet until frost bloomed upon the glass, and set it on the magnet,"
             },
             {
-              "start": 16.335,
+              "start": 16.336,
               "end": 17.87,
-              "text": "Glister had."
+              "text": "as Mr. Glister had."
             }
           ]
         },
@@ -856,11 +856,11 @@
           "cues": [
             {
               "start": 20.855,
-              "end": 27.12,
+              "end": 27.125,
               "text": "In the year two thousand and sixty-one, a real crystal carried a real current, without loss,"
             },
             {
-              "start": 27.12,
+              "start": 27.125,
               "end": 33.152,
               "text": "in an ordinary room; and the wires of the world began to hum a new and quieter note."
             }

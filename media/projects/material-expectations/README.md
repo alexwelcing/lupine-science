@@ -20,7 +20,7 @@ by note; both are disclosed in the credits.
 | path | what |
 | --- | --- |
 | `src/lib.rs` | the `Video`: scene list, page and vignette, the narrated `Chapter` scene |
-| `src/scenes/` | the title page, one file per chapter (its plate, shot by shot), coda and credits |
+| `src/scenes/` | the title page, one file per chapter (its plate, shot by shot), coda and credits; chapters 9 and 10 borrow two helpers from `ch08.rs` |
 | `src/book.rs` | paper, engraving patterns and glows, plate frame, chapter cards, captions |
 | `src/figures.rs` | cut-paper silhouettes (the boy, Selenium, Mr. Thrum, Mr. Glister, ...) |
 | `src/scenery.rs` | skies, weather, water, reeds, smoke, skylines, wind turbines, the Heap |
@@ -58,6 +58,7 @@ The audio and the timeline are generated, in this order:
 
 ```sh
 python3 tools/narrate.py --model-dir <kokoro-model>   # narration, narration.rs, layout, SRT
+python3 tools/narrate.py --captions-only              # only new caption cuts
 python3 tools/score.py                                # media/score.ogg
 python3 tools/textures.py                             # media/paper.jpg
 ```
