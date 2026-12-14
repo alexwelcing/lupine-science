@@ -14,8 +14,7 @@
     },
     {
       "id": "ch01",
-      "number": "Chapter the First",
-      "title": "In Which I Am Named by a Machine",
+      "label": "In Which I Am Named by a Machine",
       "lines": [
         { "text": "Whether I was born, or merely arrived, I cannot say with any confidence." },
         { "text": "For I was found, in the bitter winter of two thousand and thirty-one, upon the steps of the Municipal Intake at Canvey Marsh, in a crate that had once held batteries, and smelt of them still." },
@@ -27,8 +26,7 @@
     },
     {
       "id": "ch02",
-      "number": "Chapter the Second",
-      "title": "The Heap",
+      "label": "The Heap",
       "lines": [
         { "text": "The world, in those years, was hungry for metal." },
         { "text": "It wanted cobalt and lithium and copper, for its carriages and its clocks and its countless glowing panes of glass; and when it had worn them out, it threw them on the Heap at Erith, which rose above the marshes like a black and glittering alp." },
@@ -40,8 +38,7 @@
     },
     {
       "id": "ch03",
-      "number": "Chapter the Third",
-      "title": "The Assayer",
+      "label": "The Assayer",
       "lines": [
         { "text": "In my eleventh year I was sold, though the Intake called it apprenticed, to Mr. Ambrose Thrum, Assayer of Predicted Matter." },
         { "text": "His narrow shop on Lime Street Wharf bore a sign in faded gold: We Weigh What the Machines Dream." },
@@ -52,8 +49,7 @@
     },
     {
       "id": "ch04",
-      "number": "Chapter the Fourth",
-      "title": "The Ledger",
+      "label": "The Ledger",
       "lines": [
         { "text": "He taught me to grow crystals in the dark, slowly, as frost grows upon a window." },
         { "text": "He taught me to read the bright rings that X-rays scatter from a lattice, as a sailor reads the stars." },
@@ -64,8 +60,7 @@
     },
     {
       "id": "ch05",
-      "number": "Chapter the Fifth",
-      "title": "In Which the World Begins to Change",
+      "label": "In Which the World Begins to Change",
       "lines": [
         { "text": "And then, one by one, the true dreams began to come true." },
         { "text": "A battery of salt and iron, as dull as a doorstop, that wanted no cobalt at all; and the Heap at Erith fell silent, and the cell-larks were sent to school." },
@@ -77,9 +72,7 @@
     },
     {
       "id": "ch06",
-      "number": "Chapter the Sixth",
-      "title": "Mr. Glister",
-      "title_say": "Mister Glister.",
+      "label": "Mr. Glister",
       "lines": [
         { "text": "But wherever there is true gold, there will always be a gilder." },
         { "text": "Mr. Quillon Glister arrived in the spring of my seventeenth year, in a coat the colour of ambition, with a machine he called the Oracle, and a little grey pellet he called Glisterium.", "say": "Mister Quillon Glister arrived in the spring of my seventeenth year, in a coat the colour of ambition, with a machine he called the Oracle, and a little grey pellet he called Glisteerium." },
@@ -90,8 +83,7 @@
     },
     {
       "id": "ch07",
-      "number": "Chapter the Seventh",
-      "title": "The Weighing",
+      "label": "The Weighing",
       "lines": [
         { "text": "Mr. Thrum was ill that spring, and so the weighing fell to me.", "say": "Mister Thrum was ill that spring, and so the weighing fell to me." },
         { "text": "I cooled the pellet until frost bloomed upon the glass, and set it on the magnet, as Mr. Glister had.", "say": "I cooled the pellet until frost bloomed upon the glass, and set it on the magnet, as Mister Glister had." },
@@ -104,8 +96,7 @@
     },
     {
       "id": "ch08",
-      "number": "Chapter the Eighth",
-      "title": "Failed",
+      "label": "Failed",
       "lines": [
         { "text": "I wrote the word FAILED in the Ledger, in a hand that shook rather less than I had expected, and I sent the measurements to every newspaper in London.", "say": "I wrote the word, failed, in the Ledger, in a hand that shook rather less than I had expected, and I sent the measurements to every newspaper in London." },
         { "text": "The Glisterium bubble burst within the week.", "say": "The Glisteerium bubble burst within the week." },
@@ -116,8 +107,7 @@
     },
     {
       "id": "ch09",
-      "number": "Chapter the Ninth",
-      "title": "Ten Thousand Honest Failures",
+      "label": "Ten Thousand Honest Failures",
       "lines": [
         { "text": "The true wonder came at last, as true wonders do: not from an oracle, but from ten thousand honest failures, written down by a great many patient people, until the pattern showed through." },
         { "text": "In the year two thousand and sixty-one, a real crystal carried a real current, without loss, in an ordinary room; and the wires of the world began to hum a new and quieter note." },
@@ -127,8 +117,7 @@
     },
     {
       "id": "ch10",
-      "number": "Chapter the Last",
-      "title": "The Green Line",
+      "label": "The Green Line",
       "lines": [
         { "text": "I keep the shop still. The sign has changed a little: Fenn and Thrum, Assayers." },
         { "text": "I take in foundlings for apprentices, and I let them choose their own names." },

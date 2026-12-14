@@ -1,19 +1,22 @@
 //! MATERIAL EXPECTATIONS: or, the personal history of Thallium Fenn, foundling.
 //!
-//! A short film in eleven scenes, drawn as the engraved plates of a Victorian novel. Each
-//! chapter opens on a chapter card, dissolves to its plate and is narrated line by line;
-//! the timings come from `narration.rs`, which `tools/narrate.py` writes from the script.
+//! A short film drawn as the engraved plates of a Victorian novel and told without chapter
+//! breaks: after the title page each section's plate dissolves into the next under one book
+//! frame, narrated line by line. The timings come from `narration.rs`, which
+//! `tools/narrate.py` writes from the script.
 use fframes::{
     AudioMap, AudioTimestamp::*, AudioTrack, Color, Duration, Ducking, FFramesContext, Frame,
     Overlap, Scene, Scenes, Svgr, Video, include_media_dir, svgr,
 };
 
 pub mod book;
+pub mod cast;
 pub mod figures;
 pub mod lattice;
 pub mod narration;
 pub mod scenery;
 pub mod scenes;
+pub mod sets;
 pub mod style;
 
 use narration::{LEAD_IN, SceneTiming, TOTAL_SECONDS};
@@ -52,24 +55,19 @@ impl Art {
     }
 }
 
-/// A narrated chapter: card, plate and captions.
+/// A narrated section of the story: its plate and its captions. Sections follow one another
+/// without breaks; each new plate dissolves in over the last one.
 pub struct Chapter {
     pub timing: &'static SceneTiming,
-    /// The chapter's element on the card: number, symbol, name.
-    pub tile: (u32, &'static str, &'static str),
     pub art: fn(&Art) -> Svgr<'static>,
-    /// How gilded the plate border is at scene second `t`.
-    pub gilt: fn(f32) -> f32,
+    /// The last section dissolves out to the coda instead of being covered by a plate.
+    pub last: bool,
 }
 
 impl std::fmt::Debug for Chapter {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(self.timing.id)
     }
-}
-
-fn no_gilt(_: f32) -> f32 {
-    0.0
 }
 
 impl Scene for Chapter {
@@ -94,26 +92,21 @@ impl Scene for Chapter {
 
     fn render_frame<'a>(&'a self, mut frame: Frame, ctx: &FFramesContext<'a, '_>) -> Svgr<'a> {
         let t = frame.seconds();
-        let fade = book::scene_fade(t, self.timing, false);
-        let (start, dur) = book::card_to_plate(self.timing);
-        let card_opacity = 1.0 - ramp(t, start, dur);
-        let plate_opacity = ramp(t, start, dur);
-        let card = if card_opacity > 0.001 {
-            svgr!(<g opacity={card_opacity}>{book::chapter_card(t, self.timing, self.tile)}</g>)
+        // The plate dissolves in over the one before it, which stays opaque underneath until
+        // it ends; only the last one fades out, to the coda.
+        let fade_in = ramp(t, 0.0, self.timing.overlap);
+        let fade_out = if self.last {
+            1.0 - ramp(t, self.timing.length - narration::XFADE, narration::XFADE)
         } else {
-            Svgr::default()
+            1.0
         };
-        let plate = if plate_opacity > 0.001 {
-            let art = Art { t, timing: self.timing, global_frame: frame.global_index };
-            let texture = ctx.get_image("paper.jpg").map_or_else(Svgr::default, |image| {
-                svgr!(<image href={image.href()} x={-PLATE_X} y={-PLATE_Y} width="1920" height="1080" opacity="0.6" style="mix-blend-mode:multiply" />)
-            });
-            book::plate((self.art)(&art), plate_opacity, (self.gilt)(t), texture)
-        } else {
-            Svgr::default()
-        };
+        let art = Art { t, timing: self.timing, global_frame: frame.global_index };
+        let texture = ctx.get_image("paper.jpg").map_or_else(Svgr::default, |image| {
+            svgr!(<image href={image.href()} x={-PLATE_X} y={-PLATE_Y} width="1920" height="1080" opacity="0.6" style="mix-blend-mode:multiply" />)
+        });
+        let plate = book::plate_content((self.art)(&art), fade_in * fade_out, texture);
         let captions = book::captions(&mut frame, ctx, self.timing.lines, t, INK);
-        svgr!(<g opacity={fade}>{card}{plate}{captions}</g>)
+        svgr!(<g>{plate}{captions}</g>)
     }
 }
 
@@ -145,18 +138,30 @@ impl std::fmt::Debug for Film<'_> {
 }
 
 impl Chapter {
-    pub fn new(
-        timing: &'static SceneTiming,
-        tile: (u32, &'static str, &'static str),
-        art: fn(&Art) -> Svgr<'static>,
-    ) -> Self {
-        Self { timing, tile, art, gilt: no_gilt }
+    pub fn new(timing: &'static SceneTiming, art: fn(&Art) -> Svgr<'static>) -> Self {
+        Self { timing, art, last: false }
     }
 
-    pub fn gilt(mut self, gilt: fn(f32) -> f32) -> Self {
-        self.gilt = gilt;
+    pub fn last(mut self) -> Self {
+        self.last = true;
         self
     }
+}
+
+/// How much of the book frame shows at film second `t`: it comes in with the first section
+/// and leaves with the last.
+fn frame_opacity(t: f32) -> f32 {
+    use narration::{CH01, CODA};
+    ramp(t, CH01.start, CH01.overlap) * (1.0 - ramp(t, CODA.start, CODA.overlap))
+}
+
+/// How gilded the frame is: Mr. Glister's section turns it to gold.
+fn gilt(t: f32) -> f32 {
+    use narration::{CH06, CH07};
+    if t < CH06.start {
+        return 0.0;
+    }
+    scenes::ch06::gilt(t - CH06.start) * (1.0 - ramp(t, CH07.start, CH07.overlap + 0.6))
 }
 
 impl Video for Film<'_> {
@@ -192,11 +197,18 @@ impl Video for Film<'_> {
             svgr!(<image href={image.href()} x="0" y="0" width="1920" height="1080" />)
         });
         let black = 1.0 - ramp(t, 0.2, 2.2) * (1.0 - ramp(t, TOTAL_SECONDS - 3.0, 2.8));
+        let opacity = frame_opacity(t);
+        let frame_svg = if opacity > 0.001 {
+            book::plate_frame(opacity, gilt(t))
+        } else {
+            Svgr::default()
+        };
         svgr!(
             <svg xmlns="http://www.w3.org/2000/svg" width={WIDTH} height={HEIGHT} viewBox="0 0 1920 1080">
                 {book::defs()}
                 {paper}
                 {ctx.render_scenes(&frame)}
+                {frame_svg}
                 <rect x="0" y="0" width="1920" height="1080" fill="url(#vignette)" />
                 <rect x="0" y="0" width="1920" height="1080" fill="#000000" opacity={black} />
             </svg>

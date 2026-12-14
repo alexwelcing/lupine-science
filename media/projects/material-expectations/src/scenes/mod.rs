@@ -15,19 +15,30 @@ pub mod ch10;
 pub mod coda;
 pub mod title;
 
-/// The ten chapters. Each card carries an element that belongs to its chapter.
+/// The cast's model sheet, shown in place of the first section when the environment
+/// variable `FILM_SHEET` is set: `FILM_SHEET=1 cargo run --release -- frame ch01@5s`.
+fn sheet(a: &crate::Art) -> fframes::Svgr<'static> {
+    if std::env::var("FILM_SHEET").as_deref() == Ok("faces") {
+        crate::cast::people::face_sheet(a.t)
+    } else {
+        crate::cast::people::model_sheet(a.t)
+    }
+}
+
+/// The ten sections of the story, told without breaks.
 pub fn chapters() -> Vec<Chapter> {
+    let first: fn(&crate::Art) -> fframes::Svgr<'static> = if std::env::var_os("FILM_SHEET").is_some() { sheet } else { ch01::art };
     vec![
-        Chapter::new(&timing::CH01, (81, "Tl", "Thallium"), ch01::art),
-        Chapter::new(&timing::CH02, (27, "Co", "Cobalt"), ch02::art),
-        Chapter::new(&timing::CH03, (14, "Si", "Silicon"), ch03::art),
-        Chapter::new(&timing::CH04, (6, "C", "Carbon"), ch04::art),
-        Chapter::new(&timing::CH05, (11, "Na", "Sodium"), ch05::art),
-        Chapter::new(&timing::CH06, (79, "Au", "Gold"), ch06::art).gilt(ch06::gilt),
-        Chapter::new(&timing::CH07, (7, "N", "Nitrogen"), ch07::art),
-        Chapter::new(&timing::CH08, (82, "Pb", "Lead"), ch08::art),
-        Chapter::new(&timing::CH09, (41, "Nb", "Niobium"), ch09::art),
-        Chapter::new(&timing::CH10, (81, "Tl", "Thallium"), ch10::art),
+        Chapter::new(&timing::CH01, first),
+        Chapter::new(&timing::CH02, ch02::art),
+        Chapter::new(&timing::CH03, ch03::art),
+        Chapter::new(&timing::CH04, ch04::art),
+        Chapter::new(&timing::CH05, ch05::art),
+        Chapter::new(&timing::CH06, ch06::art),
+        Chapter::new(&timing::CH07, ch07::art),
+        Chapter::new(&timing::CH08, ch08::art),
+        Chapter::new(&timing::CH09, ch09::art),
+        Chapter::new(&timing::CH10, ch10::art).last(),
     ]
 }
 

@@ -1,359 +1,359 @@
 1
-00:00:19,170 --> 00:00:24,395
+00:00:13,262 --> 00:00:18,487
 Whether I was born, or merely arrived, I cannot say with any confidence.
 
 2
-00:00:25,015 --> 00:00:29,450
+00:00:19,107 --> 00:00:23,542
 For I was found, in the bitter winter of two thousand and thirty-one,
 
 3
-00:00:29,450 --> 00:00:33,515
+00:00:23,542 --> 00:00:27,612
 upon the steps of the Municipal Intake at Canvey Marsh,
 
 4
-00:00:33,515 --> 00:00:38,121
+00:00:27,612 --> 00:00:32,213
 in a crate that had once held batteries, and smelt of them still.
 
 5
-00:00:38,741 --> 00:00:43,491
+00:00:32,833 --> 00:00:37,583
 The Intake was governed by an Algorithm, which named every foundling,
 
 6
-00:00:43,491 --> 00:00:47,291
+00:00:37,583 --> 00:00:41,383
 without fear or favour, from the Table of the Elements.
 
 7
-00:00:47,911 --> 00:00:50,956
+00:00:42,003 --> 00:00:45,048
 It had arrived, that night, at the letter T.
 
 8
-00:00:51,976 --> 00:00:57,276
+00:00:46,068 --> 00:00:51,368
 And so I was entered into the ledger of the world as Thallium Fenn: Thallium being,
 
 9
-00:00:57,276 --> 00:01:02,517
+00:00:51,368 --> 00:00:56,609
 as the night porter remarked, a poison, though a very pretty word for one.
 
 10
-00:01:03,137 --> 00:01:07,737
+00:00:57,229 --> 00:01:01,829
 Nobody told me that the name came from the Greek for a green shoot.
 
 11
-00:01:07,737 --> 00:01:13,686
+00:01:01,829 --> 00:01:07,777
 I found that out for myself, many years later, and it pleased me more than I can say.
 
 12
-00:01:20,752 --> 00:01:24,265
+00:01:10,677 --> 00:01:14,189
 The world, in those years, was hungry for metal.
 
 13
-00:01:24,885 --> 00:01:27,475
+00:01:14,809 --> 00:01:17,399
 It wanted cobalt and lithium and copper,
 
 14
-00:01:27,475 --> 00:01:32,640
+00:01:17,399 --> 00:01:22,564
 for its carriages and its clocks and its countless glowing panes of glass;
 
 15
-00:01:32,640 --> 00:01:36,555
+00:01:22,564 --> 00:01:26,479
 and when it had worn them out, it threw them on the Heap at Erith,
 
 16
-00:01:36,555 --> 00:01:40,722
+00:01:26,479 --> 00:01:30,647
 which rose above the marshes like a black and glittering alp.
 
 17
-00:01:41,342 --> 00:01:43,839
+00:01:31,267 --> 00:01:33,764
 We foundlings were sent to pick it.
 
 18
-00:01:44,459 --> 00:01:50,015
+00:01:34,384 --> 00:01:39,939
 Cell-larks, they called us, as once they had called the children of the river mudlarks.
 
 19
-00:01:50,635 --> 00:01:55,934
+00:01:40,559 --> 00:01:45,858
 We stripped the dead batteries with our small hands, and coughed, and were paid in soup.
 
 20
-00:01:56,854 --> 00:02:01,854
+00:01:46,778 --> 00:01:51,778
 It was upon the Heap that I first met Selenium Brack, who was named for the moon,
 
 21
-00:02:01,854 --> 00:02:06,514
+00:01:51,778 --> 00:01:56,438
 and who sang to the dead cells as she worked, as though they might wake,
 
 22
-00:02:06,514 --> 00:02:08,722
+00:01:56,438 --> 00:01:58,647
 if only they were asked kindly.
 
 23
-00:02:16,079 --> 00:02:21,534
+00:02:01,547 --> 00:02:07,002
 In my eleventh year I was sold, though the Intake called it apprenticed,
 
 24
-00:02:21,534 --> 00:02:25,266
+00:02:07,002 --> 00:02:10,734
 to Mr. Ambrose Thrum, Assayer of Predicted Matter.
 
 25
-00:02:25,886 --> 00:02:30,781
+00:02:11,354 --> 00:02:16,249
 His narrow shop on Lime Street Wharf bore a sign in faded gold:
 
 26
-00:02:30,781 --> 00:02:32,848
+00:02:16,249 --> 00:02:18,316
 We Weigh What the Machines Dream.
 
 27
-00:02:33,468 --> 00:02:37,619
+00:02:18,936 --> 00:02:23,087
 For the machines, you must understand, had begun to dream.
 
 28
-00:02:38,539 --> 00:02:43,074
+00:02:24,007 --> 00:02:28,542
 Vast and patient minds, fed upon every crystal ever measured,
 
 29
-00:02:43,074 --> 00:02:47,239
+00:02:28,542 --> 00:02:32,707
 now imagined millions more that no one had ever made;
 
 30
-00:02:47,239 --> 00:02:52,707
+00:02:32,707 --> 00:02:38,175
 and they imagined them far faster than all the laboratories of the earth could test them.
 
 31
-00:02:53,327 --> 00:02:59,292
+00:02:38,795 --> 00:02:44,755
 “They are very clever,” said Mr. Thrum, polishing his spectacles, “and very often wrong.
 
 32
-00:02:59,292 --> 00:03:02,183
+00:02:44,755 --> 00:02:47,651
 Our trade, Tally, is to find out which.”
 
 33
-00:03:09,328 --> 00:03:14,917
+00:02:50,551 --> 00:02:56,140
 He taught me to grow crystals in the dark, slowly, as frost grows upon a window.
 
 34
-00:03:15,537 --> 00:03:20,002
+00:02:56,760 --> 00:03:01,225
 He taught me to read the bright rings that X-rays scatter from a lattice,
 
 35
-00:03:20,002 --> 00:03:22,310
+00:03:01,225 --> 00:03:03,533
 as a sailor reads the stars.
 
 36
-00:03:22,930 --> 00:03:25,904
+00:03:04,153 --> 00:03:07,127
 But above everything, he taught me the Ledger.
 
 37
-00:03:26,924 --> 00:03:32,454
+00:03:08,147 --> 00:03:13,677
 “Every failure goes in, boy,” he would say, tapping the great book with one bent finger.
 
 38
-00:03:32,454 --> 00:03:37,943
+00:03:13,677 --> 00:03:19,166
 “A failure honestly written down is a fact. And a fact is a kind of treasure.”
 
 39
-00:03:38,563 --> 00:03:44,488
+00:03:19,786 --> 00:03:25,711
 I wrote down a great many failures in those years. I came, in time, to love them,
 
 40
-00:03:44,488 --> 00:03:46,817
+00:03:25,711 --> 00:03:28,040
 as a gardener loves his compost.
 
 41
-00:03:55,527 --> 00:03:59,696
+00:03:30,940 --> 00:03:35,109
 And then, one by one, the true dreams began to come true.
 
 42
-00:04:00,816 --> 00:04:06,806
+00:03:36,229 --> 00:03:42,219
 A battery of salt and iron, as dull as a doorstop, that wanted no cobalt at all;
 
 43
-00:04:06,806 --> 00:04:11,236
+00:03:42,219 --> 00:03:46,649
 and the Heap at Erith fell silent, and the cell-larks were sent to school.
 
 44
-00:04:12,456 --> 00:04:16,262
+00:03:47,869 --> 00:03:51,675
 A crystal sponge, that drank water from the desert air.
 
 45
-00:04:17,482 --> 00:04:22,314
+00:03:52,895 --> 00:03:57,727
 A paint that turned every roof in London into a quiet field of power.
 
 46
-00:04:23,534 --> 00:04:28,009
+00:03:58,947 --> 00:04:03,422
 A concrete, quick with living things, that mended its own cracks;
 
 47
-00:04:28,009 --> 00:04:32,543
+00:04:03,422 --> 00:04:07,956
 so that the sea wall stood firm, at last, against the greedy river.
 
 48
-00:04:33,563 --> 00:04:38,733
+00:04:08,976 --> 00:04:14,146
 Each of them passed across our little bench, and was weighed, and was found true.
 
 49
-00:04:46,284 --> 00:04:50,303
+00:04:17,046 --> 00:04:21,065
 But wherever there is true gold, there will always be a gilder.
 
 50
-00:04:51,423 --> 00:04:55,703
+00:04:22,185 --> 00:04:26,465
 Mr. Quillon Glister arrived in the spring of my seventeenth year,
 
 51
-00:04:55,703 --> 00:05:00,633
+00:04:26,465 --> 00:04:31,395
 in a coat the colour of ambition, with a machine he called the Oracle,
 
 52
-00:05:00,633 --> 00:05:03,807
+00:04:31,395 --> 00:04:34,569
 and a little grey pellet he called Glisterium.
 
 53
-00:05:04,427 --> 00:05:08,607
+00:04:35,189 --> 00:04:39,369
 It would carry electricity without the smallest loss, he said,
 
 54
-00:05:08,607 --> 00:05:13,283
+00:04:39,369 --> 00:04:44,044
 in the warmth of an ordinary room. It would make the whole city rich.
 
 55
-00:05:13,903 --> 00:05:19,138
+00:04:44,664 --> 00:04:49,899
 And half the city, believing him, bought shares in it; Selenium among them,
 
 56
-00:05:19,138 --> 00:05:21,060
+00:04:49,899 --> 00:04:51,822
 with every penny she had saved.
 
 57
-00:05:22,080 --> 00:05:26,075
+00:04:52,842 --> 00:04:56,836
 He wanted only one thing more. He wanted the Assayer’s seal.
 
 58
-00:05:33,323 --> 00:05:37,686
+00:04:59,736 --> 00:05:04,098
 Mr. Thrum was ill that spring, and so the weighing fell to me.
 
 59
-00:05:38,306 --> 00:05:43,811
+00:05:04,718 --> 00:05:10,223
 I cooled the pellet until frost bloomed upon the glass, and set it on the magnet,
 
 60
-00:05:43,811 --> 00:05:45,345
+00:05:10,223 --> 00:05:11,758
 as Mr. Glister had.
 
 61
-00:05:46,365 --> 00:05:52,116
+00:05:12,778 --> 00:05:18,529
 It lifted a little, at one corner, the way a common iron filing lifts; and no more.
 
 62
-00:05:53,636 --> 00:05:59,126
+00:05:20,049 --> 00:05:25,539
 I watched its resistance fall with the cold; and fall; and fall; and never,
 
 63
-00:05:59,126 --> 00:06:00,401
+00:05:25,539 --> 00:05:26,814
 ever reach nothing.
 
 64
-00:06:01,921 --> 00:06:06,526
+00:05:28,334 --> 00:05:32,939
 That night Mr. Glister came to the shop, and laid a paper on the bench,
 
 65
-00:06:06,526 --> 00:06:11,534
+00:05:32,939 --> 00:05:37,947
 with a sum upon it that would have made me a gentleman for the rest of my days.
 
 66
-00:06:12,654 --> 00:06:16,008
+00:05:39,067 --> 00:05:42,421
 “Only sign,” he said softly. “Who will ever know?”
 
 67
-00:06:18,028 --> 00:06:21,254
+00:05:44,441 --> 00:05:47,667
 I would know, I thought. And so would the Ledger.
 
 68
-00:06:28,277 --> 00:06:34,897
+00:05:50,567 --> 00:05:57,187
 I wrote the word FAILED in the Ledger, in a hand that shook rather less than I had expected,
 
 69
-00:06:34,897 --> 00:06:38,400
+00:05:57,187 --> 00:06:00,690
 and I sent the measurements to every newspaper in London.
 
 70
-00:06:39,620 --> 00:06:42,659
+00:06:01,910 --> 00:06:04,949
 The Glisterium bubble burst within the week.
 
 71
-00:06:43,279 --> 00:06:46,869
+00:06:05,569 --> 00:06:09,159
 I was not thanked for it. There were stones through our window,
 
 72
-00:06:46,869 --> 00:06:52,351
+00:06:09,159 --> 00:06:14,641
 and worse words through the letterbox; and Selenium did not speak to me for a year.
 
 73
-00:06:53,471 --> 00:06:56,964
+00:06:15,761 --> 00:06:19,254
 But the ruin stopped where it was, and went no further.
 
 74
-00:06:58,284 --> 00:07:03,964
+00:06:20,574 --> 00:06:26,254
 And Mr. Thrum, who died that winter, with the snow coming down over Lime Street,
 
 75
-00:07:03,964 --> 00:07:08,632
+00:06:26,254 --> 00:06:30,922
 pressed the Ledger into my hands, and said it had never been in better keeping.
 
 76
-00:07:17,183 --> 00:07:22,283
+00:06:33,822 --> 00:06:38,922
 The true wonder came at last, as true wonders do: not from an oracle,
 
 77
-00:07:22,283 --> 00:07:27,778
+00:06:38,922 --> 00:06:44,417
 but from ten thousand honest failures, written down by a great many patient people,
 
 78
-00:07:27,778 --> 00:07:29,667
+00:06:44,417 --> 00:06:46,307
 until the pattern showed through.
 
 79
-00:07:30,887 --> 00:07:37,157
+00:06:47,527 --> 00:06:53,792
 In the year two thousand and sixty-one, a real crystal carried a real current, without loss,
 
 80
-00:07:37,157 --> 00:07:43,184
+00:06:53,792 --> 00:06:59,823
 in an ordinary room; and the wires of the world began to hum a new and quieter note.
 
 81
-00:07:44,404 --> 00:07:48,492
+00:07:01,043 --> 00:07:05,132
 Trains floated above their rails. The river ran clean.
 
 82
-00:07:49,712 --> 00:07:54,774
+00:07:06,352 --> 00:07:11,413
 And upon the Heap at Erith, where I had coughed as a child, a forest grew.
 
 83
-00:08:02,194 --> 00:08:07,979
+00:07:14,313 --> 00:07:20,097
 I keep the shop still. The sign has changed a little: Fenn and Thrum, Assayers.
 
 84
-00:08:08,599 --> 00:08:13,874
+00:07:20,717 --> 00:07:25,993
 I take in foundlings for apprentices, and I let them choose their own names.
 
 85
-00:08:14,894 --> 00:08:20,869
+00:07:27,013 --> 00:07:32,988
 Selenium, who forgave me in time, and then married me, which I thought very handsome of her,
 
 86
-00:08:20,869 --> 00:08:23,615
+00:07:32,988 --> 00:07:35,734
 builds sea walls that heal themselves.
 
 87
-00:08:24,735 --> 00:08:31,065
+00:07:36,854 --> 00:07:43,184
 And sometimes, when I hold a grain of thallium in the flame, I see the line it makes:
 
 88
-00:08:31,065 --> 00:08:34,941
+00:07:43,184 --> 00:07:47,059
 a single, perfect stroke of green. A green shoot, after all.
 
 89
-00:08:36,461 --> 00:08:41,103
+00:07:48,580 --> 00:07:53,222
 The machines dream still. Somebody must always weigh the dreams.
 
 90
-00:08:42,723 --> 00:08:46,360
+00:07:54,842 --> 00:07:58,479
 I am glad, so very glad, that somebody was me.

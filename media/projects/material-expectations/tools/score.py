@@ -809,12 +809,12 @@ def coda_and_credits() -> None:
     theme(g(r, 0.5), 76, (0, 8), "major", music_box, 0.7, send=0.5, pad=1400, pad_vel=0.45)
 
 
-def chapter_cards() -> None:
+def transitions() -> None:
+    """A soft bed under each dissolve from one section to the next, so the story runs on
+    without a break."""
     for scene, chord in (("ch02", "Dm"), ("ch03", "D"), ("ch04", "Dm"), ("ch05", "D"), ("ch06", "Bb"),
                          ("ch07", "Dm"), ("ch08", "Dm"), ("ch10", "D")):
-        heading_end = SCENES[scene]["heading_end"]
-        chord_pad(g(scene, 0.2), heading_end + 1.2, chord, 0.32, attack=1.4, release=2.2, bright=1000)
-        add(g(scene, 1.0), music_box(74 if chord in ("D", "Dm") else 70, 2.5, 0.35), 1.0, 0.0, 0.6)
+        chord_pad(g(scene, 0.0), SCENES[scene]["overlap"] + 2.0, chord, 0.28, attack=1.0, release=2.0, bright=1000)
 
 
 def reverb(x: np.ndarray, seconds: float = 2.6, seed: int = 0) -> np.ndarray:
@@ -841,7 +841,7 @@ def main() -> None:
     chapter_9()
     chapter_10()
     coda_and_credits()
-    chapter_cards()
+    transitions()
     out = dry.copy()
     out[0] += reverb(wet[0], seed=1) * 0.55
     out[1] += reverb(wet[1], seed=2) * 0.55

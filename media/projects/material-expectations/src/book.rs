@@ -138,10 +138,23 @@ pub fn defs() -> Svgr<'static> {
     )
 }
 
-/// Draws `content` (laid out on a 1620 x 792 plate) into the page with an engraved border.
-/// `gilt` turns the border to gold, for Mr. Glister. `texture` is laid over the content
-/// (the paper, multiplied, so the plate looks printed on it).
-pub fn plate<'a>(content: Svgr<'a>, opacity: f32, gilt: f32, texture: Svgr<'a>) -> Svgr<'a> {
+/// Places `content` (laid out on a 1620 x 792 plate) on the page, clipped to the plate,
+/// with the paper `texture` multiplied over it so it looks printed. The multiply has to sit
+/// in the same group as the picture it darkens.
+pub fn plate_content<'a>(content: Svgr<'a>, opacity: f32, texture: Svgr<'a>) -> Svgr<'a> {
+    if opacity <= 0.001 {
+        return Svgr::default();
+    }
+    svgr!(
+        <g transform={format!("translate({PLATE_X} {PLATE_Y})")} opacity={opacity}>
+            <g clip-path="url(#plate-clip)">{content}{texture}</g>
+        </g>
+    )
+}
+
+/// The plate's frame, drawn once over whatever plates are dissolving: a vignette and the
+/// engraved border. `gilt` turns the border to gold, for Mr. Glister.
+pub fn plate_frame(opacity: f32, gilt: f32) -> Svgr<'static> {
     let rule = mix(INK, GOLD_DEEP, gilt);
     let inner = mix(INK, GOLD, gilt);
     let gilt_glow = if gilt > 0.01 {
@@ -151,11 +164,7 @@ pub fn plate<'a>(content: Svgr<'a>, opacity: f32, gilt: f32, texture: Svgr<'a>) 
     };
     svgr!(
         <g transform={format!("translate({PLATE_X} {PLATE_Y})")} opacity={opacity}>
-            <g clip-path="url(#plate-clip)">
-                {content}
-                {texture}
-                <rect x="0" y="0" width={PLATE_W} height={PLATE_H} fill="url(#plate-vignette)" />
-            </g>
+            <rect x="0" y="0" width={PLATE_W} height={PLATE_H} fill="url(#plate-vignette)" />
             {gilt_glow}
             <rect x="-9" y="-9" width={PLATE_W + 18.0} height={PLATE_H + 18.0} fill="none" stroke={rule.clone()} stroke-width="3.2" />
             <rect x="0" y="0" width={PLATE_W} height={PLATE_H} fill="none" stroke={inner} stroke-width="1.3" />
@@ -214,29 +223,6 @@ pub fn element_tile(
             <text x="16" y="36" font-family={SERIF} font-size="24" fill={ink.to_owned()}>{number.to_string()}</text>
             <text x="75" y="104" text-anchor="middle" font-family={CANON} font-size="74" fill={ink.to_owned()}>{symbol}</text>
             <text x="75" y="133" text-anchor="middle" font-family={SERIF_SC} font-size="17" letter-spacing="1.5" fill={ink.to_owned()}>{name}</text>
-        </g>
-    )
-}
-
-/// The chapter card: number, rule, title and the chapter's element.
-pub fn chapter_card(
-    t: f32,
-    timing: &SceneTiming,
-    tile: (u32, &'static str, &'static str),
-) -> Svgr<'static> {
-    let a = ramp(t, 0.15, 1.1);
-    let b = ramp(t, 0.9, 1.2);
-    let c = ramp(t, 1.6, 1.3);
-    let rise = |p: f32| (1.0 - p) * 18.0;
-    let number = timing.number.to_uppercase();
-    svgr!(
-        <g>
-            <text x="960" y={372.0 + rise(a)} text-anchor="middle" font-family={DISPLAY_SC} font-size="46" letter-spacing="9" fill={INK} opacity={a}>{number}</text>
-            {rule(960.0, 424.0, 250.0 * b, INK, b)}
-            <text x="960" y={548.0 + rise(b)} text-anchor="middle" font-family={SERIF} font-style="italic" font-size="84" fill={INK} opacity={b}>{timing.title}</text>
-            <g opacity={c}>
-                {element_tile(885.0, 640.0 + rise(c), 150.0, tile.0, tile.1, tile.2, INK, 0.0)}
-            </g>
         </g>
     )
 }
@@ -301,11 +287,6 @@ pub fn scene_fade(t: f32, timing: &SceneTiming, last: bool) -> f32 {
         1.0 - ramp(t, timing.length - crate::narration::XFADE, crate::narration::XFADE)
     };
     fade_in * fade_out
-}
-
-/// When the chapter card gives way to the plate (scene seconds): starts and duration.
-pub fn card_to_plate(timing: &SceneTiming) -> (f32, f32) {
-    (timing.heading_end + 0.15, 1.1)
 }
 
 /// The start (scene seconds) of narration line `i`, or the scene end if there is none.

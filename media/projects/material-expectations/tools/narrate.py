@@ -27,12 +27,14 @@ import soundfile as sf
 ROOT = Path(__file__).resolve().parent.parent
 SR = 24000
 
-# Timeline constants shared with src/lib.rs (written into narration.rs).
-XFADE = 1.2  # seconds each scene overlaps the previous one (cross-dissolve)
-LEAD_IN = 1.9  # local second at which a scene's narration starts
-HEADING_GAP = 1.0  # pause after a spoken chapter heading
+# Timeline constants shared with src/lib.rs (written into narration.rs). The film runs
+# without chapter breaks: each section's last picture holds for TAIL, the next dissolves
+# in over XFADE, and its narration starts LEAD_IN after the dissolve began.
+XFADE = 1.5  # seconds each scene overlaps the previous one (cross-dissolve)
+LEAD_IN = 2.0  # local second at which a scene's narration starts
+HEADING_GAP = 1.0  # pause after the spoken title
 LINE_GAP = 0.62  # pause between narration lines
-TAIL = 2.6  # seconds a scene holds after its last line
+TAIL = 2.4  # seconds a scene holds after its last line
 CAPTION_MAX_CHARS = 92
 
 # Scenes without narration, appended after the chapters: (id, seconds).
@@ -199,13 +201,7 @@ def main() -> None:
     for scene in script["scenes"]:
         sid = scene["id"]
         pieces = []  # (audio, gap_after)
-        heading = []
-        if "number" in scene:
-            heading = [
-                {"text": scene["number"] + ".", "pause": 0.42},
-                {"text": scene.get("title_say", scene["title"] + ".")},
-            ]
-        for item in scene.get("heading", heading):
+        for item in scene.get("heading", []):
             pieces.append(("heading", item["text"], speak(item["text"]), item.get("pause", 0.55)))
         if pieces:
             last = pieces[-1]
@@ -246,8 +242,7 @@ def main() -> None:
         length = LEAD_IN + spoken + TAIL  # local length including the overlap at the start
         layout.append({
             "id": sid,
-            "number": scene.get("number", ""),
-            "title": scene.get("title", script["title"]),
+            "label": scene.get("label", script["title"]),
             "audio": f"vo_{sid}.ogg",
             "audio_len": round(spoken, 3),
             "heading_end": round(LEAD_IN + heading_end, 3),
@@ -258,7 +253,7 @@ def main() -> None:
         print(f"{sid}: {spoken:6.2f}s narration, {words} words, {words / spoken * 60:.0f} wpm")
 
     for sid, seconds in SILENT_SCENES:
-        layout.append({"id": sid, "number": "", "title": "", "audio": "", "audio_len": 0.0,
+        layout.append({"id": sid, "label": "", "audio": "", "audio_len": 0.0,
                        "heading_end": 0.0, "length": seconds, "lines": []})
     write_outputs(layout)
 
@@ -323,8 +318,8 @@ def write_outputs(layout: list) -> None:
         "#[derive(Debug, Clone, Copy)]",
         "pub struct SceneTiming {",
         "    pub id: &'static str,",
-        "    pub number: &'static str,",
-        "    pub title: &'static str,",
+        "    /// What the section is about (it is not shown or spoken).",
+        "    pub label: &'static str,",
         "    pub audio: &'static str,",
         "    pub heading_end: f32,",
         "    /// Local length, the overlap with the previous scene included.",
@@ -340,7 +335,7 @@ def write_outputs(layout: list) -> None:
     for scene in layout:
         name = scene["id"].upper()
         out.append(f"pub const {name}: SceneTiming = SceneTiming {{")
-        for key in ("id", "number", "title", "audio"):
+        for key in ("id", "label", "audio"):
             out.append(f"    {key}: {rust_str(scene[key])},")
         for key in ("heading_end", "length", "overlap", "start"):
             out.append(f"    {key}: {float(scene[key])!r},")
