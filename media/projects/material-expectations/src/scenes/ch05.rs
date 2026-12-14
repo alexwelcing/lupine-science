@@ -1,17 +1,24 @@
-//! Chapter the Fifth: In Which the World Begins to Change.
-//! A montage in which colour first comes into the book: the Ledger's first TRUE, the
-//! salt-and-iron cell, the Heap falling silent, the crystal sponge in the desert, the
-//! painted roofs of London, the sea wall that heals itself, and the weighing at the bench.
+//! Section the fifth: In Which the World Begins to Change.
+//! A montage in which colour comes into the book: the Ledger's first TRUE, written in
+//! Tally's hand; the salt-and-iron cell; the Heap falling silent and its children walking
+//! to school; a crystal sponge drinking the desert air; the roofs of London painted into a
+//! field of power; the living sea wall standing firm; and the weighing at the bench, Mr.
+//! Thrum and Tally (fifteen now) watching the beam.
+use super::ch03::{cue, forearm, talk, view, walked, BENCH};
 use super::cut;
-use crate::figures::{Figure, Kind};
-use crate::scenery::*;
+use crate::cast::face::Hat;
+use crate::cast::people::{self, Place, TALLY_YOUTH, THRUM};
+use crate::cast::rig::{self, Arm, Hand};
+use crate::sets::land::{self, Bird, Sky};
+use crate::sets::shop::{self, Interior, WORKSHOP};
+use crate::sets::street::{self, DoorStyle, Glow, Rect};
 use crate::style::*;
 use crate::{Art, book};
 use fframes::{Svgr, svgr};
 use std::fmt::Write as _;
 
 pub fn art(a: &Art) -> Svgr<'static> {
-    let heap_cue = a.timing.lines[1].cues.get(1).map_or(a.beat(1) + 6.0, |c| c.start);
+    let heap_cue = cue(a, 1, 1);
     let shots: [(f32, fn(f32, &Art) -> Svgr<'static>); 7] = [
         (0.0, ledger),
         (a.beat(1) - 0.2, cell),
@@ -24,20 +31,25 @@ pub fn art(a: &Art) -> Svgr<'static> {
     cut(a.t, &shots, 1.0, a)
 }
 
-/// A dip pen with its nib at (x, y), leaning back to the right.
+/// A dip pen with its nib at (x, y), its shaft running down to the right, in Tally's hand.
 fn pen(x: f32, y: f32, opacity: f32) -> Svgr<'static> {
-    svgr!(<g transform={format!("translate({} {}) rotate(34)", n(x), n(y))} opacity={opacity}>
+    let wrist = (x + 56.0, y + 70.0);
+    let (hand, _) = forearm(&TALLY_YOUTH, (wrist.0 + 720.0, wrist.1 + 420.0), wrist, 3.9, Hand::Grip, 8.0, false);
+    svgr!(<g opacity={opacity}>
+    <g transform={format!("translate({} {}) rotate(146)", n(x), n(y))}>
         <path d="M-3.5 -26 L3.5 -26 L3 -190 L-3 -190 Z" fill="#3a2a1c" stroke={INK} stroke-width="1" />
         <path d="M-4 -26 L4 -26 L3 -40 L-3 -40 Z" fill="#b89a5a" stroke={INK} stroke-width="0.8" />
         <path d="M0 0 L3.6 -26 L-3.6 -26 Z" fill="#c9c2b4" stroke={INK} stroke-width="0.8" />
         <path d="M0 0 L0 -18" stroke={INK} stroke-width="0.6" />
+    </g>
+    {hand}
     </g>)
 }
 
 /// Shot A: the Ledger, and the first entry that is TRUE.
 fn ledger(t: f32, a: &Art) -> Svgr<'static> {
     let b0 = a.beat(0);
-    let number = ease_in_out(progress(t, b0 + 0.1, 0.8));
+    let number = ease_in_out(progress(t, b0 + 0.1, 0.65));
     let name = ease_in_out(progress(t, b0 + 0.9, 1.7));
     let word = ease_in_out(progress(t, b0 + 2.95, 0.8));
     let glow = ramp(t, b0 + 3.1, 1.0) * (0.85 + 0.15 * (t * 2.4).sin());
@@ -74,8 +86,8 @@ fn ledger(t: f32, a: &Art) -> Svgr<'static> {
         (lerp(890.0, 1206.0, p), y_new - lerp(2.0, 4.0, p))
     } else if name > 0.0 {
         (370.0 + 520.0 * name, y_new - 2.0)
-    } else if t > b0 + 0.9 {
-        (332.0 + 38.0 * smooth((t - (b0 + 0.9)) / 0.05), y_new - 2.0)
+    } else if t > b0 + 0.75 {
+        (332.0 + 38.0 * smooth((t - (b0 + 0.75)) / 0.15), y_new - 2.0)
     } else {
         (262.0 + 70.0 * number, y_new - 2.0)
     };
@@ -182,88 +194,86 @@ fn cell(t: f32, a: &Art) -> Svgr<'static> {
     </g>)
 }
 
-/// A point on a cubic Bézier.
-fn bezier(p: [(f32, f32); 4], u: f32) -> (f32, f32) {
-    let v = 1.0 - u;
-    let a = v * v * v;
-    let b = 3.0 * v * v * u;
-    let c = 3.0 * v * u * u;
-    let d = u * u * u;
-    (
-        a * p[0].0 + b * p[1].0 + c * p[2].0 + d * p[3].0,
-        a * p[0].1 + b * p[1].1 + c * p[2].1 + d * p[3].1,
-    )
-}
-
-/// Shot B2: the Heap falls silent and the cell-larks walk to school.
+/// Shot B2: the Heap at Erith falls silent, its fires going out and the smog lifting, and its
+/// children, the cell-larks, walk down the lane to the new school, where the mistress rings
+/// her bell at the door.
 fn school(t: f32, a: &Art) -> Svgr<'static> {
-    // "and the Heap at Erith fell silent" (cue start), "and the cell-larks were sent to school" (+2.2 s)
-    let cue = a.timing.lines[1].cues.get(1).map_or(a.beat(1) + 6.0, |c| c.start);
-    let start = cue - 0.9;
-    let clear = ramp(t, cue + 0.5, 3.0);
-    let ring = ramp(t, cue + 2.2, 0.6);
-    let bell = (t * 5.0).sin() * 26.0 * ring;
-    let path = [(250.0, 800.0), (560.0, 700.0), (900.0, 690.0), (1250.0, 612.0)];
-    let mut track = String::new();
-    for i in 0..=24 {
-        let (x, y) = bezier(path, i as f32 / 24.0);
-        let _ = write!(track, "{}{} {} ", if i == 0 { "M" } else { "L" }, n(x), n(y));
-    }
-    let mut children = Vec::new();
-    for i in 0..8 {
-        let u = clamp01(-0.12 * i as f32 + (t - start) * 0.085 + 0.05);
-        if u <= 0.0 || u >= 0.99 {
+    let heap_cue = cue(a, 1, 1);
+    let start = heap_cue + 0.35 - 1.0;
+    let clear = ramp(t, heap_cue + 0.4, 3.2);
+    let ring = ramp(t, heap_cue + 2.2, 0.6);
+    let smog = Sky::Smog;
+    let day = Sky::Day;
+    let light = street::DAY;
+    let school = Rect::new(1170.0, 400.0, 380.0, 236.0);
+    let roof = [(school.x - 26.0, school.y + 6.0), (school.cx() - 40.0, school.y - 112.0), (school.cx() + 40.0, school.y - 112.0), (school.right() + 26.0, school.y + 6.0)];
+    let door = Rect::new(school.cx() - 34.0, school.bottom() - 132.0, 68.0, 132.0);
+    // the mistress at the door, ringing a hand bell
+    let teacher = {
+        let mut c = people::townsperson(25);
+        c.face.hat = Hat::Bonnet;
+        c
+    };
+    let teacher_at = Place::new(door.cx() - 60.0, school.bottom(), 0.95).flip(true);
+    let mut tp = rig::alive(rig::stand(), t, 8);
+    let swing = (t * 9.0).sin() * 14.0 * ring;
+    tp.near_arm = Arm { shoulder: 70.0 + 30.0 * ring + swing * 0.5, elbow: 40.0 - 20.0 * ring, wrist: swing, hand: Hand::Grip };
+    tp.smile = 0.5;
+    tp.mouth = 0.3 * ring;
+    let bell_at = teacher.hand_at(teacher_at, &tp, true);
+    // the children, walking down the lane to school in twos and threes
+    let mut kids = Vec::new();
+    let lane_y = |x: f32| lerp(760.0, school.bottom() + 6.0, clamp01((x + 100.0) / (door.x - 40.0 + 100.0)));
+    for i in 0..7 {
+        let c = people::child(40 + i as u64);
+        let (d, _) = walked(t - start, 52.0 + (i % 3) as f32 * 5.0, 99.0, 1.0);
+        let x = 900.0 + d - i as f32 * 150.0 + if i % 2 == 0 { 0.0 } else { 34.0 };
+        if !(-120.0..door.x - 70.0).contains(&x) {
             continue;
         }
-        let (x, y) = bezier(path, u);
-        let scale = lerp(1.7, 0.75, u);
-        let kind = if i % 3 == 1 { Kind::Girl } else { Kind::Boy };
-        children.push(
-            Figure::new(kind, x, y, scale)
-                .time(t + i as f32)
-                .walk(t * 7.0 + i as f32)
-                .seed(i as u32 + 3)
-                .draw(),
-        );
+        let y = lane_y(x) + if i % 2 == 0 { 0.0 } else { -10.0 };
+        let depth = clamp01((x + 100.0) / (door.x - 40.0 + 100.0));
+        let s = lerp(1.6, 1.0, depth);
+        let at = Place::new(x, y, s);
+        let mut p = rig::walk(d / s / 88.0 * std::f32::consts::TAU + i as f32, 0.9);
+        p.smile = 0.3 + 0.3 * clear;
+        p.head = -2.0;
+        let p = rig::alive(p, t, i as u32 + 11);
+        kids.push((y, c.draw(at, &p, t)));
     }
-    let birds: Vec<Svgr> = (0..5)
-        .map(|i| {
-            let x = 300.0 + i as f32 * 90.0 + (t - start) * 28.0;
-            let y = 150.0 + (i as f32 * 1.7).sin() * 40.0 + (t * 3.0 + i as f32).sin() * 4.0;
-            let w = 9.0 + (t * 9.0 + i as f32).sin() * 3.0;
-            svgr!(<path d={format!("M{} {} q{} {} {} 0 q{} {} {} 0", n(x - w), n(y), n(w / 2.0), n(-w / 1.5), n(w), n(w / 2.0), n(-w / 1.5), n(w))} stroke={INK} stroke-width="1.8" fill="none" opacity={clear} />)
-        })
-        .collect();
-    let grass = mix("#565044", "#6f8a4a", clear);
+    kids.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+    let kids: Vec<Svgr> = kids.into_iter().map(|(_, k)| k).collect();
     svgr!(<g>
-        {sky("sky-smog", 0.25)}
-        <rect x="-10" y="-10" width="1640" height="812" fill="url(#sky-day)" opacity={clear * 0.85} />
-        {birds}
-        {heap((520.0, 250.0), 980.0, 650.0, t, 1.0 - clear, 0.0)}
-        {smoke(420.0, 360.0, t, 5, 1.0, "#57524a", 0.55 * (1.0 - clear))}
-        {smoke(650.0, 300.0, t + 2.0, 6, 0.8, "#57524a", 0.5 * (1.0 - clear))}
-        <path d="M-20 640 C300 610 700 660 1000 600 C1200 560 1450 590 1640 570 L1640 812 L-20 812 Z" fill={grass} stroke={INK} stroke-width="2" />
-        <path d="M-20 640 C300 610 700 660 1000 600 C1200 560 1450 590 1640 570 L1640 812 L-20 812 Z" fill="url(#hatch-1)" opacity="0.35" />
-        <path d={track.clone()} stroke="#c2ad83" stroke-width="30" stroke-linecap="round" fill="none" />
-        <path d={track} stroke={INK} stroke-width="1" stroke-dasharray="3 9" fill="none" opacity="0.5" />
-        <rect x="1240" y="440" width="260" height="176" fill={BRICK} stroke={INK} stroke-width="2" />
-        <rect x="1240" y="440" width="260" height="176" fill="url(#bricks)" opacity="0.35" />
-        <path d="M1220 444 L1370 360 L1520 444 Z" fill="#5d5f63" stroke={INK} stroke-width="2" />
-        <path d="M1220 444 L1370 360 L1520 444 Z" fill="url(#hatch-2)" opacity="0.4" />
-        <rect x="1346" y="300" width="48" height="64" fill="#efe3c8" stroke={INK} stroke-width="2" />
-        <path d="M1338 304 L1370 276 L1402 304 Z" fill="#5d5f63" stroke={INK} stroke-width="2" />
-        <g transform={format!("rotate({:.1} 1370 312)", bell)}>
-            <path d="M1370 312 L1370 318 M1356 346 Q1356 318 1370 318 Q1384 318 1384 346 Z" fill={GOLD} stroke={INK} stroke-width="1.6" />
-            <circle cx="1370" cy="350" r="3.5" fill={INK} />
+        {street::defs()}
+        {land::sky(smog, t)}
+        <g opacity={clear}>{land::sky(day, t)}</g>
+        {land::clouds(smog, t, 4, 40.0, 220.0, 4, 1.1)}
+        {land::flock(200.0, 90.0, 1100.0, 150.0, 7, 16.0, t, 9, Bird::Sparrow, day)}
+        {land::city(land::Era::Drowned, smog, t, 12, 520.0, 0.55, false)}
+        {land::heap(470.0, 600.0, 900.0, 430.0, t, smog, 3, 0.48 * clear)}
+        <rect x="-20" y="590" width="1660" height="230" fill={mix("#5c574a", "#6f8a4a", clear)} />
+        <rect x="-20" y="590" width="1660" height="230" fill="url(#hatch-1)" opacity="0.25" />
+        {land::grass(-20.0, 1640.0, 600.0, 26.0, t, 31, day, 0.6)}
+        <path d={format!("M-40 800 C300 760 700 700 {} {} L{} {} C700 712 300 790 -40 830 Z", n(door.x - 10.0), n(school.bottom() + 2.0), n(door.right() + 10.0), n(school.bottom() + 12.0))} fill="#c2ad83" stroke={INK} stroke-width="1.2" />
+        {street::brick_wall(school, &street::RED, &light, 81)}
+        {street::slate_roof(&roof, &light, 82, 0.0, "ch05-school-roof")}
+        {street::window(Rect::new(school.x + 40.0, school.y + 60.0, 84.0, 110.0), &street::SIX_OVER_SIX, Glow::Warm(0.6), &light, 83, t)}
+        {street::window(Rect::new(school.right() - 124.0, school.y + 60.0, 84.0, 110.0), &street::SIX_OVER_SIX, Glow::Warm(0.6), &light, 84, t)}
+        {street::door(door, &DoorStyle { color: "#3d5a8a", panels: 4, fanlight: true, knocker: false, letterbox: false }, &light, 0.6, Glow::Warm(0.8), t)}
+        <path d={format!("M{} {} h70 v-46 l-35 -26 l-35 26 Z", n(school.cx() - 35.0), n(school.y - 100.0))} fill="#e8dcc0" stroke={INK} stroke-width="1.6" />
+        <g transform={format!("rotate({:.1} {} {})", (t * 5.0).sin() * 22.0 * ring, n(school.cx()), n(school.y - 142.0))}>
+            <path d={format!("M{} {} v6 M{} {} Q{} {} {} {} Q{} {} {} {} Z", n(school.cx()), n(school.y - 142.0), n(school.cx() - 13.0), n(school.y - 110.0), n(school.cx() - 13.0), n(school.y - 136.0), n(school.cx()), n(school.y - 136.0), n(school.cx() + 13.0), n(school.y - 136.0), n(school.cx() + 13.0), n(school.y - 110.0))} fill={GOLD} stroke={INK} stroke-width="1.4" />
         </g>
-        <path d="M1412 326 q8 8 0 16 M1424 320 q12 14 0 28" stroke={INK} stroke-width="1.6" fill="none" opacity={ring * (0.5 + 0.5 * (t * 5.0).cos().abs())} />
-        <path d="M1272 520 v-36 a18 18 0 0 1 36 0 v36 Z M1432 520 v-36 a18 18 0 0 1 36 0 v36 Z" fill={LAMP} stroke={INK} stroke-width="1.6" />
-        <path d="M1346 616 v-62 a24 24 0 0 1 48 0 v62 Z" fill="#2a1d14" stroke={INK} stroke-width="1.8" />
-        <text x="1370" y="432" text-anchor="middle" font-family={SERIF_SC} font-size="17" letter-spacing="2" fill="#efe3c8">"School"</text>
-        {children}
+        <path d={format!("M{} {} q8 8 0 16 M{} {} q12 14 0 28", n(school.cx() + 30.0), n(school.y - 132.0), n(school.cx() + 42.0), n(school.y - 138.0))} stroke={INK} stroke-width="1.6" fill="none" opacity={ring * (0.5 + 0.5 * (t * 5.0).cos().abs())} />
+        <rect x={school.cx() - 70.0} y={school.y + 14.0} width="140" height="28" fill="#e8dcc0" stroke={INK} stroke-width="1.2" />
+        <text x={school.cx()} y={school.y + 34.0} text-anchor="middle" font-family={SERIF_SC} font-size="17" letter-spacing="2" fill={INK}>"Erith School"</text>
+        {teacher.draw(teacher_at, &tp, t)}
+        <g transform={format!("translate({} {}) rotate({:.1})", n(bell_at.0), n(bell_at.1), swing)}>
+            <path d="M0 0 v6 M-7 20 Q-7 6 0 6 Q7 6 7 20 Z" fill={GOLD} stroke={INK} stroke-width="1" />
+        </g>
+        {kids}
     </g>)
 }
-
 /// A porous framework, metal nodes joined by organic linkers, turned in three dimensions;
 /// its eight pores fill with water as it drinks (`fill` 0..1).
 fn framework(cx: f32, cy: f32, size: f32, yaw: f32, pitch: f32, fill: f32) -> Svgr<'static> {
@@ -356,9 +366,11 @@ fn framework(cx: f32, cy: f32, size: f32, yaw: f32, pitch: f32, fill: f32) -> Sv
     </g>)
 }
 
-/// Shot C: a crystal sponge drinking the desert air.
+/// Shot C: a crystal sponge drinking the desert air; a drop at a time the jar beneath it
+/// fills, and a girl kneels by it with her tin cup, and a seedling comes up beside her.
 fn sponge(t: f32, a: &Art) -> Svgr<'static> {
     let b2 = a.beat(2);
+    let s = Sky::Gold;
     let wet = ease_in_out(progress(t, b2 + 0.3, 3.2));
     let level = ease_out(progress(t, b2 + 1.0, 4.5));
     let sprout = ease_out(progress(t, b2 + 1.8, 3.5));
@@ -374,8 +386,8 @@ fn sponge(t: f32, a: &Art) -> Svgr<'static> {
         let ang = ang0 + life * 2.5;
         let x = 780.0 + ang.cos() * r;
         let y = 350.0 + ang.sin() * r * 0.55;
-        let s = 1.8 + 2.6 * life;
-        let _ = write!(motes, "M{} {} m-{s:.1} 0 a{s:.1} {s:.1} 0 1 0 {:.1} 0 a{s:.1} {s:.1} 0 1 0 -{:.1} 0 ", n(x), n(y), s * 2.0, s * 2.0);
+        let sz = 1.8 + 2.6 * life;
+        let _ = write!(motes, "M{} {} m-{sz:.1} 0 a{sz:.1} {sz:.1} 0 1 0 {:.1} 0 a{sz:.1} {sz:.1} 0 1 0 -{:.1} 0 ", n(x), n(y), sz * 2.0, sz * 2.0);
     }
     // a drop falls from the funnel into the jar every so often
     let drops: Vec<Svgr> = (0..3)
@@ -388,405 +400,300 @@ fn sponge(t: f32, a: &Art) -> Svgr<'static> {
         .collect();
     let water_top = 700.0 - 80.0 * level;
     let leaf = |side: f32, size: f32, y: f32| {
-        let s = sprout * size;
-        format!(
-            "M1000 {} q{} {} {} {} q{} {} {} {} Z",
-            n(y),
-            n(side * 18.0 * s),
-            n(-30.0 * s),
-            n(side * 48.0 * s),
-            n(-16.0 * s),
-            n(-side * 24.0 * s),
-            n(20.0 * s),
-            n(-side * 48.0 * s),
-            n(16.0 * s)
-        )
+        let k = sprout * size;
+        format!("M620 {} q{} {} {} {} q{} {} {} {} Z", n(y), n(side * 18.0 * k), n(-30.0 * k), n(side * 48.0 * k), n(-16.0 * k), n(-side * 24.0 * k), n(20.0 * k), n(-side * 48.0 * k), n(16.0 * k))
     };
-    let stem_top = 700.0 - 100.0 * sprout;
-    let shimmer: String = (0..6)
-        .map(|i| {
-            let y = 440.0 - ((t * 20.0 + i as f32 * 40.0) % 240.0);
-            let x = 200.0 + i as f32 * 230.0;
-            format!("M{} {} q15 -6 30 0 t30 0 t30 0 ", n(x), n(y))
-        })
-        .collect();
+    let stem_top = 712.0 - 100.0 * sprout;
+    // the girl kneeling by the jar
+    let girl = {
+        let mut c = people::child(7);
+        c.face.hat = Hat::Shawl;
+        c.face.hat_color = "#c9b48a";
+        c.outfit.coat_color = "#8a5a3a";
+        c
+    };
+    let girl_at = Place::new(940.0, 722.0, 1.75).flip(true);
+    let mut gp = rig::kneel();
+    gp.head = 10.0 - 22.0 * ramp(t, b2 + 3.4, 1.0);
+    gp.look = -0.3 + 0.5 * ramp(t, b2 + 3.4, 1.0);
+    gp.smile = 0.2 + 0.5 * level;
+    gp.brow = 0.4;
+    let mut gp = rig::alive(gp, t, 6);
+    gp.near_arm = girl.reach(girl_at, &gp, true, (842.0, 690.0));
+    gp.near_arm.hand = Hand::Grip;
+    let cup = girl.hand_at(girl_at, &gp, true);
     svgr!(<g>
-        {sky("sky-gold", 0.12)}
-        <rect x="-10" y="-10" width="1640" height="812" fill="#f4c27a" opacity="0.22" />
-        <circle cx="1330" cy="160" r="300" fill="url(#glow-gold)" opacity="0.85" />
-        <circle cx="1330" cy="160" r="62" fill="#fff1c9" />
-        <path d={shimmer} stroke="#fff6dd" stroke-width="1.6" fill="none" opacity="0.4" />
-        <path d="M-20 470 C200 430 420 470 640 440 C900 400 1150 470 1640 430 L1640 812 L-20 812 Z" fill="#e6c48b" stroke={INK} stroke-width="1.6" />
-        <path d="M-20 560 C260 500 520 590 820 540 C1100 495 1300 560 1640 520 L1640 812 L-20 812 Z" fill="#d6ac6a" stroke={INK} stroke-width="1.8" />
-        <path d="M-20 560 C260 500 520 590 820 540 C1100 495 1300 560 1640 520 L1640 812 L-20 812 Z" fill="url(#stipple)" opacity="0.35" />
-        <path d="M-20 690 C300 640 600 700 900 660 C1200 625 1400 680 1640 650 L1640 812 L-20 812 Z" fill="#c8995a" stroke={INK} stroke-width="2" />
-        <path d="M-20 690 C300 640 600 700 900 660 C1200 625 1400 680 1640 650 L1640 812 L-20 812 Z" fill="url(#stipple)" opacity="0.5" />
+        {land::sky(s, t)}
+        {land::sun(1300.0, 170.0, 46.0, s, t)}
+        {land::clouds(s, t, 7, 40.0, 160.0, 3, 0.9)}
+        {land::desert(s, t, 3, 430.0)}
         <path d={motes} fill={CRYSTAL} opacity={0.8 * (1.0 - ramp(t, b2 + 5.5, 1.0))} />
-        <path d="M700 700 L730 470 M860 700 L830 470 M780 720 L780 500" stroke="#6b4a2e" stroke-width="6" />
+        <ellipse cx="780" cy="716" rx="150" ry="14" fill="#5a3a1a" opacity="0.25" />
+        <path d="M700 712 L730 470 M860 712 L830 470 M780 726 L780 500" stroke="#6b4a2e" stroke-width="6" />
         <path d="M690 470 H870 L856 490 H704 Z" fill="#8a6a3c" stroke={INK} stroke-width="2" />
         <path d="M756 490 H804 L786 512 H774 Z" fill="#9a9690" stroke={INK} stroke-width="1.5" />
         {framework(780.0, 352.0, 100.0, yaw, 0.38, wet)}
         {drops}
-        <path d="M730 600 L732 708 Q780 720 828 708 L830 600 Z" fill="#dfe9ea" opacity="0.35" stroke={INK} stroke-width="2" />
-        <path d={format!("M732 {} L732 708 Q780 720 828 708 L828 {} Q780 {} 732 {} Z", n(water_top), n(water_top), n(water_top + 8.0), n(water_top))} fill={WATER} opacity="0.85" />
-        <path d="M740 612 V700" stroke="#ffffff" stroke-width="3" opacity="0.6" />
-        <path d={format!("M1000 702 Q1006 {} 1000 {}", n(700.0 - 60.0 * sprout), n(stem_top))} stroke={LEAF} stroke-width={3.0 + 3.0 * sprout} fill="none" stroke-linecap="round" opacity={ramp(sprout, 0.0, 0.05)} />
+        <path d="M730 600 L732 712 Q780 724 828 712 L830 600 Z" fill="#dfe9ea" opacity="0.35" stroke={INK} stroke-width="2" />
+        <path d={format!("M732 {} L732 712 Q780 724 828 712 L828 {} Q780 {} 732 {} Z", n(water_top), n(water_top), n(water_top + 8.0), n(water_top))} fill={WATER} opacity="0.85" />
+        <path d="M740 612 V704" stroke="#ffffff" stroke-width="3" opacity="0.6" />
+        <path d={format!("M620 714 Q626 {} 620 {}", n(712.0 - 60.0 * sprout), n(stem_top))} stroke={LEAF} stroke-width={3.0 + 3.0 * sprout} fill="none" stroke-linecap="round" opacity={ramp(sprout, 0.0, 0.05)} />
         <path d={leaf(1.0, 1.0, stem_top)} fill={LEAF_LIGHT} stroke="#2f5a22" stroke-width="1.4" opacity={ramp(sprout, 0.3, 0.2)} />
         <path d={leaf(-1.0, 0.85, stem_top + 26.0)} fill={LEAF_LIGHT} stroke="#2f5a22" stroke-width="1.4" opacity={ramp(sprout, 0.5, 0.2)} />
+        {girl.draw(girl_at, &gp, t)}
+        <path d={format!("M{} {} h18 l-2 16 h-14 Z", n(cup.0 - 9.0), n(cup.1 - 6.0))} fill="#a9b2b8" stroke={INK} stroke-width="1.2" />
     </g>)
 }
 
-/// Shot D: the solar paint spreading over the roofs of London, tile and slate alike.
+/// Shot D: the solar paint spreading over the roofs of London, slate after slate; a painter
+/// on the nearest roof with his pot and brush, the colour running away from him.
 fn roofs(t: f32, a: &Art) -> Svgr<'static> {
     let b3 = a.beat(3);
+    let s = Sky::Day;
+    let light = street::DAY;
     let zoom = 1.0 + 0.06 * progress(t, b3 - 1.2, 7.0);
-    let cam = camera(zoom, 810.0, 520.0);
-    let rows = 5;
-    let tiles = ["#6f6a66", "#9a4a32", "#7c8288", "#5d5753", "#8a4c36", "#76706a"];
-    let mut rng = Rng::new(2061);
-    let mut y = 252.0;
-    let mut layers = Vec::new();
-    for r in 0..rows {
-        let depth = r as f32 / (rows - 1) as f32;
-        let s = 0.55 + 0.62 * depth;
-        let base_hf = 78.0 * s;
-        let (hb, fh, gap) = (24.0 * s, 42.0 * s, 22.0 * s);
-        let ridge_base = y + hb;
-        let street = ridge_base + base_hf + fh;
-        let skew = 16.0 * s;
-        let mut backs = String::new();
-        let mut walls = String::new();
-        let mut windows = String::new();
-        let mut chimneys = String::new();
-        let mut painted = Vec::new();
-        let mut x = -90.0 + rng.f() * 60.0;
+    let cam = camera(zoom, 620.0, 560.0);
+    // the painter kneels on the near roof, working from left to right
+    let painter = {
+        let mut c = people::townsperson(18);
+        c.face.hat = Hat::Cap;
+        c.face.hat_color = "#6f6a5c";
+        c.outfit.coat = crate::cast::wear::Coat::Waistcoat;
+        c
+    };
+    let painter_at = Place::new(520.0, 668.0, 1.7);
+    let stroke = (t * 3.0).sin();
+    let mut pp = rig::crouch();
+    pp.lean = 30.0;
+    pp.head = 24.0;
+    pp.look = -0.5;
+    pp.smile = 0.35;
+    let mut pp = rig::alive(pp, t, 4);
+    pp.near_arm = painter.reach(painter_at, &pp, true, (636.0 + 30.0 * stroke, 626.0 + 6.0 * stroke));
+    pp.near_arm.hand = Hand::Grip;
+    let brush = painter.hand_at(painter_at, &pp, true);
+    // rows of roofs, far to near; each turns blue when the paint reaches it
+    let mut rows = Vec::new();
+    let rows_def: [(f32, f32, f32, f32, u64); 3] = [(330.0, 400.0, 150.0, 0.55, 10), (430.0, 520.0, 210.0, 0.78, 20), (560.0, 680.0, 330.0, 1.0, 30)];
+    let mut k = 0;
+    for (ridge, eave, w, depth, seed) in rows_def {
+        let mut rng = Rng::new(seed);
+        let mut x = -80.0 + rng.f() * 40.0;
+        let mut parts = Vec::new();
         while x < 1700.0 {
-            let w = 150.0 * s * rng.range(0.7, 1.4);
-            let ridge = ridge_base + rng.range(-12.0, 10.0) * s;
-            let gutter = ridge + base_hf * rng.range(0.82, 1.08);
-            let (x0, x1) = (x, x + w);
-            let _ = write!(backs, "M{} {} L{} {} L{} {} L{} {} Z ", n(x0), n(ridge), n(x1), n(ridge), n(x1 - skew * 0.5), n(ridge - hb), n(x0 - skew * 0.5), n(ridge - hb));
-            let _ = write!(walls, "M{} {} H{} V{} H{} Z ", n(x0 + skew), n(gutter), n(x1 + skew), n(street), n(x0 + skew));
-            let wins = ((w / (30.0 * s)) as usize).max(1);
-            for k in 0..wins {
-                let wx = x0 + skew + 10.0 * s + k as f32 * (w - 14.0 * s) / wins as f32;
-                let _ = write!(windows, "M{} {} h{} v{} h-{} Z ", n(wx), n(gutter + 9.0 * s), n(10.0 * s), n(16.0 * s), n(10.0 * s));
+            let ww = w * rng.range(0.8, 1.25);
+            let poly = [(x, ridge + rng.range(-3.0, 3.0)), (x + ww, ridge + rng.range(-3.0, 3.0)), (x + ww, eave), (x, eave)];
+            let mid = (x + ww * 0.5) / 1620.0;
+            let d = 0.65 * mid + 0.35 * (1.0 - depth);
+            let solar = ramp(t, b3 - 0.4 + d * 4.2, 1.0);
+            parts.push(street::slate_roof(&poly, &light, seed * 31 + k, solar, &format!("ch05-roof-{k}")));
+            if rng.f() < 0.55 {
+                parts.push(street::chimney(x + ww * rng.range(0.25, 0.7), ridge + 4.0, 30.0 + 20.0 * depth, 34.0 + 30.0 * depth, 2 + (rng.next_u64() % 2) as u32, &light, seed + k, t, 0.0));
             }
-            if rng.f() > 0.45 {
-                let cx = x1 - 14.0 * s;
-                let _ = write!(chimneys, "M{} {} v-{} h{} v{} Z M{} {} v-{} h{} v{} Z ", n(cx), n(ridge + 2.0), n(30.0 * s), n(16.0 * s), n(30.0 * s), n(cx + 3.0 * s), n(ridge - 28.0 * s), n(7.0 * s), n(4.0 * s), n(7.0 * s));
-            }
-            let tile = tiles[(rng.next_u64() % tiles.len() as u64) as usize];
-            let mid = (x0 + x1) * 0.5 / 1620.0;
-            let d = 0.58 * mid + 0.42 * (1.0 - depth);
-            let p = ramp(t, b3 - 0.3 + d * 3.9, 0.8);
-            let face = format!(
-                "M{} {} L{} {} L{} {} L{} {} Z",
-                n(x0),
-                n(ridge),
-                n(x1),
-                n(ridge),
-                n(x1 + skew),
-                n(gutter),
-                n(x0 + skew),
-                n(gutter)
-            );
-            let fill = mix(tile, "#2b2e86", p);
-            let wet = if p > 0.02 && p < 0.98 { 1.0 - (2.0 * p - 1.0).abs() } else { 0.0 };
-            let glint_u = (t * 0.3 + rng.f()).fract();
-            let gx = lerp(x0, x1, glint_u);
-            let glint = format!("M{} {} L{} {}", n(gx), n(ridge), n(gx + skew + 20.0 * s), n(gutter));
-            painted.push(svgr!(<g>
-                <path d={face.clone()} fill={fill} stroke={INK} stroke-width="1.3" />
-                <path d={face.clone()} fill="url(#hatch-1)" opacity={0.4 * (1.0 - p)} />
-                <path d={face.clone()} fill="url(#ch05-cells)" opacity={0.55 * p} />
-                <path d={face} fill="none" stroke="#c9d6ff" stroke-width={4.0 * s} opacity={0.9 * wet} />
-                <path d={glint} stroke="#d6e2ff" stroke-width={3.0 * s} opacity={0.5 * p} />
-            </g>));
-            x = x1 + 3.0;
+            parts.push(svgr!(<rect x={x} y={eave} width={ww} height={40.0 * depth + 20.0} fill={mix("#8a7a64", "#c9b994", rng.f())} stroke={INK} stroke-width="1" />));
+            k += 1;
+            parts.push(svgr!(<path d={format!("M{} {} V{}", n(x), n(ridge - 4.0), n(eave + 40.0 * depth + 20.0))} stroke={INK} stroke-width="2.4" />));
+            x += ww;
         }
-        let tower = if r == 1 {
-            svgr!(<g>
-                <rect x="890" y="120" width="70" height={street - 120.0} fill="#8b8580" stroke={INK} stroke-width="2" />
-                <rect x="890" y="120" width="70" height={street - 120.0} fill="url(#hatch-1)" opacity="0.35" />
-                <path d="M884 122 L925 20 L966 122 Z" fill="#5d5753" stroke={INK} stroke-width="2" />
-                <circle cx="925" cy="170" r="16" fill="#efe3c8" stroke={INK} stroke-width="2" />
-                <path d="M925 170 V158 M925 170 L934 174" stroke={INK} stroke-width="1.6" />
-                <path d="M904 210 v-26 a10 10 0 0 1 20 0 v26 Z M928 210 v-26 a10 10 0 0 1 20 0 v26 Z" fill="#1f1a16" />
-            </g>)
-        } else {
-            Svgr::default()
-        };
-        layers.push(svgr!(<g>
-            <path d={backs} fill="#4f4b47" stroke={INK} stroke-width="1" />
-            <path d={walls.clone()} fill={BRICK} stroke={INK} stroke-width="1" />
-            <path d={walls} fill="url(#bricks)" opacity="0.25" />
-            <path d={windows} fill="#1f1a16" />
-            {painted}
-            <path d={chimneys} fill="#6d3f2c" stroke={INK} stroke-width="1" />
-            {tower}
-            <rect x="-20" y={street} width="1660" height={gap} fill="#2a2420" opacity="0.92" />
-        </g>));
-        y = street + gap;
+        rows.push(svgr!(<g>{parts}<rect x="-80" y={eave + 40.0 * depth + 20.0} width="1800" height="16" fill="#2a2420" opacity="0.85" /></g>));
     }
-    let spread = ramp(t, b3, 2.5);
     svgr!(<g>
-        <defs>
-            <pattern id="ch05-cells" patternUnits="userSpaceOnUse" width="18" height="11" patternTransform="skewX(12)">
-                <path d="M0 0.5 H18 M0.5 0 V11" stroke="#9fb4ff" stroke-width="0.9" fill="none" />
-            </pattern>
-        </defs>
-        {sky("sky-day", 0.14)}
+        {street::defs()}
+        {land::sky(s, t)}
+        {land::sun(1420.0, 110.0, 34.0, s, t)}
+        {land::clouds(s, t, 6, 40.0, 220.0, 5, 1.0)}
         <g transform={cam}>
-            {skyline(12, -60.0, 1700.0, 214.0, 70.0, Era::Old, "#9aa2a6", LAMP, 0.0, t)}
-            <path d="M1180 214 V180 H1280 V214 Z M1186 182 A44 44 0 0 1 1274 182 Z M1224 138 h12 v-18 h-12 Z M1230 116 v-14 M1224 108 h12" fill="#8f979c" stroke="#7b8388" stroke-width="2" />
-            <path d="M-20 214 C400 206 900 228 1640 214 L1640 246 L-20 246 Z" fill={WATER} opacity="0.75" />
-            {layers}
+            {land::city(land::Era::Old, s, t, 17, 320.0, 0.7, false)}
+            {rows}
+            {painter.draw(painter_at, &pp, t)}
+            <path d={format!("M{} {} l-3 -26 h6 Z", n(brush.0), n(brush.1 + 6.0))} fill="#7a5a3a" stroke={INK} stroke-width="1" />
+            <path d={format!("M{} {} l-6 12 h12 Z", n(brush.0), n(brush.1 + 6.0))} fill={SOLAR} stroke={INK} stroke-width="1" />
+            <path d="M430 676 h40 l-4 -34 h-32 Z" fill="#8a8f96" stroke={INK} stroke-width="1.4" />
+            <ellipse cx="450" cy="642" rx="16" ry="3.4" fill={SOLAR} />
+            <path d="M432 650 q-6 6 -2 12" stroke={SOLAR} stroke-width="3" fill="none" />
         </g>
-        <circle cx="1450" cy="120" r="300" fill="url(#glow-white)" opacity={0.3 * spread} />
+        <circle cx="1450" cy="120" r="300" fill="url(#glow-white)" opacity={0.3 * ramp(t, b3, 2.5)} />
     </g>)
 }
 
-/// Points of a crack in the sea wall, top to bottom.
-fn crack_points(seed: u64, x: f32, y: f32, len: f32) -> Vec<(f32, f32)> {
-    let mut rng = Rng::new(seed);
-    let mut pts = vec![(x, y)];
-    let steps = 7;
-    for i in 1..=steps {
-        let px = x + rng.range(-18.0, 18.0);
-        let py = y + len * i as f32 / steps as f32;
-        pts.push((px, py));
-    }
-    pts
-}
-
-/// The first `frac` of a polyline.
-fn partial(points: &[(f32, f32)], frac: f32) -> Vec<(f32, f32)> {
-    let total: f32 = points.windows(2).map(|w| ((w[1].0 - w[0].0).powi(2) + (w[1].1 - w[0].1).powi(2)).sqrt()).sum();
-    let mut want = total * clamp01(frac);
-    let mut out = vec![points[0]];
-    for w in points.windows(2) {
-        let seg = ((w[1].0 - w[0].0).powi(2) + (w[1].1 - w[0].1).powi(2)).sqrt();
-        if want >= seg {
-            out.push(w[1]);
-            want -= seg;
-        } else {
-            let u = want / seg.max(1e-4);
-            out.push((lerp(w[0].0, w[1].0, u), lerp(w[0].1, w[1].1, u)));
-            break;
-        }
-    }
-    out
-}
-
-/// Shot E: the sea wall that mends itself, holding back the greedy river.
+/// Shot E: the living sea wall in a storm, struck and cracked, mending itself; when it stands
+/// firm the sky clears and the people on the promenade cheer.
 fn sea_wall(t: f32, a: &Art) -> Svgr<'static> {
     let b4 = a.beat(4);
-    let firm = a.timing.lines[4].cues.get(1).map_or(b4 + 4.5, |c| c.start);
+    let firm = cue(a, 4, 1);
     let clear = ramp(t, firm, 3.5);
-    let zoom = 1.0 + 0.12 * ease_in_out(progress(t, b4 - 0.6, 3.0)) - 0.12 * ease_in_out(progress(t, firm - 0.3, 3.0));
+    let heal = ease_in_out(progress(t, b4 + 0.8, firm - b4 + 0.4));
+    let storm = Sky::Storm;
+    let zoom = 1.0 + 0.08 * ease_in_out(progress(t, b4 - 0.6, 3.0)) - 0.08 * ease_in_out(progress(t, firm - 0.3, 3.0));
     let cam = camera(zoom, 760.0, 420.0);
-    let surface = |x: f32| 320.0 + 14.0 * (x * 0.018 - t * 2.1).sin() + 7.0 * (x * 0.047 + t * 1.4).sin();
-    let mut water = format!("M-40 {}", n(surface(-40.0)));
-    let mut x = -40.0;
-    while x <= 704.0 {
+    let top = 330.0;
+    // townsfolk on the promenade behind the railing
+    let mut folk = Vec::new();
+    for (i, (x, seed, flip)) in [(380.0, 12_u64, false), (452.0, 33, false), (1030.0, 0, true), (1080.0, 34, true), (1150.0, 36, true), (1236.0, 39, true)].iter().enumerate() {
+        let c = if *seed == 0 { people::child(5) } else { people::townsperson(*seed) };
+        let at = Place::new(*x, top + 4.0, 0.9).flip(*flip);
+        let cheer = ramp(t, firm + 0.4 + i as f32 * 0.25, 0.6);
+        let mut p = rig::alive(rig::stand(), t, i as u32 + 3);
+        p.head = -6.0 + 4.0 * (i % 2) as f32;
+        p.smile = 0.1 + 0.6 * cheer;
+        p.mouth = 0.35 * cheer;
+        if i % 2 == 0 {
+            let wave = (t * 7.0 + i as f32).sin() * 14.0 * cheer;
+            p.near_arm = Arm { shoulder: lerp(6.0, 96.0, cheer), elbow: lerp(10.0, 70.0, cheer) + wave, wrist: 0.0, hand: if cheer > 0.5 { Hand::Open } else { Hand::Relaxed } };
+        }
+        folk.push(c.draw(at, &p, t));
+    }
+    svgr!(<g>
+        {land::sky(storm, t)}
+        <g opacity={clear}>{land::sky(Sky::Day, t)}</g>
+        <g transform={cam}>
+            <g opacity={1.0 - clear}>{land::overcast(storm, t, 9, 160.0)}</g>
+            {land::clouds(storm, t, 9, 120.0, 230.0, 3, 1.1)}
+            {folk}
+            {land::sea_wall(-40.0, 1660.0, top, 650.0, t, storm, heal, 4)}
+            {sea(t, 650.0, clear, firm)}
+            <g opacity={1.0 - clear}>{land::rain(storm, t, 3, (-20.0, 0.0, 1660.0, 660.0), 0.25)}</g>
+        </g>
+        <circle cx="1250" cy="180" r="460" fill="url(#glow-gold)" opacity={0.35 * clear} />
+    </g>)
+}
+
+/// Shot F: at the bench by daylight, Tally (fifteen now) sets the new sample on the balance;
+/// Mr. Thrum, spectacles on, watches the beam; it is weighed, and found true.
+fn bench(t: f32, a: &Art) -> Svgr<'static> {
+    let m = Interior::Daylight;
+    let w = WORKSHOP;
+    let b5 = a.beat(5);
+    let weighed = b5 + 2.7;
+    let found = b5 + 3.87;
+    let push = ease_in_out(progress(t, b5 - 1.2, 9.0));
+    let cam = view(lerp(2.25, 2.45, push), (w.balance.0, 452.0), (810.0, 402.0));
+    // Tally lays the sample in the right-hand pan, then stands back to watch
+    let youth = TALLY_YOUTH;
+    let youth_at = Place::new(w.balance.0 + 232.0, w.floor, BENCH * 1.02).flip(true);
+    let lay = window(t, b5 + 0.4, b5 + 2.3, 0.6);
+    let mut yp = rig::stand();
+    yp.lean = 10.0 + 8.0 * lay;
+    yp.head = 14.0;
+    yp.look = -0.5;
+    yp.smile = 0.1 + 0.6 * ramp(t, found + 0.3, 0.8);
+    yp.brow = 0.2 + 0.3 * ramp(t, weighed, 0.6);
+    yp.far_arm = Arm { shoulder: 8.0, elbow: 30.0, wrist: 0.0, hand: Hand::Relaxed };
+    let mut yp = rig::alive(yp, t, 12);
+    let pan = (w.balance.0 + 88.0, w.bench.y - 92.0);
+    let laid = youth.reach(youth_at, &yp, true, (pan.0 + 10.0, pan.1 - 8.0));
+    yp.near_arm = crate::scenes::ch03::blend_arm(&Arm { shoulder: 14.0, elbow: 46.0, wrist: 4.0, hand: Hand::Relaxed }, &Arm { hand: Hand::Grip, wrist: 10.0, ..laid }, lay);
+    let sample_hand = youth.hand_at(youth_at, &yp, true);
+    let set_down = smooth(progress(t, b5 + 1.2, 0.5));
+    let sample = (lerp(sample_hand.0, pan.0, set_down), lerp(sample_hand.1 + 4.0, pan.1 - 2.0, set_down));
+    // Mr. Thrum, on the far side, leans in to read the beam, then straightens, smiling
+    let thrum_at = Place::new(w.balance.0 - 252.0, w.floor, BENCH);
+    let read = window(t, b5 + 1.6, found + 0.6, 0.6);
+    let mut th = rig::stand();
+    th.lean = 8.0 + 6.0 * read;
+    th.head = 8.0 + 6.0 * read - 10.0 * ramp(t, found + 0.4, 0.8);
+    th.look = -0.2 + 0.2 * read;
+    th.smile = 0.25 + 0.55 * ramp(t, found + 0.2, 0.8);
+    th.brow = 0.2 * read;
+    th.mouth = talk(t, &[(found + 0.5, found + 1.2)]) * 0.6;
+    th.near_arm = Arm { shoulder: 30.0, elbow: 60.0, wrist: 0.0, hand: Hand::Relaxed };
+    th.far_arm = Arm { shoulder: 24.0, elbow: 70.0, wrist: 0.0, hand: Hand::Relaxed };
+    let th = rig::alive(th, t, 5);
+    let check = ease_out(progress(t, found, 0.7));
+    let glow = ramp(t, found, 0.6);
+    let cx = w.balance.0;
+    let cy = w.bench.y - 216.0;
+    let tick = format!(
+        "M{} {} L{} {} L{} {}",
+        n(cx - 22.0), n(cy - 2.0),
+        n(cx - 22.0 + 16.0 * clamp01(check * 2.0)), n(cy - 2.0 + 17.0 * clamp01(check * 2.0)),
+        n(cx - 6.0 + 38.0 * clamp01(check * 2.0 - 1.0)), n(cy + 15.0 - 50.0 * clamp01(check * 2.0 - 1.0))
+    );
+    svgr!(<g>
+        <rect x="-10" y="-10" width="1640" height="812" fill="#2a1d14" />
+        <g transform={cam}>
+            {shop::interior_back(m, t)}
+            {THRUM.draw(thrum_at, &th, t)}
+            {youth.draw(youth_at, &yp, t)}
+            {shop::interior_front(m, t)}
+            <g transform={format!("translate({} {})", n(sample.0), n(sample.1))}>
+                <circle cx="0" cy="-8" r="24" fill="url(#glow-blue)" opacity="0.7" />
+                <path d="M-8 0 L-10 -8 L-4 -17 L5 -17 L10 -8 L7 0 Z" fill="#7fc8f0" stroke={INK} stroke-width="0.9" />
+                <path d="M-4 -17 L-1 -7 L7 0 M-1 -7 L-10 -8" stroke={INK} stroke-width="0.5" fill="none" />
+            </g>
+            {crate::scenes::ch03::overhand(&youth, youth_at, &yp, true)}
+            {shop::interior_light(m, t)}
+            <circle cx={cx} cy={cy} r="80" fill="url(#glow-green)" opacity={0.6 * glow} />
+            <path d={tick} stroke="#1f7a12" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity={glow} />
+        </g>
+    </g>)
+}
+
+/// The sea before the wall: heaving swells, foam riding them and spray thrown up against
+/// the wall on each wave's beat, all moving smoothly in time.
+fn sea(t: f32, top: f32, clear: f32, firm: f32) -> Svgr<'static> {
+    let surface = |x: f32| top + 10.0 * (x * 0.012 - t * 1.6).sin() + 6.0 * (x * 0.031 + t * 1.1).sin();
+    let mut water = format!("M-60 {}", n(surface(-60.0)));
+    let mut x = -60.0;
+    while x <= 1680.0 {
         let _ = write!(water, " L{} {}", n(x), n(surface(x)));
         x += 16.0;
     }
-    water.push_str(" L704 820 L-40 820 Z");
-    let mut foam = String::new();
-    let mut x = -40.0;
-    while x < 700.0 {
-        let y = surface(x);
-        let _ = write!(foam, "M{} {} q8 -6 16 0 ", n(x), n(y));
-        x += 46.0;
-    }
-    let ripples: String = (0..14)
-        .map(|i| {
-            let yy = 360.0 + i as f32 * 30.0;
-            let off = (t * (12.0 + i as f32)).rem_euclid(80.0);
-            (0..9).map(|k| format!("M{} {} h{} ", n(-40.0 + k as f32 * 80.0 + off), n(yy), n(30.0 + (k * 7 % 20) as f32))).collect::<String>()
-        })
-        .collect();
-    // waves strike the wall every 3.2 s; harder once it stands firm
-    let mut spray = String::new();
-    let period = 3.2;
-    let since = (t - b4 + 1.0).rem_euclid(period);
-    let power = 1.0 + 0.8 * ramp(t, firm, 1.0);
-    let mut rng = Rng::new(((t - b4 + 1.0) / period).floor().max(0.0) as u64 + 77);
-    for _ in 0..26 {
-        let vx = -rng.range(30.0, 220.0) * power;
-        let vy = -rng.range(160.0, 420.0) * power;
-        let x = 700.0 + vx * since;
-        let y = 330.0 + vy * since + 400.0 * since * since;
-        let r = rng.range(2.0, 6.0) * (1.0 - since / period);
-        if r > 0.3 && y < 360.0 {
-            let _ = write!(spray, "M{} {} m-{r:.1} 0 a{r:.1} {r:.1} 0 1 0 {:.1} 0 a{r:.1} {r:.1} 0 1 0 -{:.1} 0 ", n(x), n(y), r * 2.0, r * 2.0);
-        }
-    }
-    let cracks = [
-        crack_points(3, 730.0, 300.0, 210.0),
-        crack_points(4, 770.0, 420.0, 230.0),
-        crack_points(5, 742.0, 560.0, 200.0),
-    ];
-    let mut crack_svg = Vec::new();
-    for (i, c) in cracks.iter().enumerate() {
-        let heal_start = b4 + 2.3 + i as f32 * 0.5;
-        let healed = ease_in_out(progress(t, heal_start, 2.0));
-        let open = partial(c, 1.0 - healed);
-        let alive = window(t, b4 + 0.9 + i as f32 * 0.2, heal_start + 2.4, 0.5);
-        let mut sparks = String::new();
-        let mut rng = Rng::new(i as u64 + 40);
-        for _ in 0..10 {
-            let k = (rng.f() * (c.len() - 1) as f32) as usize;
-            let (px, py) = c[k];
-            let jitter = (t * 6.0 + rng.f() * 9.0).sin() * 3.0;
-            let _ = write!(sparks, "M{} {} m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 ", n(px + jitter), n(py + rng.range(-8.0, 8.0)));
-        }
-        let leak = (1.0 - healed) * (1.0 - ramp(t, heal_start, 1.0)).max(0.0);
-        let ly = c[c.len() - 1].1;
-        let open_line = if healed < 0.99 && open.len() > 1 {
-            svgr!(<path d={polyline(&open)} stroke={INK} stroke-width="2.6" fill="none" />)
-        } else {
-            Svgr::default()
-        };
-        crack_svg.push(svgr!(<g>
-            <path d={polyline(c)} stroke="#f2f0e4" stroke-width="3.2" fill="none" opacity={0.65 * healed} />
-            {open_line}
-            <path d={sparks} fill={THALLIUM} opacity={0.8 * alive} />
-            <path d={format!("M836 {} q14 30 6 70", n(ly))} stroke={WATER} stroke-width="3" fill="none" opacity={leak * 0.8} />
-        </g>));
-    }
-    let blocks: String = (0..10)
-        .map(|i| {
-            let yy = 300.0 + i as f32 * 56.0;
-            let off = if i % 2 == 0 { 0.0 } else { 26.0 };
-            format!("M700 {} H836 M{} {} V{} M{} {} V{} ", n(yy), n(732.0 + off), n(yy - 56.0), n(yy), n(784.0 + off), n(yy - 56.0), n(yy))
-        })
-        .collect();
-    svgr!(<g>
-        {sky("sky-smog", 0.3)}
-        <rect x="-10" y="-10" width="1640" height="812" fill="url(#sky-day)" opacity={clear * 0.8} />
-        <g transform={cam}>
-            {cloud(300.0 - t * 3.0, 140.0, 1.6, "#6e6a62", 0.9 * (1.0 - clear))}
-            {cloud(1200.0 - t * 2.0, 110.0, 1.3, "#6e6a62", 0.85 * (1.0 - clear))}
-            <circle cx="1250" cy="240" r="420" fill="url(#glow-gold)" opacity={0.45 * clear} />
-            {skyline(21, 860.0, 1700.0, 600.0, 230.0, Era::Mended, "#7b8088", LAMP, 0.25, t)}
-            <rect x="836" y="598" width="900" height="230" fill="#5f6b45" stroke={INK} stroke-width="2" />
-            <rect x="836" y="598" width="900" height="230" fill="url(#hatch-1)" opacity="0.35" />
-            <path d="M880 600 a30 34 0 1 1 60 0 Z M1060 600 a36 40 0 1 1 72 0 Z M1320 600 a28 32 0 1 1 56 0 Z M1500 600 a34 38 0 1 1 68 0 Z" fill={LEAF} stroke={INK} stroke-width="1.5" />
-            {Figure::new(Kind::Bonnet, 1000.0, 640.0, 1.1).time(t).draw()}
-            {Figure::new(Kind::Bowler, 1030.0, 640.0, 1.15).time(t).seed(3).draw()}
-            {Figure::new(Kind::Boy, 1210.0, 640.0, 1.0).time(t).arm(0.7).seed(5).draw()}
-            <path d={water} fill="url(#water-day)" stroke={INK} stroke-width="2" />
-            <path d={ripples} stroke="#a9d1e3" stroke-width="1.2" opacity="0.5" />
-            <path d={foam} stroke="#f4fbff" stroke-width="3" fill="none" stroke-linecap="round" />
-            <path d={spray} fill="#f4fbff" opacity="0.9" />
-            <path d="M700 830 V300 C700 268 690 250 660 240 L660 226 H836 V830 Z" fill="#cfc4ae" stroke={INK} stroke-width="2.6" />
-            <path d="M700 830 V300 C700 268 690 250 660 240 L660 226 H836 V830 Z" fill="url(#hatch-1)" opacity="0.3" />
-            <path d={blocks} stroke={INK} stroke-width="1" opacity="0.45" />
-            <path d="M672 226 V196 M712 226 V196 M752 226 V196 M792 226 V196 M832 226 V196 M668 198 H836" stroke={INK} stroke-width="3" fill="none" />
-            {crack_svg}
-        </g>
-    </g>)
-}
-
-/// Shot F: the weighing at the bench; the beam settles and the sample is found true.
-fn bench(t: f32, a: &Art) -> Svgr<'static> {
-    let b5 = a.beat(5);
-    // "Each of them passed across our little bench," then "and was weighed," (+2.7 s)
-    // and "and was found true." (+3.9 s)
-    let settle = t - (b5 + 2.4);
-    let angle = if settle < 0.0 { 9.0 } else { 9.0 * (-settle / 1.2).exp() * (settle * 3.4).cos() };
-    let (sa, ca) = angle.to_radians().sin_cos();
-    let (px, py, half) = (810.0, 300.0, 230.0);
-    let left = (px - half * ca, py + half * sa);
-    let right = (px + half * ca, py - half * sa);
-    let pan = |end: (f32, f32), load: Svgr<'static>| {
-        let (x, y) = end;
-        svgr!(<g>
-            <path d={format!("M{} {} L{} {} M{} {} L{} {} M{} {} L{} {}", n(x), n(y), n(x - 70.0), n(y + 150.0), n(x), n(y), n(x + 70.0), n(y + 150.0), n(x), n(y), n(x), n(y + 150.0))} stroke={INK} stroke-width="1.4" />
-            <path d={format!("M{} {} Q{} {} {} {} Z", n(x - 80.0), n(y + 150.0), n(x), n(y + 185.0), n(x + 80.0), n(y + 150.0))} fill={GOLD} stroke={INK} stroke-width="2" />
-            <g transform={format!("translate({} {})", n(x), n(y + 150.0))}>{load}</g>
-        </g>)
+    water.push_str(" L1680 840 L-60 840 Z");
+    let row_y = |row: usize, x: f32| {
+        let r = row as f32;
+        top + 26.0 + r * 36.0 * (1.0 + r * 0.3) + (5.0 + r * 3.5) * (x * 0.01 * (1.0 - 0.12 * r) - t * (1.2 + 0.2 * r) + r).sin()
     };
-    let sample = svgr!(<g>
-        <circle cx="0" cy="-16" r="46" fill="url(#glow-blue)" opacity="0.7" />
-        <path d="M-16 0 L-20 -16 L-8 -34 L10 -34 L20 -16 L14 0 Z" fill="#7fc8f0" stroke={INK} stroke-width="1.6" />
-        <path d="M-8 -34 L-2 -14 L14 0 M-2 -14 L-20 -16" stroke={INK} stroke-width="0.9" fill="none" />
-    </g>);
-    let weights = svgr!(<g fill={GOLD} stroke={INK} stroke-width="1.5">
-        <rect x="-34" y="-26" width="26" height="26" rx="3" />
-        <rect x="-2" y="-20" width="20" height="20" rx="3" />
-        <rect x="22" y="-14" width="14" height="14" rx="2" />
-    </g>);
-    let check = ease_out(progress(t, b5 + 3.9, 0.7));
-    let check_glow = ramp(t, b5 + 3.9, 0.6);
-    let lamp = 0.9 + 0.1 * noise(t * 5.0, 3);
-    let jar_colors = ["#5aa9e6", "#6fcf6a", "#e0a040", "#8a6fd1", "#e07a8a", "#4fc7b8", "#d8d06a", "#7a9be0"];
-    let mut jars = Vec::new();
-    for shelf in 0..2 {
-        for i in 0..8 {
-            let x = 160.0 + i as f32 * 150.0 + if shelf == 1 { 70.0 } else { 0.0 };
-            if shelf == 1 && (480.0..1130.0).contains(&x) {
-                continue;
-            }
-            if x > 1300.0 {
-                continue;
-            }
-            let y = if shelf == 0 { 196.0 } else { 330.0 };
-            let c = jar_colors[(i + shelf * 3) % jar_colors.len()];
-            jars.push(svgr!(<g>
-                <rect x={x} y={y - 70.0} width="54" height="70" rx="8" fill="#d9e4e8" opacity="0.4" stroke={INK} stroke-width="1.6" />
-                <path d={format!("M{} {} l10 -22 l10 12 l8 -18 l12 28 Z", n(x + 8.0), n(y - 4.0))} fill={c} stroke={INK} stroke-width="1" />
-                <rect x={x + 6.0} y={y - 82.0} width="42" height="12" fill="#6b4a2e" stroke={INK} stroke-width="1.2" />
-                <rect x={x + 10.0} y={y - 46.0} width="34" height="14" fill="#efe3c8" stroke={INK} stroke-width="0.8" />
-            </g>));
+    let mut swells = String::new();
+    let mut foam = String::new();
+    for row in 0..4 {
+        let mut x = -60.0;
+        let _ = write!(swells, "M{} {}", n(x), n(row_y(row, x)));
+        while x <= 1680.0 {
+            x += 20.0;
+            let _ = write!(swells, " L{} {}", n(x), n(row_y(row, x)));
+        }
+        swells.push(' ');
+        for k in 0..9 {
+            let len = 28.0 + 14.0 * row as f32;
+            let x = (k as f32 * 197.0 + row as f32 * 61.0 + t * (36.0 + row as f32 * 14.0)).rem_euclid(1860.0) - 120.0;
+            let y = row_y(row, x) - 2.0;
+            let _ = write!(foam, "M{} {} q{} {} {} {} ", n(x), n(y), n(len * 0.5), n(-4.0 - row as f32), n(len), n(0.0));
         }
     }
-    // samples passing along the bench, left to right
-    let mut passing = Vec::new();
-    for i in 0..5 {
-        let x = -120.0 + (t - b5 + 1.2) * 150.0 - i as f32 * 260.0;
-        if !(-80.0..1700.0).contains(&x) || (700.0..920.0).contains(&x) {
-            continue;
+    // spray against the wall: a burst at each of three places, every 3.2 s, harder once the
+    // wall stands firm; each droplet swells in and fades out
+    let mut spray = String::new();
+    let power = 1.0 + 0.6 * ramp(t, firm, 1.0);
+    for (site, x0) in [300.0_f32, 820.0, 1340.0].iter().enumerate() {
+        let period = 3.2;
+        let since = (t + site as f32 * 1.07).rem_euclid(period);
+        let beat = ((t + site as f32 * 1.07) / period).floor();
+        let mut rng = Rng::new(beat.max(0.0) as u64 * 7 + site as u64 * 131 + 5);
+        for _ in 0..18 {
+            let vx = rng.range(-90.0, 90.0);
+            let vy = -rng.range(140.0, 360.0) * power;
+            let x = x0 + rng.range(-60.0, 60.0) + vx * since;
+            let y = top + vy * since + 330.0 * since * since;
+            let r = rng.range(2.0, 5.5) * smooth(since / 0.25) * (1.0 - smooth((since - 1.2) / 0.8));
+            if r > 0.2 && y < top + 4.0 {
+                let _ = write!(spray, "M{} {} m-{r:.1} 0 a{r:.1} {r:.1} 0 1 0 {:.1} 0 a{r:.1} {r:.1} 0 1 0 -{:.1} 0 ", n(x), n(y), r * 2.0, r * 2.0);
+            }
         }
-        let c = jar_colors[(i * 3 + 1) % jar_colors.len()];
-        passing.push(svgr!(<g transform={format!("translate({} 600)", n(x))}>
-            <rect x="-22" y="-12" width="44" height="12" fill="#efe3c8" stroke={INK} stroke-width="1.2" />
-            <path d="M-12 -12 l6 -16 l7 9 l6 -13 l7 20 Z" fill={c} stroke={INK} stroke-width="1" />
-        </g>));
     }
-    let arm = 0.2 + 0.25 * window(t, b5 + 1.6, b5 + 3.0, 0.4);
+    let deep = mix("#2c383d", "#2f5a6e", clear);
+    let lit = mix("#5d6a6c", "#7fa7b8", clear);
     svgr!(<g>
-        <rect x="-10" y="-10" width="1640" height="812" fill="#5d4532" />
-        <rect x="-10" y="-10" width="1640" height="812" fill="url(#hatch-2)" opacity="0.35" />
-        <rect x="1410" y="110" width="170" height="250" fill="#6d88b8" stroke={INK} stroke-width="3" />
-        <path d="M1410 300 L1450 272 L1500 300 L1540 282 L1580 300 V360 H1410 Z" fill="#2b2e86" stroke={INK} stroke-width="1.5" />
-        <path d="M1495 110 V360 M1410 236 H1580" stroke={INK} stroke-width="4" />
-        <circle cx="810" cy="90" r="620" fill="url(#glow-lamp)" opacity={0.6 * lamp} />
-        <path d="M130 196 H1340 M130 330 H470 M1150 330 H1340" stroke="#6b4a2e" stroke-width="10" />
-        {jars}
-        <path d="M810 -10 V60" stroke={INK} stroke-width="2" />
-        <path d="M770 60 H850 L834 92 H786 Z" fill={GOLD_DEEP} stroke={INK} stroke-width="2" />
-        <circle cx="810" cy="100" r="12" fill="#fff2c4" />
-        <circle cx="440" cy="420" r="230" fill="url(#glow-lamp)" opacity="0.35" />
-        <circle cx="1200" cy="420" r="230" fill="url(#glow-lamp)" opacity="0.35" />
-        {Figure::new(Kind::OldMan, 430.0, 790.0, 4.3).time(t).arm(0.35).draw()}
-        {Figure::new(Kind::Youth, 1210.0, 800.0, 4.1).time(t).arm(arm).flip(true).seed(4).draw()}
-        <path d="M780 600 L800 300 H820 L840 600 Z" fill={GOLD_DEEP} stroke={INK} stroke-width="2" />
-        <path d="M740 600 H880 L860 572 H760 Z" fill={GOLD} stroke={INK} stroke-width="2" />
-        <path d={format!("M{} {} L{} {}", n(left.0), n(left.1), n(right.0), n(right.1))} stroke={GOLD_DEEP} stroke-width="10" stroke-linecap="round" />
-        <path d={format!("M{} {} L{} {}", n(left.0), n(left.1), n(right.0), n(right.1))} stroke={INK} stroke-width="1.5" fill="none" />
-        <path d={format!("M810 300 L{} {}", n(810.0 + 120.0 * sa), n(300.0 + 120.0 * ca))} stroke={INK} stroke-width="3" />
-        <circle cx="810" cy="300" r="9" fill={GOLD} stroke={INK} stroke-width="2" />
-        {pan(left, sample)}
-        {pan(right, weights)}
-        <rect x="-10" y="600" width="1640" height="212" fill="#6b4a2e" stroke={INK} stroke-width="2.4" />
-        <rect x="-10" y="600" width="1640" height="212" fill="url(#hatch-2)" opacity="0.45" />
-        <path d="M-10 622 H1640" stroke={INK} stroke-width="1.5" opacity="0.6" />
-        {passing}
-        <circle cx="810" cy="200" r="110" fill="url(#glow-green)" opacity={0.6 * check_glow} />
-        <path d={format!("M760 196 L{} {} L{} {}", n(760.0 + 30.0 * clamp01(check * 2.0)), n(196.0 + 32.0 * clamp01(check * 2.0)), n(790.0 + 70.0 * clamp01(check * 2.0 - 1.0)), n(228.0 - 92.0 * clamp01(check * 2.0 - 1.0)))} stroke="#1f7a12" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity={check_glow} />
+        <defs>
+            <linearGradient id="ch05-sea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color={lit} />
+                <stop offset="1" stop-color={deep} />
+            </linearGradient>
+        </defs>
+        <path d={water.clone()} fill="url(#ch05-sea)" stroke={INK} stroke-width="1.6" />
+        <path d={water} fill="url(#hatch-h)" opacity="0.18" />
+        <path d={swells} stroke="#1d2629" stroke-width="1.4" fill="none" opacity="0.6" />
+        <path d={foam} stroke="#eef2ee" stroke-width="2.6" fill="none" stroke-linecap="round" opacity="0.85" />
+        <path d={spray} fill="#f4f7f2" opacity="0.9" />
     </g>)
 }

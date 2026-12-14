@@ -14,6 +14,7 @@
 #![allow(dead_code)]
 
 use crate::scenery::{self, Era};
+use crate::sets::land::{self, Sky};
 use crate::sets::street::{self, *};
 use crate::style::*;
 use fframes::{Svgr, svgr};
@@ -34,6 +35,8 @@ pub enum Exterior {
     Winter2048,
     /// 2074: a bright morning; the sign repainted Fenn & Thrum, flowers at the sills.
     Sunny2074,
+    /// 2074: the same street at dusk; the lamp lit, the windows warm, stars over the river.
+    Dusk2074,
 }
 
 /// Where things are on the shop front, in plate coordinates.
@@ -91,6 +94,7 @@ fn light_of(m: Exterior) -> Light {
         Exterior::Night2048 => street::NIGHT,
         Exterior::Winter2048 => street::WINTER,
         Exterior::Sunny2074 => street::DAY,
+        Exterior::Dusk2074 => street::DUSK,
     }
 }
 
@@ -125,16 +129,48 @@ fn sky_of(m: Exterior, t: f32) -> Svgr<'static> {
             {scenery::cloud(300.0 + t * 2.0, 120.0, 1.4, "#f7f2e6", 0.9)}
             {scenery::cloud(1250.0 + t * 1.5, 80.0, 1.2, "#f7f2e6", 0.85)}
         </g>),
+        Exterior::Dusk2074 => dusk_sky(t),
     }
+}
+
+/// The sky over Lime Street at dusk in 2074: deep blue overhead, violet, then rose and
+/// amber low over the river where the sun went down, the first stars, a few lit clouds.
+/// It runs far above the roofs, for a camera that looks up.
+fn dusk_sky(t: f32) -> Svgr<'static> {
+    let l = land::light(Sky::Dusk);
+    svgr!(<g>
+        <defs>
+            <linearGradient id="shop-dusk-sky" gradientUnits="userSpaceOnUse" x1="0" y1="-640" x2="0" y2="470">
+                <stop offset="0" stop-color="#121731" />
+                <stop offset="0.34" stop-color={l.top} />
+                <stop offset="0.62" stop-color="#5a4766" />
+                <stop offset="0.8" stop-color={l.mid} />
+                <stop offset="0.93" stop-color={l.low} />
+                <stop offset="1" stop-color="#f4c58c" />
+            </linearGradient>
+            <radialGradient id="shop-dusk-glow" gradientUnits="userSpaceOnUse" cx="120" cy="470" r="720">
+                <stop offset="0" stop-color={l.sun} stop-opacity="0.7" />
+                <stop offset="0.35" stop-color={l.low} stop-opacity="0.35" />
+                <stop offset="1" stop-color={l.low} stop-opacity="0" />
+            </radialGradient>
+        </defs>
+        <rect x="-320" y="-900" width="2260" height="1720" fill="url(#shop-dusk-sky)" />
+        <rect x="-320" y="-900" width="2260" height="1720" fill="url(#shop-dusk-glow)" />
+        {land::stars(t, 120, 2074, (-80.0, -880.0, 1780.0, 560.0))}
+        {land::cloud(260.0 + t * 2.2, 210.0, 330.0, Sky::Dusk, 41)}
+        {land::cloud(1380.0 + t * 1.6, -150.0, 290.0, Sky::Dusk, 42)}
+        {land::cloud(640.0 + t * 1.2, -330.0, 460.0, Sky::Dusk, 43)}
+        <rect x="-320" y="-900" width="2260" height="1720" fill="url(#hatch-h)" opacity="0.08" />
+    </g>)
 }
 
 /// The far bank across the river, the river itself, the quay and the barge.
 fn river_view(m: Exterior, light: &Light, t: f32) -> Svgr<'static> {
-    let era = if m == Exterior::Sunny2074 { Era::Mended } else { Era::Drowned };
+    let era = if matches!(m, Exterior::Sunny2074 | Exterior::Dusk2074) { Era::Mended } else { Era::Drowned };
     let lit = light.glow();
     let far = light.paint("#55606d");
     let r = FRONT.river;
-    let turbines = if m != Exterior::Sunny2074 {
+    let turbines = if !matches!(m, Exterior::Sunny2074 | Exterior::Dusk2074) {
         svgr!(<g>
             {scenery::turbine(90.0, 360.0, 0.45, t, 0.25, &light.paint("#6d7680"))}
             {scenery::turbine(260.0, 380.0, 0.35, t + 2.0, 0.3, &light.paint("#6d7680"))}
@@ -286,7 +322,8 @@ fn window_box(r: Rect, light: &Light, seed: u64, t: f32) -> Svgr<'static> {
 /// The shop's facade, door, windows and signs.
 fn facade(m: Exterior, light: &Light, t: f32) -> Svgr<'static> {
     let s = FRONT.shop;
-    let sunny = m == Exterior::Sunny2074;
+    // 2074, morning or dusk: the repainted sign, flowers at the sills, a clean chimney
+    let sunny = matches!(m, Exterior::Sunny2074 | Exterior::Dusk2074);
     let mut parts = Vec::new();
     // the gable and roof rising above the third storey
     let roof = [(s.x - 14.0, s.y + 8.0), (s.cx() - 30.0, -60.0), (s.cx() + 30.0, -60.0), (s.right() + 14.0, s.y + 8.0)];
@@ -304,6 +341,7 @@ fn facade(m: Exterior, light: &Light, t: f32) -> Svgr<'static> {
         Exterior::Night2048 => (Glow::Dark, Glow::Candle(0.8), Glow::Dark),
         Exterior::Winter2048 => (Glow::Dark, Glow::Candle(1.0), Glow::Dark),
         Exterior::Sunny2074 => (Glow::Dark, Glow::Dark, Glow::Dark),
+        Exterior::Dusk2074 => (Glow::Warm(0.85), Glow::Dark, Glow::Warm(0.6)),
     };
     let sash = Sash { curtains: Some("#7a3a2e"), ..street::SIX_OVER_SIX };
     parts.push(svgr!(<g transform={format!("rotate(-1.4 {} {})", n(FRONT.upstairs[0].cx()), n(FRONT.upstairs[0].cy()))}>
@@ -343,11 +381,12 @@ fn facade(m: Exterior, light: &Light, t: f32) -> Svgr<'static> {
         Exterior::Night2048 => Glow::Cold(1.0),
         Exterior::Winter2048 => Glow::Warm(0.25),
         Exterior::Sunny2074 => Glow::Dark,
+        Exterior::Dusk2074 => Glow::Warm(0.9),
     };
     parts.push(bow_window(FRONT.bow_window, bow, light, t));
     let inside = match m {
         Exterior::Night2048 => Glow::Cold(0.8),
-        Exterior::Evening2042 => Glow::Warm(0.9),
+        Exterior::Evening2042 | Exterior::Dusk2074 => Glow::Warm(0.9),
         _ => Glow::Warm(0.4),
     };
     parts.push(street::door(FRONT.door, &DoorStyle { color: green, panels: 4, fanlight: false, knocker: true, letterbox: true }, light, 0.0, inside, t));
@@ -387,11 +426,21 @@ fn sunset_shadows(light: &Light) -> Svgr<'static> {
 /// The street in front of the shop, at moment `m`: sky, river, warehouses, the shop, the
 /// pavement and cobbles. Draw people next, then [`exterior_front`].
 pub fn exterior(m: Exterior, t: f32) -> Svgr<'static> {
+    exterior_with_sky(m, t, Svgr::default())
+}
+
+/// [`exterior`], with `in_sky` drawn over the sky and behind the far bank, the warehouses
+/// and the shop: something seen in the sky above the street.
+pub fn exterior_with_sky(m: Exterior, t: f32, in_sky: Svgr<'static>) -> Svgr<'static> {
     let light = light_of(m);
-    let sunny = m == Exterior::Sunny2074;
+    let sunny = matches!(m, Exterior::Sunny2074 | Exterior::Dusk2074);
     let wl = FRONT.warehouse_left;
     let wr = FRONT.warehouse_right;
-    let lit_wh = if matches!(m, Exterior::Evening2042 | Exterior::Night2048) { 0.6 } else { 0.0 };
+    let lit_wh = match m {
+        Exterior::Evening2042 | Exterior::Night2048 => 0.6,
+        Exterior::Dusk2074 => 0.35,
+        _ => 0.0,
+    };
     let bills: &[(&str, &str)] = if sunny {
         &[("Apprentices Welcome", "Fenn & Thrum, No. 7"), ("River Fete", "Saturday, by the Heap Wood")]
     } else if matches!(m, Exterior::Glister2048) {
@@ -404,6 +453,7 @@ pub fn exterior(m: Exterior, t: f32) -> Svgr<'static> {
     svgr!(<g>
         {street::defs()}
         {sky_of(m, t)}
+        {in_sky}
         {river_view(m, &light, t)}
         {quay(&light)}
         {street::warehouse(wl, "Lime Street Bonded Stores", &light, 611, t, lit_wh)}

@@ -389,6 +389,34 @@ def hiss(dur: float, hz: float = 1500) -> np.ndarray:
     return sig * smooth_env(len(sig), 0.6, 0.8)
 
 
+def crackle(dur: float, density: float = 22.0) -> np.ndarray:
+    """Electric arcs: sparse bright snaps over a thin mains buzz."""
+    t = times(dur)
+    sig = np.zeros(len(t), dtype=np.float64)
+    n_snaps = int(dur * density)
+    for _ in range(n_snaps):
+        at = int(rng.uniform(0, dur - 0.05) * SR)
+        ln = int(rng.uniform(0.004, 0.03) * SR)
+        burst = rng.standard_normal(ln) * np.exp(-np.linspace(0, 6, ln)) * rng.uniform(0.2, 1.0)
+        sig[at:at + ln] += burst
+    sig = highpass(sig, 1800) * 0.22
+    buzz = np.sign(np.sin(2 * np.pi * 100 * t)) * 0.012 * (0.6 + 0.4 * np.sin(2 * np.pi * 0.7 * t))
+    sig += lowpass(buzz, 1200)
+    return fade_edges(sig.astype(np.float32), 0.05, 0.4)
+
+
+def splash(vel: float = 1.0, dur: float = 0.9) -> np.ndarray:
+    """Water: a noisy slap that falls away, with a few droplets."""
+    t = times(dur)
+    body = bandpass(noise(dur), 300, 4000) * np.exp(-t * 9) * 0.35
+    for _ in range(6):
+        k = int(rng.uniform(0.05, 0.5) * SR)
+        f = rng.uniform(900, 2400)
+        drop = np.sin(2 * np.pi * (f + 600 * t[: len(t) - k]) * t[: len(t) - k]) * np.exp(-t[: len(t) - k] * 40) * 0.05
+        body[k:] += drop
+    return fade_edges((body * vel).astype(np.float32), 0.002, 0.2)
+
+
 def creak(dur: float = 1.4) -> np.ndarray:
     t = times(dur)
     f = 95 + 40 * np.sin(np.linspace(0, 2.5, len(t))) + 10 * np.sin(2 * np.pi * 7 * t)
@@ -550,7 +578,7 @@ def chapter_1() -> None:
     add(b4 - 0.4, celesta(86, 3.0, 0.9), 1.0, 0.0, 0.5)
     add(b4 - 0.4, celesta(81, 3.0, 0.6), 1.0, 0.0, 0.5)
     # the register: the porter's pen
-    for start, dur in ((0.3, 1.0), (1.6, 2.4), (4.2, 1.6), (6.0, 3.6)):
+    for start, dur in ((0.3, 0.9), (1.4, 2.2), (3.8, 1.3)):
         ambience(scratch(dur), b4 + start, 1.0, 0.3, 0.05)
     for k in range(int((beat(s, 5) - b4) / 1.0)):
         add(b4 + k * 1.0, tick(k % 2 == 0), 0.8, -0.5, 0.1)
@@ -575,8 +603,10 @@ def chapter_2() -> None:
     end = theme(beat(s, 1) - 0.4, 58, (0, 8), "minor", cello, 0.8, send=0.35, pad=900, pad_vel=0.4)
     _ = end
     # paid in soup: a ladle on the pot
-    add(beat(s, 4) + 2.6, clank(1.0), 1.0, 0.4, 0.3)
-    add(beat(s, 4) + 3.3, clank(0.7), 1.0, 0.4, 0.3)
+    ladle = beat(s, 4) + 3.9
+    add(ladle + 1.02, clank(0.55), 1.0, 0.2, 0.3)
+    ambience(lowpass(noise(0.55), 900, 2) * np.exp(-times(0.55) * 3.0) * 0.18, ladle + 1.08, 1.0, 0.2, 0.2)
+    add(ladle + 2.42, clank(0.85), 1.0, 0.4, 0.3)
     # Selenium sings to the dead cells, under the moon
     chord_pad(t5 - 0.5, scene_end(s) - t5 + 1.5, "Dm", 0.45, attack=3.0, release=3.0, bright=1000)
     theme(t5 + 0.6, 56, (0, 4), "minor", hum, 0.9, send=0.6, pan=-0.15)
@@ -669,6 +699,7 @@ def chapter_6() -> None:
                     add(at + k * spb, brass(m, spb * 0.45, 0.3), 1.0, 0.35, 0.2)
             add(at + spb, highpass(noise(0.12), 6000) * np.exp(-times(0.12) * 40) * 0.08, 1.0, 0.5, 0.1)
     arpeggio(b[2] - 0.2, 2.5, [94, 98, 101, 106], 0.06, celesta, 0.3, True, 0.8)
+    ambience(crackle(8.5), b[2] + 0.2, 0.9, 0.45, 0.15)
     ambience(crowd(b[4] - b[3] + 1.0), b[3] - 0.5, 1.0)
     add(b[3] + 0.3, cheer(), 1.0, 0.0, 0.3)
     coins_at = cue_start(s, 3, 1)
@@ -773,6 +804,8 @@ def chapter_9() -> None:
     add(b[1] + 4.0, hum(81, 6.0, 0.45), 1.0, 0.2, 0.6)
     # the train and the river
     ambience(whoosh(4.0, 200, 1400, 0.8), b[2] - 0.5, 1.0, 0.0)
+    add(b[2] + 1.92, splash(0.35, 0.5), 1.0, 0.3, 0.3)
+    add(b[2] + 2.74, splash(0.8), 1.0, 0.35, 0.35)
     theme(b[2] - 0.2, 88, (12, 16), "major", music_box, 0.8, send=0.45, accomp="waltz", accomp_vel=0.7, pad=1800, pad_vel=0.5)
     # the forest on the Heap
     birdsong(b[3] - 0.5, end - b[3] + 1.0, 1.6, 0.3)
@@ -796,6 +829,7 @@ def chapter_10() -> None:
     arpeggio(b[4], 4.0, [74, 78, 81, 85, 88], 0.15, celesta, 0.35, True, 0.6)
     # somebody was me: the final cadence
     chord_pad(b[5] - 0.4, end - b[5] + 2.0, "A7", 0.5, attack=0.8, release=0.8, bright=1500)
+    arpeggio(b[5] + 1.5, 2.8, [81, 85, 88, 93, 97], 0.16, celesta, 0.26, True, 0.2)
     chord_pad(beat_end(s, 5) - 0.2, end - beat_end(s, 5) + 14.0, "D", 0.8, attack=1.5, release=5.0, bright=1800)
     add(beat_end(s, 5) - 0.1, music_box(74, 4.0, 0.9), 1.0, 0.0, 0.5)
     add(beat_end(s, 5) - 0.1, music_box(81, 4.0, 0.6), 1.0, 0.0, 0.5)

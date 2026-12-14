@@ -2333,6 +2333,7 @@ pub fn sea_wall(x0: f32, x1: f32, top: f32, bottom: f32, t: f32, sky: Sky, heal:
     let mut craters = String::new();
     let mut scars = String::new();
     let mut fronts = Vec::new();
+    let mut filling = Vec::new();
     let cracks = 6;
     let pulse = 0.6 + 0.4 * (t * 3.0).sin();
     for c in 0..cracks {
@@ -2372,15 +2373,16 @@ pub fn sea_wall(x0: f32, x1: f32, top: f32, bottom: f32, t: f32, sky: Sky, heal:
             }
         }
         let max_s = segs.iter().map(|s| s.2).max().unwrap_or(1).max(1) as f32;
-        let mut front: Option<(f32, f32)> = None;
+        // the healing front: the open segment nearest to closing
+        let mut front: Option<((f32, f32), f32)> = None;
         for (a, b, s) in &segs {
             let f = *s as f32 / max_s;
             // the tips close first
             if f < 1.0 - hk {
                 let class = if f < 0.25 { 0 } else if f < 0.6 { 1 } else { 2 };
                 seg(&mut open[class], *a, *b);
-                if f > 1.0 - hk - 0.08 && front.is_none() && hk > 0.0 && hk < 1.0 {
-                    front = Some(*b);
+                if hk > 0.0 && front.map_or(true, |(_, ff)| f > ff) {
+                    front = Some((*b, f));
                 }
             } else {
                 seg(&mut seam, *a, *b);
@@ -2390,13 +2392,22 @@ pub fn sea_wall(x0: f32, x1: f32, top: f32, bottom: f32, t: f32, sky: Sky, heal:
                 }
             }
         }
-        if let Some(fp) = front {
-            fronts.push(svgr!(<circle cx={fp.0} cy={fp.1} r="12" fill="url(#glow-green)" opacity={0.7 * pulse} />));
+        // the glow at the front comes up as healing starts and dies away as it finishes,
+        // rather than vanishing with the last open segment
+        let glow_k = ramp(hk, 0.0, 0.06) * (1.0 - ramp(hk, 0.86, 0.12));
+        if let Some((fp, _)) = front {
+            if glow_k > 0.002 {
+                fronts.push(svgr!(<circle cx={fp.0} cy={fp.1} r="12" fill="url(#glow-green)" opacity={0.7 * pulse * glow_k} />));
+            }
         }
         let cr = rng.range(8.0, 15.0);
         let crater = blob(&[(ox - cr, oy), (ox - cr * 0.4, oy - cr * 0.8), (ox + cr * 0.6, oy - cr * 0.7), (ox + cr, oy + cr * 0.1), (ox + cr * 0.3, oy + cr * 0.9), (ox - cr * 0.7, oy + cr * 0.6)]);
-        if hk < 1.0 {
+        // the crater fills in over the last part of the healing
+        let crater_k = 1.0 - ramp(hk, 0.72, 0.28);
+        if crater_k >= 0.999 {
             craters.push_str(&crater);
+        } else if crater_k > 0.002 {
+            filling.push(svgr!(<path d={crater.clone()} fill="#2a2620" opacity={0.55 * crater_k} />));
         }
         if hk > 0.3 {
             scars.push_str(&crater);
@@ -2450,7 +2461,8 @@ pub fn sea_wall(x0: f32, x1: f32, top: f32, bottom: f32, t: f32, sky: Sky, heal:
         <circle cx={out.0} cy={out.1} r={out_r * 1.3} fill={dk(&concrete, 0.1)} stroke={INK} stroke-width="1.2" />
         <circle cx={out.0} cy={out.1} r={out_r} fill="#120f0c" />
         <path d={trickle} stroke="#dfe6e2" stroke-width="2.0" opacity="0.6" />
-        <path d={craters} fill="#2a2620" opacity="0.55" />
+        {if craters.is_empty() { Svgr::default() } else { svgr!(<path d={craters} fill="#2a2620" opacity="0.55" />) }}
+        {filling}
         <path d={scars} fill="#e9e3cf" opacity={0.75 * heal_mean} />
         <path d={o0} fill="none" stroke="#14110e" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" />
         <path d={o1} fill="none" stroke="#14110e" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" />

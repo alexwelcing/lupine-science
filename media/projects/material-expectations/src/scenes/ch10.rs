@@ -1,13 +1,20 @@
 //! Chapter the Last: The Green Line.
-//! The repainted sign; apprentices who choose their own names; Selenium on a sea wall that
-//! heals; the flame test and its single line of green; the scale that weighs the dreams;
-//! and Tally at the door, under the green line.
-use super::ch08::cue;
+//! The shop in the sunshine, its sign repainted, Tally grown at the door; foundling
+//! apprentices who choose their own names while he chalks them up; Selenium on a sea wall
+//! that heals itself, her plan in her hands; a grain of thallium in the flame, his face lit
+//! green; the single line in the spectroscope that puts out leaves; the great balance under a
+//! dreaming sky; and Tally at the door at dusk, looking up as the green line crosses the sky.
 use super::cut;
 use crate::book;
-use crate::figures::{Figure, Kind};
+use crate::cast::face::Hat;
+use crate::cast::people::{self, Character, Place, SELENIUM_GROWN, TALLY_MAN};
+use crate::cast::rig::{self, Arm, Hand};
+use crate::cast::wear::Coat;
 use crate::lattice::{Lattice, Structure, glyph};
 use crate::scenery::*;
+use crate::sets::shop::{self, Exterior, Interior, FRONT, WORKSHOP};
+use crate::sets::land::{self, Sky};
+use crate::sets::street;
 use crate::style::*;
 use crate::Art;
 use fframes::{Svgr, svgr};
@@ -15,7 +22,7 @@ use std::fmt::Write as _;
 
 pub fn art(a: &Art) -> Svgr<'static> {
     let shots: [(f32, fn(f32, &Art) -> Svgr<'static>); 7] = [
-        (0.0, shop),
+        (0.0, shop_front),
         (a.beat(1) - 0.3, workshop),
         (a.beat(2) - 0.3, sea_wall),
         (a.beat(3) - 0.3, flame),
@@ -26,269 +33,351 @@ pub fn art(a: &Art) -> Svgr<'static> {
     cut(a.t, &shots, 1.1, a)
 }
 
-/// Window boxes of flowers, `w` wide, standing on (x, y).
-fn window_box(x: f32, y: f32, w: f32, t: f32, seed: u64) -> Svgr<'static> {
-    let mut rng = Rng::new(seed);
-    let mut leaves = String::new();
-    let mut blooms: Vec<(f32, f32, &str)> = Vec::new();
-    let mut i = 0.0;
-    while i < w {
-        let sway = (t * 1.5 + x * 0.01 + i * 0.1).sin() * 1.5;
-        let _ = write!(leaves, "M{} {} q{} -14 {} -24 ", n(x + i + 4.0), n(y), n(sway), n(sway * 2.0));
-        if rng.f() > 0.35 {
-            blooms.push((x + i + 4.0 + sway * 2.0, y - 24.0 - rng.f() * 6.0, *rng.pick(&["#d8453a", "#f0b42e", "#e98aa8", "#f4efe4"])));
-        }
-        i += 7.0;
+/// Start (scene seconds) of caption cue `c` of narration line `line`.
+fn cue(a: &Art, line: usize, c: usize) -> f32 {
+    a.timing.lines.get(line).and_then(|l| l.cues.get(c)).map_or(a.timing.length, |cue| cue.start)
+}
+
+fn blend(a: Arm, b: Arm, k: f32) -> Arm {
+    Arm {
+        shoulder: lerp(a.shoulder, b.shoulder, k),
+        elbow: lerp(a.elbow, b.elbow, k),
+        wrist: lerp(a.wrist, b.wrist, k),
+        hand: if k < 0.5 { a.hand } else { b.hand },
     }
-    let flowers: Vec<Svgr> = blooms
-        .iter()
-        .map(|(bx, by, c)| svgr!(<circle cx={*bx} cy={*by} r="4.6" fill={(*c).to_owned()} stroke={INK} stroke-width="0.8" />))
-        .collect();
-    svgr!(<g>
-        <path d={leaves} stroke={LEAF} stroke-width="2.4" fill="none" />
-        {flowers}
-        <rect x={x - 4.0} y={y - 4.0} width={w + 8.0} height="20" fill="#6b4a2e" stroke={INK} stroke-width="1.6" />
-    </g>)
 }
 
-/// The shop on Lime Street Wharf, its sign repainted; `dusk` 0 is noon, 1 is evening.
-fn shop_front(t: f32, dusk: f32) -> Svgr<'static> {
-    let wall = mix("#b08a62", "#7a5a44", dusk);
-    let lamp = 0.25 + 0.75 * dusk;
-    let mut jars = Vec::new();
-    let mut rng = Rng::new(88);
-    for row in 0..2 {
-        let y = 590.0 + row as f32 * 62.0;
-        let mut x = 626.0;
-        while x < 870.0 {
-            let w = rng.range(22.0, 34.0);
-            let h = rng.range(30.0, 48.0);
-            let tint = *rng.pick(&[CRYSTAL, "#9be38a", "#f0c860", "#e98aa8", "#b9a4f0"]);
-            jars.push(svgr!(<g>
-                <rect x={x} y={y - h} width={w} height={h} rx="4" fill={tint.to_owned()} opacity="0.85" stroke={INK} stroke-width="1.4" />
-                <rect x={x + 3.0} y={y - h - 6.0} width={w - 6.0} height="7" fill="#5a3f28" stroke={INK} stroke-width="1" />
-                <rect x={x + 4.0} y={y - h + 6.0} width="3" height={h - 12.0} fill="#ffffff" opacity="0.5" />
-            </g>));
-            x += w + 9.0;
-        }
+/// A filled circle as a path fragment.
+fn dot(d: &mut String, x: f32, y: f32, r: f32) {
+    let _ = write!(d, "M{} {} m-{r:.1} 0 a{r:.1} {r:.1} 0 1 0 {:.1} 0 a{r:.1} {r:.1} 0 1 0 -{:.1} 0 ", n(x), n(y), r * 2.0, r * 2.0);
+}
+
+/// A foundling apprentice of 2074: clean, aproned, varied by `i`.
+fn apprentice(i: usize) -> Character {
+    let mut c = people::child(5100 + i as u64 * 7);
+    c.face.soot = 0.0;
+    c.face.hat = Hat::None;
+    c.outfit.patches = false;
+    c.outfit.mittens = None;
+    c.worn = false;
+    if c.outfit.coat == Coat::Dress {
+        c.outfit.extra = "#efe8d6";
+    } else {
+        c.outfit.coat = Coat::Waistcoat;
+        c.outfit.shirt = "#efe8d6";
+        c.outfit.waistcoat = *["#3e5c7c", "#7a3a2a", "#4f5a44"].get(i % 3).unwrap_or(&"#3e5c7c");
+        c.outfit.extra = "#8a6a44";
     }
-    let glint = (t * 0.22).rem_euclid(1.0);
-    let glint_x = 740.0 + glint * 620.0;
+    c
+}
+
+// ---------------------------------------------------------------------- the shop front
+
+/// People passing along the pavement in front of the shop.
+fn passers_by(t: f32, ground: f32, scale: f32) -> Vec<Svgr<'static>> {
+    // (seed, x at t = 0, speed in px/s; negative walks left)
+    let walkers: [(u64, f32, f32); 4] = [(7401, 360.0, 44.0), (7402, 1480.0, -38.0), (7408, 1760.0, -50.0), (7404, -160.0, 56.0)];
+    let mut out = Vec::new();
+    for (seed, x0, v) in walkers.iter() {
+        let x = x0 + v * t;
+        if !(-120.0..=1740.0).contains(&x) {
+            continue;
+        }
+        let c = people::townsperson(*seed);
+        let stride = 0.8;
+        let phase = (v.abs() * t) / (68.0 * stride * scale) * std::f32::consts::TAU + *seed as f32;
+        let p = rig::alive(rig::walk(phase, stride), t, *seed as u32);
+        out.push(c.draw(Place::new(x, ground, scale).flip(*v < 0.0), &p, t));
+    }
+    // a child bowling a hoop
+    let kid = apprentice(9);
+    let kx = -80.0 + 92.0 * t;
+    if (-120.0..=1740.0).contains(&kx) {
+        let phase = t * 9.0;
+        let mut p = rig::walk(phase, 1.2);
+        p.lean = 10.0;
+        p.smile = 0.8;
+        p.near_arm = Arm { shoulder: 40.0, elbow: 30.0, wrist: 0.0, hand: Hand::Grip };
+        let p = rig::alive(p, t, 77);
+        let at = Place::new(kx, ground + 6.0, scale * 0.95);
+        let hand = kid.hand_at(at, &p, true);
+        let hoop = (kx + 60.0 * scale, ground + 6.0 - 26.0 * scale);
+        let spin = t * 300.0;
+        out.push(svgr!(<g>
+            {kid.draw(at, &p, t)}
+            <path d={format!("M{} {} L{} {}", n(hand.0), n(hand.1), n(hoop.0 - 4.0), n(hoop.1 + 6.0))} stroke="#5a3f28" stroke-width="2" />
+            <g transform={format!("rotate({} {} {})", n(spin), n(hoop.0), n(hoop.1))}>
+                <circle cx={hoop.0} cy={hoop.1} r={26.0 * scale} fill="none" stroke="#8a5a2a" stroke-width="3" />
+                <path d={format!("M{} {} h{}", n(hoop.0 - 26.0 * scale), n(hoop.1), n(52.0 * scale))} stroke="#8a5a2a" stroke-width="0.8" opacity="0.5" />
+            </g>
+        </g>));
+    }
+    out
+}
+
+fn shop_front(t: f32, a: &Art) -> Svgr<'static> {
+    let push = lerp(1.08, 1.55, ease_in_out(progress(t, 0.0, a.beat(1) + 0.4)));
+    let cam = camera(push, 1000.0, 540.0);
+    // Tally in the doorway: checks Mr. Thrum's watch, puts it away, looks up at the sign
+    let up = ease_in_out(progress(t, 4.0, 1.2));
+    let scale = 0.94;
+    let at = Place::new(FRONT.threshold.0 - 6.0, FRONT.threshold.1, scale).flip(true);
+    let mut p = rig::stand();
+    p.head = 16.0 - 40.0 * up;
+    p.look = -0.6 + 1.3 * up;
+    p.smile = 0.2 + 0.6 * ramp(t, 5.0, 1.0);
+    p.brow = 0.3 * up;
+    p.near_arm = blend(Arm { shoulder: 18.0, elbow: 104.0, wrist: -14.0, hand: Hand::Grip }, Arm { shoulder: 4.0, elbow: 12.0, wrist: 4.0, hand: Hand::Relaxed }, up);
+    p.far_arm = Arm { shoulder: -8.0, elbow: 20.0, wrist: 0.0, hand: Hand::Relaxed };
+    let p = rig::alive(p, t, 101);
+    let watch = TALLY_MAN.hand_at(at, &p, true);
+    let watch_on = 1.0 - ramp(t, 4.0, 0.5);
+    let cat_tail = (t * 1.3).sin() * 6.0;
     svgr!(<g>
-        <rect x="140" y="140" width="420" height="700" fill="#8a5a44" stroke={INK} stroke-width="2" />
-        <rect x="140" y="140" width="420" height="700" fill="url(#bricks)" opacity="0.3" />
-        <rect x="1060" y="180" width="430" height="660" fill="#7d6a52" stroke={INK} stroke-width="2" />
-        <rect x="1060" y="180" width="430" height="660" fill="url(#bricks)" opacity="0.3" />
-        <path d="M190 220 h80 v110 h-80 Z M330 220 h80 v110 h-80 Z M190 400 h80 v110 h-80 Z M330 400 h80 v110 h-80 Z M1110 250 h80 v110 h-80 Z M1260 250 h80 v110 h-80 Z M1110 430 h80 v110 h-80 Z M1260 430 h80 v110 h-80 Z" fill={mix("#a9c4d0", "#e8b86a", dusk)} stroke={INK} stroke-width="2" />
-        <path d="M560 840 V150 L810 60 L1060 150 V840 Z" fill={wall.clone()} stroke={INK} stroke-width="2.5" />
-        <path d="M560 840 V150 L810 60 L1060 150 V840 Z" fill="url(#bricks)" opacity="0.22" />
-        <rect x="900" y="40" width="34" height="70" fill="#6b4a32" stroke={INK} stroke-width="2" />
-        {smoke(917.0, 38.0, t, 7, 0.4, "#9a9488", 0.25)}
-        <path d="M620 170 h110 v120 h-110 Z M890 170 h110 v120 h-110 Z M620 320 h110 v40 h-110 Z" fill={mix("#a9c4d0", "#f2c77a", dusk)} stroke={INK} stroke-width="2.5" />
-        <path d="M675 170 V290 M620 230 H730 M945 170 V290 M890 230 H1000" stroke={INK} stroke-width="2" />
-        {window_box(620.0, 306.0, 110.0, t, 1)}
-        {window_box(890.0, 306.0, 110.0, t, 2)}
-        <rect x="586" y="392" width="448" height="70" rx="4" fill="#1f3a2c" stroke={INK} stroke-width="3" />
-        <rect x="594" y="400" width="432" height="54" rx="2" fill="none" stroke="#b8913f" stroke-width="1.5" />
-        <text x="810" y="438" text-anchor="middle" font-family={DISPLAY_SC} font-size="30" letter-spacing="3" fill="#b8913f">
-            <tspan fill="#f6d06a">"Fenn & "</tspan>"Thrum · Assayers"
-        </text>
-        <clipPath id="ch10-sign"><rect x="586" y="392" width="448" height="70" rx="4" /></clipPath>
-        <g clip-path="url(#ch10-sign)">
-            <rect x={glint_x} y="380" width="40" height="100" fill="#ffffff" opacity="0.22" transform="skewX(-25)" />
+        <g transform={cam}>
+            {shop::exterior(Exterior::Sunny2074, t)}
+            <g transform={format!("translate({} {})", n(FRONT.door.x - 40.0), n(FRONT.ground))}>
+                <path d={format!("M-18 0 C-20 -12 -5 -17 8 -14 C17 -12 21 -5 20 0 Z M16 -12 L19 -20 L23 -12 Z M11 -13 L13 -20 L18 -14 Z M-18 -3 C-30 -3 -33 {} -28 {}", n(-8.0 + cat_tail * 0.5), n(-13.0 + cat_tail))} fill="#3a2a1c" stroke={INK} stroke-width="1" />
+            </g>
+            {TALLY_MAN.draw(at, &p, t)}
+            <g opacity={watch_on}>
+                <circle cx={watch.0} cy={watch.1} r="3.6" fill={GOLD} stroke={INK} stroke-width="0.8" />
+                <circle cx={watch.0} cy={watch.1} r="2.2" fill="#f6efd8" />
+            </g>
+            {passers_by(t, FRONT.ground, 0.92)}
+            {shop::exterior_front(Exterior::Sunny2074, t)}
         </g>
-        <text x="810" y="482" text-anchor="middle" font-family={SERIF} font-style="italic" font-size="20" fill="#d9b864">"We Weigh What the Machines Dream"</text>
-        <rect x="600" y="500" width="290" height="200" fill="#1d2a2e" stroke={INK} stroke-width="3" />
-        <rect x="600" y="500" width="290" height="200" fill={LAMP} opacity={0.1 + 0.35 * lamp} />
-        {jars}
-        <path d="M600 600 H890 M745 500 V700" stroke={INK} stroke-width="3" />
-        <path d="M612 512 L660 690" stroke="#ffffff" stroke-width="10" opacity="0.12" />
-        <rect x="912" y="500" width="116" height="214" fill="#ffd98a" stroke={INK} stroke-width="3" />
-        <rect x="912" y="500" width="116" height="214" fill="url(#glow-lamp)" opacity={0.6 + 0.4 * lamp} />
-        <path d="M912 500 L940 512 L940 704 L912 714 Z" fill="#2c4a36" stroke={INK} stroke-width="2" />
-        <rect x="560" y="700" width="500" height="24" fill="#6a645d" stroke={INK} stroke-width="1.5" />
-        <rect x="896" y="714" width="148" height="16" fill="#77706a" stroke={INK} stroke-width="1.5" />
-        <rect x="-10" y="724" width="1640" height="90" fill="#8c8478" />
-        <rect x="-10" y="724" width="1640" height="90" fill="url(#stipple)" opacity="0.6" />
-        <path d="M-10 724 H1640" stroke={INK} stroke-width="2" />
     </g>)
 }
 
-fn shop(t: f32, _a: &Art) -> Svgr<'static> {
-    let push = 1.0 + 0.1 * ease_in_out(progress(t, 4.5, 8.0));
-    let walk = progress(t, 4.0, 9.0);
-    let tail = (t * 1.3).sin() * 8.0;
-    svgr!(<g>
-        {sky("sky-day", 0.0)}
-        <circle cx="1400" cy="110" r="190" fill="url(#glow-gold)" opacity="0.7" />
-        <circle cx="1400" cy="110" r="46" fill="#fff6d6" />
-        {cloud(300.0 + t * 5.0, 90.0, 1.0, "#ffffff", 0.9)}
-        <g transform={camera(push, 810.0, 430.0)}>
-            {shop_front(t, 0.0)}
-            <g transform="translate(960 714)">
-                <path d={format!("M-22 0 C-24 -14 -6 -20 10 -16 C20 -14 26 -6 24 0 Z M20 -14 L24 -24 L28 -14 Z M14 -15 L16 -24 L22 -16 Z M-22 -4 C-36 -4 -40 {} -34 {}", n(-10.0 + tail * 0.5), n(-16.0 + tail))} fill="#3a2a1c" stroke={INK} stroke-width="1" />
-            </g>
-            <g transform="translate(470 724)">
-                <circle cx="-40" cy="-30" r="30" fill="none" stroke={INK} stroke-width="4" />
-                <circle cx="44" cy="-30" r="30" fill="none" stroke={INK} stroke-width="4" />
-                <path d="M-40 -30 L0 -30 L-12 -66 M0 -30 L30 -66 L44 -30 M-12 -66 L30 -66 M30 -66 L26 -80 L40 -80 M-12 -66 L-16 -74" stroke="#2c4a36" stroke-width="4" fill="none" />
-            </g>
-        </g>
-        {Figure::new(Kind::Bonnet, lerp(-60.0, 520.0, walk), 760.0, 2.8).time(t).walk(t * 5.0).draw()}
-        {Figure::new(Kind::Bowler, lerp(1700.0, 1180.0, walk), 762.0, 2.9).flip(true).time(t).walk(t * 5.0 + 1.0).draw()}
-    </g>)
-}
+// ------------------------------------------------------------------------ the workshop
 
-const NAMES: [(&str, f32, f32); 5] = [
-    ("Ada", 1070.0, 250.0),
-    ("Kit", 1250.0, 250.0),
-    ("Moss", 1070.0, 320.0),
-    ("Wren", 1250.0, 320.0),
-    ("Juniper", 1140.0, 394.0),
-];
+const NAMES: [&str; 5] = ["Ada", "Kit", "Moss", "Wren", "Juniper"];
+
+/// The slate the apprentices' names go on, hung over the bench.
+const SLATE: (f32, f32, f32, f32) = (812.0, 104.0, 244.0, 368.0);
 
 fn workshop(t: f32, a: &Art) -> Svgr<'static> {
     let b1 = a.beat(1);
+    let push = lerp(1.02, 1.12, ease_in_out(progress(t, b1 - 1.4, 7.0)));
+    let (sx, sy, sw, sh) = SLATE;
+    let name_x = sx + 104.0;
+    let base = |i: usize| sy + 196.0 + i as f32 * 36.0;
+    let start = |i: usize| b1 + 0.9 + i as f32 * 0.75;
+    let width_of = |i: usize| NAMES[i].len() as f32 * 15.0 + 14.0;
     let mut names = Vec::new();
-    let mut chalk_at = (1300.0, 220.0);
-    for (i, (name, x, y)) in NAMES.iter().enumerate() {
-        let start = b1 + 0.9 + i as f32 * 0.75;
-        let r = ease_in_out(progress(t, start, 0.65));
+    for (i, name) in NAMES.iter().enumerate() {
+        let r = ease_in_out(progress(t, start(i), 0.65));
         if r <= 0.0 {
             continue;
         }
-        let width = name.len() as f32 * 22.0 + 20.0;
-        if r < 1.0 {
-            chalk_at = (x + width * r, y - 12.0);
-        }
+        let width = width_of(i);
         let id = format!("ch10-name-{i}");
         names.push(svgr!(<g>
-            <clipPath id={id.clone()}><rect x={x - 6.0} y={y - 50.0} width={(width + 12.0) * r} height="70" /></clipPath>
-            <text x={*x} y={*y} font-family={SCRIPT} font-size="48" fill="#f2f0e6" clip-path={format!("url(#{id})")}>{name.to_string()}</text>
+            <clipPath id={id.clone()}><rect x={name_x - 6.0} y={base(i) - 32.0} width={(width + 12.0) * r} height="44" /></clipPath>
+            <text x={name_x} y={base(i)} font-family={SCRIPT} font-size="32" fill="#f2f0e6" clip-path={format!("url(#{id})")}>{name.to_string()}</text>
         </g>));
     }
-    let hands = |i: usize| 0.55 + 0.45 * ((t * 2.2 + i as f32 * 1.3).sin() * 0.5 + 0.5) * ramp(t, b1 + 0.4 + i as f32 * 0.3, 0.5);
-    let writing = progress(t, b1 + 0.9, 0.75 * 5.0 + 0.2);
-    let tally_arm = if writing > 0.0 && writing < 1.0 { 0.62 + 0.04 * (t * 9.0).sin() } else { 0.3 };
+    // Tally at the slate, chalk in hand
+    let tally_at = Place::new(1086.0, 830.0, 3.0).flip(true);
+    let mut tp = rig::stand();
+    tp.lean = 10.0;
+    tp.head = -10.0;
+    tp.look = 0.3;
+    tp.smile = 0.4 + 0.4 * ramp(t, start(4) + 0.7, 0.8);
+    tp.near_arm.hand = Hand::Grip;
+    tp.near_arm.wrist = -20.0;
+    let rest = Arm { shoulder: 30.0, elbow: 60.0, wrist: -10.0, hand: Hand::Grip };
+    let writing = ramp(t, start(0) - 1.1, 0.7) * (1.0 - ramp(t, start(4) + 0.75, 0.8));
+    // the chalk runs along each name, then sweeps back to the start of the next line
+    let line_start = |i: usize| (name_x + 4.0, base(i) - 10.0);
+    let along = |i: usize| {
+        let r = ease_in_out(progress(t, start(i), 0.65));
+        (lerp(line_start(i).0, name_x + width_of(i), r), base(i) - 10.0 + (r * std::f32::consts::PI * 3.0).sin() * 4.0)
+    };
+    let target = {
+        let mut p = line_start(0);
+        for i in 0..NAMES.len() {
+            if t >= start(i) - 0.2 {
+                p = along(i);
+            }
+        }
+        for i in 1..NAMES.len() {
+            let k = ease_in_out(progress(t, start(i) - 0.2, 0.25));
+            if k > 0.0 && k < 1.0 {
+                let (a, b) = (along(i - 1), along(i));
+                p = (lerp(a.0, b.0, k), lerp(a.1, b.1, k));
+            }
+        }
+        p
+    };
+    let reaching = TALLY_MAN.reach(tally_at, &tp, true, target);
+    tp.near_arm = blend(rest, reaching, writing);
+    tp.far_arm = Arm { shoulder: -6.0, elbow: 24.0, wrist: 0.0, hand: Hand::Relaxed };
+    let tp = rig::alive(tp, t, 61);
+    let chalk_hand = TALLY_MAN.hand_at(tally_at, &tp, true);
+    // the apprentices, each putting up a hand when it is their turn to say their name
+    let spots: [(f32, bool); 5] = [(250.0, false), (360.0, false), (470.0, false), (582.0, false), (1330.0, true)];
+    let mut kids = Vec::new();
+    for (i, (x, flip)) in spots.iter().enumerate() {
+        let c = apprentice(i);
+        let at = Place::new(*x, 812.0 + (i % 2) as f32 * 8.0, 2.42).flip(*flip);
+        let turn = ramp(t, start(i) - 0.9, 0.45) * (1.0 - ramp(t, start(i) + 0.5, 0.7));
+        let named = ramp(t, start(i) + 0.6, 0.5);
+        let mut p = rig::stand();
+        p.head = -10.0 + 4.0 * (t * 0.8 + i as f32).sin();
+        p.look = 0.35;
+        p.smile = 0.3 + 0.6 * named;
+        p.mouth = 0.4 * turn * (0.5 + 0.5 * (t * 9.0).sin()).max(0.0);
+        p.brow = 0.4 * turn;
+        p.lean = -3.0 * turn;
+        let down = Arm { shoulder: 6.0 + (i as f32) * 2.0, elbow: 14.0, wrist: 0.0, hand: Hand::Relaxed };
+        let up = Arm { shoulder: 166.0 + 6.0 * (t * 7.0 + i as f32).sin(), elbow: 8.0, wrist: 0.0, hand: Hand::Open };
+        p.near_arm = blend(down, up, turn);
+        p.far_arm = Arm { shoulder: -4.0, elbow: 18.0, wrist: 0.0, hand: Hand::Relaxed };
+        let p = rig::alive(p, t, 70 + i as u32);
+        kids.push(c.draw(at, &p, t));
+    }
+    let doodle = format!(
+        "M{0} {1} h84 M{2} {1} v-58 M{3} {4} h40 M{0} {1} l-12 26 h24 Z M{5} {1} l-12 26 h24 Z M{2} {6} l-8 0",
+        n(sx + 120.0), n(sy + 112.0), n(sx + 162.0), n(sx + 142.0), n(sy + 54.0), n(sx + 204.0), n(sy + 54.0)
+    );
+    let mut lattice_d = String::new();
+    for i in 0..3 {
+        for j in 0..3 {
+            dot(&mut lattice_d, sx + 34.0 + i as f32 * 22.0, sy + 66.0 + j as f32 * 22.0, 4.0);
+        }
+    }
     svgr!(<g>
-        <rect x="-10" y="-10" width="1640" height="812" fill="#d9c49a" />
-        <rect x="-10" y="-10" width="1640" height="812" fill="url(#stipple)" opacity="0.15" />
-        <clipPath id="ch10-win"><rect x="90" y="90" width="300" height="320" /></clipPath>
-        <g clip-path="url(#ch10-win)">
-            {sky("sky-day", 0.0)}
-            {skyline(17, 60.0, 420.0, 420.0, 160.0, Era::Mended, "#9eb1ae", "#f6e7b0", 0.05, t)}
+        <g transform={camera(push, 900.0, 470.0)}>
+            {shop::interior_back(Interior::Sunny2074, t)}
+            <rect x={sx - 10.0} y={sy - 10.0} width={sw + 20.0} height={sh + 20.0} fill="#6b4a2e" stroke={INK} stroke-width="1.5" />
+            <rect x={sx} y={sy} width={sw} height={sh} fill="#2f3b33" />
+            <rect x={sx} y={sy} width={sw} height={sh} fill="url(#hatch-light)" opacity="0.08" />
+            <path d={format!("M{} {} C{} {} {} {} {} {}", n(sx + 10.0), n(sy + 60.0), n(sx + 80.0), n(sy + 80.0), n(sx + 160.0), n(sy + 40.0), n(sx + 230.0), n(sy + 70.0))} stroke="#f2f0e6" stroke-width="8" opacity="0.05" fill="none" />
+            <text x={sx + 14.0} y={sy + 36.0} font-family={SCRIPT} font-size="24" fill="#eae6dc" opacity="0.92">"Choose your own name:"</text>
+            <path d={format!("M{} {} h{}", n(sx + 14.0), n(sy + 44.0), n(sw - 40.0))} stroke="#eae6dc" stroke-width="1" opacity="0.6" />
+            <path d={doodle} stroke="#eae6dc" stroke-width="2" fill="none" opacity="0.55" />
+            <path d={lattice_d} fill="#eae6dc" opacity="0.5" />
+            <path d={format!("M{0} {1} h44 M{0} {2} h44 M{0} {3} h44 M{4} {5} v44 M{6} {5} v44 M{7} {5} v44", n(sx + 34.0), n(sy + 66.0), n(sy + 88.0), n(sy + 110.0), n(sx + 34.0), n(sy + 66.0), n(sx + 56.0), n(sx + 78.0))} stroke="#eae6dc" stroke-width="1.2" opacity="0.4" />
+            {names}
+            <rect x={sx + 6.0} y={sy + sh + 10.0} width={sw - 12.0} height="7" fill="#6b4a2e" stroke={INK} stroke-width="0.8" />
+            <rect x={sx + 40.0} y={sy + sh + 5.0} width="14" height="5" fill="#f4f0e6" />
+            {shop::interior_front(Interior::Sunny2074, t)}
+            {kids}
+            {TALLY_MAN.draw(tally_at, &tp, t)}
+            <path d={format!("M{} {} l-6 -10", n(chalk_hand.0), n(chalk_hand.1))} stroke="#f4f0e6" stroke-width="4" stroke-linecap="round" />
+            {shop::interior_light(Interior::Sunny2074, t)}
         </g>
-        <path d="M240 90 V410 M90 250 H390" stroke="#6b5127" stroke-width="8" />
-        <rect x="84" y="84" width="312" height="332" fill="none" stroke="#6b5127" stroke-width="12" />
-        <path d="M400 90 L760 560 L180 560 L90 410 Z" fill="#fff4d6" opacity="0.18" />
-        <rect x="1010" y="120" width="480" height="330" fill="#2a312c" stroke="#6b4a2e" stroke-width="14" />
-        <rect x="1003" y="113" width="494" height="344" fill="none" stroke={INK} stroke-width="2" />
-        <path d="M1020 140 C1200 150 1300 130 1480 146" stroke="#f2f0e6" stroke-width="1" opacity="0.08" fill="none" />
-        <text x="1250" y="182" text-anchor="middle" font-family={SERIF} font-style="italic" font-size="36" fill="#f2f0e6" opacity="0.92">"Choose your own name:"</text>
-        {names}
-        <circle cx={chalk_at.0} cy={chalk_at.1} r="4" fill="#f2f0e6" opacity={if writing > 0.0 && writing < 1.0 { 1.0 } else { 0.0 }} />
-        <rect x="1010" y="452" width="480" height="12" fill="#6b4a2e" stroke={INK} stroke-width="1.5" />
-        {Figure::new(Kind::Man, 1560.0, 790.0, 3.9).flip(true).time(t).arm(tally_arm).draw()}
-        <rect x="90" y="600" width="400" height="24" fill="#7a5232" stroke={INK} stroke-width="2" />
-        <rect x="104" y="624" width="372" height="190" fill="#5e3f26" stroke={INK} stroke-width="2" />
-        <rect x="104" y="624" width="372" height="190" fill="url(#hatch-2)" opacity="0.4" />
-        <g>
-            <rect x="130" y="560" width="26" height="40" rx="4" fill={CRYSTAL} stroke={INK} stroke-width="1.4" />
-            <rect x="180" y="566" width="22" height="34" rx="4" fill="#9be38a" stroke={INK} stroke-width="1.4" />
-            <rect x="226" y="556" width="30" height="44" rx="4" fill="#f0c860" stroke={INK} stroke-width="1.4" />
-            <rect x="276" y="562" width="24" height="38" rx="4" fill="#e98aa8" stroke={INK} stroke-width="1.4" />
-            <path d="M400 600 V540 M360 548 H440 M360 548 L352 570 H368 Z M440 548 L432 570 H448 Z" stroke={INK} stroke-width="2.5" fill="#b8913f" />
-        </g>
-        {Figure::new(Kind::Boy, 600.0, 790.0, 3.4).time(t).arm(hands(0)).draw()}
-        {Figure::new(Kind::Girl, 735.0, 790.0, 3.3).time(t).arm(hands(1)).seed(3).draw()}
-        {Figure::new(Kind::Boy, 870.0, 790.0, 3.1).time(t).arm(hands(2)).seed(5).draw()}
-        {Figure::new(Kind::Girl, 1000.0, 790.0, 3.4).time(t).arm(0.2).seed(7).draw()}
     </g>)
 }
+
+// ------------------------------------------------------------------------- the sea wall
 
 fn sea_wall(t: f32, a: &Art) -> Svgr<'static> {
+    let sky = Sky::Day;
+    let b2 = a.beat(2);
     let heal_t = cue(a, 2, 1) - 0.2;
-    // the cracks of the sea wall, mended by the living concrete
-    let cracks: [[(f32, f32); 5]; 4] = [
-        [(742.0, 520.0), (760.0, 548.0), (752.0, 580.0), (770.0, 612.0), (764.0, 646.0)],
-        [(780.0, 456.0), (798.0, 470.0), (806.0, 500.0), (826.0, 512.0), (836.0, 540.0)],
-        [(716.0, 640.0), (736.0, 668.0), (728.0, 700.0), (748.0, 730.0), (744.0, 770.0)],
-        [(900.0, 560.0), (920.0, 590.0), (912.0, 620.0), (934.0, 650.0), (930.0, 690.0)],
-    ];
-    let mut crack_svg = Vec::new();
-    for (i, c) in cracks.iter().enumerate() {
-        let k = ease_in_out(progress(t, heal_t + i as f32 * 0.5, 1.6));
-        let shown = super::ch08::partial(&c.to_vec(), 1.0 - k);
-        let glow = (1.0 - (k - 0.5).abs() * 2.0).max(0.0);
-        if shown.len() >= 2 {
-            crack_svg.push(svgr!(<path d={polyline(&shown)} stroke={INK} stroke-width="3" fill="none" stroke-linejoin="round" />));
-        }
-        crack_svg.push(svgr!(<path d={polyline(c)} stroke="#c9e86a" stroke-width="6" fill="none" opacity={glow * 0.8} stroke-linejoin="round" />));
-        crack_svg.push(svgr!(<path d={polyline(c)} stroke="#e9e2cc" stroke-width="2" fill="none" opacity={k * 0.7} />));
-    }
-    // waves breaking on the face
+    let heal = ease_in_out(progress(t, heal_t, 2.6));
+    let push = lerp(1.0, 1.08, ease_in_out(progress(t, b2 - 0.4, 9.5)));
+    let deck = 452.0;
+    // Selenium with her plan, and Tally beside her
+    let sel = SELENIUM_GROWN;
+    let sel_at = Place::new(640.0, deck + 2.0, 2.18);
+    let looks_up = ease_in_out(progress(t, b2 + 2.4, 0.8));
+    let points = ease_in_out(progress(t, heal_t - 0.4, 0.7));
+    let mut sp = rig::stand();
+    sp.lean = 4.0;
+    sp.head = lerp(18.0, -4.0, looks_up) + 26.0 * points;
+    sp.look = lerp(-0.5, 0.1, looks_up) - 0.7 * points;
+    sp.smile = 0.2 + 0.7 * ramp(t, b2 + 4.6, 1.0);
+    sp.mouth = 0.25 * window(t, b2 + 4.8, b2 + 5.8, 0.3);
+    sp.brow = 0.3 * looks_up;
+    sp.near_arm.hand = Hand::Grip;
+    sp.far_arm.hand = Hand::Grip;
+    let holding_near = sel.reach(sel_at, &sp, true, (sel_at.x + 70.0, deck - 238.0));
+    let holding_far = sel.reach(sel_at, &sp, false, (sel_at.x + 50.0, deck - 252.0));
+    let pointing = Arm { shoulder: 30.0, elbow: 12.0, wrist: 0.0, hand: Hand::Grip };
+    sp.near_arm = blend(holding_near, pointing, points);
+    sp.far_arm = blend(holding_far, Arm { shoulder: 4.0, elbow: 20.0, wrist: 0.0, hand: Hand::Relaxed }, points);
+    let sp = rig::alive(sp, t, 81);
+    let hn = sel.hand_at(sel_at, &sp, true);
+    let hf = sel.hand_at(sel_at, &sp, false);
+    let sheet_on = 1.0 - points;
+    let sheet = format!(
+        "M{} {} L{} {} L{} {} L{} {} Z",
+        n(hf.0 - 6.0), n(hf.1 - 38.0), n(hn.0 + 10.0), n(hn.1 - 30.0), n(hn.0 + 10.0), n(hn.1 + 16.0), n(hf.0 - 6.0), n(hf.1 + 12.0)
+    );
+    let sketch = format!(
+        "M{} {} q14 -30 30 -32 M{} {} h40 M{} {} v-20",
+        n(hf.0 + 2.0), n(hf.1 + 2.0), n(hf.0 + 2.0), n(hf.1 + 2.0), n(hf.0 + 32.0), n(hf.1 + 2.0)
+    );
+    let roll_dir = (30.0_f32 + 12.0).to_radians();
+    let roll_end = (hn.0 + roll_dir.sin() * 70.0, hn.1 + roll_dir.cos() * 70.0);
+    let roll = format!("M{} {} L{} {}", n(hn.0 - roll_dir.sin() * 16.0), n(hn.1 - roll_dir.cos() * 16.0), n(roll_end.0), n(roll_end.1));
+    let him_at = Place::new(910.0, deck + 4.0, 2.1).flip(true);
+    let mut tp = rig::stand();
+    tp.lean = 3.0;
+    tp.head = 6.0 + 20.0 * points;
+    tp.look = -0.1 - 0.6 * points;
+    tp.smile = 0.3 + 0.6 * ramp(t, b2 + 3.0, 1.0);
+    tp.near_arm = Arm { shoulder: -26.0, elbow: 52.0, wrist: 0.0, hand: Hand::Relaxed };
+    tp.far_arm = Arm { shoulder: -22.0, elbow: 48.0, wrist: 0.0, hand: Hand::Relaxed };
+    let tp = rig::alive(tp, t, 82);
+    // the sea breaking along the wall's foot
     let mut foam = Vec::new();
-    for i in 0..3 {
-        let phase = (t * 0.42 + i as f32 / 3.0).rem_euclid(1.0);
-        let r = 30.0 + phase * 90.0;
+    for i in 0..6 {
+        let phase = (t * 0.38 + i as f32 / 6.0 + (i % 2) as f32 * 0.37).rem_euclid(1.0);
+        let x = 140.0 + i as f32 * 260.0;
+        let r = 26.0 + phase * 70.0;
         let o = (1.0 - phase) * smooth(phase * 5.0);
-        foam.push(svgr!(<g opacity={o}>
-            <circle cx={720.0 - phase * 30.0} cy={560.0 - phase * 80.0} r={r * 0.6} fill="#ffffff" />
-            <circle cx={690.0 - phase * 50.0} cy={590.0 - phase * 50.0} r={r * 0.45} fill="#f2fbff" />
-            <circle cx={740.0 - phase * 20.0} cy={520.0 - phase * 110.0} r={r * 0.35} fill="#ffffff" />
+        foam.push(svgr!(<g opacity={o * 0.85}>
+            <circle cx={x} cy={700.0 - phase * 110.0} r={r * 0.6} fill="#ffffff" />
+            <circle cx={x - 40.0} cy={712.0 - phase * 70.0} r={r * 0.45} fill="#f2fbff" />
+            <circle cx={x + 34.0} cy={706.0 - phase * 140.0} r={r * 0.35} fill="#ffffff" />
         </g>));
     }
-    let gulls: String = (0..4)
-        .map(|i| {
-            let fi = i as f32;
-            let x = 200.0 + fi * 160.0 + (t * 25.0 + fi * 90.0).rem_euclid(500.0);
-            let y = 110.0 + (t * 1.4 + fi).sin() * 22.0 + fi * 26.0;
-            let f = (t * 5.0 + fi).sin() * 5.0;
-            format!("M{} {} q10 {} 20 0 q10 {} 20 0 ", n(x), n(y), n(-9.0 - f), n(-9.0 - f))
-        })
-        .collect();
-    let wall = "M680 820 C690 700 720 600 760 520 C772 494 780 470 768 444 L770 430 L1160 430 L1320 560 L1640 560 L1640 820 Z";
     svgr!(<g>
-        {sky("sky-day", 0.0)}
-        <circle cx="300" cy="120" r="200" fill="url(#glow-gold)" opacity="0.6" />
-        <circle cx="300" cy="120" r="44" fill="#fff6d6" />
-        {cloud(900.0 + t * 6.0, 110.0, 1.2, "#ffffff", 0.95)}
-        {water(520.0, t, "water-day", "#e6f3f8", &[(300.0, "#ffffff")])}
-        {skyline(91, 1180.0, 1680.0, 560.0, 140.0, Era::Mended, "#8d9f92", "#f6e7b0", 0.05, t)}
-        <path d="M1320 560 L1640 560 L1640 820 L1320 820 Z" fill={LEAF} />
-        <path d={wall} fill="#cfc4ab" stroke={INK} stroke-width="2.5" />
-        <path d={wall} fill="url(#stipple)" opacity="0.35" />
-        <path d="M680 820 C690 700 720 600 760 520 C772 494 780 470 768 444 L800 444 C812 500 780 600 760 820 Z" fill="url(#hatch-2)" opacity="0.35" />
-        <path d="M770 480 H1180 M760 540 H1250 M740 610 H1330 M720 690 H1640 M700 760 H1640" stroke={INK} stroke-width="1.2" opacity="0.35" />
-        <g fill={LEAF_LIGHT} opacity="0.28">
-            <ellipse cx="760" cy="600" rx="26" ry="14" />
-            <ellipse cx="740" cy="700" rx="34" ry="16" />
-            <ellipse cx="1010" cy="520" rx="40" ry="12" />
-            <ellipse cx="1180" cy="640" rx="52" ry="16" />
-            <ellipse cx="900" cy="740" rx="44" ry="14" />
+        {land::sky(sky, t)}
+        {land::sun(1380.0, 110.0, 34.0, sky, t)}
+        {land::clouds(sky, t, 21, 30.0, 200.0, 5, 1.1)}
+        <g transform={camera(push, 780.0, 420.0)}>
+            {land::city(land::Era::Mended, sky, t, 91, 380.0, 0.8, false)}
+            {land::sea_wall(-40.0, 1660.0, deck, 690.0, t, sky, heal, 4)}
+            {sel.draw(sel_at, &sp, t)}
+            <g opacity={sheet_on}>
+                <path d={sheet} fill="#dfe8ee" stroke={INK} stroke-width="1.5" />
+                <path d={sketch} stroke="#3e6b9a" stroke-width="1.6" fill="none" />
+            </g>
+            <path d={roll.clone()} stroke="#dfe8ee" stroke-width="9" stroke-linecap="round" opacity={points} />
+            <path d={roll} stroke={INK} stroke-width="1" fill="none" opacity={points} />
+            {TALLY_MAN.draw(him_at, &tp, t)}
+            {water(690.0, t, "water-day", "#e6f3f8", &[(1380.0, "#fff1c9")])}
+            <path d="M-40 692 H1660" stroke="#f4f1e8" stroke-width="5" opacity="0.7" />
+            {foam}
         </g>
-        {crack_svg}
-        {foam}
-        {Figure::new(Kind::Woman, 900.0, 432.0, 3.5).flip(true).time(t).arm(0.35).draw()}
-        <path d={gulls} stroke={INK} stroke-width="2.2" fill="none" />
+        {land::flock(200.0, 60.0, 900.0, 150.0, 5, 24.0, t, 7, land::Bird::Gull, sky)}
     </g>)
 }
 
-/// A Bunsen flame; `green` turns it from blue to thallium's green.
-fn flame_svg(x: f32, y: f32, t: f32, green: f32) -> Svgr<'static> {
-    let h = 160.0 + noise(t * 8.0, 4) * 10.0 + green * 30.0;
-    let w = 30.0 + green * 10.0;
-    let sway = noise(t * 3.0, 9) * 6.0;
+// ---------------------------------------------------------------------------- the flame
+
+/// A Bunsen flame standing on (x, y), `k` its size; `green` turns it from blue to
+/// thallium's green.
+fn flame_svg(x: f32, y: f32, k: f32, t: f32, green: f32) -> Svgr<'static> {
+    let h = (160.0 + noise(t * 8.0, 4) * 10.0 + green * 40.0) * k;
+    let w = (26.0 + green * 12.0) * k;
+    let sway = noise(t * 3.0, 9) * 6.0 * k;
     let outer = format!(
         "M{} {} C{} {} {} {} {} {} C{} {} {} {} {} {} Z",
-        n(x - w), n(y), n(x - w * 1.2), n(y - h * 0.45), n(x + sway - 8.0), n(y - h * 0.8), n(x + sway), n(y - h),
-        n(x + sway + 8.0), n(y - h * 0.8), n(x + w * 1.2), n(y - h * 0.45), n(x + w), n(y)
+        n(x - w), n(y), n(x - w * 1.2), n(y - h * 0.45), n(x + sway - 8.0 * k), n(y - h * 0.8), n(x + sway), n(y - h),
+        n(x + sway + 8.0 * k), n(y - h * 0.8), n(x + w * 1.2), n(y - h * 0.45), n(x + w), n(y)
     );
-    let ih = 60.0 + noise(t * 10.0, 5) * 4.0;
-    let inner = format!("M{} {} Q{} {} {} {} Q{} {} {} {} Z", n(x - 12.0), n(y), n(x), n(y - ih * 2.0), n(x + 12.0), n(y), n(x), n(y + 4.0), n(x - 12.0), n(y));
+    let ih = (60.0 + noise(t * 10.0, 5) * 4.0) * k;
+    let inner = format!("M{} {} Q{} {} {} {} Q{} {} {} {} Z", n(x - 10.0 * k), n(y), n(x), n(y - ih * 2.0), n(x + 10.0 * k), n(y), n(x), n(y + 4.0 * k), n(x - 10.0 * k), n(y));
     svgr!(<g>
-        <circle cx={x} cy={y - h * 0.5} r={240.0 + 120.0 * green} fill="url(#glow-green)" opacity={green * 0.9} />
-        <circle cx={x} cy={y - h * 0.4} r="170" fill="url(#glow-blue)" opacity={(1.0 - green) * 0.55} />
+        <circle cx={x} cy={y - h * 0.5} r={(240.0 + 160.0 * green) * k} fill="url(#glow-green)" opacity={green * 0.9} />
+        <circle cx={x} cy={y - h * 0.4} r={170.0 * k} fill="url(#glow-blue)" opacity={(1.0 - green) * 0.5} />
         <path d={outer} fill={mix("#5a8cff", THALLIUM, green)} opacity="0.6" />
         <path d={inner} fill={mix("#cfe6ff", "#e6ffd9", green)} opacity="0.9" />
     </g>)
@@ -296,40 +385,45 @@ fn flame_svg(x: f32, y: f32, t: f32, green: f32) -> Svgr<'static> {
 
 fn flame(t: f32, a: &Art) -> Svgr<'static> {
     let b3 = a.beat(3);
-    let reach = ease_in_out(progress(t, b3 + 0.8, 1.6));
+    let reach = ease_in_out(progress(t, b3 + 0.6, 1.4));
     let green = ease_out(progress(t, b3 + 2.4, 0.9));
-    let tip = (lerp(1240.0, 828.0, reach), lerp(380.0, 420.0, reach));
+    let push = lerp(2.2, 2.42, ease_in_out(progress(t, b3 - 0.6, 6.5)));
+    let nozzle = (WORKSHOP.burner.0, WORKSHOP.bench.y - 60.0);
+    let loop_at = (lerp(nozzle.0 - 34.0, nozzle.0 - 2.0, reach), lerp(nozzle.1 - 12.0, nozzle.1 - 30.0, reach));
+    let at = Place::new(846.0, WORKSHOP.floor, 2.25);
+    let mut p = rig::stand();
+    p.lean = 10.0;
+    p.head = 12.0 - 6.0 * green;
+    p.look = -0.3;
+    p.brow = 0.5 * green;
+    p.smile = 0.2 + 0.6 * ramp(t, b3 + 3.0, 1.0);
+    p.near_arm.hand = Hand::Grip;
+    p.near_arm.wrist = 20.0;
+    let hand_target = (loop_at.0 - 60.0, loop_at.1 + 10.0);
+    p.near_arm = TALLY_MAN.reach(at, &p, true, hand_target);
+    p.far_arm = TALLY_MAN.reach(at, &p, false, (930.0, WORKSHOP.bench.y - 4.0));
+    p.far_arm.hand = Hand::Open;
+    let p = rig::alive(p, t, 91);
+    let hand = TALLY_MAN.hand_at(at, &p, true);
+    let face = at.to_plate((14.0, -170.0));
     svgr!(<g>
         <rect x="-10" y="-10" width="1640" height="812" fill="#14110d" />
-        <rect x="-10" y="-10" width="1640" height="812" fill="url(#hatch-3)" opacity="0.5" />
-        <g opacity="0.55">
-            <rect x="120" y="180" width="300" height="10" fill="#2b2118" />
-            <rect x="140" y="130" width="24" height="50" fill="#3d4a44" />
-            <rect x="180" y="120" width="30" height="60" fill="#4a3d2c" />
-            <rect x="230" y="140" width="22" height="40" fill="#3d4450" />
-            <rect x="1220" y="220" width="300" height="10" fill="#2b2118" />
-            <rect x="1250" y="160" width="28" height="60" fill="#3d4a44" />
-            <rect x="1300" y="176" width="24" height="44" fill="#4a3d2c" />
-        </g>
-        <rect x="-10" y="640" width="1640" height="180" fill="#2b2118" stroke={INK} stroke-width="2" />
-        <rect x="-10" y="640" width="1640" height="180" fill="url(#hatch-2)" opacity="0.4" />
-        {flame_svg(810.0, 520.0, t, green)}
-        <rect x="796" y="520" width="28" height="104" fill="#8a929c" stroke={INK} stroke-width="2" />
-        <rect x="790" y="590" width="40" height="10" fill="#6f7882" stroke={INK} stroke-width="1.5" />
-        <ellipse cx="810" cy="636" rx="70" ry="12" fill="#5a6068" stroke={INK} stroke-width="2" />
-        <path d="M876 630 C920 640 980 660 1100 664" stroke="#5a3a2a" stroke-width="7" fill="none" />
-        <path d={format!("M{} {} L{} {}", n(tip.0), n(tip.1), n(tip.0 + 300.0), n(tip.1 - 60.0))} stroke="#c9c2b4" stroke-width="2.5" />
-        <circle cx={tip.0} cy={tip.1} r="7" fill="none" stroke="#e8e4dc" stroke-width="2" />
-        <circle cx={tip.0} cy={tip.1 + 1.0} r="3" fill="#cfd6d0" />
-        <g transform={format!("translate({} {})", n(tip.0 + 300.0), n(tip.1 - 60.0))}>
-            <rect x="170" y="-26" width="400" height="80" fill="#3a2a1c" stroke={INK} stroke-width="2" />
-            <rect x="140" y="-18" width="36" height="64" rx="4" fill="#e9e2d0" stroke={INK} stroke-width="2" />
-            <path d="M0 0 C10 -16 40 -20 70 -12 L146 -12 L146 42 L70 40 C40 46 12 30 0 16 Z" fill="#c8a07a" stroke={INK} stroke-width="2" />
-            <path d="M8 -4 C2 -14 6 -22 16 -20 L30 -12" fill="none" stroke="#c8a07a" stroke-width="8" stroke-linecap="round" />
-            <path d="M40 0 C60 6 90 6 120 0 M44 18 C70 24 100 24 130 18" stroke={INK} stroke-width="1.4" fill="none" opacity="0.6" />
+        <g transform={camera(push, 980.0, 430.0)}>
+            {shop::interior_back(Interior::Lamplight, t)}
+            {TALLY_MAN.draw(at, &p, t)}
+            {shop::interior_front(Interior::Lamplight, t)}
+            <path d={format!("M{} {} L{} {}", n(hand.0), n(hand.1), n(loop_at.0 - 6.0), n(loop_at.1))} stroke="#c9c2b4" stroke-width="1.6" />
+            {flame_svg(nozzle.0, nozzle.1, 0.42, t, green)}
+            <circle cx={loop_at.0} cy={loop_at.1} r="5" fill="none" stroke="#e8e4dc" stroke-width="1.4" />
+            <circle cx={loop_at.0} cy={loop_at.1} r="2" fill={mix("#cfd6d0", THALLIUM, green)} />
+            {shop::interior_light(Interior::Lamplight, t)}
+            <circle cx={nozzle.0} cy={nozzle.1 - 40.0} r="300" fill="url(#glow-green)" opacity={0.45 * green} />
+            <circle cx={face.0} cy={face.1} r="100" fill="url(#glow-green)" opacity={0.32 * green} />
         </g>
     </g>)
 }
+
+// ---------------------------------------------------------------------- the spectroscope
 
 fn spectroscope(t: f32, a: &Art) -> Svgr<'static> {
     let c = cue(a, 3, 1);
@@ -348,26 +442,48 @@ fn spectroscope(t: f32, a: &Art) -> Svgr<'static> {
         }
         if k < 6 {
             let _ = write!(ticks, "M{} 600 v-7 ", n(x + 50.0));
+            for m in 1..5 {
+                if m != 0 {
+                    let _ = write!(ticks, "M{} 600 v-4 ", n(x + m as f32 * 20.0));
+                }
+            }
         }
     }
     let top = cy - 170.0 * line;
-    let leaf = |side: f32| {
-        let s = sprout;
-        let base = (lx, top);
-        let tip = (lx + side * 54.0 * s, top - 26.0 * s);
+    let leaf = |side: f32, at: f32, size: f32| {
+        let s = sprout * size;
+        let base = (lx, at);
+        let tip = (lx + side * 54.0 * s, at - 26.0 * s);
         format!(
             "M{} {} Q{} {} {} {} Q{} {} {} {} Z",
             n(base.0), n(base.1), n(base.0 + side * 22.0 * s), n(base.1 - 40.0 * s), n(tip.0), n(tip.1),
             n(base.0 + side * 34.0 * s), n(base.1 + 8.0 * s), n(base.0), n(base.1)
         )
     };
+    let veins = format!(
+        "M{0} {1} q{2} {3} {4} {5} M{0} {1} q{6} {3} {7} {5}",
+        n(lx), n(top), n(20.0 * sprout), n(-16.0 * sprout), n(46.0 * sprout), n(-22.0 * sprout), n(-20.0 * sprout), n(-46.0 * sprout)
+    );
     let curl = format!("M{} {} q{} {} {} {}", n(lx), n(top), n(-14.0 * sprout), n(-20.0 * sprout), n(-4.0 * sprout), n(-40.0 * sprout));
+    let mut knurl = String::new();
+    for i in 0..120 {
+        let ang = i as f32 / 120.0 * std::f32::consts::TAU;
+        let (s, co) = ang.sin_cos();
+        let _ = write!(knurl, "M{} {} L{} {} ", n(cx + co * (r + 14.0)), n(cy + s * (r + 14.0)), n(cx + co * (r + 26.0)), n(cy + s * (r + 26.0)));
+    }
+    let mut specks = String::new();
+    let mut rng = Rng::new(535);
+    for _ in 0..14 {
+        dot(&mut specks, cx + rng.range(-260.0, 260.0), cy + rng.range(-260.0, 260.0), rng.range(1.0, 2.6));
+    }
     svgr!(<g>
         <rect x="-10" y="-10" width="1640" height="812" fill="#0b0a08" />
+        <rect x="-10" y="-10" width="1640" height="812" fill="url(#hatch-3)" opacity="0.25" />
         <clipPath id="ch10-eye"><circle cx={cx} cy={cy} r={r} /></clipPath>
         <g clip-path="url(#ch10-eye)">
             <rect x={cx - r} y={cy - r} width={r * 2.0} height={r * 2.0} fill="#050505" />
             <rect x={cx - r} y={cy - 180.0} width={r * 2.0} height="360" fill="#0d0f12" />
+            <path d={format!("M{} {} H{} M{} {} V{}", n(cx - r), n(cy), n(cx + r), n(cx), n(cy - r), n(cy + r))} stroke="#3a3a36" stroke-width="1" />
             <path d={ticks} stroke="#c9c4b4" stroke-width="2" />
             {labels}
             <text x={cx} y="662" text-anchor="middle" font-family={SERIF_SC} font-size="18" letter-spacing="3" fill="#8f8a7d">"wavelength, nm"</text>
@@ -375,24 +491,34 @@ fn spectroscope(t: f32, a: &Art) -> Svgr<'static> {
             <g opacity={sprout}>
                 <circle cx={lx} cy={top} r={(90.0 * sprout).max(0.01)} fill="url(#glow-green)" opacity="0.8" />
                 <path d={curl} stroke={THALLIUM} stroke-width="4" fill="none" />
-                <path d={leaf(1.0)} fill={THALLIUM} stroke="#2f7a22" stroke-width="1.5" />
-                <path d={leaf(-1.0)} fill={LEAF_LIGHT} stroke="#2f7a22" stroke-width="1.5" />
+                <path d={leaf(1.0, top, 1.0)} fill={THALLIUM} stroke="#2f7a22" stroke-width="1.5" />
+                <path d={leaf(-1.0, top, 1.0)} fill={LEAF_LIGHT} stroke="#2f7a22" stroke-width="1.5" />
+                <path d={leaf(1.0, top + 70.0, 0.6)} fill={LEAF_LIGHT} stroke="#2f7a22" stroke-width="1.2" />
+                <path d={leaf(-1.0, top + 120.0, 0.5)} fill={THALLIUM} stroke="#2f7a22" stroke-width="1.2" />
+                <path d={veins} stroke="#2f7a22" stroke-width="1" fill="none" />
             </g>
+            <path d={specks} fill="#8f8a7d" opacity="0.35" />
+            <circle cx={cx} cy={cy} r={r} fill="url(#plate-vignette)" />
         </g>
+        <path d={knurl} stroke="#3a2c18" stroke-width="3" />
         <circle cx={cx} cy={cy} r={r + 10.0} fill="none" stroke="#6b5127" stroke-width="22" />
         <circle cx={cx} cy={cy} r={r + 22.0} fill="none" stroke={INK} stroke-width="3" />
         <circle cx={cx} cy={cy} r={r} fill="none" stroke={INK} stroke-width="3" />
+        <path d={format!("M{} {} A{} {} 0 0 1 {} {}", n(cx - r * 0.7), n(cy - r * 0.72), n(r), n(r), n(cx + r * 0.2), n(cy - r - 4.0))} stroke="#e6c98a" stroke-width="4" fill="none" opacity="0.35" />
         <text x="1310" y="200" font-family={SERIF} font-style="italic" font-size="30" fill="#b9b2a0" opacity={line}>"Tl · 535 nm"</text>
+        <text x="1310" y="236" font-family={SERIF} font-size="18" fill="#8f8a7d" opacity={line}>"thallium, the green twig"</text>
     </g>)
 }
+
+// ---------------------------------------------------------------------- the great balance
 
 fn scale(t: f32, a: &Art) -> Svgr<'static> {
     let b4 = a.beat(4);
     let settle = ease_in_out(progress(t, b4 + 2.2, 2.0));
     let tilt = (1.0 - settle) * (5.0 * (t * 0.9).sin() + 2.0);
-    let beam_y = 250.0;
+    let beam_y = 230.0;
     let (sa, ca) = tilt.to_radians().sin_cos();
-    let end = |side: f32| (810.0 + side * 280.0 * ca, beam_y + side * 280.0 * sa);
+    let end = |side: f32| (760.0 + side * 270.0 * ca, beam_y + side * 270.0 * sa);
     let (l, r) = (end(-1.0), end(1.0));
     let pan = |p: (f32, f32)| -> String {
         format!(
@@ -403,7 +529,7 @@ fn scale(t: f32, a: &Art) -> Svgr<'static> {
     };
     let mut rng = Rng::new(4040);
     let mut dreams = Vec::new();
-    for i in 0..110 {
+    for i in 0..90 {
         let x = rng.range(0.0, 1620.0) + (t * rng.range(2.0, 6.0)).rem_euclid(40.0);
         let y = rng.range(20.0, 470.0) - (t * 3.0).rem_euclid(30.0) * rng.f();
         let s = rng.range(4.0, 11.0);
@@ -413,50 +539,138 @@ fn scale(t: f32, a: &Art) -> Svgr<'static> {
     }
     let lattice = Lattice::new(Structure::RockSalt, 1);
     let small = lattice.draw(l.0, l.1 + 112.0, 46.0, t * 0.8, 0.5, &[CRYSTAL, "#f0c860"], "#f4fbff", 0.7, 1.0);
+    // on the leads below, Tally and an apprentice look up at it; she points
+    let kid = apprentice(1);
+    let roof = 704.0;
+    let kid_at = Place::new(1220.0, roof, 2.3).flip(true);
+    let mut kp = rig::stand();
+    kp.head = -26.0;
+    kp.look = 0.9;
+    kp.smile = 0.7;
+    kp.mouth = 0.3 * window(t, b4 + 0.6, b4 + 2.0, 0.3);
+    kp.near_arm = blend(Arm { shoulder: 10.0, elbow: 20.0, wrist: 0.0, hand: Hand::Relaxed }, Arm { shoulder: 148.0, elbow: 8.0, wrist: 0.0, hand: Hand::Point }, ease_in_out(progress(t, b4 + 0.2, 0.8)));
+    let kp = rig::alive(kp, t, 93);
+    let tally_at = Place::new(1312.0, roof + 4.0, 2.3).flip(true);
+    let mut tp = rig::stand();
+    tp.head = -22.0;
+    tp.look = 0.8;
+    tp.smile = 0.5 + 0.3 * settle;
+    tp.near_arm = Arm { shoulder: 18.0, elbow: 30.0, wrist: 0.0, hand: Hand::Relaxed };
+    tp.far_arm = Arm { shoulder: 10.0, elbow: 20.0, wrist: 0.0, hand: Hand::Relaxed };
+    let kj = rig::solve(&kid.build, &kp);
+    let kid_shoulder = kid_at.to_plate((kj.shoulder.0 - 4.0, kj.shoulder.1 + kj.lift + 4.0));
+    tp.near_arm = TALLY_MAN.reach(tally_at, &tp, true, kid_shoulder);
+    tp.near_arm.hand = Hand::Open;
+    let tp = rig::alive(tp, t, 94);
+    let mut pots = String::new();
+    for (i, x) in [140.0_f32, 168.0, 196.0, 470.0, 498.0].iter().enumerate() {
+        let h = 30.0 + (i % 2) as f32 * 8.0;
+        let _ = write!(pots, "M{} 620 v-{} h18 v{} Z ", n(*x), n(h), n(h));
+    }
+    let lamp = 0.9 + 0.1 * noise(t * 4.0, 12);
     svgr!(<g>
         {sky("sky-night", 0.2)}
         {stars(77, 120, t, (0.0, 0.0, 1620.0, 520.0), "#e9eef3")}
-        {moon(1420.0, 120.0, 30.0, 0.8)}
+        {moon(1440.0, 110.0, 30.0, 0.8)}
         {dreams}
         {skyline(29, -40.0, 1680.0, 792.0, 250.0, Era::Mended, "#1b2430", LAMP, 0.55, t)}
-        <path d="M770 792 L790 700 L830 700 L850 792 Z" fill={INK} />
-        <path d="M800 700 L804 260 L816 260 L820 700 Z" fill={INK} />
-        <circle cx="810" cy="244" r="16" fill={INK} />
-        <path d="M810 228 L810 206" stroke={INK} stroke-width="4" />
+        <path d="M720 792 L740 690 L780 690 L800 792 Z" fill={INK} />
+        <path d="M750 690 L754 244 L766 244 L770 690 Z" fill={INK} />
+        <circle cx="760" cy="228" r="16" fill={INK} />
+        <path d="M760 212 L760 190" stroke={INK} stroke-width="4" />
         <path d={format!("M{} {} L{} {}", n(l.0), n(l.1), n(r.0), n(r.1))} stroke={INK} stroke-width="12" stroke-linecap="round" />
         <path d={pan(l)} stroke={INK} stroke-width="3" fill={INK} />
         <path d={pan(r)} stroke={INK} stroke-width="3" fill={INK} />
         {small}
         <path d={format!("M{} {} h52 l-8 -44 h-36 Z", n(r.0 - 26.0), n(r.1 + 150.0))} fill="#8a6a34" stroke={INK} stroke-width="2" />
         <text x={r.0} y={r.1 + 140.0} text-anchor="middle" font-family={SERIF_SC} font-size="15" fill="#f0e0b0">"Fact"</text>
+        <path d="M100 620 H560 V812 H100 Z" fill="#20222c" stroke={INK} stroke-width="1.5" />
+        <path d="M100 620 H560" stroke="#4a4a5a" stroke-width="3" />
+        <path d={pots} fill="#6b4a3a" stroke={INK} stroke-width="1.2" />
+        <path d="M980 812 L1000 700 L1640 700 L1640 812 Z" fill="#3a3a46" stroke={INK} stroke-width="2" />
+        <path d="M1000 700 H1640" stroke="#6a6a7a" stroke-width="3" />
+        <circle cx="1080" cy="660" r={160.0 * lamp} fill="url(#glow-lamp)" opacity="0.5" />
+        <path d="M1070 700 v-48 h20 v48 Z" fill="#4a4a56" stroke={INK} stroke-width="1.5" />
+        <rect x="1066" y="636" width="28" height="18" fill={LAMP} stroke={INK} stroke-width="1.5" />
+        {kid.draw(kid_at, &kp, t)}
+        {TALLY_MAN.draw(tally_at, &tp, t)}
+        <rect x="980" y="560" width="660" height="252" fill="#0b1a33" opacity="0.18" />
     </g>)
 }
 
+// ------------------------------------------------------------------------------ the door
+
 fn door(t: f32, a: &Art) -> Svgr<'static> {
     let b5 = a.beat(5);
-    let line = ease_in_out(progress(t, b5 + 0.4, 2.8));
-    let push = 1.0 + 0.05 * ease_in_out(progress(t, b5 - 1.0, 8.0));
-    let lamp_glow = 0.85 + 0.15 * noise(t * 5.0, 3);
-    let y = 118.0;
+    // Tally in his lit doorway at dusk. He looks up; the camera tilts with his look, up past
+    // the sign and the roofs into the evening, where the green line crosses the sky.
+    let up = ease_in_out(progress(t, b5 + 0.1, 1.0));
+    // first a small tilt that keeps him in frame while he speaks, then, as his line ends, a
+    // longer one that leaves him below and rises to the sign, the roofs and the sky
+    let tilt1 = ease_in_out(progress(t, b5 + 0.2, 2.4));
+    let tilt2 = ease_in_out(progress(t, b5 + 2.6, 3.4));
+    let push = lerp(1.0, 1.05, ease_in_out(progress(t, b5 - 1.4, 7.5)));
+    let lift = 110.0 + 70.0 * tilt1 + 120.0 * tilt2;
+    let line = ease_in_out(progress(t, b5 + 1.4, 3.0));
+    let scale = 0.94;
+    let at = Place::new(FRONT.threshold.0 - 6.0, FRONT.threshold.1, scale).flip(true);
+    let mut p = rig::stand();
+    p.head = 6.0 - 38.0 * up;
+    p.look = 0.9 * up;
+    p.smile = 0.3 + 0.5 * ramp(t, b5 + 2.4, 1.2);
+    p.brow = 0.3 * up;
+    p.near_arm = Arm { shoulder: 6.0, elbow: 14.0, wrist: 2.0, hand: Hand::Relaxed };
+    p.far_arm = Arm { shoulder: -8.0, elbow: 20.0, wrist: 0.0, hand: Hand::Relaxed };
+    let p = rig::alive(p, t, 102);
+    let fl = 0.92 + 0.08 * noise(t * 5.0, 7);
+    let dr = FRONT.door;
+    let spill = format!(
+        "M{} {} L{} {} L{} {} L{} {} Z",
+        n(dr.x + 4.0), n(FRONT.ground), n(dr.right() - 4.0), n(FRONT.ground),
+        n(dr.right() + 80.0), n(FRONT.kerb + 60.0), n(dr.x - 70.0), n(FRONT.kerb + 60.0)
+    );
     svgr!(<g>
-        {sky("sky-gold", 0.0)}
-        {stars(51, 24, t, (0.0, 0.0, 1620.0, 160.0), "#fff6d6")}
-        {cloud(300.0 + t * 3.0, 200.0, 1.1, "#f3c79a", 0.7)}
-        {cloud(1350.0 + t * 2.0, 170.0, 0.9, "#f0b98a", 0.6)}
-        <g transform={camera(push, 810.0, 760.0)}>
-            {skyline(66, -60.0, 1700.0, 760.0, 520.0, Era::Old, "#6e5442", "#f2c77a", 0.45, t)}
-            <rect x="-60" y="752" width="1760" height="60" fill="#8c8478" />
-            <rect x="-60" y="752" width="1760" height="60" fill="url(#stipple)" opacity="0.6" />
-            <g transform="translate(121.5 137) scale(0.85)">
-                {shop_front(t, 1.0)}
-                <circle cx="970" cy="600" r={300.0 * lamp_glow} fill="url(#glow-lamp)" opacity="0.55" />
-                {Figure::new(Kind::Man, 968.0, 716.0, 2.5).time(t).draw()}
-                <path d="M1200 724 V560" stroke={INK} stroke-width="5" />
-                <circle cx="1200" cy="552" r={70.0 * lamp_glow} fill="url(#glow-lamp)" opacity="0.8" />
-                <rect x="1190" y="540" width="20" height="18" fill={LAMP} stroke={INK} stroke-width="2" />
+        <rect x="-10" y="-10" width="1640" height="812" fill="#121731" />
+        <g transform={camera(push, 1011.0, 300.0)}>
+            <g transform={format!("translate(0 {})", n(lift))}>
+                {shop::exterior_with_sky(Exterior::Dusk2074, t, sky_line(line))}
+                <g transform={super::ch07::facade_skew()}>
+                    {street::door(dr, &street::DoorStyle { color: "#1f4a35", panels: 4, fanlight: false, knocker: true, letterbox: true }, &street::DUSK, 1.0, street::Glow::Warm(1.0), t)}
+                </g>
+                <path d={spill} fill="#ffd28a" opacity={0.22 * fl} />
+                <circle cx={dr.cx()} cy={dr.cy() + 20.0} r={150.0 * fl} fill="url(#glow-lamp)" opacity="0.45" />
+                {TALLY_MAN.draw(at, &p, t)}
+                {shop::exterior_front(Exterior::Dusk2074, t)}
             </g>
         </g>
-        {if line > 0.001 { book::green_line(0.0, y, 1620.0 * line, line) } else { Svgr::default() }}
-        <circle cx={1620.0 * line} cy={y} r={90.0 * (1.0 - ramp(line, 0.85, 0.15)) + 1.0} fill="url(#glow-green)" opacity={0.9 * (1.0 - ramp(line, 0.9, 0.1))} />
+    </g>)
+}
+
+/// The green line in the evening sky: it rises out of the afterglow over the river, passes
+/// behind the warehouses and arcs over the roofs, drawn as far as `k` (0..1), with a bright
+/// head while it is still travelling.
+fn sky_line(k: f32) -> Svgr<'static> {
+    if k <= 0.001 {
+        return Svgr::default();
+    }
+    let (p0, p1, p2) = ((-60.0_f32, 300.0_f32), (700.0_f32, -290.0_f32), (1720.0_f32, -60.0_f32));
+    let at = |u: f32| {
+        let v = 1.0 - u;
+        (v * v * p0.0 + 2.0 * u * v * p1.0 + u * u * p2.0, v * v * p0.1 + 2.0 * u * v * p1.1 + u * u * p2.1)
+    };
+    let steps = 72;
+    let mut d = String::new();
+    for i in 0..=steps {
+        let (x, y) = at(k * i as f32 / steps as f32);
+        let _ = write!(d, "{}{} {} ", if i == 0 { "M" } else { "L" }, n(x), n(y));
+    }
+    let (hx, hy) = at(k);
+    let travelling = 1.0 - ramp(k, 0.9, 0.1);
+    svgr!(<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d={d.clone()} stroke="#5dd65a" stroke-width="34" opacity="0.10" />
+        <path d={d.clone()} stroke="#6ee86a" stroke-width="13" opacity="0.30" />
+        <path d={d.clone()} stroke="#b9ffb0" stroke-width="3.4" opacity="0.95" />
+        <circle cx={hx} cy={hy} r={64.0 * travelling + 1.0} fill="url(#glow-green)" stroke="none" opacity={0.95 * travelling} />
+        <circle cx={hx} cy={hy} r={5.0 * travelling + 0.1} fill="#eaffe4" stroke="none" opacity={travelling} />
     </g>)
 }

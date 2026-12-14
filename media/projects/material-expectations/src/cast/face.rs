@@ -502,11 +502,28 @@ fn beard(f: &Face, g: &Geometry) -> Svgr<'static> {
                 (1.6, -12.6),
                 (1.8, -16.8),
             ]);
-            let hairs = "M2.9 -20.0 l0.8 2.6 M3.6 -16.8 l1.0 2.6 M4.0 -13.4 l1.2 2.4 M4.4 -10.2 l1.0 2.4 M2.6 -13.6 l0.4 2.8 M3.0 -9.4 l0.8 2.2";
+            // strands combed down and forward, so that close up they read as hair, not a patch
+            let mut hairs = String::from("M2.9 -20.0 l0.8 2.6 M3.6 -16.8 l1.0 2.6 M4.0 -13.4 l1.2 2.4 M4.4 -10.2 l1.0 2.4 M2.6 -13.6 l0.4 2.8 M3.0 -9.4 l0.8 2.2 ");
+            let mut tips = String::new();
+            for i in 0..16 {
+                let k = i as f32 / 15.0;
+                let y = -21.0 + 14.4 * k;
+                let back = 2.3 + 0.2 * k;
+                let front = 4.0 + (1.8 + wide) * (k * 1.5).min(1.0);
+                let x = back + (front - back) * (((i * 7) % 5) as f32 / 4.0) * 0.8;
+                let _ = write!(hairs, "M{:.2} {:.2} q0.25 1.2 {:.2} 2.5 ", x, y, 0.7 + 0.4 * k);
+            }
+            // a few loose tips past the front edge, low on the jaw
+            for (x, y) in [(5.9 + wide, -9.6), (6.3 + wide, -8.0), (5.6 + wide * 0.6, -6.6)] {
+                let _ = write!(tips, "M{:.2} {:.2} q0.6 0.5 1.1 1.5 ", x - 0.8, y - 0.9);
+            }
             let moustache = if f.beard == Beard::Chops { tache(0.6) } else { String::new() };
             svgr!(<g>
-                <path d={chops} fill={fill} stroke={shade} stroke-width="0.5" stroke-linejoin="round" />
-                <path d={hairs} stroke={shade} stroke-width="0.35" stroke-linecap="round" />
+                <path d={chops.clone()} fill={fill} stroke={shade} stroke-width="0.42" stroke-linejoin="round" stroke-opacity="0.75" />
+                <path d={chops} fill={shade} opacity="0.16" transform="translate(-0.5 0.3) scale(0.94 1)" />
+                <path d={hairs} fill="none" stroke={shade} stroke-width="0.3" stroke-linecap="round" opacity="0.85" />
+                <path d={tips.clone()} fill="none" stroke={fill} stroke-width="0.45" stroke-linecap="round" />
+                <path d={tips} fill="none" stroke={shade} stroke-width="0.2" stroke-linecap="round" opacity="0.6" />
                 <path d={moustache} fill={fill} stroke={shade} stroke-width="0.45" />
             </g>)
         }
