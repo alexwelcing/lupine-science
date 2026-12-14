@@ -816,10 +816,18 @@ pub fn model_sheet(t: f32) -> Svgr<'static> {
     let porter_at = Place::new(1100.0, 770.0, 1.0);
     let lantern_hand = PORTER.hand_at(porter_at, &grip, true);
     let porter = PORTER.draw(porter_at, &grip, t);
+    let crouch = TALLY_BOY.draw(Place::new(1260.0, 770.0, 1.0), &rig::alive(rig::crouch(), t, 5), t);
+    let kneel = SELENIUM_GIRL.draw(Place::new(1360.0, 770.0, 1.0), &rig::alive(rig::kneel(), t, 6), t);
+    let polish = THRUM.draw(Place::new(1460.0, 770.0, 1.0), &rig::alive(rig::polish(t), t, 7), t);
+    let write = TALLY_YOUTH.draw(Place::new(1560.0, 770.0, 1.0), &rig::alive(rig::write(t), t, 8), t);
     svgr!(<g>
         <rect x="0" y="0" width="1620" height="792" fill="#e9dcc0" />
         {figs}
         <line x1="0" y1="770" x2="1620" y2="770" stroke={INK} stroke-width="1" />
+        {crouch}
+        {kneel}
+        {polish}
+        {write}
         {walk}
         <rect x="380" y="700" width="90" height="70" fill="#6b4a2e" stroke={INK} />
         {sitting}

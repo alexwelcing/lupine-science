@@ -377,8 +377,8 @@ pub fn polish(t: f32) -> Pose {
         lean: 4.0,
         head: 16.0,
         look: -0.6,
-        near_arm: Arm { shoulder: 30.0 + rub * 0.3, elbow: 92.0 + rub, wrist: -10.0, hand: Hand::Grip },
-        far_arm: Arm { shoulder: 26.0, elbow: 98.0, wrist: -8.0, hand: Hand::Grip },
+        near_arm: Arm { shoulder: 14.0 + rub * 0.25, elbow: 122.0 + rub, wrist: -20.0, hand: Hand::Grip },
+        far_arm: Arm { shoulder: 10.0, elbow: 128.0, wrist: -16.0, hand: Hand::Grip },
         near_leg: Leg { hip: 3.0, knee: 2.0, ankle: 0.0 },
         far_leg: Leg { hip: -3.0, knee: 1.0, ankle: 0.0 },
         ..Pose::default()

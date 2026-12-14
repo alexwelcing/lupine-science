@@ -22,7 +22,9 @@ by note; both are disclosed in the credits.
 | `src/lib.rs` | the `Video`: scene list, page and vignette, the narrated `Chapter` scene |
 | `src/scenes/` | the title page, one file per chapter (its plate, shot by shot), coda and credits; chapters 9 and 10 borrow two helpers from `ch08.rs` |
 | `src/book.rs` | paper, engraving patterns and glows, plate frame, chapter cards, captions |
-| `src/figures.rs` | cut-paper silhouettes (the boy, Selenium, Mr. Thrum, Mr. Glister, ...) |
+| `src/cast/` | the detailed cast: a jointed skeleton with poses (`rig`), faces in profile (`face`), clothes, hands and boots (`wear`), and the people of the story (`people`) |
+| `src/sets/` | detailed settings: Lime Street and Mr. Thrum's shop (`street`, `shop`), and land, water, skies and cities (`land`) |
+| `src/figures.rs` | small cut-paper silhouettes for distant crowds |
 | `src/scenery.rs` | skies, weather, water, reeds, smoke, skylines, wind turbines, the Heap |
 | `src/lattice.rs` | crystal lattices in perspective, and the little lattices the machines dream |
 | `src/narration.rs` | **generated**: scene lengths and caption cues from the narration |
@@ -48,6 +50,8 @@ cargo run --release -- frame "ch03@30s"      # one frame to frames/
 cargo run --release -- strip ch05 -n 12      # a contact sheet of a chapter
 cargo run --release -- audio analyze         # loudness and peaks of the mix
 cargo run --release -- render -o material-expectations.mp4
+FILM_SHEET=1 cargo run --release -- frame ch01@5s   # the cast's model sheet
+FILM_SHEET=faces cargo run --release -- frame ch01@5s   # their faces, large
 ```
 
 The film is 13,353 frames (1920 x 1080, 24 fps, 9 min 16 s). With the CPU backend it
