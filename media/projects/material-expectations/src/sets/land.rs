@@ -273,38 +273,66 @@ pub fn cloud(x: f32, y: f32, w: f32, sky: Sky, seed: u64) -> Svgr<'static> {
         let r = h * rng.range(0.26, 0.38);
         puffs.push((x + u * w, y - h * 0.62 - r * 0.5, r));
     }
-    let mut body = String::new();
-    let mut rim = String::new();
-    for &(px, py, r) in &puffs {
-        circ(&mut body, px, py, r);
-        if l.night && py - r < y - h * 0.55 {
-            let _ = write!(rim, "M{} {}a{} {} 0 0 1 {} 0", n(px - r * 0.8), n(py - r * 0.6), n(r), n(r), n(r * 1.6));
+    // The outline follows the envelope of the puffs, sampled finely and smoothed into soft
+    // billows (no scalloped circles), over a nearly flat, slightly ragged base.
+    let samples = 30;
+    let mut pts: Vec<(f32, f32)> = Vec::with_capacity(samples + 8);
+    let mut top_y = y;
+    for i in 0..=samples {
+        let u = i as f32 / samples as f32;
+        let px = x - w * 0.49 + u * w * 0.98;
+        let mut best = y - h * 0.04;
+        for &(cx, cy, r) in &puffs {
+            let dx = px - cx;
+            if dx.abs() < r {
+                let yt = cy - (r * r - dx * dx).sqrt();
+                if yt < best {
+                    best = yt;
+                }
+            }
         }
+        // small cauliflower bumps on the upper edge
+        let bump = (noise(px * 0.06, seed as u32) * 0.5 + 0.5) * h * 0.05;
+        let best = best - if best < y - h * 0.1 { bump } else { 0.0 };
+        top_y = top_y.min(best);
+        pts.push((px, best));
     }
-    let belly = format!(
-        "M{} {}Q{} {} {} {}Q{} {} {} {}Z",
-        n(x - w * 0.47), n(y - h * 0.05), n(x), n(y - h * 0.42), n(x + w * 0.47), n(y - h * 0.05), n(x), n(y + h * 0.12), n(x - w * 0.47), n(y - h * 0.05)
-    );
-    let id = format!("land-cloud-{}", sky_name(sky));
-    let ink = if l.night { 0.1 } else { 0.16 };
-    // the lit layer peeks out along the upper edge, toward the light, of the shaded layer
-    // laid over it a little down and away: an engraver's highlight, without bubbles
-    let shift = format!("translate({} {})", n(-l.from * w * 0.01), n(h * 0.07));
+    for k in 0..5 {
+        let u = 1.0 - k as f32 / 4.0;
+        let px = x - w * 0.47 + u * w * 0.94;
+        pts.push((px, y + h * (0.03 + 0.03 * noise(px * 0.05, seed as u32 + 9))));
+    }
+    let outline = blob(&pts);
+    let id = format!("land-cloud-{}-{}", sky_name(sky), seed);
+    let clip = format!("{id}-clip");
+    let ink = if l.night { 0.12 } else { 0.18 };
+    let top_frac = 0.0;
+    let _ = top_frac;
+    // a highlight along the lit upper edge
+    let mut rim = String::new();
+    for (i, p) in pts.iter().take(samples + 1).enumerate() {
+        if p.1 > y - h * 0.18 {
+            continue;
+        }
+        let _ = write!(rim, "{}{} {}", if rim.is_empty() || i == 0 { "M" } else { "L" }, n(p.0), n(p.1 + 2.2));
+    }
+    let span = (y + h * 0.1) - top_y;
     svgr!(<g>
         <defs>
-            <linearGradient id={id.clone()} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color={l.cloud} />
-                <stop offset="0.6" stop-color={mix(l.cloud, l.cloud_dark, 0.35)} />
+            <linearGradient id={id.clone()} gradientUnits="userSpaceOnUse" x1="0" y1={top_y} x2="0" y2={top_y + span}>
+                <stop offset="0" stop-color={l.cloud_lit} />
+                <stop offset="0.45" stop-color={l.cloud} />
+                <stop offset="0.8" stop-color={mix(l.cloud, l.cloud_dark, 0.55)} />
                 <stop offset="1" stop-color={l.cloud_dark} />
             </linearGradient>
+            <clipPath id={clip.clone()}><path d={outline.clone()} /></clipPath>
         </defs>
-        <path d={body.clone()} fill={l.cloud_lit} stroke={INK} stroke-width="2.4" opacity={ink} />
-        <path d={body.clone()} fill={l.cloud_lit} />
-        <path d={body.clone()} fill={format!("url(#{id})")} transform={shift} />
-        <path d={rim} fill="none" stroke={l.cloud_lit} stroke-width="1.6" opacity="0.5" />
-        <path d={belly.clone()} fill={l.cloud_dark} opacity="0.25" />
-        <path d={body} fill="url(#hatch-h)" opacity="0.1" transform={format!("translate(0 {})", n(h * 0.07))} />
-        <path d={belly} fill="url(#hatch-h2)" opacity="0.14" />
+        <path d={outline.clone()} fill={format!("url(#{id})")} />
+        <g clip-path={format!("url(#{clip})")}>
+            <rect x={x - w * 0.6} y={y - h * 0.22} width={w * 1.2} height={h * 0.4} fill="url(#hatch-h)" opacity="0.16" />
+        </g>
+        <path d={rim} fill="none" stroke={l.cloud_lit} stroke-width="2.0" stroke-linecap="round" opacity="0.55" />
+        <path d={outline} fill="none" stroke={INK} stroke-width="0.9" opacity={ink} />
     </g>)
 }
 

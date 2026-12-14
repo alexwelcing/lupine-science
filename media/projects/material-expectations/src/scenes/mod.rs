@@ -15,13 +15,16 @@ pub mod ch10;
 pub mod coda;
 pub mod title;
 
-/// The cast's model sheet, shown in place of the first section when the environment
-/// variable `FILM_SHEET` is set: `FILM_SHEET=1 cargo run --release -- frame ch01@5s`.
+/// The cast's model sheet (or `faces`, or a settings gallery: `land`, `shop`, `street`),
+/// shown in place of the first section when the environment variable `FILM_SHEET` is set:
+/// `FILM_SHEET=1 cargo run --release -- frame ch01@5s`.
 fn sheet(a: &crate::Art) -> fframes::Svgr<'static> {
-    if std::env::var("FILM_SHEET").as_deref() == Ok("faces") {
-        crate::cast::people::face_sheet(a.t)
-    } else {
-        crate::cast::people::model_sheet(a.t)
+    match std::env::var("FILM_SHEET").as_deref() {
+        Ok("faces") => crate::cast::people::face_sheet(a.t),
+        Ok("land") => crate::sets::land::gallery(a.t),
+        Ok("shop") => crate::sets::shop::gallery(a.t),
+        Ok("street") => crate::sets::street::gallery(a.t),
+        _ => crate::cast::people::model_sheet(a.t),
     }
 }
 
