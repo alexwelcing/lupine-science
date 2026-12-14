@@ -11,7 +11,6 @@ use fframes::{
 
 pub mod book;
 pub mod cast;
-pub mod figures;
 pub mod lattice;
 pub mod narration;
 pub mod scenery;

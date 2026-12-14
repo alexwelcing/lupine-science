@@ -1,6 +1,6 @@
 # Material Expectations
 
-A short film, about nine and a quarter minutes long: *Material Expectations, or, The
+A short film, about eight and a half minutes long: *Material Expectations, or, The
 Personal History of Thallium Fenn, Foundling. Written by Himself.* It is a coming-of-age
 story in the manner of Dickens. A foundling, named by a municipal algorithm after a
 poison, grows up picking dead batteries on the Heap at Erith in the 2030s. He is
@@ -13,18 +13,19 @@ tree, rasterised and encoded to H.264/AAC by the FFrames renderer. Nothing in it
 generated image. The narration is a synthesized voice and the score is synthesized note
 by note; both are disclosed in the credits.
 
-[`SCREENPLAY.md`](SCREENPLAY.md) has the whole text and the visual direction.
+[`SCREENPLAY.md`](SCREENPLAY.md) has the whole text, the shots and the cast. The story
+runs straight through, in ten sections that dissolve into one another, with no chapter
+cards.
 
 ## Layout
 
 | path | what |
 | --- | --- |
 | `src/lib.rs` | the `Video`: scene list, page and vignette, the narrated `Chapter` scene |
-| `src/scenes/` | the title page, one file per chapter (its plate, shot by shot), coda and credits; chapters 9 and 10 borrow two helpers from `ch08.rs` |
-| `src/book.rs` | paper, engraving patterns and glows, plate frame, chapter cards, captions |
+| `src/scenes/` | the title page, one file per section (its plate, shot by shot), coda and credits; the later sections borrow a few helpers from `ch07.rs` and `ch08.rs` |
+| `src/book.rs` | paper, engraving patterns and glows, plate frame, captions, the title page's element tile |
 | `src/cast/` | the detailed cast: a jointed skeleton with poses (`rig`), faces in profile (`face`), clothes, hands and boots (`wear`), and the people of the story (`people`) |
 | `src/sets/` | detailed settings: Lime Street and Mr. Thrum's shop (`street`, `shop`), and land, water, skies and cities (`land`) |
-| `src/figures.rs` | small cut-paper silhouettes for distant crowds |
 | `src/scenery.rs` | skies, weather, water, reeds, smoke, skylines, wind turbines, the Heap |
 | `src/lattice.rs` | crystal lattices in perspective, and the little lattices the machines dream |
 | `src/narration.rs` | **generated**: scene lengths and caption cues from the narration |
@@ -47,15 +48,16 @@ first build compiles FFmpeg once, which takes about ten minutes.
 ```sh
 cargo run --release -- timeline              # scenes, durations, audio tracks
 cargo run --release -- frame "ch03@30s"      # one frame to frames/
-cargo run --release -- strip ch05 -n 12      # a contact sheet of a chapter
+cargo run --release -- strip ch05 -n 12      # a contact sheet of a section
 cargo run --release -- audio analyze         # loudness and peaks of the mix
 cargo run --release -- render -o material-expectations.mp4
 FILM_SHEET=1 cargo run --release -- frame ch01@5s   # the cast's model sheet
 FILM_SHEET=faces cargo run --release -- frame ch01@5s   # their faces, large
+FILM_SHEET=shop cargo run --release -- frame ch01@5s    # a settings gallery: shop, street or land
 ```
 
-The film is 13,353 frames (1920 x 1080, 24 fps, 9 min 16 s). With the CPU backend it
-renders in about 13 minutes on four cores, to a 218 MB H.264/AAC file.
+The film is 12,183 frames (1920 x 1080, 24 fps, 8 min 28 s), rendered with the CPU
+backend on four cores to an H.264/AAC file.
 
 ## Change it
 
