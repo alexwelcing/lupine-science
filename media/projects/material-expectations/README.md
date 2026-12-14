@@ -56,8 +56,8 @@ FILM_SHEET=faces cargo run --release -- frame ch01@5s   # their faces, large
 FILM_SHEET=shop cargo run --release -- frame ch01@5s    # a settings gallery: shop, street or land
 ```
 
-The film is 12,183 frames (1920 x 1080, 24 fps, 8 min 28 s), rendered with the CPU
-backend on four cores to an H.264/AAC file.
+The film is 12,183 frames (1920 x 1080, 24 fps, 8 min 28 s). With the CPU backend it
+renders in about 16 minutes on four cores, to a 273 MB H.264/AAC file.
 
 ## Change it
 
