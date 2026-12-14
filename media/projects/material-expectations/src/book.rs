@@ -1,5 +1,5 @@
-//! The book the film is printed in: paper, engraving patterns, the plate frame, chapter
-//! cards, element tiles and the captions under each plate.
+//! The book the film is printed in: paper, engraving patterns, the plate frame, the title
+//! page's element tile and the captions under each plate.
 use crate::narration::{Line, SceneTiming};
 use crate::style::*;
 use fframes::{BreakLinesOpts, FFramesContext, FontQuery, FontStyle, Frame, Svgr, TextAlign, svgr};
@@ -185,7 +185,7 @@ fn corner(x: f32, y: f32, color: &str) -> Svgr<'static> {
     )
 }
 
-/// The ornament under chapter headings: a rule with a diamond and two dots.
+/// The ornament under a heading: a rule with a diamond and two dots.
 pub fn rule(cx: f32, y: f32, half: f32, color: &str, opacity: f32) -> Svgr<'static> {
     svgr!(
         <g opacity={opacity} fill={color.to_owned()} stroke={color.to_owned()}>

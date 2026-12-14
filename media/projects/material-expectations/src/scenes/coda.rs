@@ -1,4 +1,4 @@
-//! After the last chapter: the green line becomes the whole spectrum, a note on the
+//! After the story: the green line becomes the whole spectrum, a note on the
 //! element, and the credits.
 use crate::book;
 use crate::narration::{CODA, CREDITS};

@@ -47,7 +47,7 @@ impl Scene for TitleScene {
             <text x="960" y="722" text-anchor="middle" font-family={SERIF} font-style="italic" font-size="46" fill={INK} opacity={c}>"Written by Himself."</text>
             <g opacity={d}>
                 {book::rule(960.0, 790.0, 110.0, INK_SOFT, 1.0)}
-                <text x="960" y="862" text-anchor="middle" font-family={SERIF_SC} font-size="29" letter-spacing="5" fill={INK_SOFT}>"In Ten Chapters, with Illustrations"</text>
+                <text x="960" y="862" text-anchor="middle" font-family={SERIF_SC} font-size="29" letter-spacing="5" fill={INK_SOFT}>"With Many Illustrations"</text>
                 <text x="960" y="912" text-anchor="middle" font-family={SERIF_SC} font-size="25" letter-spacing="5" fill={INK_SOFT}>"London · MMLXXIV"</text>
             </g>
         </g>)
