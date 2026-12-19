@@ -40,6 +40,11 @@ const COMPANY_CONTACT = (() => {
 // The share widget's 3 KB of CSS is inlined into every page head: as its own
 // <link> it was a second render-blocking request (~300 ms on a slow phone).
 // public/components/share/share.css stays the one source to edit.
+const ARTICLES_STYLES_HASH = crypto
+  .createHash('sha256')
+  .update(fs.readFileSync(path.join(ROOT, 'public', 'articles', 'styles.css')))
+  .digest('hex')
+  .slice(0, 8);
 const SHARE_CSS = fs.readFileSync(path.join(ROOT, 'public', 'components', 'share', 'share.css'), 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, '')
   .replace(/\s+/g, ' ')
@@ -494,7 +499,7 @@ export function renderHead({ title, description, url, ogTitle = title, ogDescrip
   <link rel="alternate" type="application/atom+xml" title="Lupine Science" href="/feed.xml">
   <link rel="preload" href="/fonts/newsreader-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-${videoUrl ? `  <link rel="alternate" type="video/mp4" href="${esc(videoUrl)}">\n` : ''}${preloadImage ? `  <link rel="preload" href="${esc(preloadImage)}" as="image" fetchpriority="high">\n` : ''}${math ? '  <link rel="stylesheet" href="/katex/katex.min.css">\n' : ''}  <link rel="stylesheet" href="/articles/styles.css">
+${videoUrl ? `  <link rel="alternate" type="video/mp4" href="${esc(videoUrl)}">\n` : ''}${preloadImage ? `  <link rel="preload" href="${esc(preloadImage)}" as="image" fetchpriority="high">\n` : ''}${math ? '  <link rel="stylesheet" href="/katex/katex.min.css">\n' : ''}  <link rel="stylesheet" href="/articles/styles.css?v=${ARTICLES_STYLES_HASH}">
   <style>${SHARE_CSS}</style>
   <script type="application/ld+json">${JSON.stringify(jsonld)}</script>`;
 }
