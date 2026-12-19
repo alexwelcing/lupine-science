@@ -229,6 +229,8 @@ const HERO_CAPTIONS = {
     'A row of four increasingly specialized test bays — bulk compression, defect scanning, reaction vessel, interface microscopy — each material environment routed to the equipment its complexity requires.',
   'the-small-cell-held-mlip-elastic-benchmark':
     'A compact crystal cell and a larger repeated supercell feed the same elastic gauge, while a separate brass correction path turns away from the matched result.',
+  'lupine-1-0-proof-carrying-atomistic-observatory':
+    'Lupine 1.0 4D Atomistic Observatory: a 256-atom copper primary knock-on recoil trajectory sliced along the (111) crystallographic plane with solid lit mineral disc caps and per-atom CALM γ Mahalanobis distance coloring.',
 };
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

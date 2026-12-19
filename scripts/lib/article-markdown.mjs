@@ -14,7 +14,7 @@ const ALLOWED_RAW_HTML = new Map([
   ['source', new Set(['src', 'type'])],
   ['span', new Set(['class'])],
   ['strong', new Set()],
-  ['video', new Set(['aria-label', 'controls', 'playsinline', 'poster'])],
+  ['video', new Set(['aria-describedby', 'aria-label', 'controls', 'height', 'loop', 'muted', 'playsinline', 'poster', 'preload', 'width'])],
 ]);
 const URL_ATTRIBUTES = new Set(['href', 'poster', 'src']);
 

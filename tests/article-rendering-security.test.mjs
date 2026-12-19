@@ -49,4 +49,26 @@ describe('article Markdown rendering security', () => {
     assert.match(html, /href="\/safe\.pdf"/);
     assert.match(html, /download/);
   });
+
+  it('allows muted looping inline screen-recording video figures while rejecting unsafe attributes', () => {
+    const html = renderArticleMarkdown([
+      '<figure class="article-screen-recording" aria-labelledby="rec-1">',
+      '  <video controls muted loop playsinline preload="metadata" width="1600" height="1000" poster="/articles/demo/media/poster.jpg" aria-label="Observatory tour">',
+      '    <source src="/articles/demo/media/tour.webm" type="video/webm">',
+      '    <source src="/articles/demo/media/tour.mp4" type="video/mp4">',
+      '  </video>',
+      '  <figcaption id="rec-1">Observatory tour.</figcaption>',
+      '</figure>',
+    ].join('\n'));
+
+    assert.match(html, /<video controls muted loop playsinline preload="metadata"/);
+    assert.throws(
+      () => renderArticleMarkdown('<video controls onloadeddata="alert(1)" poster="/ok.jpg"></video>'),
+      /unsafe raw HTML/i,
+    );
+    assert.throws(
+      () => renderArticleMarkdown('<video controls poster="javascript:alert(1)"></video>'),
+      /unsafe raw HTML/i,
+    );
+  });
 });
