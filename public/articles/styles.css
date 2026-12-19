@@ -947,3 +947,1099 @@ body.format-tutorial h2::before {
 .article-index .index-lede a, .start-here-list a { text-decoration: underline; text-decoration-color: var(--indigo-line); text-underline-offset: 3px; }
 .article-index .index-lede a { color: var(--indigo); }
 .start-here-list a:hover { color: var(--indigo); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   GOHOME Architectural Print Monograph Edition (scoped via .mg-monograph)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+body:has(.mg-monograph) {
+  --mg-paper:             #f3f0e8;
+  --mg-vellum:            #faf8f3;
+  --mg-wash:              #eae5d9;
+  --mg-ink:               #12171e;
+  --mg-graphite:          #47505c;
+  --mg-muted:             #555f6b;
+  --mg-mullion:           #b5aea0;
+  --mg-mullion-soft:      #cfc9bc;
+  --mg-cobalt:            #1d3b72;
+  --mg-cobalt-deep:       #13284f;
+  --mg-cobalt-mid:        #475b9c;
+  --mg-cobalt-wash:       #e6ecf5;
+  --mg-sage:              #35573c;
+  --mg-sage-wash:         #e4ece4;
+  --mg-vermilion:         #a6331d;
+  --mg-vermilion-bar:     #b63a22;
+  --mg-vermilion-wash:    #f6e7e3;
+  --mg-obsidian:          #0b131b;
+  --mg-obsidian-raised:   #121d28;
+  --mg-obsidian-mullion:  #263648;
+  --mg-on-obsidian:       #f2f4f7;
+  --mg-slate-on-obsidian: #a7b4c4;
+  --mg-cerulean:          #6bc4e8;
+  --mg-ochre-gold:        #e6c875;
+  --ink-faint:            #555f6b;
+
+  background: var(--mg-paper);
+  color: var(--mg-ink);
+}
+
+body:has(.mg-monograph) .site-header,
+body:has(.mg-monograph) .foot {
+  max-width: 1180px;
+}
+
+body:has(.mg-monograph) .foot {
+  border-top-color: var(--mg-mullion);
+}
+
+.article-shell:has(.mg-monograph) {
+  max-width: 1180px;
+  padding: clamp(32px, 5vh, 64px) clamp(16px, 3.5vw, 40px) 56px;
+}
+
+/* ── Masthead & Frontispiece Elevation ── */
+.article-shell:has(.mg-monograph) .article-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mg-cobalt);
+  padding-bottom: 10px;
+  margin: 0 0 22px;
+  border-bottom: 1px solid var(--mg-ink);
+}
+
+.article-shell:has(.mg-monograph) .article-kicker::after {
+  content: "ARCHITECTURAL MONOGRAPH · EDITION 1.0";
+  color: var(--mg-muted);
+  letter-spacing: 0.14em;
+  font-weight: 400;
+}
+
+.article-shell:has(.mg-monograph) .article h1 {
+  font-size: clamp(2.05rem, 4.3vw, 3.35rem);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.018em;
+  color: var(--mg-ink);
+  max-width: 25ch;
+  margin: 0 0 20px;
+}
+
+.article-shell:has(.mg-monograph) .article-deck {
+  font-size: clamp(1.14rem, 1.85vw, 1.38rem);
+  line-height: 1.42;
+  color: var(--mg-graphite);
+  max-width: 68ch;
+  margin: 0 0 18px;
+}
+
+.article-shell:has(.mg-monograph) .article-byline {
+  font-size: 12px;
+  color: var(--mg-muted);
+  padding: 10px 0;
+  margin: 0 0 22px;
+  border-top: 1px solid var(--mg-mullion-soft);
+  border-bottom: 1px solid var(--mg-mullion-soft);
+}
+
+.article-shell:has(.mg-monograph) .article-status {
+  border-radius: 0;
+  border: 1px solid var(--mg-ink);
+  background: var(--mg-vellum);
+  color: var(--mg-ink);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  padding: 2px 8px;
+}
+
+.article-shell:has(.mg-monograph) .callout.article-evidence-status {
+  border-radius: 0;
+  border: 1px solid var(--mg-mullion);
+  border-left: 3px solid var(--mg-cobalt);
+  background: var(--mg-vellum);
+  color: var(--mg-graphite);
+  padding: 15px 18px;
+  margin: 0 0 26px;
+  font-size: 0.94rem;
+  line-height: 1.62;
+}
+
+.article-shell:has(.mg-monograph) .callout.article-evidence-status strong {
+  color: var(--mg-cobalt);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  margin-bottom: 6px;
+}
+
+.article-shell:has(.mg-monograph) .article-hero {
+  position: relative;
+  margin: 0 0 28px;
+  background: var(--mg-obsidian);
+  border: 1px solid var(--mg-ink);
+}
+
+.article-shell:has(.mg-monograph) .article-hero picture {
+  display: block;
+  background: var(--mg-obsidian);
+}
+
+.article-shell:has(.mg-monograph) .article-hero img {
+  border: 0;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.article-shell:has(.mg-monograph) .article-hero figcaption {
+  margin: 0;
+  padding: 12px 18px;
+  border-left: 0;
+  border-top: 1px solid var(--mg-ink);
+  background: var(--mg-vellum);
+  color: var(--mg-graphite);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.58;
+}
+
+/* ── Monograph Core Typography & Prose Measure ── */
+.mg-monograph {
+  color: var(--mg-ink);
+  min-width: 0;
+}
+
+.mg-monograph a {
+  color: var(--mg-cobalt);
+  text-decoration-color: rgba(29, 59, 114, 0.34);
+  overflow-wrap: anywhere;
+}
+
+.mg-monograph a:hover {
+  color: var(--mg-cobalt-deep);
+  text-decoration-color: var(--mg-cobalt);
+}
+
+.mg-monograph code {
+  border-radius: 0;
+  background: var(--mg-wash);
+  border: 1px solid var(--mg-mullion-soft);
+  padding: 0.08em 0.34em;
+  font-size: 0.84em;
+  color: var(--mg-ink);
+  overflow-wrap: anywhere;
+}
+
+.mg-monograph pre {
+  border-radius: 0;
+  margin: 0;
+  background: var(--mg-obsidian);
+  color: var(--mg-on-obsidian);
+  border: 0;
+  padding: 16px 18px;
+  overflow-x: hidden;
+}
+
+.mg-monograph pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--mg-on-obsidian);
+  font-size: 12.5px;
+  line-height: 1.62;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.mg-monograph .katex {
+  text-transform: none;
+}
+
+.mg-monograph .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.mg-monograph > p {
+  max-width: 68ch;
+  font-size: 1.03rem;
+  line-height: 1.72;
+  color: var(--mg-ink);
+  margin: 0 0 1.25rem;
+}
+
+/* Section Headers with Folio Rule */
+.mg-section-head {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 8px 24px;
+  align-items: baseline;
+  margin: 3.4rem 0 1.4rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--mg-ink);
+}
+
+.mg-section-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mg-cobalt);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.mg-monograph .mg-section-head h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: clamp(1.38rem, 2.3vw, 1.76rem);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.012em;
+  color: var(--mg-ink);
+  min-width: 0;
+  text-wrap: balance;
+}
+
+.mg-prose-bay {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 68ch);
+  gap: 12px 24px;
+  margin: 0 0 1.8rem;
+}
+
+.mg-margin-note {
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--mg-muted);
+  border-top: 1px solid var(--mg-mullion);
+  padding-top: 8px;
+  align-self: start;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.mg-margin-kicker {
+  display: block;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mg-ink);
+  margin-bottom: 4px;
+}
+
+.mg-prose-col {
+  min-width: 0;
+}
+
+.mg-prose-col p {
+  margin: 0 0 1.05rem;
+  font-size: 1.03rem;
+  line-height: 1.72;
+}
+
+.mg-prose-col p:last-child {
+  margin-bottom: 0;
+}
+
+/* ── Blueprint 1: Botanical Bluebonnet Colophon (.mg-colophon) ── */
+.mg-colophon {
+  border: 1px solid var(--mg-ink);
+  background: var(--mg-vellum);
+  margin: 0 0 2.6rem;
+}
+
+.mg-colophon-bar,
+.mg-plate-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--mg-ink);
+  background: var(--mg-paper);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mg-ink);
+}
+
+.mg-bar-meta {
+  font-weight: 400;
+  color: var(--mg-muted);
+  letter-spacing: 0.08em;
+}
+
+.mg-colophon-grid {
+  display: grid;
+  grid-template-columns: 144px minmax(0, 1.45fr) minmax(260px, 0.95fr);
+}
+
+.mg-colophon-seal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px 14px;
+  background: var(--mg-paper);
+  border-right: 1px solid var(--mg-mullion);
+  text-align: center;
+  min-width: 0;
+}
+
+.mg-monograph .mg-seal-img {
+  width: 86px;
+  height: 86px;
+  display: block;
+  border: 0;
+}
+
+.mg-seal-caption {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mg-cobalt);
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.mg-metric-line {
+  display: block;
+}
+
+.mg-colophon-thesis {
+  padding: 22px 24px;
+  border-right: 1px solid var(--mg-mullion);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.mg-monograph .mg-colophon-thesis p {
+  margin: 0;
+  font-size: 1.12rem;
+  line-height: 1.62;
+  color: var(--mg-ink);
+}
+
+.mg-colophon-specs {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--mg-vellum);
+  min-width: 0;
+}
+
+.mg-datum-cell {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--mg-mullion-soft);
+  min-width: 0;
+}
+
+.mg-datum-kicker {
+  display: block;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--mg-muted);
+  margin-bottom: 2px;
+  overflow-wrap: break-word;
+}
+
+.mg-datum-val {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--mg-ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.mg-datum-val--vermilion {
+  color: var(--mg-vermilion);
+  font-weight: 600;
+}
+
+.mg-colophon-cta {
+  padding: 0;
+  background: var(--mg-cobalt);
+}
+
+.mg-monograph .mg-colophon-cta a {
+  display: block;
+  padding: 12px 14px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mg-vellum);
+  text-decoration: none;
+  transition: background 160ms var(--ease);
+}
+
+.mg-monograph .mg-colophon-cta a:hover {
+  background: var(--mg-cobalt-deep);
+  color: #ffffff;
+}
+
+.mg-monograph .mg-colophon-cta a:focus-visible {
+  outline: 2px solid var(--mg-ink);
+  outline-offset: -4px;
+}
+
+/* ── Blueprint 2: Erik Nitsche Horizontal Strata Diagrams (.mg-strata) ── */
+.mg-strata {
+  border: 1px solid var(--mg-ink);
+  background: var(--mg-vellum);
+  margin: 2rem 0 2.2rem;
+}
+
+.mg-stratum {
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr) 235px;
+  border-bottom: 1px solid var(--mg-mullion);
+}
+
+.mg-stratum:last-child {
+  border-bottom: 0;
+}
+
+.mg-stratum--t4 {
+  background: #eae8e1;
+}
+
+.mg-stratum--t2 {
+  background: #f1eee6;
+}
+
+.mg-stratum--t1 {
+  background: var(--mg-vellum);
+}
+
+.mg-stratum--focal {
+  background: var(--mg-vermilion-wash);
+  border-left: 4px solid var(--mg-vermilion-bar);
+}
+
+.mg-stratum-id {
+  padding: 13px 14px;
+  border-right: 1px solid var(--mg-mullion);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.45;
+  min-width: 0;
+}
+
+.mg-stratum-tag {
+  display: block;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mg-cobalt);
+  margin-bottom: 3px;
+}
+
+.mg-stratum--focal .mg-stratum-tag {
+  color: var(--mg-vermilion);
+}
+
+.mg-stratum-sub {
+  display: block;
+  color: var(--mg-muted);
+  font-size: 10.5px;
+}
+
+.mg-stratum-body {
+  padding: 13px 16px;
+  border-right: 1px solid var(--mg-mullion);
+  font-size: 0.94rem;
+  line-height: 1.56;
+  color: var(--mg-ink);
+  min-width: 0;
+}
+
+.mg-monograph .mg-stratum-body p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.56;
+}
+
+.mg-stratum-metric {
+  padding: 13px 14px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--mg-graphite);
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 3-Bay Shared-Mullion Analytical Triad (.mg-triad) */
+.mg-triad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--mg-mullion);
+  background: var(--mg-vellum);
+  margin: 0 0 2.4rem;
+}
+
+.mg-triad-bay {
+  padding: 18px 20px;
+  border-right: 1px solid var(--mg-mullion);
+  min-width: 0;
+}
+
+.mg-triad-bay:last-child {
+  border-right: 0;
+}
+
+.mg-bay-kicker {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mg-cobalt);
+  padding-bottom: 8px;
+  margin: 0 0 10px;
+  border-bottom: 1px solid var(--mg-mullion-soft);
+}
+
+.mg-bay-kicker--vermilion {
+  color: var(--mg-vermilion);
+  border-bottom-color: rgba(182, 58, 34, 0.3);
+}
+
+.mg-monograph .mg-triad-bay p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.64;
+  color: var(--mg-ink);
+}
+
+/* Signal Rail Topology (Section 3 Diagram II) */
+.mg-rail {
+  border: 1px solid var(--mg-ink);
+  background: var(--mg-vellum);
+  margin: 1.8rem 0 2.2rem;
+}
+
+.mg-rail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr) minmax(0, 1.2fr);
+}
+
+.mg-rail-node {
+  padding: 16px 18px;
+  border-right: 1px solid var(--mg-ink);
+  min-width: 0;
+}
+
+.mg-rail-node:last-child {
+  border-right: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mg-rail-node--proxy {
+  background: var(--mg-cobalt-wash);
+}
+
+.mg-rail-branch {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--mg-mullion);
+  flex: 1;
+  min-width: 0;
+}
+
+.mg-rail-branch:last-child {
+  border-bottom: 0;
+  background: var(--mg-vermilion-wash);
+  border-left: 3px solid var(--mg-vermilion-bar);
+}
+
+.mg-monograph .mg-rail-node p,
+.mg-monograph .mg-rail-branch p {
+  margin: 0;
+  font-size: 0.91rem;
+  line-height: 1.54;
+}
+
+/* ── Blueprint 3: Motion Film Apertures & Asymmetric Checkerboard Spreads ── */
+.mg-monograph figure.mg-film-plate,
+.mg-monograph figure.mg-plate {
+  margin: 0;
+  border: 1px solid var(--mg-ink);
+  background: var(--mg-vellum);
+  min-width: 0;
+}
+
+.mg-monograph figure.mg-film-plate {
+  margin: 2rem 0 2.4rem;
+}
+
+.mg-monograph figure.mg-film-plate video,
+.mg-monograph figure.mg-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 0;
+  background: var(--mg-obsidian);
+}
+
+.mg-monograph figure.mg-film-plate figcaption,
+.mg-monograph figure.mg-plate figcaption {
+  margin: 0;
+  padding: 12px 16px;
+  border-left: 0;
+  border-top: 1px solid var(--mg-ink);
+  background: var(--mg-vellum);
+  color: var(--mg-graphite);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.58;
+  overflow-wrap: break-word;
+}
+
+/* Asymmetric Specimen + Void Checkerboard (.mg-spread) */
+.mg-checkerboard {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin: 2.2rem 0 2.6rem;
+}
+
+.mg-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(0, 0.88fr);
+  border: 1px solid var(--mg-ink);
+  background: var(--mg-paper);
+}
+
+.mg-spread--reverse {
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.42fr);
+}
+
+.mg-spread > figure.mg-plate {
+  border: 0;
+  border-right: 1px solid var(--mg-ink);
+}
+
+.mg-spread--reverse > figure.mg-plate {
+  border-right: 0;
+  border-left: 1px solid var(--mg-ink);
+}
+
+.mg-void-bay {
+  padding: 24px 26px;
+  background: var(--mg-paper);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  min-width: 0;
+}
+
+.mg-void-top {
+  min-width: 0;
+}
+
+.mg-void-index {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mg-cobalt);
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--mg-ink);
+}
+
+.mg-void-index--vermilion {
+  color: var(--mg-vermilion);
+  border-bottom-color: var(--mg-vermilion-bar);
+}
+
+.mg-void-title {
+  display: block;
+  font-family: var(--serif);
+  font-size: 1.24rem;
+  font-weight: 500;
+  line-height: 1.24;
+  color: var(--mg-ink);
+  margin: 0 0 10px;
+}
+
+.mg-monograph .mg-void-bay p {
+  margin: 0 0 10px;
+  font-size: 0.96rem;
+  line-height: 1.64;
+  color: var(--mg-ink);
+}
+
+.mg-monograph .mg-void-bay p:last-child {
+  margin-bottom: 0;
+}
+
+.mg-void-ledger {
+  border-top: 1px solid var(--mg-mullion);
+  padding-top: 10px;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mg-void-stat {
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--mg-graphite);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.mg-void-stat strong {
+  color: var(--mg-ink);
+}
+
+/* Paired Specimen Diptych (csms-021 OSCILLON #39 / #11) */
+.mg-diptych {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin: 2rem 0 2.4rem;
+}
+
+/* Protocol 4-Cell Grid (Section 3 beside/under Plate IV) */
+.mg-protocol-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--mg-mullion);
+  background: var(--mg-vellum);
+  margin: 2rem 0 2.4rem;
+}
+
+.mg-protocol-cell {
+  padding: 18px 20px;
+  border-right: 1px solid var(--mg-mullion);
+  border-bottom: 1px solid var(--mg-mullion);
+  min-width: 0;
+}
+
+.mg-protocol-cell:nth-child(2n) {
+  border-right: 0;
+}
+
+.mg-protocol-cell:nth-last-child(-n+2) {
+  border-bottom: 0;
+}
+
+.mg-monograph .mg-protocol-cell p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.64;
+}
+
+/* ── Blueprint 4: Architectural Release Artifacts & CLI Ledger (.mg-ledger) ── */
+.mg-ledger {
+  border: 1px solid var(--mg-ink);
+  background: var(--mg-vellum);
+  margin: 1.8rem 0 2.4rem;
+}
+
+.mg-ledger-row {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) minmax(0, 310px);
+  gap: 8px 18px;
+  align-items: baseline;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--mg-mullion-soft);
+}
+
+.mg-ledger-row:last-child {
+  border-bottom: 0;
+}
+
+.mg-ledger-row--head {
+  background: var(--mg-paper);
+  border-bottom: 1px solid var(--mg-ink);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mg-muted);
+}
+
+.mg-ledger-target {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--mg-ink);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.mg-ledger-desc {
+  font-size: 0.93rem;
+  line-height: 1.5;
+  color: var(--mg-graphite);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.mg-ledger-asset {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.45;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mg-cli-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 1.4rem 0 2.2rem;
+}
+
+.mg-cli-plate {
+  border: 1px solid var(--mg-ink);
+  background: var(--mg-obsidian);
+  min-width: 0;
+}
+
+.mg-cli-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 14px;
+  padding: 8px 14px;
+  background: var(--mg-vellum);
+  border-bottom: 1px solid var(--mg-ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--mg-ink);
+}
+
+.mg-cli-step {
+  font-weight: 600;
+  color: var(--mg-cobalt);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mg-colophon-foot {
+  margin: 2.2rem 0 0;
+  padding: 16px 18px;
+  border: 1px solid var(--mg-mullion);
+  background: var(--mg-vellum);
+  font-size: 0.96rem;
+  line-height: 1.62;
+}
+
+.mg-monograph .mg-colophon-foot p {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.62;
+}
+
+.article-shell:has(.mg-monograph) .article-ontology {
+  border-color: var(--mg-ink);
+  background: var(--mg-vellum);
+}
+
+.article-shell:has(.mg-monograph) .share-link,
+.article-shell:has(.mg-monograph) .share-toggle {
+  border-radius: 0;
+  border-color: var(--mg-mullion);
+  background: var(--mg-vellum);
+}
+
+/* ── Responsive Breakpoints (1024px -> 768px -> 390px -> 360px -> 320px) ── */
+@media (max-width: 980px) {
+  .mg-colophon-grid {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+  .mg-colophon-thesis {
+    border-right: 0;
+  }
+  .mg-colophon-specs {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--mg-mullion);
+  }
+  .mg-stratum {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+  .mg-stratum-body {
+    border-right: 0;
+  }
+  .mg-stratum-metric {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--mg-mullion-soft);
+    padding-top: 8px;
+    padding-bottom: 10px;
+  }
+  .mg-triad {
+    grid-template-columns: 1fr;
+  }
+  .mg-triad-bay {
+    border-right: 0;
+    border-bottom: 1px solid var(--mg-mullion);
+  }
+  .mg-triad-bay:last-child {
+    border-bottom: 0;
+  }
+  .mg-rail-grid {
+    grid-template-columns: 1fr;
+  }
+  .mg-rail-node {
+    border-right: 0;
+    border-bottom: 1px solid var(--mg-ink);
+  }
+  .mg-rail-node:last-child {
+    border-bottom: 0;
+  }
+  .mg-spread,
+  .mg-spread--reverse {
+    grid-template-columns: 1fr;
+  }
+  .mg-spread > figure.mg-plate,
+  .mg-spread--reverse > figure.mg-plate {
+    border-right: 0;
+    border-left: 0;
+    border-bottom: 1px solid var(--mg-ink);
+    order: 1;
+  }
+  .mg-spread > .mg-void-bay,
+  .mg-spread--reverse > .mg-void-bay {
+    order: 2;
+  }
+  .mg-diptych {
+    grid-template-columns: 1fr;
+  }
+  .mg-ledger-row {
+    grid-template-columns: 170px minmax(0, 1fr);
+  }
+  .mg-ledger-row--head {
+    display: none;
+  }
+  .mg-ledger-asset {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .article-shell:has(.mg-monograph) .article-kicker {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .mg-section-head,
+  .mg-prose-bay {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .mg-colophon-grid {
+    grid-template-columns: 1fr;
+  }
+  .mg-colophon-seal {
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+    padding: 14px 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--mg-mullion);
+  }
+  .mg-monograph .mg-seal-img {
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+  }
+  .mg-colophon-thesis {
+    padding: 16px 18px;
+  }
+  .mg-stratum {
+    grid-template-columns: 1fr;
+  }
+  .mg-stratum-id {
+    border-right: 0;
+    border-bottom: 1px solid var(--mg-mullion-soft);
+    padding-bottom: 8px;
+  }
+  .mg-protocol-grid {
+    grid-template-columns: 1fr;
+  }
+  .mg-protocol-cell {
+    border-right: 0;
+    border-bottom: 1px solid var(--mg-mullion);
+  }
+  .mg-protocol-cell:nth-last-child(-n+2) {
+    border-bottom: 1px solid var(--mg-mullion);
+  }
+  .mg-protocol-cell:last-child {
+    border-bottom: 0;
+  }
+  .mg-void-bay {
+    padding: 18px 16px;
+  }
+  .mg-ledger-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 12px 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  body:has(.mg-monograph) .mark .tld {
+    white-space: normal;
+  }
+  body:has(.mg-monograph) .site-nav {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-monograph a,
+  .mg-monograph .mg-colophon-cta a {
+    transition: none !important;
+  }
+}
+
+@media print {
+  .mg-colophon,
+  .mg-strata,
+  .mg-rail,
+  .mg-spread,
+  .mg-film-plate,
+  .mg-plate,
+  .mg-ledger-row,
+  .mg-cli-plate {
+    break-inside: avoid;
+  }
+}
