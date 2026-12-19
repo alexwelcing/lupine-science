@@ -14,7 +14,7 @@
     <id>https://lupine.science/articles/lupine-1-0-proof-carrying-atomistic-observatory/</id>
     <published>2026-12-18T00:00:00Z</published>
     <updated>2026-12-18T00:00:00Z</updated>
-    <summary>Lupine 1.0 ships a zero-Python Rust and WebGL2 4D observatory (lupi-stage and native Painter), an in-flight binary i-PI socket router (lupinectl serve-ipi) with POSIX process-group MPI/SLURM supervision and zero-coordinate telemetry, runtime CUDA PTX SHA-256 attestation against 30 TensorLean-audited kernels, a four-tier paired-DFT elastic baseline switcher with general 6×6 Kelvin non-cubic Born stability, and a 547-case three-domain ambiguity explorer reporting 0 of 3 learned triage policies promoted under preregistered falsification gates.</summary>
+    <summary>Lupine 1.0 ships a zero-Python Rust and WebGL2 4D observatory (lupi-stage and native Painter), a pre-commit binary i-PI socket proxy and driver (lupinectl serve-ipi, CI-tested end-to-end against stock LAMMPS fix ipi behind an i-PI integrator) with POSIX process-group MPI/SLURM supervision and zero-coordinate telemetry, runtime CUDA PTX SHA-256 attestation against 30 TensorLean-audited kernels, a four-tier paired-DFT elastic baseline switcher with general 6×6 Kelvin non-cubic Born stability, and a 547-case three-domain ambiguity explorer reporting 0 of 3 learned triage policies promoted under preregistered falsification gates.</summary>
     <category term="Published"/>
   </entry>
   <entry>
