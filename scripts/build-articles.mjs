@@ -121,6 +121,8 @@ const ARTICLE_ASSET_CACHE_BUST = new Map([
   ['from-predicted-crystal-to-commercial-cell', '?v=4'],
   // v=4: booklet spreads re-rendered from Savings Stack v1.1 (2026-11-12).
   ['the-savings-stack', '?v=4'],
+  // v=4: GOHOME architectural monograph edition + Bluebonnet Desktop v1.0.0 captures (2026-12-19).
+  ['lupine-1-0-proof-carrying-atomistic-observatory', '?v=4'],
 ]);
 // Per-film poster cache-bust revisions, for a re-cut film whose poster changed
 // at a stable URL. Empty since the re-cut water-and-air and PFAS films were
@@ -230,7 +232,7 @@ const HERO_CAPTIONS = {
   'the-small-cell-held-mlip-elastic-benchmark':
     'A compact crystal cell and a larger repeated supercell feed the same elastic gauge, while a separate brass correction path turns away from the matched result.',
   'lupine-1-0-proof-carrying-atomistic-observatory':
-    'Lupine 1.0 4D Atomistic Observatory: a 256-atom copper primary knock-on recoil trajectory sliced along the (111) crystallographic plane with solid lit mineral disc caps and per-atom CALM γ Mahalanobis distance coloring.',
+    'PLATE 00 · Lupine 1.0 4D Atomistic Observatory: a 256-atom copper primary knock-on recoil cascade sliced analytically along the (111) crystallographic plane with solid diffuse-lit mineral disc caps and per-atom CALM γ Mahalanobis distance coloring.',
 };
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
