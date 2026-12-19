@@ -132,7 +132,8 @@ export async function buildDomainCorpus() {
     'mace', 'macempa', 'macempao', 'chgnet', 'mattersim', 'orbv', 'sevennet', 'equiformer',
     'ashrae', 'velders', 'scrivener', 'habert', 'gnome', 'mattergen', 'a-lab', 'alab',
     'desalination', 'sorbent-cost', 'halocarbons', 'clinker', 'clinkers', 'perovskites',
-    'gtcoyear', 'ieagcca', 'gmlg', 'mday',
+    'gtcoyear', 'ieagcca', 'gmlg', 'mday', 'lptraj', 'iptraj', 'lupiive', 'rmin', 'rscan',
+    'wiwj', 'tsspin', 'mincontrolharm', 'webmrec', 'pbeonly',
   ];
   for (const t of extra) corpus.add(t);
   return corpus;

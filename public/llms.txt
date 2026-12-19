@@ -2,7 +2,7 @@
 
 > Lupine Science measures where machine-learned models of atoms go wrong, against published references and pass/fail gates set in advance, and publishes every verdict, failures included. It is an early-stage, founder-led research company. We independently measure the errors of machine-learned interatomic potentials (MLIPs), test corrections against preregistered gates, record any amendment made after results are seen, and publish the verdict: pass, fail or abstain. Correction is a research question here, not a product: it has held only in narrow, stated cases. Nothing we have published is peer-reviewed yet.
 
-Updated: 2026-11-12
+Updated: 2026-12-18
 
 ## Company facts
 
@@ -40,6 +40,7 @@ Lean 4 checks the arithmetic and stated inequalities behind published numbers; i
 
 Newest first. Published: current statement on this site, not peer-reviewed. Working draft: may change, not for citation.
 
+- [Lupine 1.0: A Proof-Carrying 4D Atomistic Observatory and In-Flight Simulator Guard](https://lupine.science/articles/lupine-1-0-proof-carrying-atomistic-observatory/): Published
 - [Learning What an Error Pattern Can Tell Us](https://lupine.science/articles/what-error-patterns-can-tell-us/): Published
 - [Lupine Science is heading to TMS2027](https://lupine.science/articles/tms-2027-measuring-what-we-can-trust/): Published
 - [What the Cap Was Hiding](https://lupine.science/articles/what-the-cap-was-hiding/): Published
