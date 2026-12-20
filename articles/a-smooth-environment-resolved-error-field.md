@@ -7,7 +7,6 @@
 > **Summary:** For nine fcc metals, an error field fitted to three other observables predicted the never-fitted (110) surface-energy error of four foundation MLIPs at r = 0.906 across 36 model–material cells (material-clustered 95% CI 0.82–0.96; permutation null centred near 0.44; significant for three of the four models). Used as an energy-only correction beside CHGNet, the field cut blind (110) surface-energy error from 9.7% to 1.5% on nickel and from 28.0% to 13.7% on copper: one model, two metals, one facet.
 > **Status:** Published
 > **Evidence Status:** Internally checked against the hashed records; not independently reproduced and not peer-reviewed. Lean checks the arithmetic and stated inequalities behind these numbers, not the physics, the reference data or the pipeline.
-> **OG Title:** A smooth error field behind uMLIP errors on fcc metals — Lupine Science
 > **Featured:** 3
 > **Ontology:** T2, E1, E5
 

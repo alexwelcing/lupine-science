@@ -14,6 +14,7 @@ const BINARY_PATHS = [
   ['chrome-win', 'chrome.exe'],
 ];
 
+/** @param {string} candidate */
 function isFile(candidate) {
   try {
     return fs.statSync(candidate).isFile();
@@ -22,7 +23,10 @@ function isFile(candidate) {
   }
 }
 
-/** chromium-<revision> directories under `root`, newest revision first. */
+/**
+ * chromium-<revision> directories under `root`, newest revision first.
+ * @param {string} root
+ */
 export function chromiumInstalls(root) {
   let entries;
   try {

@@ -5,7 +5,7 @@ import http from 'node:http';
 import { resolveBaseUrls, runSmokeSuite } from '../scripts/smoke-live.mjs';
 import { normalizeExtractedText } from '../scripts/lib/live-smoke-suite.mjs';
 
-let baseUrl;
+let baseUrl = '';
 let externalBaseUrl;
 let server;
 
@@ -35,6 +35,20 @@ before(async () => {
     if (request.url === '/missing.mp4') return send(404, 'text/plain', 'missing');
     if (request.url === '/missing-share.jpg') return send(404, 'text/plain', 'missing');
     if (request.url === '/infrastructure/') return send(503, 'text/plain', 'temporarily unavailable');
+    if (request.url === '/contact-metadata/') {
+      return send(200, 'text/html', page({ path: '/contact-metadata/' })
+        .replace('<title>Test page</title>', '<title>Editor&#39;s picks &amp; Contact</title>')
+        .replace('<meta property="og:title" content="Test page">', `<meta-card property="og:title" content="Not metadata"></meta-card><meta content="Editor's picks &#38; Contact" property="og:title">`));
+    }
+    if (request.url === '/literal-og-title/') {
+      return send(200, 'text/html', page({ path: '/literal-og-title/' })
+        .replace('property="og:title" content="Test page"', 'property="og:title" content="Test <b>page</b>"'));
+    }
+    if (request.url === '//paper.pdf') return send(200, 'application/pdf', 'pdf');
+    if (request.url === '/canonical-media/') {
+      return send(200, 'text/html', page({ path: '/canonical-media/', links: '<a href="https://example.test//paper.pdf">Paper</a>' })
+        .replaceAll(baseUrl, 'https://example.test'));
+    }
     if (request.url === '/healthy/') {
       return send(200, 'text/html', page({
         path: '/healthy/',
@@ -166,6 +180,25 @@ test('runSmokeSuite validates pages, OG metadata, canonical/share URLs, videos, 
     `${baseUrl}/paper.pdf`,
     `${baseUrl}/share.jpg`
   ].sort());
+});
+
+test('runSmokeSuite compares entity-encoded titles as rendered text', async () => {
+  const result = await runSmokeSuite({ baseUrl, paths: ['/contact-metadata/'] });
+  assert.equal(result.checks.find(check => check.id === 'meta:/contact-metadata/:title-consistency').status, 'pass');
+});
+
+test('runSmokeSuite does not strip literal tags from OG title attributes', async () => {
+  const result = await runSmokeSuite({ baseUrl, paths: ['/literal-og-title/'] });
+  assert.equal(result.checks.find(check => check.id === 'meta:/literal-og-title/:title-consistency').status, 'fail');
+});
+
+test('runSmokeSuite checks canonical-origin linked media on the artifact server', async () => {
+  const result = await runSmokeSuite({
+    baseUrl,
+    expectations: { canonicalOrigin: 'https://example.test', routes: [{ path: '/canonical-media/', sitemap: false }] },
+  });
+  assert.deepEqual(result.failures, []);
+  assert.ok(result.assetsChecked.includes(`${baseUrl}//paper.pdf`));
 });
 
 test('runSmokeSuite returns actionable diagnostics for an unresolved video', async () => {
