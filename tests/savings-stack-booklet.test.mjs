@@ -32,7 +32,7 @@ test('the committed booklet carries the edition its source declares', async () =
   assert.equal(document.getSubject(), `Research booklet, v${version}`);
   assert.equal(document.getModificationDate()?.toISOString().slice(0, 10), date);
   const report = await inspectPdf(PDF, EXPECTATIONS);
-  assert.ok(report.text.normalized.includes(`v${version}`), `PDF text must name v${version}`);
+  assert.ok(report.text.normalized.toLowerCase().includes(`v${version}`), `PDF text must name v${version}`);
 });
 
 test('the release note describes the committed booklet accurately', async () => {

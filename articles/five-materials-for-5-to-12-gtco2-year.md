@@ -31,7 +31,7 @@ The five share a defect-mediated structure, which is why we group them. That doe
 
 ![A substation battery enclosure in cutaway beside a transformer, showing one layered cell stack with cathode, ceramic separator, and current collector as plain unmarked slabs — The thin ceramic separator carries the indigo ion path while keeping the two electrodes apart](images/five-materials-for-5-to-12-gtco2-year-inline-01.jpg)
 
-The highest-leverage near-term target is a cobalt-free lithium-manganese-rich (LMR) cathode exceeding **300 Wh/kg cell-level energy density**, cycling stability above **1,000 cycles**, and cost below **$80/kWh**. The EaCAM consortium at Argonne National Laboratory has demonstrated cobalt-free LMR systems at approximately **270 Wh/kg** and ~$80/kWh[^3].
+The highest-leverage near-term target is a cobalt-free lithium-manganese-rich (LMR) cathode exceeding **300 Wh/kg cell-level energy density** with cycling stability above **1,000 cycles**. The EaCAM consortium at Argonne National Laboratory has demonstrated cobalt-free LMR systems at approximately **270 Wh/kg**[^3].
 
 The remaining barrier is voltage fade. LMR cathodes derive excess capacity from oxygen redox, but oxygen redox triggers oxygen loss, transition-metal migration from octahedral to tetrahedral sites, and surface reconstruction into spinel or rock-salt phases that block lithium diffusion[^4]. Removing cobalt—essential for supply-chain security, since the Democratic Republic of Congo produces roughly 70% of global cobalt[^5]—exacerbates the instability.
 
@@ -53,7 +53,7 @@ A correction for halide barriers is untested. The two halide paths in our panel 
 
 Direct air capture is the only technology that can address legacy emissions regardless of source sector. The IPCC AR6 estimates cumulative carbon dioxide removal needs of **100–1,000 GtCO₂ by 2100**, with annual rates approaching **10 GtCO₂/year** by mid-century[^8]. The material bottleneck is the sorbent.
 
-The target is a metal-organic framework (MOF) with CO₂ working capacity above **2 mmol/g at 400 ppm**, stability under **40–70% relative humidity**, and scalable synthesis cost below **$50/kg**. Amine-functionalized MOF-808 has reached **1.2 mmol/g** at 400 ppm and 50% relative humidity[^9].
+The target is a metal-organic framework (MOF) with CO₂ working capacity above **2 mmol/g at 400 ppm**, stability under **40–70% relative humidity**, and a scalable synthesis route. Amine-functionalized MOF-808 has reached **1.2 mmol/g** at 400 ppm and 50% relative humidity[^9].
 
 The MOF design space spans trillions of structures, yet only a small fraction are experimentally synthesized. Stability is the harder problem than capacity. Water competes with CO₂ for binding sites and hydrolyzes metal-linker bonds; predicting humidity-stable frameworks requires evaluating defect formation energies at metal-linker bonds—exactly the under-coordinated environments where uMLIPs are least accurate[^10].
 

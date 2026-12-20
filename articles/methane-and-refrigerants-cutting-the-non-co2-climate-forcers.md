@@ -27,7 +27,7 @@ The materials bottleneck is severe. The C–H bond in methane is one of the stro
 
 ## Direct methane-to-methanol
 
-Industrial methanol production today passes through syngas, an energy-intensive sequence of steam methane reforming and partial oxidation that operates at 800–1000 °C and emits CO₂ both from combustion and from the chemistry itself. A direct, low-temperature partial oxidation of methane to methanol would eliminate the syngas step, cut energy use by an estimated 20–30%, and enable distributed processing of stranded biogas and landfill gas[^8]. The prize is large: global methanol demand is roughly 110 Mt per year, worth about $40 billion annually[^9].
+Industrial methanol production today passes through syngas, an energy-intensive sequence of steam methane reforming and partial oxidation that operates at 800–1000 °C and emits CO₂ both from combustion and from the chemistry itself. A direct, low-temperature partial oxidation of methane to methanol would eliminate the syngas step, cut energy use by an estimated 20–30%, and enable distributed processing of stranded biogas and landfill gas[^8]. The prize is large: global methanol demand is roughly 110 Mt per year[^9].
 
 ![A methane-pyrolysis vessel in cutaway with solid carbon dropping into shallow collection trays and one gas conduit leaving the top — The hot reactor splits methane while solid carbon is physically removed into trays](images/methane-and-refrigerants-cutting-the-non-co2-climate-forcers-inline-02.jpg)
 
@@ -54,7 +54,7 @@ Molten-metal systems are also dynamic: the active surface reconstructs, carbon p
 
 ## Refrigerants and the Kigali Amendment
 
-Hydrofluorocarbon refrigerants were introduced to protect the stratospheric ozone layer, replacing CFCs and HCFCs, but they are potent greenhouse gases. The Kigali Amendment to the Montreal Protocol aims to reduce HFC consumption roughly 80% by 2047, with estimates that full compliance could avoid up to 0.5 °C of warming by 2100[^2]. Without controls, HFC emissions could rise to 5–9 GtCO₂e per year by mid-century[^13]. The global HVAC refrigerant market is roughly $20 billion per year, and the transition is already underway in major economies.
+Hydrofluorocarbon refrigerants were introduced to protect the stratospheric ozone layer, replacing CFCs and HCFCs, but they are potent greenhouse gases. The Kigali Amendment to the Montreal Protocol aims to reduce HFC consumption roughly 80% by 2047, with estimates that full compliance could avoid up to 0.5 °C of warming by 2100[^2]. Without controls, HFC emissions could rise to 5–9 GtCO₂e per year by mid-century[^13]. The transition is already underway in major economies.
 
 ![The Refrigerant Trade-Off: GWP, Performance, and Safety](images/methane-and-refrigerants-cutting-the-non-co2-climate-forcers-07-refrigerant-gwp-landscape.jpg)
 *Today's refrigerants force a choice between low GWP, high efficiency, and safety; computational screening must explore millions of candidates to find one that satisfies all three. Sources: ASHRAE Standard 34; Velders et al., Climatic Change, 2021.*
@@ -117,7 +117,7 @@ What does not yet exist is a way to search these spaces with fast models whose e
 
 [^8]: Process engineering estimates for syngas-versus-direct methanol routes; see e.g., IEA and Methanol Institute technology assessments.
 
-[^9]: Methanol Institute, global methanol market data; ~110 Mt/year production, ~$40 billion/year market value.
+[^9]: Methanol Institute, global methanol market data; approximately 110 Mt/year production.
 
 [^10]: S. Grundner *et al.*, "Single-site trinuclear copper oxygen clusters in mordenite for selective oxidation of methane to methanol," *Nature Communications* **6**, 7546 (2015); overview of Fe/Cu-zeolite direct partial oxidation systems.
 
