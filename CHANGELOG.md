@@ -1,5 +1,47 @@
 # Lupine Science Changelog
 
+## 2026-12-22
+
+### Added
+- Canonical root [`RESEARCH_DIRECTION.md`](RESEARCH_DIRECTION.md) defining the December 2026 → 2027 Lupine Science research program: separating `Taxonomy T4` floating-point and lowered-PTX execution defects, `Taxonomy T2/T3` out-of-distribution structural and electronic-state ambiguity, and `Taxonomy T1` exchange-correlation reference offsets across four active pillars, with a scoped proven/negative/open ledger and explicit non-goals.
+- Root [`AGENTS.md`](AGENTS.md) contributor and multi-agent guide documenting the `lupine-science` vs. `lupine-rhizo` ownership boundary, deterministic double-build rule, Gate 5 prohibition on hand-typed Lean declaration totals, static/asset/page-weight budgets, messaging-canon requirements, OPSEC guardrails, and isolated git worktree workflow.
+
+### Changed
+- Linked `RESEARCH_DIRECTION.md` and `AGENTS.md` from `README.md` and `LUPINE.md`, and updated `LUPINE.md` to list **Lupine Desktop & `lupinectl`** (`desktop-v1.0.0` GA and active `v1.1.0` full-viewport Spatial Specimen Desk work in `lupine-rhizo`) alongside `lupine-rhizo`, `lupine-ledger`, and `Lupi` (`lupi.live`).
+
+## 2026-12-19
+
+### Added
+- Published the **Lupine 1.0** architectural print monograph release note (`/articles/lupine-1-0-proof-carrying-atomistic-observatory/`) accompanying the [`desktop-v1.0.0`](https://github.com/alexwelcing/lupine-rhizo/releases/tag/desktop-v1.0.0) general-availability release on `lupine-rhizo` (Linux, Windows, macOS Universal, static `musl` `lupinectl` CLI, and offline replay HTML):
+  - Documents the `#![forbid(unsafe_code)]` Rust core (`LPT2` `≤ 250,000`-atom binary trajectories with zero raw coordinates leaving on-site), the WebGL2 `<lupi-stage>` and native Rust `Painter` 4D Atomistic Observatory, and the pre-commit binary `i-PI` socket proxy (`lupinectl serve-ipi`, CI-tested end-to-end against stock `LAMMPS fix ipi`).
+  - Covers runtime CUDA PTX SHA-256 attestation against 30 `TensorLean`-audited kernels, the 4-Tier First-Principles Paired-DFT elastic baseline switcher (`PAW-PBE`, `PAW-r²SCAN`, `Elk FP-LAPW`, `300 K` ultrasonic) with general $6\times 6$ Kelvin non-cubic Born stability (`Ti`, `ZrO₂`, `LiFePO₄`), and the 547-case 3-domain electronic-state ambiguity evaluation (`0/3` learned triage policies promoted over matched-budget controls; locked as `ARCHIVE_NEGATIVE`).
+
+### Changed
+- Added the scoped `.mg-monograph` archival cotton-rag (`#F3F0E8`), vellum (`#FAF8F3`), and `1px`-mullioned print layout system in `public/articles/styles.css` with the botanical Bluebonnet colophon seal (`/lupine-science-mark.svg`), horizontal error-interception strata diagrams, asymmetric specimen plates, supersampled WebGL2 figures (`< 350 KB` per JPEG), and dual `15.0 s` WebGL2 walkthrough captures (`.mp4` / `.webm`).
+
+### Fixed
+- Content-hashed `/articles/styles.css?v=<sha256-8>` in `scripts/build-articles.mjs` for deterministic CDN edge cache busting whenever article styles change (#119).
+
+## 2026-11-13
+
+### Changed
+- Restructured the public front door around **one page, one question** (`/` what is this and is it real, `/results/` what held and what did not, `/about/` who, how, and contact, `/corrections/` what we retracted, `/articles/` what can I read), generated from `data/company.json` and `data/corrections.json` via `scripts/lib/discovery.mjs` and pinned by word-budget and retired-claim ratchet tests (`tests/discovery-copy.test.mjs`, `tests/front-door-structure.test.mjs`).
+- Relicensed repository code under MIT and first-party text and data under CC BY 4.0 (`LICENSE`, `LICENSE-CONTENT.md`, `LICENSE-DATA.md`, `NOTICE.md`), reissued *The Savings Stack* booklet (v1.1) and the *Shared DFT Anchors* evidence record (v1.1.0), and simplified `.github/workflows/ci.yml` into a two-job `Build site` → Cloudflare Pages `Deploy` pipeline.
+
+### Added
+- Public corrections log at `/corrections/` (`Was / Now / Why` with retirement dates), `/results/` table keeping failures and abstentions beside narrow supported results with full scope qualifiers, error-ontology crosslinks at `/atlas/`, and public phone contact details on `/about/` and `/contact/`.
+
+### Removed
+- Removed the password-walled `/venture` presentation and investor one-pagers from the public site (`301` redirect to `/about/`, guarded by `tests/venture-retired.test.mjs`), and stripped bare library-wide theorem counts from generated surfaces (`tests/theorem-count.test.mjs`).
+
+## 2026-10-21
+
+### Added
+- Published the October 2026 retrospective research explainer (`/articles/what-error-patterns-can-tell-us/`), reporting that while MLIP errors remained concentrated in previously examined panels, a learned shared error direction added little or no advantage over a common-direction baseline, with no new physical validation claimed (#114).
+
+### Changed
+- Improved mobile homepage and article delivery performance (#112, #113).
+
 ## 2026-08-08
 
 ### Fixed
