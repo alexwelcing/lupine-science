@@ -38,7 +38,15 @@ for (const relativePath of [
   // frontmatter `> **Ontology:** ...` lines. Required by build-articles.mjs
   // and shipped with the site so /articles/<slug>/ pages render the footer.
   'public/data/article_ontology.json',
-  // the WebGPU tier module; index.html imports it behind a navigator.gpu gate
+  'public/marketing.css',
+  'public/marketing-motion.js',
+  'public/media/simulation-error-concept.mp4',
+  'public/media/simulation-error-concept.jpg',
+  'public/media/reference.svg',
+  'public/media/precision.svg',
+  'public/media/environment.svg',
+  'public/media/trajectories.svg',
+  // Historical asset retained for existing links.
   'public/assets/ribbon-gpu.js',
   'public/lupine-science-icon.png',
   'public/lupine-science-mark.svg',
@@ -60,8 +68,15 @@ const wrangler = read('wrangler.toml');
 
 // The marketing illustration must be labelled, and evidence stays one click away.
 const requiredIndexSnippets = [
-  'class="workbench-map"',
-  'Capability map · not a software screenshot',
+  'simulation error.',
+  'Conceptual illustration · No study data',
+  'aria-describedby="film-description film-caption"',
+  'href="/research/"',
+  'href="/software/"',
+  'href="/contact/#research"',
+  'almost entirely AI-operated',
+  '/articles/a-smooth-environment-resolved-error-field/fig4.png',
+  'href="/approach/"',
   'href="/results/"',
   'href="/corrections/"',
   'href="/articles/"',

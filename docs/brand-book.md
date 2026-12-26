@@ -12,24 +12,17 @@ labels live there. Where this book and the canon disagree, the canon wins.
 
 ### 1.1 Mission
 
-Make atomistic AI something scientists can explore, inspect and work with.
+Develop a clearer scientific account of errors in atomic simulations.
 
-Lupine Science develops open research and local instruments for working with atomistic models: inspecting trajectories, comparing physical references and supervising simulation runs.
+Lupine Science studies errors in atomic simulations. We investigate how the model, the reference and the way a calculation runs can change the answer.
 
-Research principle: **Evidence before claim.**
+### 1.2 Company identity
 
-### 1.2 Positioning
-
-Lupine Science is an early-stage, founder-led research company building a
-research workbench for materials AI. Lead with the scientific-workflow
-opportunity, then show local trajectory inspection, workbench reference tools,
-CLI run supervision and the connected research program. Distinguish each tool's
-published feature scope and integration coverage.
-
-The field context and forward-looking 2027 direction are documented in
-[positioning-2027.md](positioning-2027.md). External preprints and workshop
-programs are context, not validation or endorsement. The public research record
-keeps the same empirical claims, failures and caveats.
+An independent research company focused on errors in atomic simulations.
+Its almost entirely AI-operated approach supports this scientific focus; its comparative speed
+advantage is a belief, not a measured result. The founder remains accountable.
+Use real work and clear next steps to connect this ambition to the company today.
+See [site-strategy-2027.md](site-strategy-2027.md).
 
 ### 1.3 Voice
 
@@ -53,13 +46,16 @@ Retired wording and its replacements are listed in
 
 ### Marketing front door
 
-The homepage, Results, About and Corrections use `public/marketing.css`:
-warm paper (`#f7f6f0`), evergreen ink (`#203a32`) and clay (`#9a4c30`),
-Newsreader display type with system sans-serif for navigation and reading.
-The original botanical mark remains. The homepage capability map uses ordinary
-HTML and CSS to distinguish workbench inspection/reference functions from CLI
-supervision. It is labelled as a capability map, not a software screenshot;
-it is not experimental data or evidence of model accuracy. Research articles retain the publication palette below.
+The company pages use `public/marketing.css`. The opening film pairs cool
+blue reference positions with gold simulated positions on navy (`#050f18`).
+Keep the meaning of the dashes, the key and the illustration label visible
+on the still and during playback. Repeat the two colours in diagrams.
+Research figures retain their published colours, caption and link to source.
+
+Self-hosted Newsreader carries the headlines. Use system sans-serif for
+explanations and Plex Mono for labels. Ink (`#102330`) and paper (`#f7f7f3`)
+carry the longer reading sections. Keep the botanical mark. Historical
+articles retain their publication style.
 
 ### 2.1 Publication palette
 
@@ -98,7 +94,7 @@ it is not experimental data or evidence of model accuracy. Research articles ret
 
 ### 2.4 Background motifs
 
-The ribbon-and-particles motif on the homepage is decoration, drawn from error
+The retired ribbon-and-particles homepage motif was decoration, drawn from error
 statistics of four classical potentials. Caption it as an illustration
 wherever it appears; never present it as a result about machine-learned
 potentials, and do not call it a "hyper-ribbon", a "manifold" or "the shape

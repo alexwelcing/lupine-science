@@ -14,58 +14,62 @@ should be rewritten.
 `tests/front-door-structure.test.mjs` pins its structure and word budgets
 (§9).
 
-## 1. Mission and positioning
+## 1. Company proposition
 
-The previous error/trust-prediction positioning is retired as a marketing
-prescription. It is not mandatory copy. Scientific records and their caveats
-remain intact. The December 26, 2026 landscape review and the 2027 interpretation
-are separated in [positioning-2027.md](positioning-2027.md).
+The scientific subject is **errors in atomic simulations**. The prediction-trust,
+materials-AI-workbench and AI-operation-led propositions were rejected. Do not
+restore those frames through synonyms. [site-strategy-2027.md](site-strategy-2027.md)
+records the dated comparisons, independent guidance and reasoning.
 
-- **Mission:** "Make atomistic AI something scientists can explore, inspect and work with."
-- **One-liner:** "Lupine Science develops open research and local instruments for working with atomistic models: inspecting trajectories, comparing physical references and supervising simulation runs."
-- **Short description:** "Lupine Science is an early-stage, founder-led research company building a research workbench for materials AI. The desktop/WebAssembly workbench provides trajectory inspection; its Error geometry view switches four-tier elastic reference baselines. The lupinectl CLI provides i-PI proxy routing and MPI/SLURM run supervision. Our research records scoped findings, failures and open questions. Correction remains research, not a deployable product. No Lupine paper has been peer-reviewed or accepted yet."
-- **Homepage headline:** "A research workbench for materials AI."
-- **Tagline / research principle:** "Evidence before claim."
-- **Descriptor:** "open research and local instruments for materials AI".
+- **Mission:** "Develop a clearer scientific account of errors in atomic simulations."
+- **One-liner:** "Lupine Science studies errors in atomic simulations. We investigate how the model, the reference and the way a calculation runs can change the answer."
+- **Homepage headline:** "The science of simulation error."
+- **Descriptor:** "Research on errors in atomic simulations".
+- **Research principle:** "Evidence before claim."
 
-Lead with the opportunity to work with materials AI in scientific workflows,
-then show what Lupine actually provides. A workbench means documented local
-trajectory inspection, reference comparison and run supervision, accompanied by
-an open research program. It does not mean every current model or engine has
-been tested, an autonomous lab is proven, or physical predictions are certified.
-Do not claim broad model compatibility from another model's publication.
+Explain the questions behind a discrepancy: what changes with the physical
+reference, which error patterns transfer, and what comes from numerical
+execution. These are connected research questions, not an exhaustive taxonomy
+or a solved decomposition. Scoped computational studies and open scientific
+software are the present outputs. The ambition is a clearer scientific account
+of error, without promising model reliability, a diagnosis or a general fix.
 
-## 2. Narrative
+## 2. Supporting operating approach and outcomes
 
-1. **Opportunity:** broader atomistic models and model–engine co-design widen
-   computational possibilities. Attribute this field context to dated sources;
-   reported performance belongs to those authors. It is not Lupine evidence.
-2. **Work with the calculation:** show how a simulation researcher can inspect a
-   trajectory or supervise a run locally, and how a model builder can investigate
-   reference differences and behavior beyond a pooled score. Keep released
-   features and integration coverage distinct.
-3. **Research alongside instruments:** compare references, preregister questions
-   and publish every outcome. Evaluation is part of the workbench, not the whole
-   company story. Preserve the numerical-execution/model/reference distinction.
-4. **2027 is direction:** describe the workbench as our research direction, not a
-   forecast of adoption, savings, scientific success or autonomous readiness.
-5. **An open record:** keep scoped findings, failures, abstentions, corrections
-   and source material directly accessible. A small result is not a broad claim.
+The founder-led, almost entirely AI-operated organisation is a positive
+**supporting differentiator**, not the subject of the company proposition.
+Explain it after the scientific focus and concrete work. Questions, tools,
+data and records are structured for AI to work with directly.
 
-## 3. Audiences and engagement
+- **Belief:** "We believe that structuring the system for AI can advance research faster than routing every step through a human researcher."
+- **Boundary:** this is a belief about the operating approach, not an established
+  comparative benchmark. Never turn it into measured speed, savings or superiority.
+- **Documentation:** first-party research control-plane documentation describes
+  agendas, hypotheses, agent workflows, evaluations and records. It is not
+  independent validation of end-to-end autonomy. Avoid a technical inventory.
+- **Accountability:** the founder directs the programme and remains responsible
+  for public claims. AI-led operations do not establish an autonomous materials-
+  design platform, synthesis capability or physical reliability.
 
-1. Simulation researchers and computational materials leads: inspect and
-   investigate local runs using the documented instruments.
-2. Atomistic model builders and benchmark maintainers: study model behavior,
-   reference differences and specific research questions.
-3. Research collaborators: discuss a trajectory, reference comparison or model
-   question, with private coordinates kept local. This is an invitation, not a
-   claim of a contracted service, customer relationship or proven workflow.
-4. HPC reviewers, press and analysts.
+## 3. Audience and pathways
 
-Investors appear only in the neutral contact line: "Research partners, model
-builders, press and investors: alex@lupinesci.com." No funding statements.
-The footer retains "Lupine Science · alex [at] lupinesci.com".
+Model builders can investigate which errors change across observables and
+material environments. Simulation teams can examine a discrepancy in light of
+a reference, configuration and numerical execution. These are reasons to begin
+a scientific conversation, not promised analyses, improvements or services.
+
+- `/research/`: understand questions about simulation errors and selected scoped
+  findings; `/results/` retains every verdict and limitation.
+- `/approach/`: understand how scientific comparisons are defined, tested and
+  recorded; the AI operating approach supports this work.
+- `/software/`: inspect released functions, setup/source paths and exact tested
+  integration coverage, without promising turnkey maturity.
+- `/contact/`: begin with a named model, observable, reference or simulation
+  question. AI-research-system discussion is a secondary route. Keep private
+  coordinates local; no upload, response-time or research-outcome promise.
+
+Investors appear only in the neutral contact line. No funding statements,
+customer claims, invented partnerships or borrowed third-party maturity.
 
 ## 4. Voice
 
@@ -180,7 +184,7 @@ Each retirement that was ever public is listed on `/corrections/`.
 | "measured" for the 72.4% figure | "projected" |
 | "correction license" in prose | "correction clearance" (code identifiers may stay) |
 | internal model-review stage names | "model review stage"; "the founder reviews every public summary" |
-| "Accelerating materials discovery", "Unlocking the materials that build the future" | "measuring where AI models of materials go wrong"; "Evidence before claim." |
+| "Accelerating materials discovery", "Unlocking the materials that build the future" | "research on errors in atomic simulations"; "Evidence before claim." |
 
 Partners: never describe a lab, company, agency or person as a partner,
 pilot or collaborator unless they have agreed to it publicly. Citing a lab's
@@ -224,16 +228,22 @@ A first-time visitor should understand Lupine in ten seconds and reach every
 result, failure and correction in one click. Less text everywhere; nothing
 hidden.
 
-- **Homepage**: what can a researcher do with Lupine, and why now? Lead with
-  the scientific-workflow opportunity and the released instruments. Include
-  the one-liner and mission, software and conversation routes, concrete
-  audience use cases, three scoped highlights, the research record, and the
-  next public appearance. Context and 2027 direction link to `/about/#2027`. The Library owns
-  the detailed knowledge role; LUPI stays a separate viewer. At most 350
-  visible words, excluding nav and footer. A capability map is labelled as
-  a diagram, not a software screenshot or experimental result. A Library
-  link does not promise functioning Connections, complete verification or
-  fresh content.
+- **Homepage** leads with errors in atomic simulations. Show the difference
+  between a simulation and a reference with a labelled conceptual illustration,
+  an explanation and a still. Give visitors a real study with its limits, the
+  route to every outcome and a way to discuss a calculation. Describe AI
+  operations as a supporting method. Keep the Library accessible without
+  freshness or verification promises. At most 350 visible words excluding
+  navigation and footer. Visitors must be able to understand it without motion.
+- **`/approach/`** explains how to frame a comparison, test a hypothesis
+  and keep the record. Distinguish AI operations, beliefs and demonstrated
+  outcomes. At most 450 words.
+- **`/research/`**: what questions are being pursued and what work exists?
+  Programme plus selected evidence, not a second article index. At most 650 words.
+- **`/software/`**: which tool does what, what has been tested, and where can I
+  inspect the release or source? At most 550 words. Scope licences to project-owned
+  code and first-party material; third-party licences remain their own.
+- **`/contact/`**: how can a concrete conversation start? At most 350 words.
 - **`/results/`**: what held and what did not? Every tested row, grouped by
   research question, with failures and abstentions included and all existing
   anchors preserved. At most 45 words per row with scope qualifiers kept.

@@ -1,4 +1,8 @@
-# Materials AI: landscape and Lupine positioning
+# Materials AI landscape — historical positioning iteration
+
+The workbench positioning in this iteration was rejected. Its dated scientific
+source review remains a historical record; current company strategy is in
+[site-strategy-2027.md](site-strategy-2027.md).
 
 Research cut-off: **December 26, 2026**. This is a targeted source review, not an
 exhaustive survey. It replaces the rejected first marketing narrative.

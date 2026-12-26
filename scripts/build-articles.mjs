@@ -17,7 +17,8 @@ import {
   renderResultsMain, resultsJsonLd, RESULTS_LEDE, loadCorrections, renderCorrectionsMain, correctionsJsonLd,
   documentStatus, DOCUMENT_STATUS_MEANING,
 } from './lib/discovery.mjs';
-import { renderSiteHeader, renderSiteFooter } from './lib/brand-header.mjs';
+import { renderSiteHeader, renderMarketingHeader, renderSiteFooter } from './lib/brand-header.mjs';
+import { marketingPageDefinitions } from './lib/marketing-pages.mjs';
 import { filmListed, listedFilmSlugs, RETIRED_FILMS } from './lib/film-listing.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -507,9 +508,9 @@ ${marketing ? '  <link rel="stylesheet" href="/marketing.css">\n' : ''}  <style>
 // Header and footer come from scripts/lib/brand-header.mjs, the one source for
 // the nav (Home · Results · Articles · About · Library · LUPI; Videos only
 // while a film is listed) and the footer links and contact line.
-function chrome(inner, { current = '/articles/' } = {}) {
+function chrome(inner, { current = '/articles/', marketing = false } = {}) {
   return `  <a class="skip" href="#content">Skip to content</a>
-  ${renderSiteHeader({ ariaCurrentPath: current, showVideos: FILMS_LISTED })}
+  ${marketing ? renderMarketingHeader({ ariaCurrentPath: current }) : renderSiteHeader({ ariaCurrentPath: current, showVideos: FILMS_LISTED })}
 ${inner}
   ${renderSiteFooter(COMPANY_CONTACT)}`;
 }
@@ -1155,7 +1156,7 @@ function writePage(dir, { head, main, current }) {
   ${renderHead({ ogImage: `${SITE}/og-lupine-science.jpg`, ogType: 'website', marketing: true, ...head })}
 </head>
 <body class="marketing-page">
-${chrome(main, { current })}
+${chrome(main, { current, marketing: true })}
 ${PAGE_SCRIPT}
 </body>
 </html>
@@ -1203,6 +1204,10 @@ function buildDiscoverySurfaces(builtArticles) {
     main: renderCorrectionsMain(corrections),
     current: null,
   });
+
+  for (const { dir, main, current, ...head } of marketingPageDefinitions(company)) {
+    writePage(dir, { head, main, current });
+  }
 
   writeAtomic(path.join(PUBLIC_ROOT, 'llms.txt'), renderLlmsTxt(company, list, { asOf, leanCount, filmsListed: FILMS_LISTED }));
   writeAtomic(path.join(PUBLIC_ROOT, 'feed.xml'), renderAtomFeed(company, list, { asOf }));

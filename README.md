@@ -1,8 +1,7 @@
 # lupine.science
 
-Lupine Science develops open research and local instruments for working with
-atomistic models: inspecting trajectories, comparing physical references and
-supervising simulation runs.
+Lupine Science studies errors in atomic simulations. We investigate how the
+model, the reference and the way a calculation runs can change the answer.
 
 **Start here:** [RESEARCH_DIRECTION.md](RESEARCH_DIRECTION.md) (2026–2027 research program & non-goals) · [AGENTS.md](AGENTS.md) (contributor & multi-agent guide) · [LUPINE.md](LUPINE.md) (repository map)
 
@@ -10,8 +9,8 @@ This repository builds the public website at <https://lupine.science> (the
 homepage, `/results/`, `/about/`, `/corrections/`, the articles, `llms.txt`,
 the feed and the sitemap) and deploys it to Cloudflare Pages from `public/`.
 Edit the sources, not the generated pages: `data/company.json`,
-`data/corrections.json`, `articles/*.md`, and `public/index.html` outside its
-`<!-- discovery:* -->` regions.
+`data/corrections.json`, `articles/*.md`, `scripts/lib/marketing-pages.mjs`,
+and `public/index.html` outside its `<!-- discovery:* -->` regions.
 
 ## Local commands
 
@@ -35,6 +34,8 @@ Research partners, model builders, press and investors: alex@lupinesci.com.
 You can reuse our code (MIT) and our first-party text and data (CC BY 4.0) with attribution and no share-alike obligations; see `NOTICE.md`.
 
 ## More
+
+- [docs/site-strategy-2027.md](docs/site-strategy-2027.md) covers the audience, dated sources and portfolio gaps.
 
 - [RESEARCH_DIRECTION.md](RESEARCH_DIRECTION.md): active research pillars, proven/negative/open record, non-goals
 - [AGENTS.md](AGENTS.md): contributor gates, boundaries and git worktree workflow

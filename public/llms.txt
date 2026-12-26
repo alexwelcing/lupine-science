@@ -1,12 +1,12 @@
 # Lupine Science
 
-> Lupine Science develops open research and local instruments for working with atomistic models: inspecting trajectories, comparing physical references and supervising simulation runs. It is an early-stage, founder-led research company building a research workbench for materials AI. The desktop/WebAssembly workbench provides trajectory inspection; its Error geometry view switches four-tier elastic reference baselines. The lupinectl CLI provides i-PI proxy routing and MPI/SLURM run supervision. Our research records scoped findings, failures and open questions. Correction remains research, not a deployable product. No Lupine paper has been peer-reviewed or accepted yet.
+> Lupine Science studies errors in atomic simulations. We investigate how the model, the reference and the way a calculation runs can change the answer. It is an independent research company studying errors in atomic simulations. We study how the reference, model and numerical precision affect a calculation. We publish computational studies and open scientific software. Lupine is founder-led and almost entirely AI-operated. The founder directs research and is responsible for public claims. No Lupine paper has been peer-reviewed or accepted yet. Correction remains research, not a deployable product.
 
 Updated: 2026-12-18
 
 ## Company facts
 
-- Mission: Make atomistic AI something scientists can explore, inspect and work with.
+- Mission: Develop a clearer scientific account of errors in atomic simulations.
 - Stage: Early stage, founder-led
 - Founder: Alex Welcing
 - Contact: Research partners, model builders, press and investors: alex@lupinesci.com

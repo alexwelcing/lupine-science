@@ -11,7 +11,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { renderSiteHeader, renderSiteFooter, refreshSiteHeaderTagline, BRAND_TAGLINE, SITE_NAV, FOOTER_LINKS } from '../scripts/lib/brand-header.mjs';
+import { renderSiteHeader, renderSiteFooter, refreshSiteHeaderTagline, renderMarketingHeader, BRAND_TAGLINE, SITE_NAV, MARKETING_NAV, FOOTER_LINKS } from '../scripts/lib/brand-header.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -24,9 +24,9 @@ describe('brand-header helper', () => {
     assert.ok(html.includes('Lupine Science'), 'brand label present');
   });
 
-  it('uses the current workbench positioning by default', () => {
+  it('uses the simulation-error research descriptor by default', () => {
     const html = renderSiteHeader();
-    assert.equal(BRAND_TAGLINE, 'open research and local instruments for materials AI');
+    assert.equal(BRAND_TAGLINE, 'Research on errors in atomic simulations');
     assert.ok(html.includes(`<span class="tld">${BRAND_TAGLINE}</span>`));
     assert.doesNotMatch(html, /measuring where AI models of materials go wrong/);
   });
@@ -71,6 +71,22 @@ describe('brand-header helper', () => {
     const labels = [...html.matchAll(/<a href="[^"]+"[^>]*>([^<]+)<\/a>/g)].map((m) => m[1]);
     assert.deepEqual(labels, ['Home', 'Results', 'Articles', 'About', 'Library', 'LUPI']);
     assert.deepEqual(SITE_NAV.filter((l) => l.href !== '/videos/').map((l) => l.label), labels);
+  });
+
+  it('gives company pages five routes and highlights their current destination', () => {
+    const html = renderMarketingHeader({ ariaCurrentPath: '/research/' });
+    const nav = html.match(/<nav class="site-nav" aria-label="Primary">([\s\S]*?)<\/nav>/)?.[1] || '';
+    const links = [...nav.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((match) => ({ href: match[1], label: match[2] }));
+    assert.deepEqual(links, [
+      { href: '/approach/', label: 'Approach' },
+      { href: '/research/', label: 'Research' },
+      { href: '/software/', label: 'Software' },
+      { href: '/about/', label: 'About' },
+      { href: '/contact/', label: 'Contact' },
+    ]);
+    assert.deepEqual(MARKETING_NAV, links);
+    assert.match(nav, /<a href="\/research\/" aria-current="page">Research<\/a>/);
+    assert.equal([...nav.matchAll(/aria-current="page"/g)].length, 1);
   });
 
   it('marks the matching nav link as aria-current="page"', () => {

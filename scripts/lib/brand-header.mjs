@@ -61,7 +61,7 @@ function escapeAttr(s) {
     .replace(/'/g, '&#39;');
 }
 
-export const BRAND_TAGLINE = 'open research and local instruments for materials AI';
+export const BRAND_TAGLINE = 'Research on errors in atomic simulations';
 
 // Refresh site positioning on existing static pages without regenerating any
 // article or Atlas content. Custom header art/navigation stays intact, and a
@@ -83,6 +83,16 @@ export const SITE_NAV = [
   { href: '/about/', label: 'About' },
   { href: 'https://library.lupine.science', label: 'Library' },
   { href: 'https://lupi.live', label: 'LUPI' },
+];
+
+// The company pages offer the current operating approach, programme and
+// software remit. Historical article and Atlas navigation stays unchanged.
+export const MARKETING_NAV = [
+  { href: '/approach/', label: 'Approach' },
+  { href: '/research/', label: 'Research' },
+  { href: '/software/', label: 'Software' },
+  { href: '/about/', label: 'About' },
+  { href: '/contact/', label: 'Contact' },
 ];
 
 // Footer links, in reading order. GitHub is the earlier monorepo the site has
@@ -124,6 +134,10 @@ export function renderSiteHeader({
 ${navItems}
     </nav>
   </header>`;
+}
+
+export function renderMarketingHeader(options = {}) {
+  return renderSiteHeader({ links: MARKETING_NAV, showVideos: false, ...options });
 }
 
 // The footer carries only the name and the address. The neutral contact line

@@ -7,9 +7,9 @@
     "domain": "lupinesci.com"
   },
   "tagline": "Evidence before claim.",
-  "mission": "Make atomistic AI something scientists can explore, inspect and work with.",
-  "oneLiner": "Lupine Science develops open research and local instruments for working with atomistic models: inspecting trajectories, comparing physical references and supervising simulation runs.",
-  "description": "Lupine Science is an early-stage, founder-led research company building a research workbench for materials AI. The desktop/WebAssembly workbench provides trajectory inspection; its Error geometry view switches four-tier elastic reference baselines. The lupinectl CLI provides i-PI proxy routing and MPI/SLURM run supervision. Our research records scoped findings, failures and open questions. Correction remains research, not a deployable product. No Lupine paper has been peer-reviewed or accepted yet.",
+  "mission": "Develop a clearer scientific account of errors in atomic simulations.",
+  "oneLiner": "Lupine Science studies errors in atomic simulations. We investigate how the model, the reference and the way a calculation runs can change the answer.",
+  "description": "Lupine Science is an independent research company studying errors in atomic simulations. We study how the reference, model and numerical precision affect a calculation. We publish computational studies and open scientific software. Lupine is founder-led and almost entirely AI-operated. The founder directs research and is responsible for public claims. No Lupine paper has been peer-reviewed or accepted yet. Correction remains research, not a deployable product.",
   "stage": "Early stage, founder-led",
   "contactLine": "Research partners, model builders, press and investors",
   "phone": {
@@ -321,9 +321,26 @@
     "contextHref": "/articles/lupine-1-0-proof-carrying-atomistic-observatory/",
     "contextLabel": "December 18 release note"
   },
-  "contactInvitation": "Model builders can examine behavior beyond an aggregate score; simulation researchers can inspect trajectories, compare references and control local runs. Discuss a trajectory, a reference comparison or a model-behavior question with us. Keep private coordinates local.",
+  "contactInvitation": "Model builders and computational materials researchers: discuss a question about an observable, a model or a public reference. A first conversation explores the scientific question and its fit with the programme. Keep private coordinates local.",
   "context2027": {
-    "thesis": "Materials AI belongs on the scientist’s workbench.",
-    "text": "Preprints on broader model coverage ([UMA v2, revised March 4, 2026](https://arxiv.org/abs/2506.23971v2)) and model–engine co-design ([MIRAP v1, December 10, 2026](https://arxiv.org/abs/2612.16718v1)), alongside the [NIST AIMS workshop program, June 16–17, 2026](https://www.nist.gov/system/files/documents/2026/07/13/NIST%20AIMS%202026.pdf), motivate our 2027 direction: open research and local instruments in one workbench. These are context, not validation of Lupine, model compatibility or autonomous readiness."
+    "thesis": "Broader simulations need a clearer account of their errors.",
+    "text": "Broader model coverage and model–engine co-design are opening new directions for atomistic simulation. Our 2027 research direction asks how errors depend on physical references, material environments and numerical execution. [UMA v2, revised March 4, 2026](https://arxiv.org/abs/2506.23971v2) and [MIRAP v1, December 10, 2026](https://arxiv.org/abs/2612.16718v1) are preprints. The [NIST AIMS workshop program, June 16–17, 2026](https://www.nist.gov/system/files/documents/2026/07/13/NIST%20AIMS%202026.pdf) outlines the workshop agenda. They provide context, not validation of Lupine, model compatibility or autonomous readiness."
+  },
+  "featuredStudy": {
+    "resultId": "fcc-110-blind",
+    "title": "An error we could predict.",
+    "question": "We tested whether errors on three properties could tell us how far a model would miss a fourth, the energy of a metal surface.",
+    "image": "/articles/a-smooth-environment-resolved-error-field/fig4.png",
+    "imageAlt": "Published Figure 4: coordination-dependent error fields for CHGNet and MACE-MP small, and predicted versus measured (110) surface-energy error across four models.",
+    "imageCaption": "Figure 4 from the published fcc study: error fields and the blind (110) test.",
+    "correctionBoundary": "Energy-only correction held only for one model, two metals and one facet. No tested correction is ready to deploy."
+  },
+  "operatingApproach": {
+    "belief": "We believe that structuring the system for AI can advance research faster than routing every step through a human researcher.",
+    "limitation": "This is an operating thesis, not a comparative timing result or a demonstrated autonomous materials-design platform.",
+    "humanResponsibility": "The founder directs the programme and is responsible for public claims.",
+    "sourceHref": "https://github.com/alexwelcing/lupine-rhizo/blob/main/glim-think/README.md",
+    "sourceType": "First-party system documentation; not independent autonomy or speed validation.",
+    "sourceBlobSha": "caf19a5579ef4cbd2b7a49402a42e4b85b48de71"
   }
 }

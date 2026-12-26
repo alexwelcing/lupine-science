@@ -54,7 +54,10 @@ const urls = [
   // Results labels cited source updates explicitly; those do not date this page.
   { loc: `${SITE}/results/`, lastmod: null },
   { loc: `${SITE}/about/`, lastmod: null },
-  // hand-written phone/contact page (owner-published, 2026-11-13)
+  // Company remit pages carry no inferred publication or update date.
+  ...['approach', 'research', 'software'].filter((dir) => fs.existsSync(path.join(PUBLIC, dir, 'index.html')))
+    .map((dir) => ({ loc: `${SITE}/${dir}/`, lastmod: null })),
+  // The contact route retains the owner's public phone and email details.
   ...(fs.existsSync(path.join(PUBLIC, 'contact', 'index.html'))
     ? [{ loc: `${SITE}/contact/`, lastmod: null }]
     : []),

@@ -12,9 +12,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = path.join(ROOT, 'public');
 
 const BUDGETS = {
-  // per-page cold transfer, videos excluded (they are preload=none / user-initiated)
+  // Static pages and stills. The homepage can also start its in-view film.
   page: {
-    '/': 1200 * 1024,             // hero canvas + real benchmark data + fonts
+    '/': 1200 * 1024,             // poster, study figure, diagrams, styles and player
     '/articles/': 2500 * 1024,
     '/brand-assets/': 45000 * 1024,
     default: 1024 * 1024,         // ample headroom for graphics-heavy static pages
@@ -23,6 +23,8 @@ const BUDGETS = {
   htmlBrotli: 48 * 1024,          // publication pages carry structured data + captions
   fontsTotal: 1200 * 1024,        // self-hosted variable + mono + italic subset
   singleImage: 350 * 1024,        // hero/card JPEGs at publication quality
+  homeMotion: 1280 * 1024,       // silent illustration
+  homeWithMotion: 2 * 1024 * 1024,
   singleVideo: 100 * 1024 * 1024, // 1080p narrated article films, user-initiated; quality-first
   singleScript: 15 * 1024,        // hand-written enhancement modules (brotli) — no bundles
 };
@@ -128,12 +130,14 @@ for (const page of pages) {
     failures.push(`${urlPath}: document ${kb(docBytes)} > ${kb(BUDGETS.htmlBrotli)} (brotli)`);
   }
   let total = docBytes;
+  let motion = 0;
   for (const asset of assetsOf(html, urlPath)) {
     const s = size(asset);
     const rel2 = '/' + path.relative(PUBLIC, asset).replace(/\\/g, '/');
     if (VIDEO.test(asset)) {
       if (s > BUDGETS.singleVideo) failures.push(`${rel2}: video ${kb(s)} > ${kb(BUDGETS.singleVideo)}`);
-      continue; // preload=none — not part of cold transfer
+      if (urlPath === '/') motion += s;
+      continue; // Narrated article films require an explicit play request.
     }
     if (IMAGE.test(asset) && s > BUDGETS.singleImage) {
       failures.push(`${rel2}: image ${kb(s)} > ${kb(BUDGETS.singleImage)}`);
@@ -143,6 +147,12 @@ for (const page of pages) {
     }
     if (DOWNLOAD.test(asset)) continue; // user-initiated downloads are not cold-transfer render bytes
     total += s;
+  }
+  if (urlPath === '/') {
+    const combined = total + motion;
+    console.log(`  / with motion: ${kb(combined)} including ${kb(motion)} video`);
+    if (motion > BUDGETS.homeMotion) failures.push(`/: motion ${kb(motion)} > ${kb(BUDGETS.homeMotion)}`);
+    if (combined > BUDGETS.homeWithMotion) failures.push(`/: with motion ${kb(combined)} > ${kb(BUDGETS.homeWithMotion)}`);
   }
   const cap = BUDGETS.page[urlPath]
       || (urlPath.startsWith('/articles/') && urlPath !== '/articles/' ? BUDGETS.articlePage : BUDGETS.page.default);

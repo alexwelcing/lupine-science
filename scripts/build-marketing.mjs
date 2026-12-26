@@ -10,12 +10,13 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
-  loadCompany, loadCorrections, normalizeArticles, asOfDate, escapeHtml,
+  loadCompany, loadCorrections, normalizeArticles, asOfDate, escapeHtml, SITE,
   renderResultsMain, resultsJsonLd, RESULTS_LEDE, renderAboutMain, aboutJsonLd,
   renderCorrectionsMain, correctionsJsonLd, renderLlmsTxt, renderAtomFeed,
   renderFoundRegion, renderNextRegion, organizationGraph, jsonLdScript, injectBetween,
 } from './lib/discovery.mjs';
-import { renderSiteHeader, renderSiteFooter, refreshSiteHeaderTagline } from './lib/brand-header.mjs';
+import { renderMarketingHeader, renderSiteFooter, refreshSiteHeaderTagline } from './lib/brand-header.mjs';
+import { marketingPageDefinitions } from './lib/marketing-pages.mjs';
 import { listedFilmSlugs } from './lib/film-listing.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -58,10 +59,11 @@ function replaceOne(html, pattern, replacement, label) {
   return html.replace(pattern, () => replacement);
 }
 
-function marketingPage(dir, { title, description, jsonld, main, current }) {
+function marketingPage(dir, { title, description, jsonld, main, current, url = `${SITE}/${dir}/`, shell = dir }) {
   const file = path.join(PUBLIC, dir, 'index.html');
-  if (!fs.existsSync(file)) throw new Error(`Missing committed shell for /${dir}/; run the full build first`);
-  let html = fs.readFileSync(file, 'utf8');
+  const shellFile = path.join(PUBLIC, shell, 'index.html');
+  if (!fs.existsSync(shellFile)) throw new Error(`Missing committed shell for /${dir}/; run the full build first`);
+  let html = fs.readFileSync(shellFile, 'utf8');
   html = replaceOne(html, /<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`, `${dir} title`);
   for (const key of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
     html = replaceOne(html, new RegExp(`<meta ${key} content="[^"]*">`), `<meta ${key} content="${escapeHtml(description)}">`, `${dir} ${key}`);
@@ -69,8 +71,10 @@ function marketingPage(dir, { title, description, jsonld, main, current }) {
   for (const key of ['property="og:title"', 'name="twitter:title"']) {
     html = replaceOne(html, new RegExp(`<meta ${key} content="[^"]*">`), `<meta ${key} content="${escapeHtml(title)}">`, `${dir} ${key}`);
   }
+  html = replaceOne(html, /<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${escapeHtml(url)}">`, `${dir} canonical`);
+  html = replaceOne(html, /<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${escapeHtml(url)}">`, `${dir} Open Graph URL`);
   html = replaceOne(html, /<script type="application\/ld\+json">[\s\S]*?<\/script>/, jsonLdScript(jsonld), `${dir} JSON-LD`);
-  html = replaceOne(html, /<header class="site-header">[\s\S]*?<\/header>/, renderSiteHeader({ ariaCurrentPath: current, showVideos: filmsListed }), `${dir} header`);
+  html = replaceOne(html, /<header class="site-header">[\s\S]*?<\/header>/, renderMarketingHeader({ ariaCurrentPath: current }), `${dir} header`);
   html = replaceOne(html, /<main\b[^>]*id="content"[^>]*>[\s\S]*?<\/main>/, main.trimStart(), `${dir} main`);
   html = replaceOne(html, /<footer class="foot">[\s\S]*?<\/footer>/, renderSiteFooter(company), `${dir} footer`);
   html = replaceOne(html, /<body(?: class="[^"]*")?>/, '<body class="marketing-page">', `${dir} body`);
@@ -96,6 +100,9 @@ if (!HEADERS_ONLY) {
     title: `Corrections — ${company.name}`, description: corrections.description,
     jsonld: correctionsJsonLd(corrections), main: renderCorrectionsMain(corrections), current: null,
   });
+  for (const { dir, ...definition } of marketingPageDefinitions(company)) {
+    marketingPage(dir, { ...definition, shell: 'about' });
+  }
   outputs.set(path.join(PUBLIC, 'llms.txt'), renderLlmsTxt(company, articles, { asOf, filmsListed }));
   outputs.set(path.join(PUBLIC, 'feed.xml'), renderAtomFeed(company, articles, { asOf }));
 
@@ -126,11 +133,12 @@ for (const file of htmlPages(PUBLIC)) {
 
 let changed = 0;
 for (const [file, contents] of outputs) {
-  if (fs.readFileSync(file, 'utf8') === contents) continue;
+  if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === contents) continue;
   changed += 1;
   if (CHECK) {
     console.error(`out of date: ${path.relative(ROOT, file)}`);
   } else {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
     const tmp = `${file}.tmp-${process.pid}`;
     fs.writeFileSync(tmp, contents);
     fs.renameSync(tmp, file);
