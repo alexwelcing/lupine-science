@@ -287,8 +287,8 @@ export function renderFoundRegion(company) {
       </article>`).join('');
   return `
   <section class="beneath found" id="found" aria-labelledby="found-title">
-    <h2 class="b-label" id="found-title">What we found</h2>
-    <p class="found-lede">Three results, each with its scope. Not yet peer-reviewed.</p>
+    <h2 class="b-label" id="found-title">Evidence so far</h2>
+    <p class="found-lede">Narrow findings, open questions and published failures. Not yet peer-reviewed.</p>
     <div class="found-grid">${cards}
     </div>
     <p class="b-all"><a href="/results/">Every result, failures included <span class="ar">→</span></a></p>
@@ -326,8 +326,29 @@ export const LEAN_SCOPE = 'Lean 4 checks the arithmetic and stated inequalities 
 export const RESULTS_LEDE = 'What held and what did not, each with its scope. Not peer-reviewed.';
 const LEDGER_URL = 'https://github.com/alexwelcing/lupine-rhizo/blob/main/docs/conjectures/ledger.md';
 
-export function renderTestedTable(company) {
-  const rows = testedRows(company).map((r) => `
+// The question groups are an editorial view of the same evidence rows. Check
+// coverage so reorganizing the page cannot silently drop or duplicate a test.
+export function resultGroups(company) {
+  const rows = testedRows(company);
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const seen = new Set();
+  const groups = (company.resultGroups || []).map((group) => ({
+    ...group,
+    rows: group.rows.map((id) => {
+      if (!byId.has(id)) throw new Error(`result group "${group.id}" names unknown row "${id}"`);
+      if (seen.has(id)) throw new Error(`result row "${id}" appears in more than one group`);
+      seen.add(id);
+      return byId.get(id);
+    }),
+  }));
+  for (const row of rows) {
+    if (!seen.has(row.id)) throw new Error(`result row "${row.id}" has no question group`);
+  }
+  return groups;
+}
+
+export function renderTestedTable(company, selectedRows = testedRows(company), caption = '') {
+  const rows = selectedRows.map((r) => `
           <tr id="${escapeHtml(r.id)}">
             <th scope="row"><a href="${escapeHtml(r.href)}">${escapeHtml(r.what)}</a></th>
             <td>${escapeHtml(r.scope)}</td>
@@ -335,6 +356,7 @@ export function renderTestedTable(company) {
           </tr>`).join('');
   return `<div class="tested-wrap">
         <table class="tested-table">
+          ${caption ? `<caption class="sr-only">${escapeHtml(caption)}</caption>` : ''}
           <thead>
             <tr><th scope="col">What we tested</th><th scope="col">Scope and numbers</th><th scope="col">Result</th></tr>
           </thead>
@@ -352,7 +374,12 @@ export function resultsJsonLd(company, asOf) {
     url: `${SITE}/results/`,
     name: `Results — ${company.name}`,
     description: RESULTS_LEDE,
-    dateModified: asOf,
+    citation: company.resultProvenance ? [{
+      '@type': 'CreativeWork',
+      name: 'Lupine Science research direction',
+      url: company.resultProvenance.href,
+      dateModified: company.resultProvenance.sourceUpdated,
+    }] : [],
     isPartOf: { '@id': `${SITE}/#site` },
     publisher: { '@id': `${SITE}/#org` },
   };
@@ -362,18 +389,43 @@ export function renderResultsMain(company, { asOf } = {}) {
   const cannot = company.cannotClaim.map((c) =>
     `        <li>${escapeHtml(c.text)} <a href="${escapeHtml(c.href)}">See →</a></li>`).join('\n');
   const lean = company.lean;
+  const provenance = company.resultProvenance;
   const notes = (company.resultNotes || []).map((n) =>
     `      <p class="results-note">${inlineMarkup(n)}</p>`).join('\n');
+  const groups = resultGroups(company);
+  const groupLinks = groups.map((group) =>
+    `<a href="#${escapeHtml(group.id)}">${escapeHtml(group.title)}</a>`).join('\n        ');
+  const groupedResults = groups.map((group) => `
+      <section class="result-question" aria-labelledby="${escapeHtml(group.id)}">
+        <h3 id="${escapeHtml(group.id)}">${escapeHtml(group.title)}</h3>
+        <p class="question-intro">${escapeHtml(group.text)}</p>
+        ${renderTestedTable(company, group.rows, group.title)}
+      </section>`).join('\n');
+  const instrument = company.instrumentation;
+  const instrumentation = instrument ? `
+      <section class="results-instrumentation" aria-labelledby="instrumentation">
+        <p class="section-kicker">Software · separate from research verdicts</p>
+        <h2 id="instrumentation">${escapeHtml(instrument.title)}</h2>
+        <p>${escapeHtml(instrument.text)}</p>
+        <p>${escapeHtml(instrument.limitation)}</p>
+        <p><a href="${escapeHtml(instrument.href)}">${escapeHtml(instrument.link)} →</a> · <a href="${escapeHtml(instrument.sourceHref)}">${escapeHtml(instrument.sourceLink)} →</a></p>
+      </section>` : '';
   return `  <main id="content" class="article-shell about results">
     <article class="article">
-      <p class="article-kicker">Results · updated <time datetime="${escapeHtml(asOf)}">${escapeHtml(formatLongDate(asOf))}</time></p>
+      <p class="article-kicker">Results · Sources through <time datetime="${escapeHtml(provenance.sourceUpdated)}">${escapeHtml(formatLongDate(provenance.sourceUpdated))}</time></p>
       <h1>Results</h1>
       <p class="lead">${escapeHtml(RESULTS_LEDE)}</p>
+      <p class="source-provenance">Source dates describe publication or updates, not new experiments or independent review. The 547-case negative result appears in the <a href="${escapeHtml(provenance.contextHref)}">${escapeHtml(provenance.contextLabel)}</a> and the <a href="${escapeHtml(provenance.href)}">${escapeHtml(provenance.label)}</a>.</p>
+
+      <nav class="results-questions" aria-label="Research questions">
+        ${groupLinks}
+      </nav>
 
       <h2 id="tested">Every result, failures included</h2>
-      ${renderTestedTable(company)}
+${groupedResults}
 ${notes}
       <p class="results-note">Other rounds, including Round 3, and our self-corrections are in the <a href="${LEDGER_URL}">hypothesis ledger</a>. Claims we have retired are in the <a href="/corrections/">corrections log</a>.</p>
+${instrumentation}
 
       <h2 id="cannot">What we cannot claim</h2>
       <ul>

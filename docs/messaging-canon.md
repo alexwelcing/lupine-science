@@ -29,8 +29,7 @@ should be rewritten.
   verdict: pass, fail or abstain. Correction is a research question here, not
   a product: it has held only in narrow, stated cases. Nothing we have
   published is peer-reviewed yet."
-- **Homepage headline:** "Before a lab spends a year on a material, know
-  whether to trust the prediction."
+- **Homepage headline:** "Measure the error. Before it matters."
 - **Tagline:** "Evidence before claim."
 - **Descriptor beside the name:** "measuring where AI models of materials go
   wrong".
@@ -222,14 +221,19 @@ A first-time visitor should understand Lupine in ten seconds and reach every
 result, failure and correction in one click. Less text everywhere; nothing
 hidden.
 
-- **Homepage**: what is this, and is it real? The H1, the one-liner and the
-  mission verbatim, two buttons (every result; LUPI), three scoped highlights,
-  one row of Direction lanes, the next public appearance, the footer.
-  At most 350 visible words, not counting the nav and footer. No jargon on
-  the first screen.
-- **`/results/`**: what held and what did not? Every tested row, failures and
-  abstentions included, at most 45 words per row with its scope qualifier
-  kept; what we cannot claim; the Lean scope sentence.
+- **Homepage**: what is this, and why start a conversation? The H1, the
+  one-liner and the mission, results and contact routes, three capabilities,
+  three scoped highlights, clear routes to the Library, articles and
+  corrections, the next public appearance, and the footer. The Library owns
+  the detailed knowledge role; LUPI stays a separate viewer. At most 350
+  visible words, excluding nav and footer. Illustrations must be labelled
+  as conceptual and must not imply experimental results.
+- **`/results/`**: what held and what did not? Every tested row, grouped by
+  research question, with failures and abstentions included and all existing
+  anchors preserved. At most 45 words per row with scope qualifiers kept.
+  Separate software evidence from scientific verdicts; retain what we cannot
+  claim and the Lean scope sentence. Label source update dates explicitly;
+  they are not new experiment or independent-review dates.
 - **`/about/`**: who, how, contact. At most 450 visible words.
 - **`/corrections/`**: what we retracted. At most 60 words per entry.
 - **`/articles/`**: what can I read? At most five pieces under Start here,

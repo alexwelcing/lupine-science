@@ -26,10 +26,11 @@
   <link rel="preload" href="/fonts/newsreader-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/articles/styles.css?v=0c50b530">
+  <link rel="stylesheet" href="/marketing.css">
   <style>:root{--share-ink:var(--ink-soft,#4c4e58);--share-ink-hover:var(--indigo,#3d4db3);--share-border:var(--rule,#e2dfd4);--share-bg:var(--paper,#faf9f6);--share-bg-hover:var(--indigo-wash,rgba(61,77,179,0.08));--share-focus:var(--indigo,#3d4db3);--share-gap:8px;--share-icon-size:18px;}.share-root{display:flex;flex-wrap:wrap;align-items:center;gap:var(--share-gap);margin:2.4em 0 0;padding:16px 0 0;border-top:1px solid var(--share-border);font-family:var(--mono,'IBM Plex Mono',ui-monospace,monospace);font-size:13px;position:relative;}.share-label{color:var(--ink-faint,#6e707a);margin-right:4px;}.share-list{display:flex;flex-wrap:wrap;gap:var(--share-gap);list-style:none;margin:0;padding:0;}.share-list[hidden]{display:none;}.share-list li,.share-menu li{margin:0;padding:0;}.share-link,.share-toggle{display:inline-flex;align-items:center;gap:6px;min-width:44px;min-height:44px;padding:6px 12px;border-radius:4px;border:1px solid var(--share-border);background:var(--share-bg);color:var(--share-ink);text-decoration:none;font-family:inherit;font-size:inherit;cursor:pointer;transition:background 180ms,border-color 180ms,color 180ms;}.share-link svg,.share-toggle svg{width:var(--share-icon-size);height:var(--share-icon-size);flex-shrink:0;}.share-link:hover,.share-link:focus,.share-toggle:hover,.share-toggle:focus{background:var(--share-bg-hover);border-color:var(--share-focus);color:var(--share-ink-hover);}.share-link:focus-visible,.share-toggle:focus-visible{outline:2px solid var(--share-focus);outline-offset:2px;}.share-live{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}@media (max-width:600px){.share-root{flex-wrap:wrap;}.share-toggle{min-width:44px;min-height:44px;padding:8px 12px;justify-content:center;}.share-toggle-text{margin-left:4px;}.share-menu{position:static;flex-basis:100%;list-style:none;margin:6px 0 0;padding:6px;border:1px solid var(--share-border);border-radius:6px;background:var(--share-bg);box-shadow:0 8px 24px rgba(22,23,29,0.08);}.share-menu[hidden]{display:none;}.share-menu .share-link{width:100%;justify-content:flex-start;min-height:44px;border:none;border-radius:4px;background:transparent;}.share-menu .share-link:hover,.share-menu .share-link:focus{background:var(--share-bg-hover);}}@media print{.share-root{display:none;}}@media (prefers-reduced-motion:reduce){.share-link,.share-toggle,.share-menu,.article .share-link,.article .share-toggle{transition:none !important;animation:none !important;}}</style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://lupine.science/results/#page","url":"https://lupine.science/results/","name":"Results — Lupine Science","description":"What held and what did not, each with its scope. Not peer-reviewed.","dateModified":"2026-12-18","isPartOf":{"@id":"https://lupine.science/#site"},"publisher":{"@id":"https://lupine.science/#org"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://lupine.science/results/#page","url":"https://lupine.science/results/","name":"Results — Lupine Science","description":"What held and what did not, each with its scope. Not peer-reviewed.","citation":[{"@type":"CreativeWork","name":"Lupine Science research direction","url":"https://github.com/alexwelcing/lupine-science/blob/1c1f5c1dd52c15f7e2ee132d162e23606ff79fb4/RESEARCH_DIRECTION.md#2-current-epistemic-record-proven-vs-negative-vs-open","dateModified":"2026-12-22"}],"isPartOf":{"@id":"https://lupine.science/#site"},"publisher":{"@id":"https://lupine.science/#org"}}</script>
 </head>
-<body>
+<body class="marketing-page">
   <a class="skip" href="#content">Skip to content</a>
   <header class="site-header">
     <a class="mark" href="/" aria-label="Lupine Science">
@@ -74,13 +75,26 @@
   </header>
   <main id="content" class="article-shell about results">
     <article class="article">
-      <p class="article-kicker">Results · updated <time datetime="2026-12-18">December 18, 2026</time></p>
+      <p class="article-kicker">Results · Sources through <time datetime="2026-12-22">December 22, 2026</time></p>
       <h1>Results</h1>
       <p class="lead">What held and what did not, each with its scope. Not peer-reviewed.</p>
+      <p class="source-provenance">Source dates describe publication or updates, not new experiments or independent review. The 547-case negative result appears in the <a href="/articles/lupine-1-0-proof-carrying-atomistic-observatory/">December 18 release note</a> and the <a href="https://github.com/alexwelcing/lupine-science/blob/1c1f5c1dd52c15f7e2ee132d162e23606ff79fb4/RESEARCH_DIRECTION.md#2-current-epistemic-record-proven-vs-negative-vs-open">December 22 program summary</a>.</p>
+
+      <nav class="results-questions" aria-label="Research questions">
+        <a href="#error-patterns">Can we predict where a model goes wrong?</a>
+        <a href="#correction-tests">Does a correction help on unseen cases?</a>
+        <a href="#campaign-gates">Do broader campaigns pass their gates?</a>
+        <a href="#reference-tests">What do benchmark choices change?</a>
+      </nav>
 
       <h2 id="tested">Every result, failures included</h2>
-      <div class="tested-wrap">
+
+      <section class="result-question" aria-labelledby="error-patterns">
+        <h3 id="error-patterns">Can we predict where a model goes wrong?</h3>
+        <p class="question-intro">Measured patterns are useful only within the scope tested. A narrow blind prediction held; broader shared-direction claims did not.</p>
+        <div class="tested-wrap">
         <table class="tested-table">
+          <caption class="sr-only">Can we predict where a model goes wrong?</caption>
           <thead>
             <tr><th scope="col">What we tested</th><th scope="col">Scope and numbers</th><th scope="col">Result</th></tr>
           </thead>
@@ -88,11 +102,6 @@
           <tr id="fcc-110-blind">
             <th scope="row"><a href="/articles/a-smooth-environment-resolved-error-field/">Blind fcc (110) surface-energy error</a></th>
             <td>Nine fcc metals, four foundation MLIPs: a field fitted to three other observables predicted the never-fitted (110) error at r = 0.906 across 36 cells (material-clustered 95% CI 0.82–0.96; permutation null near 0.44; significant for three of the four models).</td>
-            <td><span class="result result-supported">Supported</span></td>
-          </tr>
-          <tr id="chgnet-energy-correction">
-            <th scope="row"><a href="/articles/a-smooth-environment-resolved-error-field/">Energy-only correction beside CHGNet</a></th>
-            <td>Blind (110) surface-energy error fell from 9.7% to 1.5% on nickel and from 28.0% to 13.7% on copper: one model, two metals, one facet.</td>
             <td><span class="result result-supported">Supported</span></td>
           </tr>
           <tr id="surface-energy-rankings">
@@ -105,15 +114,35 @@
             <td>Apparent cross-model alignment sat inside a coupling-aware null, so we do not count it as a result.</td>
             <td><span class="result result-failed">Failed</span></td>
           </tr>
+          <tr id="projection-law-round-2">
+            <th scope="row"><a href="https://github.com/alexwelcing/lupine/blob/main/paper2/ProjectionLaw_Round2.md">Projection Law Round 2: registered predictions</a></th>
+            <td>Four of seven registered predictions across two experiments failed. The 90% conformal intervals reached 86.7% coverage, below the registered 90%.</td>
+            <td><span class="result result-failed">Failed</span></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+      </section>
+
+      <section class="result-question" aria-labelledby="correction-tests">
+        <h3 id="correction-tests">Does a correction help on unseen cases?</h3>
+        <p class="question-intro">A narrow energy correction held. Elastic correction remains a ceiling, and attempts to transfer corrections made some predictions worse.</p>
+        <div class="tested-wrap">
+        <table class="tested-table">
+          <caption class="sr-only">Does a correction help on unseen cases?</caption>
+          <thead>
+            <tr><th scope="col">What we tested</th><th scope="col">Scope and numbers</th><th scope="col">Result</th></tr>
+          </thead>
+          <tbody>
+          <tr id="chgnet-energy-correction">
+            <th scope="row"><a href="/articles/a-smooth-environment-resolved-error-field/">Energy-only correction beside CHGNet</a></th>
+            <td>Blind (110) surface-energy error fell from 9.7% to 1.5% on nickel and from 28.0% to 13.7% on copper: one model, two metals, one facet.</td>
+            <td><span class="result result-supported">Supported</span></td>
+          </tr>
           <tr id="elastic-ceiling-16">
             <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/main/paper/lupine-layer2-3x3x3-final-paper.md">Elastic-constant bias, 16 cubic metals</a></th>
             <td>Four MatPES MLIPs, 128 cases, approximate r2SCAN targets: one bias direction per functional transfers out of sample. Sized by the held-out reference, MAE falls 17.84 → 10.36 GPa: a ceiling, not a deployable correction. Blind correction open; derived moduli uncertified.</td>
             <td><span class="result result-open">Open</span></td>
-          </tr>
-          <tr id="small-cell-elastic">
-            <th scope="row"><a href="/articles/the-small-cell-held-mlip-elastic-benchmark/">Small cells for elastic benchmarks</a></th>
-            <td>On the same 16-metal panel, 1×1×1 TensorNet/PBE cells matched 3×3×3 cells for elastic-constant error (14.55 vs 14.61 GPa MAE).</td>
-            <td><span class="result result-supported">Supported</span></td>
           </tr>
           <tr id="global-elastic-correction">
             <th scope="row"><a href="/articles/the-small-cell-held-mlip-elastic-benchmark/">Global elastic correction on that panel</a></th>
@@ -125,6 +154,21 @@
             <td>On CoCrNi and CoCrFeNi, a correction learned on elemental fcc metals made median bulk-modulus error worse: 9.1% to 16.9%. Our supported results are mostly on elemental metals; the 21-material set includes B2-NiAl and L1₂-Ni₃Al.</td>
             <td><span class="result result-failed">Failed</span></td>
           </tr>
+          </tbody>
+        </table>
+      </div>
+      </section>
+
+      <section class="result-question" aria-labelledby="campaign-gates">
+        <h3 id="campaign-gates">Do broader campaigns pass their gates?</h3>
+        <p class="question-intro">These tests extend beyond elemental-metal surfaces. Failed and abstained campaigns remain part of the research record.</p>
+        <div class="tested-wrap">
+        <table class="tested-table">
+          <caption class="sr-only">Do broader campaigns pass their gates?</caption>
+          <thead>
+            <tr><th scope="col">What we tested</th><th scope="col">Scope and numbers</th><th scope="col">Result</th></tr>
+          </thead>
+          <tbody>
           <tr id="round-4-barriers">
             <th scope="row"><a href="/articles/four-gates-three-honest-failures-one-live-experiment/">Round 4: Li-ion migration barriers</a></th>
             <td>30-path panel; MACE-MP-0 small and medium, MACE-MPA-0 medium and CHGNet missed a 40 meV gate (MAE 135.0–242.5 meV on completed paths).</td>
@@ -145,15 +189,35 @@
             <td>No available model had the spin physics the test needed.</td>
             <td><span class="result result-abstained">Abstained</span></td>
           </tr>
-          <tr id="projection-law-round-2">
-            <th scope="row"><a href="https://github.com/alexwelcing/lupine/blob/main/paper2/ProjectionLaw_Round2.md">Projection Law Round 2: registered predictions</a></th>
-            <td>Four of seven registered predictions across two experiments failed. The 90% conformal intervals reached 86.7% coverage, below the registered 90%.</td>
-            <td><span class="result result-failed">Failed</span></td>
-          </tr>
           <tr id="round-5-barrier-correction">
             <th scope="row"><a href="/articles/the-materials-we-test-against/">Round 5: direction-gated barrier correction</a></th>
             <td>On the 30-path Li-ion panel, fitted on 12 disjoint training paths: all four models abstained at the direction gate, so no correction was applied.</td>
             <td><span class="result result-abstained">Abstained</span></td>
+          </tr>
+          <tr id="ambiguity-triage-547">
+            <th scope="row"><a href="https://github.com/alexwelcing/lupine-science/blob/1c1f5c1dd52c15f7e2ee132d162e23606ff79fb4/RESEARCH_DIRECTION.md#2-current-epistemic-record-proven-vs-negative-vs-open">Electronic-state ambiguity triage</a></th>
+            <td>547 held-out cases across electronic/spin branches, local elasticity and Li-ion migration: none of three learned triage policies cleared preregistered matched-budget controls at the 95% cluster-bootstrap lower bound.</td>
+            <td><span class="result result-failed">Failed</span></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+      </section>
+
+      <section class="result-question" aria-labelledby="reference-tests">
+        <h3 id="reference-tests">What do benchmark choices change?</h3>
+        <p class="question-intro">The small-cell comparison uses the 16-metal elastic panel above. The anchor pilot shows why agreement within one engine cannot establish agreement with published references.</p>
+        <div class="tested-wrap">
+        <table class="tested-table">
+          <caption class="sr-only">What do benchmark choices change?</caption>
+          <thead>
+            <tr><th scope="col">What we tested</th><th scope="col">Scope and numbers</th><th scope="col">Result</th></tr>
+          </thead>
+          <tbody>
+          <tr id="small-cell-elastic">
+            <th scope="row"><a href="/articles/the-small-cell-held-mlip-elastic-benchmark/">Small cells for elastic benchmarks</a></th>
+            <td>On the same 16-metal panel, 1×1×1 TensorNet/PBE cells matched 3×3×3 cells for elastic-constant error (14.55 vs 14.61 GPa MAE).</td>
+            <td><span class="result result-supported">Supported</span></td>
           </tr>
           <tr id="sparse-dft-anchors">
             <th scope="row"><a href="/articles/shared-dft-anchors/">Sparse-DFT (GPAW) anchor pilot, 23 of 30 paths</a></th>
@@ -163,8 +227,17 @@
           </tbody>
         </table>
       </div>
+      </section>
       <p class="results-note">Not a gated test: in an <a href="/articles/what-error-patterns-can-tell-us/">October 2026 retrospective</a> of previously examined data, errors stayed concentrated, but a learned shared direction added little or no advantage over a common-direction baseline. No new physical validation is claimed.</p>
       <p class="results-note">Other rounds, including Round 3, and our self-corrections are in the <a href="https://github.com/alexwelcing/lupine-rhizo/blob/main/docs/conjectures/ledger.md">hypothesis ledger</a>. Claims we have retired are in the <a href="/corrections/">corrections log</a>.</p>
+
+      <section class="results-instrumentation" aria-labelledby="instrumentation">
+        <p class="section-kicker">Software · separate from research verdicts</p>
+        <h2 id="instrumentation">Software for inspecting and supervising simulations</h2>
+        <p>Lupine Desktop and lupinectl are open-source instruments for inspecting trajectories and supervising simulation runs. The released i-PI proxy is CI-tested against stock LAMMPS fix ipi.</p>
+        <p>CP2K, Quantum ESPRESSO and VASP/ASE integrations are documented but not yet CI-tested. This software release does not establish model accuracy or a deployable correction.</p>
+        <p><a href="/articles/lupine-1-0-proof-carrying-atomistic-observatory/">Read the release and its limitations →</a> · <a href="https://github.com/alexwelcing/lupine-rhizo/releases/tag/desktop-v1.0.0">Inspect the software release →</a></p>
+      </section>
 
       <h2 id="cannot">What we cannot claim</h2>
       <ul>

@@ -49,7 +49,7 @@
       "title": "A blind prediction held",
       "status": "Supported",
       "note": "narrow scope",
-      "text": "For nine fcc metals, an error field fitted to three other properties predicted the never-fitted (110) surface-energy error of four foundation models, significantly for three of the four.",
+      "text": "On nine fcc metals, a field fitted to three other properties predicted blind (110) surface-energy error across four models, significantly for three.",
       "href": "/articles/a-smooth-environment-resolved-error-field/",
       "link": "The error field"
     },
@@ -57,7 +57,7 @@
       "title": "A correction ceiling, not a fix",
       "status": "Open",
       "note": "not deployable",
-      "text": "On 16 cubic metals, an elastic-constant correction helped only when the held-out answer set how far to correct. One that works without seeing the answer is still open.",
+      "text": "On 16 cubic metals, a correction helped only when the held-out answer set its size. Blind correction is still open.",
       "href": "/results/#elastic-ceiling-16",
       "link": "The 16-metal result"
     },
@@ -65,7 +65,7 @@
       "title": "Round 4: no gate passed",
       "status": "Failed",
       "note": "three failed, one abstained",
-      "text": "In July 2026, migration barriers, a lattice and elastic correction, and a catalyst correction failed. Magnetism abstained: no available model had the spin physics it needed.",
+      "text": "July 2026: barriers, lattice and elastic correction, and catalyst correction failed. Magnetism abstained because available models lacked the spin physics required.",
       "href": "/articles/four-gates-three-honest-failures-one-live-experiment/",
       "link": "What failed, and why"
     }
@@ -175,6 +175,13 @@
       "scope": "Preregistered 40 meV gate against published VASP barriers failed on path 7 (118.8 meV). A post-failure amendment moved the gate to a same-engine check, which passed; against published references the error was 693.0–705.7 meV. Same-engine only.",
       "status": "Open",
       "href": "/articles/shared-dft-anchors/"
+    },
+    {
+      "id": "ambiguity-triage-547",
+      "what": "Electronic-state ambiguity triage",
+      "scope": "547 held-out cases across electronic/spin branches, local elasticity and Li-ion migration: none of three learned triage policies cleared preregistered matched-budget controls at the 95% cluster-bootstrap lower bound.",
+      "status": "Failed",
+      "href": "https://github.com/alexwelcing/lupine-science/blob/1c1f5c1dd52c15f7e2ee132d162e23606ff79fb4/RESEARCH_DIRECTION.md#2-current-epistemic-record-proven-vs-negative-vs-open"
     }
   ],
   "resultNotes": [
@@ -251,5 +258,67 @@
       "href": "/articles/tms-2027-measuring-what-we-can-trust/",
       "cta": "Meet us at TMS2027"
     }
-  ]
+  ],
+  "resultGroups": [
+    {
+      "id": "error-patterns",
+      "title": "Can we predict where a model goes wrong?",
+      "text": "Measured patterns are useful only within the scope tested. A narrow blind prediction held; broader shared-direction claims did not.",
+      "rows": [
+        "fcc-110-blind",
+        "surface-energy-rankings",
+        "shared-direction-21",
+        "projection-law-round-2"
+      ]
+    },
+    {
+      "id": "correction-tests",
+      "title": "Does a correction help on unseen cases?",
+      "text": "A narrow energy correction held. Elastic correction remains a ceiling, and attempts to transfer corrections made some predictions worse.",
+      "rows": [
+        "chgnet-energy-correction",
+        "elastic-ceiling-16",
+        "global-elastic-correction",
+        "alloy-correction"
+      ]
+    },
+    {
+      "id": "campaign-gates",
+      "title": "Do broader campaigns pass their gates?",
+      "text": "These tests extend beyond elemental-metal surfaces. Failed and abstained campaigns remain part of the research record.",
+      "rows": [
+        "round-4-barriers",
+        "round-4-lattice-elastic",
+        "round-4-adsorption",
+        "round-4-magnetism",
+        "round-5-barrier-correction",
+        "ambiguity-triage-547"
+      ]
+    },
+    {
+      "id": "reference-tests",
+      "title": "What do benchmark choices change?",
+      "text": "The small-cell comparison uses the 16-metal elastic panel above. The anchor pilot shows why agreement within one engine cannot establish agreement with published references.",
+      "rows": [
+        "small-cell-elastic",
+        "sparse-dft-anchors"
+      ]
+    }
+  ],
+  "instrumentation": {
+    "title": "Software for inspecting and supervising simulations",
+    "text": "Lupine Desktop and lupinectl are open-source instruments for inspecting trajectories and supervising simulation runs. The released i-PI proxy is CI-tested against stock LAMMPS fix ipi.",
+    "limitation": "CP2K, Quantum ESPRESSO and VASP/ASE integrations are documented but not yet CI-tested. This software release does not establish model accuracy or a deployable correction.",
+    "href": "/articles/lupine-1-0-proof-carrying-atomistic-observatory/",
+    "link": "Read the release and its limitations",
+    "sourceHref": "https://github.com/alexwelcing/lupine-rhizo/releases/tag/desktop-v1.0.0",
+    "sourceLink": "Inspect the software release"
+  },
+  "resultProvenance": {
+    "sourceUpdated": "2026-12-22",
+    "href": "https://github.com/alexwelcing/lupine-science/blob/1c1f5c1dd52c15f7e2ee132d162e23606ff79fb4/RESEARCH_DIRECTION.md#2-current-epistemic-record-proven-vs-negative-vs-open",
+    "label": "December 22 program summary",
+    "contextHref": "/articles/lupine-1-0-proof-carrying-atomistic-observatory/",
+    "contextLabel": "December 18 release note"
+  }
 }

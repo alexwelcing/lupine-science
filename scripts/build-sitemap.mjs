@@ -56,7 +56,8 @@ const filmPages = fs.readdirSync(path.join(PUBLIC, 'videos'), { withFileTypes: t
 
 const urls = [
   { loc: `${SITE}/`, lastmod: siteAsOf || null },
-  { loc: `${SITE}/results/`, lastmod: siteAsOf || null },
+  // Results labels cited source updates explicitly; those do not date this page.
+  { loc: `${SITE}/results/`, lastmod: null },
   { loc: `${SITE}/about/`, lastmod: siteAsOf || null },
   // hand-written phone/contact page (owner-published, 2026-11-13)
   ...(fs.existsSync(path.join(PUBLIC, 'contact', 'index.html'))

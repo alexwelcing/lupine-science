@@ -15,10 +15,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { JSDOM } from 'jsdom';
 import {
   loadCompany, loadCorrections, wordCount, rowWords, correctionWords, testedRows, highlights,
-  RESULT_ROW_WORD_BUDGET, CORRECTION_WORD_BUDGET, RESULTS_LEDE, LEAN_SCOPE,
+  resultGroups, RESULT_ROW_WORD_BUDGET, CORRECTION_WORD_BUDGET, RESULTS_LEDE, LEAN_SCOPE,
 } from '../scripts/lib/discovery.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -34,11 +33,22 @@ const correctionsPage = read('corrections', 'index.html');
 const llms = read('llms.txt');
 const sitemap = read('sitemap.xml');
 
-// Visible words, excluding the header, nav and footer (docs/messaging-canon.md).
+// The front door is static HTML. Strip its non-content containers before
+// counting, so this structure/copy gate does not need the article DOM stack.
+// This is deliberately limited to these committed page shells, not a general
+// HTML parser; browser checks cover rendering and accessibility separately.
 function visibleWords(html) {
-  const { document } = new JSDOM(html).window;
-  document.querySelectorAll('script, style, noscript, template, header, nav, footer, .skip, .mark').forEach((n) => n.remove());
-  return wordCount(document.body.textContent);
+  const content = html
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<(head|script|style|noscript|template|header|nav|footer)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+    .replace(/<a\b[^>]*class="[^"]*\bskip\b[^"]*"[^>]*>[\s\S]*?<\/a>/gi, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&(?:quot|apos|lt|gt);/g, ' ')
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([a-f\d]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)));
+  return wordCount(content);
 }
 
 const HOME_BUDGET = 350;
@@ -66,13 +76,20 @@ test(`every corrections entry stays within ${CORRECTION_WORD_BUDGET} words`, () 
   }
 });
 
-test('homepage hero: the H1, the one-liner and the mission verbatim, and two buttons', () => {
-  assert.match(home, /<h1>Before a lab spends a year on a material, <em>know whether to trust the prediction\.<\/em><\/h1>/);
+test('homepage introduces Lupine with clear routes to results and a conversation', () => {
+  const hero = home.match(/<section class="hero"[\s\S]*?<\/section>/)?.[0] || '';
+  assert.equal([...home.matchAll(/<h1\b/g)].length, 1, 'one main headline');
+  const headline = hero.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] || '';
+  assert.ok(wordCount(headline) >= 3 && wordCount(headline) <= 14, 'short, readable main headline');
+  assert.match(headline, /error|prediction|model/i, 'headline names the work');
   assert.ok(home.includes(`<p>${company.oneLiner}</p>`), 'one-liner verbatim');
   assert.ok(home.includes(`Our mission: ${company.mission}`), 'mission verbatim');
-  const routes = home.match(/<div class="routes">([\s\S]*?)<\/div>/)?.[1] || '';
+  const routes = hero.match(/<div class="routes">([\s\S]*?)<\/div>/)?.[1] || '';
   const buttons = [...routes.matchAll(/<a[^>]*href="([^"]+)"[^>]*>([^<]+)/g)].map((m) => [m[1], m[2].trim()]);
-  assert.deepEqual(buttons, [['/results/', 'See every result'], ['https://lupi.live', 'Open LUPI']]);
+  assert.deepEqual(buttons.map(([href]) => href), ['/results/', '/about/#contact']);
+  assert.match(buttons[0][1], /results/i);
+  assert.match(buttons[1][1], /talk|contact|model/i);
+  assert.match(home, /Founder-led research company/);
 });
 
 test('homepage "What we found": exactly three scoped cards, then every result', () => {
@@ -92,21 +109,35 @@ test('homepage "What we found": exactly three scoped cards, then every result', 
   assert.match(found, /<a href="\/results\/">Every result, failures included/);
 });
 
-test('homepage keeps only the lanes row, the next appearance and the footer below the cards', () => {
-  const lanes = home.match(/<ul class="lane-row">([\s\S]*?)<\/ul>/)?.[1] || '';
-  const items = [...lanes.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
-  assert.equal(items.length, 5, 'five lanes, one line each');
-  for (const item of items) assert.match(item, /<a href="\/articles\/[a-z0-9-]+\/">/);
+test('homepage distinguishes the Library and preserves access to detailed research', () => {
+  const knowledge = home.match(/<section class="knowledge"[\s\S]*?<\/section>/)?.[0] || '';
+  assert.match(knowledge, /The Library holds the knowledge\. This site introduces the work\./);
+  assert.match(knowledge, /href="https:\/\/library\.lupine\.science"/);
+  assert.match(knowledge, /href="\/articles\/"/);
+  assert.match(knowledge, /href="\/corrections\/"/);
+  assert.match(home, /href="\/articles\/lupine-1-0-proof-carrying-atomistic-observatory\/"/);
   assert.match(home, /<span class="next-k">Next<\/span> <a href="\/articles\/tms-2027-measuring-what-we-can-trust\/">TMS2027, Orlando, 14–18 March 2027 — poster<\/a>/);
-  // moved to /results/: the table, the Lean section, the caption rail, recent notes
+  assert.match(home, /\(a conference presentation, not a paper\)/);
+  // Direction pieces retain their existing URLs and distinct knowledge role
+  // through the research index, rather than becoming marketing promises.
+  const index = read('articles', 'index.html');
+  assert.match(index, /<details id="direction">/);
+  for (const file of fs.readdirSync(path.join(ROOT, 'articles')).filter((name) => name.endsWith('.md'))) {
+    const source = fs.readFileSync(path.join(ROOT, 'articles', file), 'utf8');
+    if (/^> \*\*Status:\*\*\s*Direction\s*$/m.test(source)) {
+      assert.ok(index.includes(`href="/articles/${file.replace(/\.md$/, '')}/"`), `${file} remains indexed`);
+    }
+  }
   for (const gone of [/class="tested-table"/, /id="lean"/, /rail-ledger/, /Recent notes/, /scope-strip/]) {
     assert.doesNotMatch(home, gone);
   }
-  // the background keeps one caption line, with the MOF-5 credit and the
-  // disclaimer that its classical-potential curves say nothing about MLIPs
-  assert.match(home, /<p class="art-note">Background illustration, not a result:[^]*Li, Eddaoudi, O’Keeffe &amp; Yaghi, Nature 402, 276 \(1999\)/);
-  const caption = home.match(/<p class="art-note">([\s\S]*?)<\/p>/)?.[1] || '';
-  assert.match(caption, /four classical \(EAM\) potentials, which says nothing about machine-learned potentials/);
+});
+
+test('homepage illustration is labelled and loads without visualization runtime', () => {
+  assert.match(home, /<figcaption>Conceptual illustration · no experimental data<\/figcaption>/);
+  assert.match(home, /<img[^>]*src="\/assets\/measurement-study\.svg"[^>]*alt="[^"]+"/);
+  assert.doesNotMatch(home, /<canvas\b|<video\b|ribbon-gpu|navigator\.gpu|<script[^>]*src=/);
+  assert.match(home, /href="https:\/\/lupi\.live">LUPI<\/a>/, 'viewer remains accessible in footer');
 });
 
 test('/results/ carries every tested row, the cannot-claim list, the Lean scope and the ledgers', () => {
@@ -114,6 +145,7 @@ test('/results/ carries every tested row, the cannot-claim list, the Lean scope 
   for (const row of testedRows(company)) {
     const at = results.indexOf(`<tr id="${row.id}">`);
     assert.ok(at > 0, `${row.id} missing from /results/`);
+    assert.equal(results.split(`<tr id="${row.id}">`).length - 1, 1, `${row.id} appears exactly once`);
     const tr = results.slice(at, results.indexOf('</tr>', at));
     assert.match(tr, new RegExp(`<span class="result result-[a-z-]+">${row.status}</span>`), row.id);
   }
@@ -129,6 +161,89 @@ test('/results/ carries every tested row, the cannot-claim list, the Lean scope 
   // qualifiers moved off the homepage land here, not nowhere
   const alloy = results.slice(results.indexOf('<tr id="alloy-correction">'));
   assert.match(alloy.slice(0, alloy.indexOf('</tr>')), /Our supported results are mostly on elemental metals; the 21-material set includes B2-NiAl and L1₂-Ni₃Al\./);
+});
+
+test('/results/ organizes complete evidence under research questions', () => {
+  const groups = resultGroups(company);
+  assert.ok(groups.length >= 3 && groups.length <= 4, 'a focused set of research questions');
+  assert.deepEqual(groups.flatMap((group) => group.rows.map((row) => row.id)).sort(), testedRows(company).map((row) => row.id).sort());
+  for (const group of groups) {
+    assert.ok(group.rows.length > 0, `${group.id} is not empty`);
+    assert.ok(results.includes(`<a href="#${group.id}">${group.title}</a>`), `${group.id} is navigable`);
+    const section = results.match(new RegExp(`<section class="result-question" aria-labelledby="${group.id}">([\\s\\S]*?)<\\/section>`))?.[1] || '';
+    assert.ok(section.includes(`<h3 id="${group.id}">${group.title}</h3>`));
+    for (const row of group.rows) assert.ok(section.includes(`<tr id="${row.id}">`), `${row.id} stays in its question`);
+  }
+  // These historical anchors are public evidence links, independent of how
+  // the current canonical data is rearranged.
+  for (const id of [
+    'fcc-110-blind', 'chgnet-energy-correction', 'surface-energy-rankings', 'shared-direction-21',
+    'elastic-ceiling-16', 'small-cell-elastic', 'global-elastic-correction', 'alloy-correction',
+    'round-4-barriers', 'round-4-lattice-elastic', 'round-4-adsorption', 'round-4-magnetism',
+    'projection-law-round-2', 'round-5-barrier-correction', 'sparse-dft-anchors',
+  ]) assert.ok(results.includes(`<tr id="${id}">`), `${id} historical anchor preserved`);
+});
+
+test('question grouping rejects omitted, duplicate and unknown evidence rows', () => {
+  const missing = structuredClone(company);
+  missing.resultGroups[0].rows.pop();
+  assert.throws(() => resultGroups(missing), /has no question group/);
+  const duplicate = structuredClone(company);
+  duplicate.resultGroups[1].rows.push(duplicate.resultGroups[0].rows[0]);
+  assert.throws(() => resultGroups(duplicate), /appears in more than one group/);
+  const unknown = structuredClone(company);
+  unknown.resultGroups[0].rows.push('unpublished-test');
+  assert.throws(() => resultGroups(unknown), /names unknown row/);
+});
+
+test('/results/ separates software from physics and includes the newer negative triage', () => {
+  const triage = testedRows(company).find((row) => row.id === 'ambiguity-triage-547');
+  assert.equal(triage?.status, 'Failed');
+  assert.match(triage.scope, /547 held-out cases/);
+  assert.match(triage.scope, /none of three.*preregistered matched-budget controls.*95% cluster-bootstrap lower bound/);
+  assert.ok(triage.href, 'negative result links its source');
+  const section = results.match(/<section class="results-instrumentation"[\s\S]*?<\/section>/)?.[0] || '';
+  assert.match(section, /Software · separate from research verdicts/);
+  assert.match(section, /LAMMPS/);
+  assert.match(section, /not yet CI-tested/);
+  assert.match(section, /does not establish model accuracy or a deployable correction/);
+  assert.ok(section.includes(`href="${company.instrumentation.href}"`), 'release evidence retained');
+});
+
+test('/results/ dates source coverage from the cited research statement', () => {
+  const provenance = company.resultProvenance;
+  assert.ok(provenance, 'source coverage is explicit in canonical data');
+  const direction = fs.readFileSync(path.join(ROOT, 'RESEARCH_DIRECTION.md'), 'utf8');
+  const sourceUpdated = direction.match(/updated (\d{4}-\d{2}-\d{2})/)?.[1];
+  assert.ok(sourceUpdated, 'research statement declares its update date');
+  assert.equal(provenance.sourceUpdated, sourceUpdated, 'source coverage follows the actual cited document');
+  assert.match(provenance.href, /\/blob\/[a-f\d]{40}\/RESEARCH_DIRECTION\.md/);
+  assert.match(results, new RegExp(`Results · Sources through <time datetime="${sourceUpdated}">`));
+  assert.ok(results.includes(`href="${provenance.href}"`), 'dated source is inspectable');
+  assert.ok(results.includes(`href="${provenance.contextHref}"`), 'release context is inspectable');
+  const structured = JSON.parse(results.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] || '{}');
+  assert.equal(structured.dateModified, undefined, 'article publication dates are not invented Results update dates');
+  assert.equal(structured.datePublished, undefined, 'source coverage is not a new experiment publication');
+  assert.ok(JSON.stringify(structured.citation).includes(provenance.href), 'JSON-LD cites the dated source');
+});
+
+test('the negative triage summary agrees with both cited source records', () => {
+  const triage = testedRows(company).find((row) => row.id === 'ambiguity-triage-547');
+  const direction = fs.readFileSync(path.join(ROOT, 'RESEARCH_DIRECTION.md'), 'utf8');
+  const release = fs.readFileSync(path.join(ROOT, 'articles', 'lupine-1-0-proof-carrying-atomistic-observatory.md'), 'utf8');
+  assert.match(triage.scope, /547 held-out cases/);
+  for (const domain of ['electronic/spin branches', 'local elasticity', 'Li-ion migration']) {
+    assert.ok(triage.scope.includes(domain), `triage scope keeps ${domain}`);
+  }
+  for (const [name, source] of [['research direction', direction], ['release note', release]]) {
+    assert.match(source, /547/, `${name}: evaluation size`);
+    assert.match(source, /0\s*(?:\/|of)\s*3/, `${name}: no policy promoted`);
+    assert.match(source, /preregistered/i, `${name}: gates set in advance`);
+    assert.match(source, /matched[ -](?:DFT reference )?budgets?|matched-budget/i, `${name}: comparison budget`);
+    assert.match(source, /95% cluster-bootstrap lower bound/, `${name}: uncertainty criterion`);
+  }
+  const releaseDate = release.match(/^> \*\*Date:\*\*\s*(\d{4}-\d{2}-\d{2})/m)?.[1];
+  assert.equal(releaseDate, '2026-12-18', 'the earlier release remains the original context, not a new experiment');
 });
 
 test('/results/ is offered in the nav, the footer, the sitemap and llms.txt', () => {

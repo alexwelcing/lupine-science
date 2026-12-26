@@ -58,10 +58,14 @@ const sitemap = read('public/sitemap.xml');
 const nginx = read('nginx.conf');
 const wrangler = read('wrangler.toml');
 
-// the homepage crystal must stay provenanced: committed data + published source
+// The marketing illustration must be labelled, and evidence stays one click away.
 const requiredIndexSnippets = [
-  '/data/mof5_structure.json',
-  'Nature 402, 276',
+  '/assets/measurement-study.svg',
+  'Conceptual illustration · no experimental data',
+  'href="/results/"',
+  'href="/corrections/"',
+  'href="/articles/"',
+  'href="https://library.lupine.science"',
 ];
 
 for (const snippet of requiredIndexSnippets) {

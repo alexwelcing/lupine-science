@@ -474,7 +474,7 @@ import { initAllShareWidgets } from "/components/share/share.mjs";
 initAllShareWidgets();
 </script>`;
 
-export function renderHead({ title, description, url, ogTitle = title, ogDescription = description, ogUrl = url, ogImage, ogType, jsonld, preloadImage, math, videoUrl, robots = 'index,follow' }) {
+export function renderHead({ title, description, url, ogTitle = title, ogDescription = description, ogUrl = url, ogImage, ogType, jsonld, preloadImage, math, videoUrl, robots = 'index,follow', marketing = false }) {
   return `<meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(title)}</title>
@@ -500,7 +500,7 @@ export function renderHead({ title, description, url, ogTitle = title, ogDescrip
   <link rel="preload" href="/fonts/newsreader-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
 ${videoUrl ? `  <link rel="alternate" type="video/mp4" href="${esc(videoUrl)}">\n` : ''}${preloadImage ? `  <link rel="preload" href="${esc(preloadImage)}" as="image" fetchpriority="high">\n` : ''}${math ? '  <link rel="stylesheet" href="/katex/katex.min.css">\n' : ''}  <link rel="stylesheet" href="/articles/styles.css?v=${ARTICLES_STYLES_HASH}">
-  <style>${SHARE_CSS}</style>
+${marketing ? '  <link rel="stylesheet" href="/marketing.css">\n' : ''}  <style>${SHARE_CSS}</style>
   <script type="application/ld+json">${JSON.stringify(jsonld)}</script>`;
 }
 
@@ -1152,9 +1152,9 @@ function writePage(dir, { head, main, current }) {
   writeAtomic(path.join(target, 'index.html'), `<!doctype html>
 <html lang="en">
 <head>
-  ${renderHead({ ogImage: `${SITE}/og-lupine-science.jpg`, ogType: 'website', ...head })}
+  ${renderHead({ ogImage: `${SITE}/og-lupine-science.jpg`, ogType: 'website', marketing: true, ...head })}
 </head>
-<body>
+<body class="marketing-page">
 ${chrome(main, { current })}
 ${PAGE_SCRIPT}
 </body>

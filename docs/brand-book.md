@@ -50,7 +50,17 @@ Retired wording and its replacements are listed in
 
 ## 2. Visual System
 
-### 2.1 Palette
+### Marketing front door
+
+The homepage, Results, About and Corrections use `public/marketing.css`:
+warm paper (`#f7f6f0`), evergreen ink (`#203a32`) and clay (`#9a4c30`),
+Newsreader display type with system sans-serif for navigation and reading.
+The original botanical mark remains. The original vector
+`public/assets/measurement-study.svg` is a conceptual composition with no
+experimental data, visibly labelled on the homepage. It is not evidence of
+model accuracy. Research articles retain the publication palette below.
+
+### 2.1 Publication palette
 
 | Token | Hex | Usage |
 |---|---|---|

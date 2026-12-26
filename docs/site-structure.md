@@ -9,7 +9,7 @@ question per page.
 | Page            | Question                         | Built from                                                            |
 | --------------- | -------------------------------- | --------------------------------------------------------------------- |
 | `/`             | What is this, and is it real?    | `public/index.html` (hand-written) plus its generated regions          |
-| `/results/`     | What held and what did not?      | `data/company.json` `tested`, `resultNotes`, `cannotClaim`, `lean`    |
+| `/results/`     | What held and what did not?      | `data/company.json` `tested`, `resultGroups`, `instrumentation`, `resultProvenance`, limitations    |
 | `/about/`       | Who, how, and how to get in touch | `data/company.json` facts, `howWeWork`, `faq`                        |
 | `/corrections/` | What did you retract?            | `data/corrections.json`                                               |
 | `/articles/`    | What can I read?                 | `articles/*.md` (`> **Featured:** N` pins up to five under Start here) |
@@ -21,7 +21,19 @@ highlights, `data/company.json` `highlights`) and `<!-- discovery:next -->`
 (the next public appearance). `scripts/lib/brand-header.mjs` renders the header
 nav (Home · Results · Articles · About · Library · LUPI) and the footer
 (`<!-- discovery:footer -->` on the homepage) for every generated page.
-`scripts/build-articles.mjs` runs both. The word budgets for each page are in
+`scripts/build-articles.mjs` runs both. The marketing pages use
+`public/marketing.css`; the article publication layout remains separate.
+The homepage provides a short company introduction and contact/results routes;
+the Library is the distinct knowledge surface. All article, Atlas and viewer
+URLs remain accessible.
+
+`npm run build:marketing` rebuilds only the marketing surfaces and discovery
+metadata using Node builtins and committed page shells. `node
+scripts/build-marketing.mjs --check` checks source parity without writing.
+It does not replace the full article build or its dependency-based tests.
+Results shows the newest explicitly cited source update, not an inferred
+experiment/review date. Its source citation is pinned to the reviewed revision;
+the sitemap does not infer a page modification date from that source update. The word budgets for each page are in
 [messaging-canon.md](messaging-canon.md) §9 and are enforced by
 `tests/front-door-structure.test.mjs`.
 
