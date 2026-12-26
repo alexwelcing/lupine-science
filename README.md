@@ -1,8 +1,8 @@
 # lupine.science
 
-Lupine Science measures where machine-learned models of atoms go wrong, against
-published references and pass/fail gates set in advance, and publishes every
-verdict, failures included.
+Lupine Science develops open research and local instruments for working with
+atomistic models: inspecting trajectories, comparing physical references and
+supervising simulation runs.
 
 **Start here:** [RESEARCH_DIRECTION.md](RESEARCH_DIRECTION.md) (2026–2027 research program & non-goals) · [AGENTS.md](AGENTS.md) (contributor & multi-agent guide) · [LUPINE.md](LUPINE.md) (repository map)
 

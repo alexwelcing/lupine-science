@@ -60,8 +60,8 @@ const wrangler = read('wrangler.toml');
 
 // The marketing illustration must be labelled, and evidence stays one click away.
 const requiredIndexSnippets = [
-  '/assets/measurement-study.svg',
-  'Conceptual illustration · no experimental data',
+  'class="workbench-map"',
+  'Capability map · not a software screenshot',
   'href="/results/"',
   'href="/corrections/"',
   'href="/articles/"',
@@ -183,8 +183,10 @@ for (const file of walkHtml(path.join(PUBLIC, 'articles'))) {
   }
 }
 
-if (/\bpeer[-\s]?reviewed\b/i.test(index) && !/\bnot\s+yet\s+peer[-\s]?reviewed\b/i.test(index)) {
-  fail('index.html mentions peer review without the required "not yet peer-reviewed" qualifier');
+if (/\bpeer[-\s]?reviewed\b/i.test(index)
+  && !/\bnot\s+yet\s+peer[-\s]?reviewed\b/i.test(index)
+  && !/No Lupine paper has been peer-reviewed or accepted yet\./.test(index)) {
+  fail('index.html mentions peer review without an explicit not-yet-reviewed qualifier');
 }
 
 for (const [name, body] of Object.entries({ llms, sitemap })) {

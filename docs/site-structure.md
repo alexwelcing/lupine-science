@@ -23,7 +23,8 @@ nav (Home · Results · Articles · About · Library · LUPI) and the footer
 (`<!-- discovery:footer -->` on the homepage) for every generated page.
 `scripts/build-articles.mjs` runs both. The marketing pages use
 `public/marketing.css`; the article publication layout remains separate.
-The homepage provides a short company introduction and contact/results routes;
+The homepage introduces the scientific-workbench opportunity, released
+instruments, audience use cases and software/contact routes;
 the Library is the distinct knowledge surface. All article, Atlas and viewer
 URLs remain accessible.
 
@@ -70,3 +71,11 @@ terms.
 ## Container smoke
 
 See [operations.md](operations.md) ("Local Checks").
+
+## Landscape and narrative provenance
+
+[The December 26, 2026 positioning review](positioning-2027.md) records dated
+primary sources, observed field developments, the explicitly forward-looking
+2027 direction, claim boundaries and the user's Library symptoms. It supersedes
+the first marketing iteration's framing. The mission and homepage prescription
+in messaging-canon.md are revisable positioning, not empirical findings.

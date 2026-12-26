@@ -82,6 +82,35 @@ test('company.json has no funding field', () => {
   assert.equal('funding' in company, false);
 });
 
+test('the marketing proposition does not imply endorsements, adoption or guaranteed outcomes', () => {
+  const unsupported = [
+    /\b(?:endorsed|approved|certified)\s+by\s+NIST\b/i,
+    /\bNIST(?:-endorsed|\s+(?:endorses|approves|certifies|partner))\b/i,
+    /\b(?:trusted|used) by\s+(?:leading\s+)?(?:labs|laboratories|companies|customers)\b/i,
+    /\b(?:our customers include|our partners include|partnered with|deployed at)\b/i,
+    /\b(?:we|Lupine(?: Science)?)\s+(?:guarantee[sd]?|certif(?:y|ies))\s+(?:the\s+)?(?:physics|accuracy|predictions|results|synthesis|safety)\b/i,
+    /\bguaranteed\s+(?:accurate|accuracy|discovery|synthesis|savings)\b/i,
+    /\b(?:proven|validated|production-ready)\s+autonomous\s+(?:discovery|scientific|laboratory|lab)\s+workflows?\b/i,
+  ];
+  for (const [name, text] of Object.entries({ ...generated, ...handWritten })) {
+    for (const pattern of unsupported) assert.doesNotMatch(text, pattern, `${name} implies an unsupported external assurance or outcome`);
+  }
+});
+
+test('the 2027 program cites context without claiming compatibility or autonomous validation', () => {
+  assert.ok(company.context2027, 'the forward-looking program is explicit');
+  assert.match(company.context2027.text, /2027 direction/);
+  assert.match(company.context2027.text, /^Preprints on/);
+  assert.match(company.context2027.text, /UMA v2, revised March 4, 2026/);
+  assert.match(company.context2027.text, /MIRAP v1, December 10, 2026/);
+  assert.match(company.context2027.text, /NIST AIMS workshop program, June 16–17, 2026/);
+  assert.match(company.context2027.text, /context, not validation of Lupine, model compatibility or autonomous readiness/);
+  assert.match(company.context2027.text, /https:\/\/arxiv\.org\/abs\/2506\.23971v2/);
+  assert.match(company.context2027.text, /https:\/\/arxiv\.org\/abs\/2612\.16718v1/);
+  assert.match(company.context2027.text, /https:\/\/www\.nist\.gov\//);
+  assert.match(generated['/about/'], /id="2027"/);
+});
+
 test('investors appear only in the neutral contact line', () => {
   assert.equal(company.contactLine, 'Research partners, model builders, press and investors');
   for (const [name, text] of Object.entries(generated)) {

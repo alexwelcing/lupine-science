@@ -76,23 +76,27 @@ test(`every corrections entry stays within ${CORRECTION_WORD_BUDGET} words`, () 
   }
 });
 
-test('homepage introduces Lupine with clear routes to results and a conversation', () => {
+test('homepage introduces the research workbench with routes to software and a conversation', () => {
   const hero = home.match(/<section class="hero"[\s\S]*?<\/section>/)?.[0] || '';
   assert.equal([...home.matchAll(/<h1\b/g)].length, 1, 'one main headline');
   const headline = hero.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] || '';
   assert.ok(wordCount(headline) >= 3 && wordCount(headline) <= 14, 'short, readable main headline');
-  assert.match(headline, /error|prediction|model/i, 'headline names the work');
+  assert.match(headline, /research workbench/i, 'headline names the instrumentation proposition');
+  assert.match(headline, /materials AI/i, 'headline names the field it serves');
   assert.ok(home.includes(`<p>${company.oneLiner}</p>`), 'one-liner verbatim');
   assert.ok(home.includes(`Our mission: ${company.mission}`), 'mission verbatim');
   const routes = hero.match(/<div class="routes">([\s\S]*?)<\/div>/)?.[1] || '';
   const buttons = [...routes.matchAll(/<a[^>]*href="([^"]+)"[^>]*>([^<]+)/g)].map((m) => [m[1], m[2].trim()]);
-  assert.deepEqual(buttons.map(([href]) => href), ['/results/', '/about/#contact']);
-  assert.match(buttons[0][1], /results/i);
-  assert.match(buttons[1][1], /talk|contact|model/i);
-  assert.match(home, /Founder-led research company/);
+  assert.deepEqual(buttons.map(([href]) => href), ['/articles/lupine-1-0-proof-carrying-atomistic-observatory/', '/about/#contact']);
+  assert.match(buttons[0][1], /Lupine 1\.0/i);
+  assert.match(buttons[1][1], /discuss|talk|contact|research/i);
+  const stage = hero.match(/<p class="hero-stage">([\s\S]*?)<\/p>/)?.[1] || '';
+  assert.match(stage, /early.stage|founder-led/i, 'company stage is visible beside the introduction');
+  assert.match(stage, /not (?:yet )?peer-reviewed|no.*peer-reviewed/i, 'review status is visible beside the introduction');
+  assert.match(stage, /correction.*(?:research|not.*deploy|not.*product)|no.*(?:deployable correction|correction.*ready to deploy)/i, 'correction boundary stays with the proposition');
 });
 
-test('homepage "What we found": exactly three scoped cards, then every result', () => {
+test('homepage evidence: exactly three scoped cards, including the newer negative triage', () => {
   const found = home.slice(home.indexOf('<!-- discovery:found -->'), home.indexOf('<!-- /discovery:found -->'));
   const cards = found.split('<article class="found-card">').slice(1);
   assert.equal(cards.length, 3);
@@ -104,17 +108,39 @@ test('homepage "What we found": exactly three scoped cards, then every result', 
     assert.ok(sentences <= 2, `card ${i + 1} has ${sentences} sentences`);
   }
   assert.match(cards[1], /a ceiling|still open/);
-  assert.match(cards[2], /no gate passed/);
-  assert.match(cards[2], /three failed, one abstained/);
+  assert.match(cards[2], /547/);
+  assert.match(cards[2], /none of three|0\s*(?:\/|of)\s*3|no.*(?:policy|policies).*promot/i);
+  assert.match(cards[2], /triage/i);
   assert.match(found, /<a href="\/results\/">Every result, failures included/);
+});
+
+test('homepage labels the 2027 direction and leads with actual instrument functions', () => {
+  const thesis = home.match(/<section class="[^"]*\bdecision-context\b[^"]*"[\s\S]*?<\/section>/)?.[0] || '';
+  assert.match(thesis, /Our 2027 direction/);
+  assert.match(thesis, /From models to scientific workflows/);
+  assert.match(thesis, /href="\/about\/#2027"/);
+  assert.match(about, /id="2027"/);
+  const work = home.match(/<div class="work-grid">([\s\S]*?)<\/div>/)?.[1] || '';
+  assert.equal([...work.matchAll(/<h3\b/g)].length, 3, 'three instrument functions');
+  assert.match(work, /trajector/i);
+  assert.match(work, /reference/i);
+  assert.match(work, /supervis/i);
+  assert.match(work, /local/i);
+  assert.match(work, /i-PI proxy routing is CI-tested with stock LAMMPS \(fix ipi\); CP2K, QE and VASP\/ASE snippets are documented, not CI-tested\./);
+  assert.doesNotMatch(work, /Stock LAMMPS is CI-tested/i, 'the CI claim describes proxy routing, not LAMMPS generally');
+  const release = fs.readFileSync(path.join(ROOT, 'articles', 'lupine-1-0-proof-carrying-atomistic-observatory.md'), 'utf8');
+  const evidenceStatus = release.match(/^> \*\*Evidence Status:\*\*\s*(.+)$/m)?.[1] || '';
+  assert.match(evidenceStatus, /In-flight i-PI proxy routing is CI-tested against stock LAMMPS \(fix ipi\)/);
+  assert.match(evidenceStatus, /CP2K, Quantum ESPRESSO, and VASP\/ASE downstream snippets.*not yet CI-tested/);
+  assert.match(work, /confidence-head.*untested/);
 });
 
 test('homepage distinguishes the Library and preserves access to detailed research', () => {
   const knowledge = home.match(/<section class="knowledge"[\s\S]*?<\/section>/)?.[0] || '';
-  assert.match(knowledge, /The Library holds the knowledge\. This site introduces the work\./);
   assert.match(knowledge, /href="https:\/\/library\.lupine\.science"/);
   assert.match(knowledge, /href="\/articles\/"/);
   assert.match(knowledge, /href="\/corrections\/"/);
+  assert.doesNotMatch(knowledge, /Research connections|latest research|fully verified|all.*verified|complete.*verification/i, 'Library links do not promise inaccessible features or freshness');
   assert.match(home, /href="\/articles\/lupine-1-0-proof-carrying-atomistic-observatory\/"/);
   assert.match(home, /<span class="next-k">Next<\/span> <a href="\/articles\/tms-2027-measuring-what-we-can-trust\/">TMS2027, Orlando, 14–18 March 2027 — poster<\/a>/);
   assert.match(home, /\(a conference presentation, not a paper\)/);
@@ -133,9 +159,17 @@ test('homepage distinguishes the Library and preserves access to detailed resear
   }
 });
 
-test('homepage illustration is labelled and loads without visualization runtime', () => {
-  assert.match(home, /<figcaption>Conceptual illustration · no experimental data<\/figcaption>/);
-  assert.match(home, /<img[^>]*src="\/assets\/measurement-study\.svg"[^>]*alt="[^"]+"/);
+test('homepage capability map is labelled and loads without visualization runtime', () => {
+  assert.match(home, /<figcaption>Capability map · not a software screenshot<\/figcaption>/);
+  const map = home.match(/<figure class="[^"]*workbench-figure[^"]*"[\s\S]*?<\/figure>/)?.[0] || '';
+  for (const feature of ['Inspect trajectories', 'Switch elastic references', 'Supervise runs', 'Lupine Desktop', 'lupinectl']) {
+    assert.ok(map.includes(feature), `capability map includes ${feature}`);
+  }
+  const rows = [...map.matchAll(/<div class="map-row">([\s\S]*?)<\/div><\/div>/g)].map((match) => match[1]);
+  assert.equal(rows.length, 3);
+  for (const row of rows.slice(0, 2)) assert.match(row, /Desktop \/ WebAssembly workbench/);
+  assert.match(rows[2], /lupinectl · i-PI · MPI\/SLURM/);
+  assert.doesNotMatch(map, /<img\b/, 'the capability map does not imply a product screenshot');
   assert.doesNotMatch(home, /<canvas\b|<video\b|ribbon-gpu|navigator\.gpu|<script[^>]*src=/);
   assert.match(home, /href="https:\/\/lupi\.live">LUPI<\/a>/, 'viewer remains accessible in footer');
 });
@@ -204,8 +238,8 @@ test('/results/ separates software from physics and includes the newer negative 
   assert.ok(triage.href, 'negative result links its source');
   const section = results.match(/<section class="results-instrumentation"[\s\S]*?<\/section>/)?.[0] || '';
   assert.match(section, /Software · separate from research verdicts/);
-  assert.match(section, /LAMMPS/);
-  assert.match(section, /not yet CI-tested/);
+  assert.match(section, /i-PI proxy routing is CI-tested with stock LAMMPS \(fix ipi\)/);
+  assert.match(section, /CP2K, Quantum ESPRESSO and VASP\/ASE snippets are documented, not CI-tested/);
   assert.match(section, /does not establish model accuracy or a deployable correction/);
   assert.ok(section.includes(`href="${company.instrumentation.href}"`), 'release evidence retained');
 });
@@ -258,6 +292,10 @@ test('/results/ is offered in the nav, the footer, the sitemap and llms.txt', ()
 });
 
 test('/about/ is one description, the facts table, three bullets and three questions', () => {
+  assert.match(company.description, /desktop\/WebAssembly workbench provides trajectory inspection; its Error geometry view switches four-tier elastic reference baselines\./);
+  assert.match(company.description, /The lupinectl CLI provides i-PI proxy routing and MPI\/SLURM run supervision\./);
+  assert.doesNotMatch(company.description, /Lupine Desktop and lupinectl (?:both )?(?:support|provide) local trajectory inspection, reference comparisons and simulation supervision/);
+  assert.ok(about.includes(company.description), 'About renders the scoped tool description');
   const facts = [...about.matchAll(/<div(?: id="[a-z]+")?><dt>([^<]+)<\/dt>/g)].map((m) => m[1]);
   assert.deepEqual(facts, ['Company', 'Mission', 'Stage', 'Founder', 'Contact', 'Phone', 'Licences', 'Next appearance']);
   // the owner-published phone number links a tel: URI and the /contact/ page
@@ -266,7 +304,8 @@ test('/about/ is one description, the facts table, three bullets and three quest
   const how = about.match(/<h2 id="how-we-work">How we work<\/h2>\s*<ul>([\s\S]*?)<\/ul>/)?.[1] || '';
   assert.equal([...how.matchAll(/<li>/g)].length, 3);
   assert.match(about, /href="https:\/\/github\.com\/alexwelcing\/lupine-rhizo\/blob\/main\/docs\/ai-and-data\.md"/);
-  const questions = [...about.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]);
+  const faq = about.slice(about.indexOf('<h2 id="faq">'));
+  const questions = [...faq.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]);
   assert.equal(questions.length, 3);
   assert.match(questions[0], /peer-reviewed/);
   assert.match(questions[1], /multi-head/);

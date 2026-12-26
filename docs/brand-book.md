@@ -12,23 +12,24 @@ labels live there. Where this book and the canon disagree, the canon wins.
 
 ### 1.1 Mission
 
-Make AI predictions of new materials checkable before a lab commits to them.
+Make atomistic AI something scientists can explore, inspect and work with.
 
-Lupine Science measures where machine-learned models of atoms go wrong,
-against published references and pass/fail gates set in advance, and
-publishes every verdict, failures included. Tagline: **Evidence before
-claim.**
+Lupine Science develops open research and local instruments for working with atomistic models: inspecting trajectories, comparing physical references and supervising simulation runs.
+
+Research principle: **Evidence before claim.**
 
 ### 1.2 Positioning
 
-Lupine Science is an early-stage, founder-led research company doing
-independent, preregistered measurement of MLIP error. Correction is a research
-question here, not a product: it has held only in narrow, stated cases.
+Lupine Science is an early-stage, founder-led research company building a
+research workbench for materials AI. Lead with the scientific-workflow
+opportunity, then show local trajectory inspection, workbench reference tools,
+CLI run supervision and the connected research program. Distinguish each tool's
+published feature scope and integration coverage.
 
-Audiences, in order: MLIP builders and benchmark maintainers; computational
-materials scientists and lab directors; HPC, security and legal reviewers;
-press and analysts. Investors are reached through the contact line only;
-decks are shared privately and are not part of the site.
+The field context and forward-looking 2027 direction are documented in
+[positioning-2027.md](positioning-2027.md). External preprints and workshop
+programs are context, not validation or endorsement. The public research record
+keeps the same empirical claims, failures and caveats.
 
 ### 1.3 Voice
 
@@ -55,10 +56,10 @@ Retired wording and its replacements are listed in
 The homepage, Results, About and Corrections use `public/marketing.css`:
 warm paper (`#f7f6f0`), evergreen ink (`#203a32`) and clay (`#9a4c30`),
 Newsreader display type with system sans-serif for navigation and reading.
-The original botanical mark remains. The original vector
-`public/assets/measurement-study.svg` is a conceptual composition with no
-experimental data, visibly labelled on the homepage. It is not evidence of
-model accuracy. Research articles retain the publication palette below.
+The original botanical mark remains. The homepage capability map uses ordinary
+HTML and CSS to distinguish workbench inspection/reference functions from CLI
+supervision. It is labelled as a capability map, not a software screenshot;
+it is not experimental data or evidence of model accuracy. Research articles retain the publication palette below.
 
 ### 2.1 Publication palette
 

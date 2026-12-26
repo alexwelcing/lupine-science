@@ -280,15 +280,15 @@ export function highlights(company) {
 export function renderFoundRegion(company) {
   const cards = highlights(company).map((h) => `
       <article class="found-card">
-        <p class="found-status">${resultLabel(h.status)}<span class="found-note"> · ${escapeHtml(h.note)}</span></p>
+        <p class="found-status">${resultLabel(h.status)}${h.note ? `<span class="found-note"> · ${escapeHtml(h.note)}</span>` : ''}</p>
         <h3>${escapeHtml(h.title)}</h3>
         <p>${escapeHtml(h.text)}</p>
         <p class="found-link"><a href="${escapeHtml(h.href)}">${escapeHtml(h.link)} <span class="ar">→</span></a></p>
       </article>`).join('');
   return `
   <section class="beneath found" id="found" aria-labelledby="found-title">
-    <h2 class="b-label" id="found-title">Evidence so far</h2>
-    <p class="found-lede">Narrow findings, open questions and published failures. Not yet peer-reviewed.</p>
+    <h2 class="b-label" id="found-title">Selected evidence</h2>
+    <p class="found-lede">Scoped findings, open questions and failures. Not peer-reviewed.</p>
     <div class="found-grid">${cards}
     </div>
     <p class="b-all"><a href="/results/">Every result, failures included <span class="ar">→</span></a></p>
@@ -323,7 +323,7 @@ export function injectBetween(html, name, content) {
 // RESULT_ROW_WORD_BUDGET words and keep their scope qualifiers.
 
 export const LEAN_SCOPE = 'Lean 4 checks the arithmetic and stated inequalities behind published numbers; it does not check the physics, the reference data or the pipeline.';
-export const RESULTS_LEDE = 'What held and what did not, each with its scope. Not peer-reviewed.';
+export const RESULTS_LEDE = 'Research behind the workbench: tests of model behavior, correction attempts and reference choices, with their scopes, failures and open questions. Not peer-reviewed.';
 const LEDGER_URL = 'https://github.com/alexwelcing/lupine-rhizo/blob/main/docs/conjectures/ledger.md';
 
 // The question groups are an editorial view of the same evidence rows. Check
@@ -462,7 +462,6 @@ export function aboutJsonLd(company, asOf) {
         name: `About ${company.name}`,
         about: { '@id': `${SITE}/#org` },
         isPartOf: { '@id': `${SITE}/#site` },
-        dateModified: asOf,
       },
       {
         '@type': 'FAQPage',
@@ -502,14 +501,21 @@ export function renderAboutMain(company, articles, { asOf = asOfDate(company, ar
   const howItems = how.items.map((s) => `        <li>${escapeHtml(s)}</li>`).join('\n');
   const faq = faqEntries(company).map(({ q, a }) =>
     `      <h3>${escapeHtml(q)}</h3>\n      <p>${inlineMarkup(a)}</p>`).join('\n');
+  const context = company.context2027;
+  const contextSection = context ? `
+      <h2 id="2027">Our 2027 thesis</h2>
+      <p><strong>${escapeHtml(context.thesis)}</strong> ${inlineMarkup(context.text)}</p>
+` : '';
   return `  <main id="content" class="article-shell about">
     <article class="article">
-      <p class="article-kicker">Company facts · updated <time datetime="${escapeHtml(asOf)}">${escapeHtml(formatLongDate(asOf))}</time></p>
+      <p class="article-kicker">Company · Instruments · Research direction</p>
       <h1>About ${escapeHtml(company.name)}</h1>
       <p class="lead">${escapeHtml(company.description)}</p>
       <dl class="about-facts">
 ${factRows}
       </dl>
+      ${company.contactInvitation ? `<p class="contact-invitation">${escapeHtml(company.contactInvitation)}</p>` : ''}
+${contextSection}
 
       <h2 id="how-we-work">How we work</h2>
       <ul>

@@ -16,53 +16,56 @@ should be rewritten.
 
 ## 1. Mission and positioning
 
-- **Mission:** Make AI predictions of new materials checkable before a lab
-  commits to them.
-- **One-liner** (metadata descriptions, llms.txt summary, README first line):
-  "Lupine Science measures where machine-learned models of atoms go wrong,
-  against published references and pass/fail gates set in advance, and
-  publishes every verdict, failures included."
-- **Short description:** "Lupine Science is an early-stage, founder-led
-  research company. We independently measure the errors of machine-learned
-  interatomic potentials (MLIPs), test corrections against preregistered
-  gates, record any amendment made after results are seen, and publish the
-  verdict: pass, fail or abstain. Correction is a research question here, not
-  a product: it has held only in narrow, stated cases. Nothing we have
-  published is peer-reviewed yet."
-- **Homepage headline:** "Measure the error. Before it matters."
-- **Tagline:** "Evidence before claim."
-- **Descriptor beside the name:** "measuring where AI models of materials go
-  wrong".
+The previous error/trust-prediction positioning is retired as a marketing
+prescription. It is not mandatory copy. Scientific records and their caveats
+remain intact. The December 26, 2026 landscape review and the 2027 interpretation
+are separated in [positioning-2027.md](positioning-2027.md).
 
-## 2. Pillars
+- **Mission:** "Make atomistic AI something scientists can explore, inspect and work with."
+- **One-liner:** "Lupine Science develops open research and local instruments for working with atomistic models: inspecting trajectories, comparing physical references and supervising simulation runs."
+- **Short description:** "Lupine Science is an early-stage, founder-led research company building a research workbench for materials AI. The desktop/WebAssembly workbench provides trajectory inspection; its Error geometry view switches four-tier elastic reference baselines. The lupinectl CLI provides i-PI proxy routing and MPI/SLURM run supervision. Our research records scoped findings, failures and open questions. Correction remains research, not a deployable product. No Lupine paper has been peer-reviewed or accepted yet."
+- **Homepage headline:** "A research workbench for materials AI."
+- **Tagline / research principle:** "Evidence before claim."
+- **Descriptor:** "open research and local instruments for materials AI".
 
-1. **Gates first, verdicts always.** Pass lines are written before a test
-   runs, records are hash-locked, and the verdict is published whether it
-   passes, fails or abstains. Amendments made after results are seen are
-   labelled as such, and the original gate's verdict stays beside the amended
-   one.
-2. **Look inside the average.** A pooled MLIP error can hide where a model
-   fails. Stratify (by functional, pair style, element) and pool with random
-   effects before trusting a leaderboard number. Our own cautionary example: a
-   pooled "1.8× gate efficacy" was withdrawn as a class-composition
-   (Simpson's) artifact.
-3. **Check it yourself.** Committed data, replication kits, and the LUPI
-   browser viewer (a WebGPU-capable browser, no installation).
-4. **Narrow results, scope attached.**
+Lead with the opportunity to work with materials AI in scientific workflows,
+then show what Lupine actually provides. A workbench means documented local
+trajectory inspection, reference comparison and run supervision, accompanied by
+an open research program. It does not mean every current model or engine has
+been tested, an autonomous lab is proven, or physical predictions are certified.
+Do not claim broad model compatibility from another model's publication.
 
-## 3. Audiences, in this order
+## 2. Narrative
 
-1. MLIP builders and benchmark maintainers
-2. Computational materials scientists and lab directors
-3. HPC, security and legal reviewers
-4. Press and analysts
+1. **Opportunity:** broader atomistic models and model–engine co-design widen
+   computational possibilities. Attribute this field context to dated sources;
+   reported performance belongs to those authors. It is not Lupine evidence.
+2. **Work with the calculation:** show how a simulation researcher can inspect a
+   trajectory or supervise a run locally, and how a model builder can investigate
+   reference differences and behavior beyond a pooled score. Keep released
+   features and integration coverage distinct.
+3. **Research alongside instruments:** compare references, preregister questions
+   and publish every outcome. Evaluation is part of the workbench, not the whole
+   company story. Preserve the numerical-execution/model/reference distinction.
+4. **2027 is direction:** describe the workbench as our research direction, not a
+   forecast of adoption, savings, scientific success or autonomous readiness.
+5. **An open record:** keep scoped findings, failures, abstentions, corrections
+   and source material directly accessible. A small result is not a broad claim.
 
-Investors are reached through the contact line only, never as a lead
-audience. The contact line, used only in contact blocks, is: "Research
-partners, model builders, press and investors: alex@lupinesci.com." The
-contact blocks are /about/#contact, the llms.txt contact line and the READMEs;
-the site footer carries only "Lupine Science · alex [at] lupinesci.com". We do
-not publish funding statements of any kind.
+## 3. Audiences and engagement
+
+1. Simulation researchers and computational materials leads: inspect and
+   investigate local runs using the documented instruments.
+2. Atomistic model builders and benchmark maintainers: study model behavior,
+   reference differences and specific research questions.
+3. Research collaborators: discuss a trajectory, reference comparison or model
+   question, with private coordinates kept local. This is an invitation, not a
+   claim of a contracted service, customer relationship or proven workflow.
+4. HPC reviewers, press and analysts.
+
+Investors appear only in the neutral contact line: "Research partners, model
+builders, press and investors: alex@lupinesci.com." No funding statements.
+The footer retains "Lupine Science · alex [at] lupinesci.com".
 
 ## 4. Voice
 
@@ -221,13 +224,16 @@ A first-time visitor should understand Lupine in ten seconds and reach every
 result, failure and correction in one click. Less text everywhere; nothing
 hidden.
 
-- **Homepage**: what is this, and why start a conversation? The H1, the
-  one-liner and the mission, results and contact routes, three capabilities,
-  three scoped highlights, clear routes to the Library, articles and
-  corrections, the next public appearance, and the footer. The Library owns
+- **Homepage**: what can a researcher do with Lupine, and why now? Lead with
+  the scientific-workflow opportunity and the released instruments. Include
+  the one-liner and mission, software and conversation routes, concrete
+  audience use cases, three scoped highlights, the research record, and the
+  next public appearance. Context and 2027 direction link to `/about/#2027`. The Library owns
   the detailed knowledge role; LUPI stays a separate viewer. At most 350
-  visible words, excluding nav and footer. Illustrations must be labelled
-  as conceptual and must not imply experimental results.
+  visible words, excluding nav and footer. A capability map is labelled as
+  a diagram, not a software screenshot or experimental result. A Library
+  link does not promise functioning Connections, complete verification or
+  fresh content.
 - **`/results/`**: what held and what did not? Every tested row, grouped by
   research question, with failures and abstentions included and all existing
   anchors preserved. At most 45 words per row with scope qualifiers kept.

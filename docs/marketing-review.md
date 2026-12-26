@@ -1,4 +1,9 @@
-# Marketing redesign and source review
+# First marketing iteration — historical review
+
+The messaging in this iteration was rejected. The substantive replacement is
+documented in [positioning-2027.md](positioning-2027.md). The validation and
+Library observations below describe the first iteration only, not the current
+preview or complete current Library state.
 
 Base: current `main` at `1c1f5c1dd52c15f7e2ee132d162e23606ff79fb4`.
 Work branch: `redesign/focused-marketing` in this existing repository.

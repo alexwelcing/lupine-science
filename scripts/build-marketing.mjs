@@ -2,7 +2,9 @@
 // Rebuild the marketing surfaces without loading the article Markdown stack.
 // The committed article-page shells remain the source for shared head/script
 // markup; the full build produces those same shells in build-articles.mjs.
-// This command does not render or alter articles, the Atlas, or media.
+// Article and Atlas content and media are not rendered. Shared header
+// taglines are refreshed without changing any bytes outside those headers;
+// --headers-only limits the command to that positioning update.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -13,7 +15,7 @@ import {
   renderCorrectionsMain, correctionsJsonLd, renderLlmsTxt, renderAtomFeed,
   renderFoundRegion, renderNextRegion, organizationGraph, jsonLdScript, injectBetween,
 } from './lib/discovery.mjs';
-import { renderSiteHeader, renderSiteFooter } from './lib/brand-header.mjs';
+import { renderSiteHeader, renderSiteFooter, refreshSiteHeaderTagline } from './lib/brand-header.mjs';
 import { listedFilmSlugs } from './lib/film-listing.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -21,6 +23,7 @@ const PUBLIC = process.env.LUPINE_BUILD_PUBLIC_ROOT
   ? path.resolve(process.env.LUPINE_BUILD_PUBLIC_ROOT)
   : path.join(ROOT, 'public');
 const CHECK = process.argv.includes('--check');
+const HEADERS_ONLY = process.argv.includes('--headers-only');
 const SRC = path.join(ROOT, 'articles');
 const company = loadCompany(ROOT);
 const corrections = loadCorrections(ROOT);
@@ -78,31 +81,47 @@ function marketingPage(dir, { title, description, jsonld, main, current }) {
   outputs.set(file, html);
 }
 
-marketingPage('results', {
-  title: `Results — ${company.name}`,
-  description: `${RESULTS_LEDE} Every test ${company.name} has published, failures included.`,
-  jsonld: resultsJsonLd(company, asOf), main: renderResultsMain(company, { asOf }), current: '/results/',
-});
-marketingPage('about', {
-  title: `About ${company.name} — company facts`,
-  description: `${company.oneLiner} Stage, founder, how we work and how to get in touch.`,
-  jsonld: aboutJsonLd(company, asOf), main: renderAboutMain(company, articles, { asOf }), current: '/about/',
-});
-marketingPage('corrections', {
-  title: `Corrections — ${company.name}`, description: corrections.description,
-  jsonld: correctionsJsonLd(corrections), main: renderCorrectionsMain(corrections), current: null,
-});
-outputs.set(path.join(PUBLIC, 'llms.txt'), renderLlmsTxt(company, articles, { asOf, filmsListed }));
-outputs.set(path.join(PUBLIC, 'feed.xml'), renderAtomFeed(company, articles, { asOf }));
+if (!HEADERS_ONLY) {
+  marketingPage('results', {
+    title: `Results — ${company.name}`,
+    description: `${RESULTS_LEDE} Every test ${company.name} has published, failures included.`,
+    jsonld: resultsJsonLd(company, asOf), main: renderResultsMain(company, { asOf }), current: '/results/',
+  });
+  marketingPage('about', {
+    title: `About ${company.name} — company facts`,
+    description: `${company.oneLiner} Stage, founder, how we work and how to get in touch.`,
+    jsonld: aboutJsonLd(company, asOf), main: renderAboutMain(company, articles, { asOf }), current: '/about/',
+  });
+  marketingPage('corrections', {
+    title: `Corrections — ${company.name}`, description: corrections.description,
+    jsonld: correctionsJsonLd(corrections), main: renderCorrectionsMain(corrections), current: null,
+  });
+  outputs.set(path.join(PUBLIC, 'llms.txt'), renderLlmsTxt(company, articles, { asOf, filmsListed }));
+  outputs.set(path.join(PUBLIC, 'feed.xml'), renderAtomFeed(company, articles, { asOf }));
 
-const homePath = path.join(PUBLIC, 'index.html');
-if (fs.existsSync(homePath)) {
-  let home = fs.readFileSync(homePath, 'utf8');
-  home = injectBetween(home, 'jsonld', jsonLdScript(organizationGraph(company, { asOf })));
-  home = injectBetween(home, 'found', renderFoundRegion(company));
-  home = injectBetween(home, 'next', renderNextRegion(company, { asOf }));
-  home = injectBetween(home, 'footer', `\n  ${renderSiteFooter(company)}\n  `);
-  outputs.set(homePath, home);
+  const homePath = path.join(PUBLIC, 'index.html');
+  if (fs.existsSync(homePath)) {
+    let home = fs.readFileSync(homePath, 'utf8');
+    home = injectBetween(home, 'jsonld', jsonLdScript(organizationGraph(company, { asOf })));
+    home = injectBetween(home, 'found', renderFoundRegion(company));
+    home = injectBetween(home, 'next', renderNextRegion(company, { asOf }));
+    home = injectBetween(home, 'footer', `\n  ${renderSiteFooter(company)}\n  `);
+    outputs.set(homePath, home);
+  }
+}
+
+function* htmlPages(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) yield* htmlPages(file);
+    else if (entry.name.endsWith('.html')) yield file;
+  }
+}
+
+for (const file of htmlPages(PUBLIC)) {
+  const html = outputs.get(file) ?? fs.readFileSync(file, 'utf8');
+  const refreshed = refreshSiteHeaderTagline(html);
+  if (refreshed !== html) outputs.set(file, refreshed);
 }
 
 let changed = 0;
@@ -119,4 +138,4 @@ for (const [file, contents] of outputs) {
   }
 }
 if (CHECK && changed) process.exitCode = 1;
-else console.log(`marketing surfaces ${CHECK ? 'match their sources' : 'built'} (${articles.length} listed articles, as of ${asOf}).`);
+else console.log(`${HEADERS_ONLY ? 'shared headers' : 'marketing surfaces and shared headers'} ${CHECK ? 'match their sources' : 'built'} (${articles.length} listed articles, as of ${asOf}).`);

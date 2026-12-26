@@ -61,6 +61,17 @@ function escapeAttr(s) {
     .replace(/'/g, '&#39;');
 }
 
+export const BRAND_TAGLINE = 'open research and local instruments for materials AI';
+
+// Refresh site positioning on existing static pages without regenerating any
+// article or Atlas content. Custom header art/navigation stays intact, and a
+// homepage header with no tagline is unchanged. Full builders use the same
+// BRAND_TAGLINE through renderSiteHeader().
+export function refreshSiteHeaderTagline(html) {
+  return String(html).replace(/<header class="site-header">[\s\S]*?<\/header>/g, (header) =>
+    header.replace(/(<span class="tld">)[\s\S]*?(<\/span>)/g, (_, open, close) => `${open}${escapeAttr(BRAND_TAGLINE)}${close}`));
+}
+
 // Primary nav: one question per page (Home, Results, Articles, About) plus
 // the two outside surfaces. Videos shows only while a film is listed
 // (scripts/lib/film-listing.mjs); Corrections lives in the footer.
@@ -93,7 +104,7 @@ export function renderSiteHeader({
   ariaCurrentPath = null,
   links = SITE_NAV,
   brandLabel = 'Lupine Science',
-  brandTagline = 'measuring where AI models of materials go wrong',
+  brandTagline = BRAND_TAGLINE,
   // false while no film is listed (scripts/lib/film-listing.mjs listedFilmSlugs)
   showVideos = true,
 } = {}) {

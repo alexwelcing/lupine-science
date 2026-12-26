@@ -11,7 +11,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { renderSiteHeader, renderSiteFooter, SITE_NAV, FOOTER_LINKS } from '../scripts/lib/brand-header.mjs';
+import { renderSiteHeader, renderSiteFooter, refreshSiteHeaderTagline, BRAND_TAGLINE, SITE_NAV, FOOTER_LINKS } from '../scripts/lib/brand-header.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -22,6 +22,48 @@ describe('brand-header helper', () => {
     assert.match(html, /<\/header>$/);
     assert.ok(html.includes('viewBox="100 44 312 440"'), 'brand SVG present');
     assert.ok(html.includes('Lupine Science'), 'brand label present');
+  });
+
+  it('uses the current workbench positioning by default', () => {
+    const html = renderSiteHeader();
+    assert.equal(BRAND_TAGLINE, 'open research and local instruments for materials AI');
+    assert.ok(html.includes(`<span class="tld">${BRAND_TAGLINE}</span>`));
+    assert.doesNotMatch(html, /measuring where AI models of materials go wrong/);
+  });
+
+  it('refreshes only the header tagline, preserving historical content and metadata', () => {
+    const previous = 'measuring where AI models of materials go wrong';
+    const original = `<!doctype html><head><meta name="description" content="${previous}"></head><body>${renderSiteHeader({ brandTagline: previous })}<main><h1>Historical article</h1><p>${previous}</p></main></body>`;
+    const refreshed = refreshSiteHeaderTagline(original);
+    const omitHeader = (html) => html.replace(/<header class="site-header">[\s\S]*?<\/header>/g, '');
+    assert.equal(omitHeader(refreshed), omitHeader(original), 'every byte outside the header stays intact');
+    assert.ok(refreshed.includes(renderSiteHeader()), 'header matches the full-builder helper');
+    assert.equal(refreshSiteHeaderTagline(refreshed), refreshed, 'refresh is idempotent');
+  });
+
+  it('leaves a custom homepage header without a tagline unchanged', () => {
+    const html = '<header class="site-header"><a href="/">Lupine Science</a></header><main>Home</main>';
+    assert.equal(refreshSiteHeaderTagline(html), html);
+  });
+
+  it('keeps the current tagline across every committed shared header', () => {
+    function* htmlPages(dir) {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const file = path.join(dir, entry.name);
+        if (entry.isDirectory()) yield* htmlPages(file);
+        else if (entry.name.endsWith('.html')) yield file;
+      }
+    }
+    let checked = 0;
+    for (const file of htmlPages(path.join(ROOT, 'public'))) {
+      const html = fs.readFileSync(file, 'utf8');
+      const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
+      const tagline = header?.match(/<span class="tld">([^<]*)<\/span>/)?.[1];
+      if (tagline === undefined) continue;
+      checked += 1;
+      assert.equal(tagline, BRAND_TAGLINE, `${path.relative(ROOT, file)} has stale positioning`);
+    }
+    assert.ok(checked > 0, 'checked the generated shared headers');
   });
 
   it('carries the one-question-per-page nav: Home · Results · Articles · About · Library · LUPI', () => {

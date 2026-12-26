@@ -7,9 +7,9 @@
     "domain": "lupinesci.com"
   },
   "tagline": "Evidence before claim.",
-  "mission": "Make AI predictions of new materials checkable before a lab commits to them.",
-  "oneLiner": "Lupine Science measures where machine-learned models of atoms go wrong, against published references and pass/fail gates set in advance, and publishes every verdict, failures included.",
-  "description": "Lupine Science is an early-stage, founder-led research company. We independently measure the errors of machine-learned interatomic potentials (MLIPs), test corrections against preregistered gates, record any amendment made after results are seen, and publish the verdict: pass, fail or abstain. Correction is a research question here, not a product: it has held only in narrow, stated cases. Nothing we have published is peer-reviewed yet.",
+  "mission": "Make atomistic AI something scientists can explore, inspect and work with.",
+  "oneLiner": "Lupine Science develops open research and local instruments for working with atomistic models: inspecting trajectories, comparing physical references and supervising simulation runs.",
+  "description": "Lupine Science is an early-stage, founder-led research company building a research workbench for materials AI. The desktop/WebAssembly workbench provides trajectory inspection; its Error geometry view switches four-tier elastic reference baselines. The lupinectl CLI provides i-PI proxy routing and MPI/SLURM run supervision. Our research records scoped findings, failures and open questions. Correction remains research, not a deployable product. No Lupine paper has been peer-reviewed or accepted yet.",
   "stage": "Early stage, founder-led",
   "contactLine": "Research partners, model builders, press and investors",
   "phone": {
@@ -46,28 +46,28 @@
   },
   "highlights": [
     {
-      "title": "A blind prediction held",
+      "title": "Blind prediction held",
       "status": "Supported",
-      "note": "narrow scope",
-      "text": "On nine fcc metals, a field fitted to three other properties predicted blind (110) surface-energy error across four models, significantly for three.",
+      "note": "",
+      "text": "Across nine fcc metals and four models, a field fitted to three other properties predicted blind (110) surface-energy error, significantly for three models.",
       "href": "/articles/a-smooth-environment-resolved-error-field/",
-      "link": "The error field"
+      "link": "Read study"
     },
     {
-      "title": "A correction ceiling, not a fix",
+      "title": "Correction remains open",
       "status": "Open",
-      "note": "not deployable",
-      "text": "On 16 cubic metals, a correction helped only when the held-out answer set its size. Blind correction is still open.",
+      "note": "",
+      "text": "On 16 cubic metals, elastic correction helped only with the held-out answer setting its size. Blind correction is still open.",
       "href": "/results/#elastic-ceiling-16",
-      "link": "The 16-metal result"
+      "link": "See scope"
     },
     {
-      "title": "Round 4: no gate passed",
+      "title": "Learned triage failed",
       "status": "Failed",
-      "note": "three failed, one abstained",
-      "text": "July 2026: barriers, lattice and elastic correction, and catalyst correction failed. Magnetism abstained because available models lacked the spin physics required.",
-      "href": "/articles/four-gates-three-honest-failures-one-live-experiment/",
-      "link": "What failed, and why"
+      "note": "",
+      "text": "Across three domains—electronic/spin, local elasticity and Li-ion migration—0/3 learned policies cleared preregistered matched-budget controls at the 95% cluster-bootstrap lower bound (547 held-out cases).",
+      "href": "/results/#ambiguity-triage-547",
+      "link": "Review record"
     }
   ],
   "tested": [
@@ -215,25 +215,25 @@
   },
   "howWeWork": {
     "items": [
-      "Gates first: we write the pass/fail gate before a test runs, label any amendment made after results are seen, and publish the data, the gate and the verdict together: pass, fail or abstain.",
-      "Founder-led, with AI coding and research agents working under rules that live in code. AI assistance is disclosed, and a human author is responsible for every public summary.",
-      "Key-person risk is real: the program depends on one founder. Public data, code and the failure ledger mean the results can be checked without us."
+      "Gates are set before testing. We publish pass, fail or abstain, with data and any post-measurement amendments.",
+      "AI assistance is disclosed; a human author is responsible for every public summary.",
+      "One founder leads the program: key-person risk remains. Public data, code and the failure ledger support checks without us."
     ],
     "href": "https://github.com/alexwelcing/lupine-rhizo/blob/main/docs/ai-and-data.md",
-    "linkText": "How we use AI agents and handle data: the rules, how far each reaches, and where data goes"
+    "linkText": "AI assistance and data handling"
   },
   "faq": [
     {
       "q": "Is the work peer-reviewed?",
-      "a": "No Lupine paper has been peer-reviewed or accepted yet. The TMS2027 poster is a conference presentation, not a paper. Each article carries a status label and links the data it uses."
+      "a": "No Lupine paper has been peer-reviewed or accepted yet. TMS2027 is a poster presentation, not a paper."
     },
     {
-      "q": "Will newer multi-head models, with their own uncertainty estimates, make this unnecessary?",
-      "a": "They may change what needs testing, and we have not tested them yet. A model’s own uncertainty still needs an outside, preregistered check against published references: models trained on similar data can agree and still be wrong. If you build one, we would like to test it."
+      "q": "What changes as multi-head models improve?",
+      "a": "We have not tested the newest multi-head, multi-fidelity or confidence-head models. Their uncertainty estimates need evaluation against the observable and reference of interest."
     },
     {
       "q": "Can I reuse your data?",
-      "a": "Yes. You can reuse our code (MIT) and our first-party text and data (CC BY 4.0) with attribution and no share-alike obligations; third-party material keeps its own terms. The data is in [lupine-rhizo](https://github.com/alexwelcing/lupine-rhizo)."
+      "a": "Our code is MIT; first-party text and data are CC BY 4.0 with attribution. Third-party terms remain. [Research code and data](https://github.com/alexwelcing/lupine-rhizo)."
     }
   ],
   "upcoming": [
@@ -307,8 +307,8 @@
   ],
   "instrumentation": {
     "title": "Software for inspecting and supervising simulations",
-    "text": "Lupine Desktop and lupinectl are open-source instruments for inspecting trajectories and supervising simulation runs. The released i-PI proxy is CI-tested against stock LAMMPS fix ipi.",
-    "limitation": "CP2K, Quantum ESPRESSO and VASP/ASE integrations are documented but not yet CI-tested. This software release does not establish model accuracy or a deployable correction.",
+    "text": "The desktop/WebAssembly workbench provides trajectory inspection and four-tier elastic reference switching in Error geometry. The lupinectl CLI provides i-PI proxy routing and MPI/SLURM run supervision.",
+    "limitation": "i-PI proxy routing is CI-tested with stock LAMMPS (fix ipi). CP2K, Quantum ESPRESSO and VASP/ASE snippets are documented, not CI-tested. This software release does not establish model accuracy or a deployable correction.",
     "href": "/articles/lupine-1-0-proof-carrying-atomistic-observatory/",
     "link": "Read the release and its limitations",
     "sourceHref": "https://github.com/alexwelcing/lupine-rhizo/releases/tag/desktop-v1.0.0",
@@ -320,5 +320,10 @@
     "label": "December 22 program summary",
     "contextHref": "/articles/lupine-1-0-proof-carrying-atomistic-observatory/",
     "contextLabel": "December 18 release note"
+  },
+  "contactInvitation": "Model builders can examine behavior beyond an aggregate score; simulation researchers can inspect trajectories, compare references and control local runs. Discuss a trajectory, a reference comparison or a model-behavior question with us. Keep private coordinates local.",
+  "context2027": {
+    "thesis": "Materials AI belongs on the scientist’s workbench.",
+    "text": "Preprints on broader model coverage ([UMA v2, revised March 4, 2026](https://arxiv.org/abs/2506.23971v2)) and model–engine co-design ([MIRAP v1, December 10, 2026](https://arxiv.org/abs/2612.16718v1)), alongside the [NIST AIMS workshop program, June 16–17, 2026](https://www.nist.gov/system/files/documents/2026/07/13/NIST%20AIMS%202026.pdf), motivate our 2027 direction: open research and local instruments in one workbench. These are context, not validation of Lupine, model compatibility or autonomous readiness."
   }
 }
