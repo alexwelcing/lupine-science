@@ -7,9 +7,9 @@
     "domain": "lupinesci.com"
   },
   "tagline": "Evidence before claim.",
-  "mission": "Develop a clearer scientific account of errors in atomic simulations.",
-  "oneLiner": "Lupine Science studies errors in atomic simulations. We investigate how the model, the reference and the way a calculation runs can change the answer.",
-  "description": "Lupine Science is an independent research company studying errors in atomic simulations. We study how the reference, model and numerical precision affect a calculation. We publish computational studies and open scientific software. Lupine is founder-led and almost entirely AI-operated. The founder directs research and is responsible for public claims. No Lupine paper has been peer-reviewed or accepted yet. Correction remains research, not a deployable product.",
+  "mission": "Find out why errors arise in atomic simulations and when they follow a pattern.",
+  "oneLiner": "Lupine Science studies errors in atomic simulations. Can three errors measured against reference calculations predict the error for a new crystal face?",
+  "description": "Lupine Science is an independent research company. We compare what computer models predict about materials with experiments and other calculations. We publish our studies and open research software, including tools for following the motion of atoms. Lupine is founder-led and almost entirely AI-operated. The founder directs research and is responsible for public claims. No Lupine paper has been peer-reviewed or accepted yet. No correction we’ve tested is ready to deploy.",
   "stage": "Early stage, founder-led",
   "contactLine": "Research partners, model builders, press and investors",
   "phone": {
@@ -215,9 +215,9 @@
   },
   "howWeWork": {
     "items": [
-      "Gates are set before testing. We publish pass, fail or abstain, with data and any post-measurement amendments.",
-      "AI assistance is disclosed; a human author is responsible for every public summary.",
-      "One founder leads the program: key-person risk remains. Public data, code and the failure ledger support checks without us."
+      "We set criteria before testing. We publish passes, failures and abstentions, with data and any later changes to the test.",
+      "We disclose AI assistance. A human author is responsible for every public summary.",
+      "The research depends on one founder. Public data, code and records of failures let others check our work."
     ],
     "href": "https://github.com/alexwelcing/lupine-rhizo/blob/main/docs/ai-and-data.md",
     "linkText": "AI assistance and data handling"
@@ -263,7 +263,7 @@
     {
       "id": "error-patterns",
       "title": "Can we predict where a model goes wrong?",
-      "text": "Measured patterns are useful only within the scope tested. A narrow blind prediction held; broader shared-direction claims did not.",
+      "text": "We related three signed errors against reference calculations to the number of neighboring atoms. We then tested the prediction on a crystal face left out of the fit. We found no convincing evidence that different models make the same pattern of mistakes.",
       "rows": [
         "fcc-110-blind",
         "surface-energy-rankings",
@@ -298,7 +298,7 @@
     {
       "id": "reference-tests",
       "title": "What do benchmark choices change?",
-      "text": "The small-cell comparison uses the 16-metal elastic panel above. The anchor pilot shows why agreement within one engine cannot establish agreement with published references.",
+      "text": "Temperature and the calculation method can both affect a stiffness comparison. The first test below varied the size of the simulated crystal for the same 16 metals. The second shows how two calculations can agree within one program and still differ from published values.",
       "rows": [
         "small-cell-elastic",
         "sparse-dft-anchors"
@@ -321,19 +321,20 @@
     "contextHref": "/articles/lupine-1-0-proof-carrying-atomistic-observatory/",
     "contextLabel": "December 18 release note"
   },
-  "contactInvitation": "Model builders and computational materials researchers: discuss a question about an observable, a model or a public reference. A first conversation explores the scientific question and its fit with the programme. Keep private coordinates local.",
+  "contactInvitation": "Curious about a result? Tell us what you expected and what surprised you. Keep private coordinates local.",
   "context2027": {
-    "thesis": "Broader simulations need a clearer account of their errors.",
-    "text": "Broader model coverage and model–engine co-design are opening new directions for atomistic simulation. Our 2027 research direction asks how errors depend on physical references, material environments and numerical execution. [UMA v2, revised March 4, 2026](https://arxiv.org/abs/2506.23971v2) and [MIRAP v1, December 10, 2026](https://arxiv.org/abs/2612.16718v1) are preprints. The [NIST AIMS workshop program, June 16–17, 2026](https://www.nist.gov/system/files/documents/2026/07/13/NIST%20AIMS%202026.pdf) outlines the workshop agenda. They provide context, not validation of Lupine, model compatibility or autonomous readiness."
+    "thesis": "What happens when the same model takes on more kinds of materials?",
+    "text": "Our 2027 research direction is to test when errors change with an atom’s surroundings, the comparison we choose or how the computer does the math. [UMA v2, revised March 4, 2026](https://arxiv.org/abs/2506.23971v2) and [MIRAP v1, December 10, 2026](https://arxiv.org/abs/2612.16718v1) are preprints about broader models and designing models alongside simulation software. The [NIST AIMS workshop program, June 16–17, 2026](https://www.nist.gov/system/files/documents/2026/07/13/NIST%20AIMS%202026.pdf) includes uncertainty and data quality. They provide context, not validation of Lupine, model compatibility or autonomous readiness."
   },
   "featuredStudy": {
     "resultId": "fcc-110-blind",
-    "title": "An error we could predict.",
-    "question": "We tested whether errors on three properties could tell us how far a model would miss a fourth, the energy of a metal surface.",
+    "title": "Leave one face out.",
+    "question": "For nine face-centered cubic metals, we calculated three signed errors, each model estimate minus its reference calculation. Those references (DFT-PBE) are approximations.",
+    "method": "We used surface energy errors on (100) and (111) and the error in vacancy formation energy, the cost of removing one atom. For each metal and model, we fitted a cubic curve against neighbor count to predict the withheld (110) surface-energy error.",
+    "finding": "Each dot pairs our prediction with the model’s error against the reference. Exact predictions lie on the diagonal.",
+    "control": "Across 36 pairs, correlation was 0.906 (metal-clustered 95% confidence interval 0.82–0.96). Shuffling metals within models gave a baseline near 0.44. The association was significant for three of four models.",
     "image": "/articles/a-smooth-environment-resolved-error-field/fig4.png",
-    "imageAlt": "Published Figure 4: coordination-dependent error fields for CHGNet and MACE-MP small, and predicted versus measured (110) surface-energy error across four models.",
-    "imageCaption": "Figure 4 from the published fcc study: error fields and the blind (110) test.",
-    "correctionBoundary": "Energy-only correction held only for one model, two metals and one facet. No tested correction is ready to deploy."
+    "correctionBoundary": "CHGNet’s (110) surface energy errors fell. Force error against a proxy model on 20 Ni(110) slabs stayed unchanged. No tested correction is ready to deploy."
   },
   "operatingApproach": {
     "belief": "We believe that structuring the system for AI can advance research faster than routing every step through a human researcher.",

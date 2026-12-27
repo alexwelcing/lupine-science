@@ -68,8 +68,14 @@ const wrangler = read('wrangler.toml');
 
 // The marketing illustration must be labelled, and evidence stays one click away.
 const requiredIndexSnippets = [
-  'simulation error.',
-  'Conceptual illustration · No study data',
+  'Errors in atomic simulations',
+  '<strong>surface energy</strong>',
+  'published reference values',
+  'href="/research/#fcc-110-blind"',
+  'Conceptual illustration',
+  'href="/media/copper-cut.mp4"',
+  'src="/media/copper-split.webp"',
+  'Study data <span>Figure 4b',
   'aria-describedby="film-description film-caption"',
   'href="/research/"',
   'href="/software/"',

@@ -39,7 +39,7 @@ test('the main journey reaches simulation-error research, supporting approach an
   assert.ok(hrefs(main(pages['/'])).includes('/research/'), 'homepage offers the research programme');
   assert.ok(hrefs(main(pages['/'])).includes('/approach/'), 'homepage explains its supporting research method');
   assert.match(main(pages['/research/']), /<h1>Errors in atomic simulations/);
-  assert.match(main(pages['/approach/']), /mismatch between an atomistic calculation and a stated reference/);
+  assert.match(main(pages['/approach/']), /A reference is the value we compare a prediction with.*lab experiment or another calculation/);
   assert.ok(hrefs(main(pages['/'])).includes('/contact/#research'), 'homepage offers a research conversation');
   for (const href of ['/research/', '/contact/#research']) {
     assert.ok(hrefs(main(pages['/approach/'])).includes(href), `approach offers ${href}`);
@@ -50,17 +50,35 @@ test('the main journey reaches simulation-error research, supporting approach an
   assert.ok(hrefs(main(pages['/software/'])).includes('/contact/#simulation'));
 });
 
+test('the research opening explains the comparison before introducing the technical record', () => {
+  const research = main(pages['/research/']);
+  const intro = research.split('</header>')[0];
+  assert.match(intro, /copper crystal.*lose neighbors/);
+  assert.match(intro, /energy per unit area.*surface energy/);
+  assert.match(intro, /gap between a prediction and its reference.*error.*measurement or another calculation/);
+  assert.ok(hrefs(intro).includes('#fcc-110-blind'));
+  assert.ok(hrefs(intro).includes('/articles/the-order-is-right-the-size-is-wrong/'));
+  assert.match(research, /id="execution"[\s\S]*?10\.04 and 10\.03[\s\S]*?10\.0\./);
+  const study = research.split('id="fcc-110-blind">')[1]?.split('</article>')[0] || '';
+  assert.match(study, /face-centered cubic \(fcc\)/);
+  assert.match(study, /surface energy errors.*\(100\) and \(111\).*error in the energy needed to remove one atom/);
+  assert.match(study, /leaving face \(110\) out.*reference calculations \(DFT-PBE\).*estimates/);
+  assert.match(study, /cannot tell us what a lab would measure/);
+});
+
 test('selected research retains the canonical scope, verdict and evidence destination', () => {
   const research = main(pages['/research/']);
   for (const id of ['fcc-110-blind', 'small-cell-elastic', 'ambiguity-triage-547']) {
     const row = testedRows(company).find((item) => item.id === id);
     assert.ok(row, `${id}: source record exists`);
-    assert.ok(research.includes(escapeHtml(row.scope)), `${id}: complete scope`);
-    assert.ok(research.includes(`>${row.status}</span>`), `${id}: verdict`);
-    assert.ok(hrefs(research).includes(row.href), `${id}: source link`);
-    assert.ok(hrefs(research).includes(`/results/#${id}`), `${id}: full evidence record`);
+    const article = research.split(`id="${id}">`)[1]?.split('</article>')[0] || '';
+    assert.ok(article.includes(escapeHtml(row.what)), `${id}: study title`);
+    assert.ok(article.includes(escapeHtml(row.scope)), `${id}: complete scope`);
+    assert.ok(article.includes(`>${row.status}</span>`), `${id}: verdict`);
+    assert.ok(hrefs(article).includes(row.href), `${id}: source link`);
+    assert.ok(hrefs(article).includes(`/results/#${id}`), `${id}: full evidence record`);
   }
-  assert.match(research, /Elastic-reference study: a panel of 16 elemental cubic metals/);
+  assert.match(research, /16 elemental cubic metals/);
   assert.match(research, /three failed, one abstained/i);
   assert.match(research, /No Lupine paper has been peer-reviewed or accepted yet\./);
   assert.match(research, /confidence-head models remain untested/i);
@@ -75,7 +93,7 @@ test('software integration coverage agrees with the release rather than generali
   assert.match(software, /i-PI proxy routing is CI-tested with stock LAMMPS\s+fix ipi/);
   assert.match(software, /CP2K, Quantum ESPRESSO and VASP\/ASE downstream snippets are documented but not yet CI-tested/);
   assert.match(software, /four reference tiers/);
-  assert.match(software, /Lupine Desktop and the WebAssembly workbench provide trajectory inspection/);
+  assert.match(software, /A trajectory records where atoms are.*Lupine Desktop and the WebAssembly workbench, you can inspect a trajectory/);
   assert.match(software, /Error geometry workbench[\s\S]*?Switch among four reference tiers/);
   assert.match(software, /lupinectl[\s\S]*?i-PI proxy[\s\S]*?MPI\/SLURM launches/);
   assert.doesNotMatch(software, /Lupine Desktop and lupinectl (?:both )?(?:support|provide) local trajectory inspection, reference comparisons and simulation supervision/);

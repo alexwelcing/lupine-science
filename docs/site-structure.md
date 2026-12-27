@@ -25,7 +25,7 @@ study, `data/company.json` `featuredStudy` plus its existing result row) and `<!
 (the next public appearance). `scripts/lib/brand-header.mjs` renders the generated
 company navigation (Approach · Research · Software · About · Contact), historical
 navigation (Home · Results · Articles · About · Library · LUPI) and shared footer.
-The homepage has its own compact header and a generated `discovery:footer`.
+The homepage uses the same generated index (`discovery:index`) and footer (`discovery:footer`).
 `scripts/build-articles.mjs` runs both. The marketing pages use
 `public/marketing.css`; the article publication layout remains separate.
 The homepage introduces the scientific focus on errors in atomic simulations,
@@ -46,26 +46,25 @@ the sitemap does not infer a page modification date from that source update. The
 
 ## Homepage motion and preview
 
-The site serves the committed files under `public/media/`. The opening
-film and diagrams use invented geometry. The study images remain in the
-published article directory. To regenerate the illustrations with existing
-tools, run `node scripts/draw-lattice-plates.mjs` and
-`sh scripts/render-lattice.sh`. The latter uses a C++17 compiler, FFmpeg
-with libx264 and ffprobe. The standard site build needs none of these media tools.
+The homepage draws an ideal crystal using `public/crystal.mjs`. To regenerate
+the three WebP stills and optional silent MP4 in `public/media/`, run
+`CHROME_PATH=/path/to/chromium node scripts/render-copper.mjs` with the
+repository's Playwright Core and Sharp packages and FFmpeg with libx264.
+The standard site build uses the committed media.
 
-`public/marketing-motion.js` attaches the silent MP4 only for visible,
-permitted playback or explicit play. Reduced motion and data saving start
-with the poster. The first automatic start is attempted once. Pausing
-manually, hiding the document or scrolling the film below 15% visibility
-leaves subsequent playback up to the visitor. The caption and key remain
-readable without scripting. The page budget includes the still and also
-checks the combined transfer with the film.
+`public/marketing-motion.js` maps document scroll to the illustration and
+passage controls. Reduced motion and data saving start with static poses.
+Ambient movement suspends offscreen, in a hidden tab or under the open index.
+Manual pause persists on return. Without scripting, the stills, explanations,
+plot and source links remain. The optional MP4 opens separately on request.
+The study plot reads `data/figure-4.json`, a projection of the pinned source
+manifest. The original figure remains in the article directory.
 
 Use `npm run dev` for the local preview. Verify any hosting edge serves
 `video/mp4` and honors single byte requests with `206 Partial Content`,
 `Content-Range` and accurate `Content-Length`. An origin returning only
-`200` may permit playback while leaving Chrome unable to seek. The timeline
-is enabled only once the browser reports a seekable duration.
+`200` may leave Chrome unable to seek in standalone videos. The homepage
+timeline uses document scroll independently of media byte ranges.
 
 ## Other sources
 

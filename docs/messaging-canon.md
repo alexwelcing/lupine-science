@@ -21,18 +21,24 @@ materials-AI-workbench and AI-operation-led propositions were rejected. Do not
 restore those frames through synonyms. [site-strategy-2027.md](site-strategy-2027.md)
 records the dated comparisons, independent guidance and reasoning.
 
-- **Mission:** "Develop a clearer scientific account of errors in atomic simulations."
-- **One-liner:** "Lupine Science studies errors in atomic simulations. We investigate how the model, the reference and the way a calculation runs can change the answer."
-- **Homepage headline:** "The science of simulation error."
+- **Mission** — "Find out why errors arise in atomic simulations and when they follow a pattern."
+- **One-liner** — "Lupine Science studies errors in atomic simulations. Can three errors measured against reference calculations predict the error for a new crystal face?"
+- **Homepage headline** — "The cost of a cut." under "Errors in atomic simulations".
 - **Descriptor:** "Research on errors in atomic simulations".
 - **Research principle:** "Evidence before claim."
 
-Explain the questions behind a discrepancy: what changes with the physical
-reference, which error patterns transfer, and what comes from numerical
-execution. These are connected research questions, not an exhaustive taxonomy
-or a solved decomposition. Scoped computational studies and open scientific
-software are the present outputs. The ambition is a clearer scientific account
-of error, without promising model reliability, a diagnosis or a general fix.
+Start with the energy cost of splitting a crystal. Follow one atom from
+twelve neighbors in the interior to eight on an ideal (100) surface.
+The geometry illustrates why the local environment changes. The prediction
+requires three signed errors. Define surface energy and name the published
+reference values in the [ranking study](../articles/the-order-is-right-the-size-is-wrong.md).
+
+Explain which values are being compared before discussing a pattern. In the
+[nine-metal test](../articles/a-smooth-environment-resolved-error-field.md),
+all three inputs are errors against reference calculations, including the
+error in vacancy formation energy. Those calculations have their own limits.
+Keep prediction separate from correction. Link the plain-language finding to
+the full statistical record, failures and original study.
 
 ## 2. Supporting operating approach and outcomes
 
@@ -64,8 +70,8 @@ a scientific conversation, not promised analyses, improvements or services.
   recorded; the AI operating approach supports this work.
 - `/software/`: inspect released functions, setup/source paths and exact tested
   integration coverage, without promising turnkey maturity.
-- `/contact/`: begin with a named model, observable, reference or simulation
-  question. AI-research-system discussion is a secondary route. Keep private
+- `/contact/` welcomes a question about a result, a model or a simulation.
+  AI-research-system discussion is a secondary route. Keep private
   coordinates local; no upload, response-time or research-outcome promise.
 
 Investors appear only in the neutral contact line. No funding statements,
@@ -228,9 +234,9 @@ A first-time visitor should understand Lupine in ten seconds and reach every
 result, failure and correction in one click. Less text everywhere; nothing
 hidden.
 
-- **Homepage** leads with errors in atomic simulations. Show the difference
-  between a simulation and a reference with a labelled conceptual illustration,
-  an explanation and a still. Give visitors a real study with its limits, the
+- **Homepage** leads with errors in atomic simulations. Distinguish the
+  labelled crystal illustration and stills from the actual study plot.
+  Give visitors a real study with its limits, the
   route to every outcome and a way to discuss a calculation. Describe AI
   operations as a supporting method. Keep the Library accessible without
   freshness or verification promises. At most 350 visible words excluding

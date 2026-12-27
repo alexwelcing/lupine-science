@@ -136,8 +136,29 @@ ${navItems}
   </header>`;
 }
 
-export function renderMarketingHeader(options = {}) {
-  return renderSiteHeader({ links: MARKETING_NAV, showVideos: false, ...options });
+export function renderMarketingHeader({ ariaCurrentPath = null } = {}) {
+  const entry = ({ href, label }) =>
+    `<a href="${href}"${href === ariaCurrentPath ? ' aria-current="page"' : ''}>${label}</a>`;
+  return `<header class="site-header">
+    <a class="mark" href="/" aria-label="Lupine Science home"><img src="/lupine-science-mark.svg" width="42" height="42" alt=""><b>Lupine Science</b></a>
+    <a class="write" href="/contact/">Contact <span aria-hidden="true">→</span></a>
+    <button class="index-toggle" popovertarget="site-index">Index <i aria-hidden="true"></i></button>
+    <div popover id="site-index">
+      <button popovertarget="site-index" popovertargetaction="hide" aria-label="Close index">×</button>
+      <a class="index-home" href="/">Lupine Science</a>
+      <nav class="site-nav" aria-label="Primary">
+        ${MARKETING_NAV.map(entry).join('\n        ')}
+      </nav>
+      <nav class="record-nav" aria-label="Evidence and resources">
+        ${FOOTER_LINKS.filter(link => !['/', '/about/'].includes(link.href)).map(entry).join('\n        ')}
+      </nav>
+      <nav class="record-nav" aria-label="Sources of error">
+        <a href="/results/#reference-tests">Reference choices</a>
+        <a href="/results/#error-patterns">Model errors</a>
+        <a href="/research/#execution">Numerical precision</a>
+      </nav>
+    </div>
+  </header>`;
 }
 
 // The footer carries only the name and the address. The neutral contact line

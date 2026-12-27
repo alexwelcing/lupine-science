@@ -1,7 +1,6 @@
 # lupine.science
 
-Lupine Science studies errors in atomic simulations. We investigate how the
-model, the reference and the way a calculation runs can change the answer.
+Lupine Science studies errors in atomic simulations. Can three errors measured against reference calculations predict the error for a new crystal face?
 
 **Start here:** [RESEARCH_DIRECTION.md](RESEARCH_DIRECTION.md) (2026–2027 research program & non-goals) · [AGENTS.md](AGENTS.md) (contributor & multi-agent guide) · [LUPINE.md](LUPINE.md) (repository map)
 

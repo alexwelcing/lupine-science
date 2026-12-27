@@ -1218,6 +1218,7 @@ function buildDiscoverySurfaces(builtArticles) {
   if (!fs.existsSync(homePath)) return;
   let home = fs.readFileSync(homePath, 'utf8');
   home = injectBetween(home, 'jsonld', jsonLdScript(organizationGraph(company, { asOf })));
+  home = injectBetween(home, 'index', renderMarketingHeader({ ariaCurrentPath: '/' }));
   home = injectBetween(home, 'found', renderFoundRegion(company));
   home = injectBetween(home, 'next', renderNextRegion(company, { asOf }));
   home = injectBetween(home, 'footer', `\n  ${renderSiteFooter(COMPANY_CONTACT)}\n  `);

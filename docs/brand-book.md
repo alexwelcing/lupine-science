@@ -12,9 +12,9 @@ labels live there. Where this book and the canon disagree, the canon wins.
 
 ### 1.1 Mission
 
-Develop a clearer scientific account of errors in atomic simulations.
+Find out why errors arise in atomic simulations and when they follow a pattern.
 
-Lupine Science studies errors in atomic simulations. We investigate how the model, the reference and the way a calculation runs can change the answer.
+Lupine Science studies errors in atomic simulations. Can three errors measured against reference calculations predict the error for a new crystal face?
 
 ### 1.2 Company identity
 
@@ -46,11 +46,11 @@ Retired wording and its replacements are listed in
 
 ### Marketing front door
 
-The company pages use `public/marketing.css`. The opening film pairs cool
-blue reference positions with gold simulated positions on navy (`#050f18`).
-Keep the meaning of the dashes, the key and the illustration label visible
-on the still and during playback. Repeat the two colours in diagrams.
-Research figures retain their published colours, caption and link to source.
+The company pages use `public/marketing.css`. The homepage adds `public/cut.css`.
+In the conceptual film, copper light marks the two cut faces, then one atom.
+The lines identify neighbors in an ideal crystal. Keep the illustration label,
+text equivalent and stills. Label the separate study plot with its units,
+reference convention and source. Link the original figure and values.
 
 Self-hosted Newsreader carries the headlines. Use system sans-serif for
 explanations and Plex Mono for labels. Ink (`#102330`) and paper (`#f7f7f3`)

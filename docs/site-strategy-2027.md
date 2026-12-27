@@ -106,28 +106,32 @@ is retained as source context; its workbench positioning was rejected.
 
 ### Narrative, hierarchy and concrete next steps
 
-The opening film makes a discrepancy visible. A gold lattice drifts away from
-blue reference sites. Dashes mark the changing distance. The two sets of
-coordinates come from [drawing code](../scripts/render-lattice.cpp).
-No simulation trajectory, material, model or measurement is depicted. The
-on-screen key, text equivalent, illustration label and still carry the story
-when motion is off.
+The homepage follows one atom through an ideal copper crystal. Splitting
+the crystal exposes a surface and changes the atom’s nearest neighbors.
+The [drawing code](../public/crystal.mjs) illustrates that geometry. No
+trajectory, energy or fitted error comes from the film. A single timeline
+lets readers follow the change or step through stills. The Index keeps
+direct access to every destination without turning the story into tabs.
 
-The film raises a question about the source of a gap. Three drawings carry
-that question into reference choice, the model and numerical precision. Each
-opens a specific research or evidence destination. The page then changes
-visual register to the authors' [actual Figure 4](../public/articles/a-smooth-environment-resolved-error-field/fig4.png)
-from the [surface study](../articles/a-smooth-environment-resolved-error-field.md).
-The blind prediction and the much narrower correction are distinct outcomes.
-The scope, peer-review status and route to negative findings stay alongside
-the study. Model builders can follow the research and simulation teams can
-inspect the released software. Either can bring a calculation to the founder.
+The [ranking example](../articles/the-order-is-right-the-size-is-wrong.md)
+separates ordering metals from estimating their surface energies. The
+[blind study](../articles/a-smooth-environment-resolved-error-field.md)
+uses signed errors for two faces and vacancy formation energy against
+reference calculations. The number of neighbors is the coordinate for the
+fit. A separate plot reproduces the 36 pairs from the
+[pinned Figure 4 data](../data/figure-4.json), with links to the
+[original](../public/articles/a-smooth-environment-resolved-error-field/fig4.png)
+and source values. The interval, shuffled baseline and three-of-four limit
+accompany the pooled correlation. The much narrower correction, unchanged
+force error and route to failed tests follow. Model builders can follow the
+research and simulation teams can inspect the released software. Either
+can bring a calculation to the founder.
 
 Research explains a programme of questions, not a publication index. Approach
 explains the comparison, held-out tests and record. Software distinguishes local
 inspection, Error geometry references and CLI supervision. About states the
-company facts and dated context. Contact asks for a model, observable or public
-reference; AI-system discussion remains a secondary path. Existing Articles,
+company facts and dated context. Contact welcomes a reader's question about a
+result or simulation. AI-system discussion remains a secondary path. Existing Articles,
 Results, Corrections, Library and Lupi routes retain their roles.
 
 ### Supporting operating differentiator and first-party sources
@@ -198,8 +202,8 @@ source coverage only. The [canonical rows](../data/company.json) and
 [corrections](../data/corrections.json) preserve the scope and the retired claims.
 The release note supplies the integration and distribution boundaries above.
 
-During the December 26, 2026 review the reviewer used an ephemeral authenticated
-preview. Their spot checks included desktop and narrow layouts, keyboard control,
+On December 26, 2026 the reviewer used an ephemeral authenticated
+preview of the previous lattice film. Their spot checks included desktop and narrow layouts, keyboard control,
 seeking, offscreen pause, reduced-motion opt-in and one visible loop transition.
 The earlier roughly 330 CSS-pixel manual check concerned a previous design.
 These observations do not establish production behavior or audience response.

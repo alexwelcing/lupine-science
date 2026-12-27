@@ -110,6 +110,7 @@ if (!HEADERS_ONLY) {
   if (fs.existsSync(homePath)) {
     let home = fs.readFileSync(homePath, 'utf8');
     home = injectBetween(home, 'jsonld', jsonLdScript(organizationGraph(company, { asOf })));
+    home = injectBetween(home, 'index', renderMarketingHeader({ ariaCurrentPath: '/' }));
     home = injectBetween(home, 'found', renderFoundRegion(company));
     home = injectBetween(home, 'next', renderNextRegion(company, { asOf }));
     home = injectBetween(home, 'footer', `\n  ${renderSiteFooter(company)}\n  `);

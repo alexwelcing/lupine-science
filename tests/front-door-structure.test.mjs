@@ -80,12 +80,19 @@ test('homepage leads with simulation error, concrete audiences and research conv
   assert.equal([...home.matchAll(/<h1\b/g)].length, 1, 'one main headline');
   const headline = home.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, ' ') || '';
   assert.ok(wordCount(headline) >= 3 && wordCount(headline) <= 14, 'short, readable main headline');
-  assert.match(headline, /simulation error/i);
+  const opening = home.slice(home.indexOf('id="opening"'), home.indexOf('id="inside"'));
+  assert.match(opening, /Errors in atomic simulations[\s\S]*?<h1/);
+  assert.match(headline, /cost\s+of\s+a cut/i);
+  assert.match(opening, /copper crystal.*energy.*three errors measured against reference calculations.*predict.*simulation.*error.*new cut\?/i);
+  assert.match(company.oneLiner, /three errors measured against reference calculations.*predict.*error/i);
+  assert.match(opening, /href="#inside"/);
   assert.match(company.oneLiner, /errors in atomic simulations/);
-  assert.match(home, /Model builders/);
-  assert.match(home, /Simulation teams/);
+  assert.match(home, /href="\/research\/">Model builders/);
+  assert.match(home, /href="\/software\/">Simulation teams/);
   assert.ok(home.indexOf('id="found"') < home.indexOf('id="ai-method-title"'), 'research proof precedes the supporting operating method');
-  assert.ok(home.includes(company.oneLiner), 'canonical company description is visible');
+  for (const field of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
+    assert.ok(home.includes(`<meta ${field} content="${escapeHtml(company.oneLiner)}">`), field);
+  }
   assert.match(home, /href="\/approach\/"/);
   assert.match(home, /href="\/contact\/#research"/);
   assert.match(home, /founder-led/i);
@@ -95,19 +102,40 @@ test('homepage leads with simulation error, concrete audiences and research conv
   assert.doesNotMatch(headline, /workbench|trust.*prediction|built around AI/i, 'retired positioning is not the company identity');
 });
 
-test('the featured study uses its published figure and preserves the complete result scope', () => {
+test('the ranking example explains the property, basis for comparison and size of the miss', () => {
+  const example = home.slice(home.indexOf('id="questions-title"'), home.indexOf('<!-- discovery:found -->'));
+  const ranking = testedRows(company).find((row) => row.id === 'surface-energy-rankings');
+  assert.match(example, /cost per unit of new area is <strong>surface energy<\/strong>/);
+  assert.match(example, /Four models nearly.*ranking of the tested metals.*published reference values.*tens of percent/);
+  assert.ok(example.includes(`href="${ranking.href}"`), 'direct link to the ranking study');
+});
+
+test('the featured study shows its scope and links directly to the full statistical record', () => {
   const feature = company.featuredStudy;
   assert.equal(feature.resultId, 'fcc-110-blind', 'the selected study has an existing evidence record');
   const row = testedRows(company).find((item) => item.id === feature.resultId);
   const found = home.slice(home.indexOf('<!-- discovery:found -->'), home.indexOf('<!-- /discovery:found -->'));
-  assert.ok(found.includes(escapeHtml(row.scope)), 'all model, panel, null and uncertainty qualifiers travel with the number');
+  assert.match(found, /nine face-centered cubic metals.*three signed errors.*model estimate minus its reference calculation.*DFT-PBE.*approximations/i);
+  assert.match(found, /surface energy errors on \(100\) and \(111\).*error in vacancy formation energy.*each metal and model.*cubic curve against neighbor count.*withheld \(110\) surface-energy error/);
+  assert.match(found, /36 pairs.*0\.906.*metal-clustered 95% confidence interval 0\.82–0\.96.*Shuffling metals within models.*0\.44.*significant for three of four models/);
+  assert.ok(found.includes(`href="/research/#${row.id}"`), 'method and complete scope are one click away');
+  const research = read('research', 'index.html');
+  const target = research.split(`id="${row.id}">`)[1]?.split('</article>')[0] || '';
+  assert.ok(target.includes(escapeHtml(row.scope)), 'all model, panel, null and uncertainty qualifiers travel with the number');
+  // SVG circles have r="5". Only prose can assert a correlation.
+  const coefficients = [...found.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)]
+    .map(match => match[1].replace(/<[^>]+>/g, ' '))
+    .filter(text => /\br\s*=|\b0\.906\b/.test(text));
+  assert.equal(coefficients.length, 1, 'exactly one statistical result in the narrative');
+  assert.match(coefficients[0], /36 pairs.*0\.906.*metal-clustered 95% confidence interval 0\.82–0\.96.*0\.44.*three of four models/);
   assert.ok(found.includes(`href="${row.href}"`), 'the figure and summary lead to the original study');
-  assert.ok(found.includes(`src="${feature.image}"`));
+  assert.ok(found.includes(`href="${feature.image}"`), 'direct link to the original figure');
   assert.equal(feature.image, '/articles/a-smooth-environment-resolved-error-field/fig4.png');
   assert.ok(fs.existsSync(path.join(PUBLIC, feature.image.slice(1))), 'published figure exists');
   assert.equal([...found.matchAll(/<figure\b/g)].length, 1, 'one source figure');
-  assert.match(found, /Not peer-reviewed/i);
-  assert.match(found, /one model, two metals and one facet/i);
+  assert.match(found, /Not yet peer-reviewed/i);
+  assert.match(found, /Nickel.*9\.7% → 1\.5%[\s\S]*?Copper.*28\.0% → 13\.7%[\s\S]*?CHGNet’s \(110\) surface energy.*Force error.*proxy model on 20 Ni\(110\) slabs stayed unchanged/);
+  assert.match(found, /href="\/results\/#chgnet-energy-correction"/);
   assert.match(found, /No tested correction is ready to deploy/i);
   assert.match(found, /href="\/results\/"/);
   assert.doesNotMatch(home, /found-card|workbench-figure|Capability map/);
@@ -118,7 +146,11 @@ test('the homepage preserves knowledge and evidence routes without promising Lib
     assert.ok(home.includes(`href="${href}"`), `${href} remains accessible`);
   }
   assert.doesNotMatch(home, /Research connections|latest research|fully verified|all.*verified|complete.*verification/i);
-  assert.doesNotMatch(home, /<canvas\b|ribbon-gpu|navigator\.gpu/);
+  assert.doesNotMatch(home, /ribbon-gpu|navigator\.gpu/);
+  assert.equal([...home.matchAll(/<canvas\b/g)].length, 1, 'only the labelled crystal illustration uses canvas');
+  for (const target of ['/results/#reference-tests', '/results/#error-patterns', '/research/#execution']) {
+    assert.ok(home.includes('href="' + target + '"'), target);
+  }
   assert.match(home, /href="https:\/\/lupi\.live"/);
   for (const id of ['hero-title', 'work-title', 'found', 'found-title', 'knowledge-title']) {
     assert.equal(home.split('id="' + id + '"').length - 1, 1, 'legacy fragment #' + id);
@@ -143,32 +175,69 @@ test('the previous evidence selections still resolve, including the open and neg
   assert.match(selections[2].title, /triage/i);
 });
 
-test('the silent illustration has a still, an explanation and opt-in player controls', () => {
-  const videos = home.match(/<video\b[^>]*>/g) || [];
-  assert.equal(videos.length, 1);
-  const [video] = videos;
-  for (const attribute of ['muted', 'playsinline', 'loop', 'preload="none"']) {
-    assert.ok(video.includes(' ' + attribute), attribute);
-  }
-  assert.doesNotMatch(video, /\s(?:autoplay\b|src=)/);
-  assert.doesNotMatch(home, /<source\b[^>]*\.mp4/);
-  assert.match(video, /aria-describedby="film-description film-caption"/);
-  assert.match(home, /id="film-description"[\s\S]*?>Reference<[\s\S]*?>Simulation<[\s\S]*?>Difference</);
-  assert.match(home, /Gold atoms[\s\S]*?blue reference positions[\s\S]*?Dashes show the difference/);
-  assert.match(home, /id="film-caption">Conceptual illustration · No study data/);
-  for (const [attribute, extension] of [['poster', 'jpg'], ['data-src', 'mp4']]) {
-    const asset = '/media/simulation-error-concept.' + extension;
-    assert.ok(video.includes(attribute + '="' + asset + '"'));
+test('the scroll film includes an equivalent still sequence and opt-in video export', () => {
+  assert.match(home, /<figure class="camera"[^>]*aria-describedby="film-description film-caption"/);
+  assert.match(home, /id="film-caption".*Conceptual illustration/);
+  assert.match(home, /id="film-description".*Orange marks cut faces.*central atom.*Lines show neighbors/);
+  assert.match(home, /<canvas[^>]*id="error-film"[^>]*aria-hidden="true"/);
+  for (const name of ['split', 'bulk', 'surface']) {
+    const asset = '/media/copper-' + name + '.webp';
+    assert.ok(home.includes('src="' + asset + '"'));
     assert.ok(fs.statSync(path.join(PUBLIC, asset)).size > 0);
   }
-  assert.match(home, /id="film-controls" hidden/);
-  assert.match(home, /<button id="film-toggle"[^>]*aria-controls="error-film"[^>]*aria-label="Play illustration"/);
-  assert.match(home, /<input id="film-scrub" type="range"[^>]*aria-label="Illustration progress"/);
-  assert.deepEqual(home.match(/<script\b[^>]*\ssrc=[^>]*>/g), ['<script src="/marketing-motion.js" defer>']);
+  assert.match(home, /href="\/media\/copper-cut.mp4"/);
+  assert.doesNotMatch(home, /<(?:video|source)\b|\bsrc="[^"]*\.mp4/);
+  assert.match(home, /id="film-controls"[^>]*hidden/);
+  assert.match(home, /<button[^>]*id="film-toggle"[^>]*aria-label="Pause motion"[^>]*aria-controls="film"/);
+  assert.match(home, /<input id="film-scrub" type="range"[^>]*aria-label="Explore the visual essay"/);
+  for (const label of ['Previous passage', 'Next passage', 'Previous data point', 'Next data point']) {
+    assert.ok(home.includes('aria-label="' + label + '"'), label);
+  }
+  assert.deepEqual(home.match(/<script\b[^>]*\ssrc=[^>]*>/g), ['<script type="module" src="/marketing-motion.js">']);
   const player = read('marketing-motion.js');
   assert.match(player, /prefers-reduced-motion: reduce/);
   assert.match(player, /saveData/);
-  assert.match(player, /film\.seekable/);
+  assert.match(player, /visibilitychange/);
+  assert.match(player, /IntersectionObserver/);
+  assert.match(home, /id="film-status"[^>]*role="status"/);
+  assert.match(player, /aria-valuetext/);
+  assert.match(player, /scrollPaddingTop/);
+  assert.match(player, /scrollMarginTop/);
+  assert.match(player, /Play motion/);
+  assert.doesNotMatch(player, /navigator\.gpu|ribbon-gpu/);
+});
+
+test('the geometric cut preserves the exact nearest-neighbor shell independently of the plotted evidence', async () => {
+  const { crystalSites } = await import('../public/crystal.mjs');
+  const sites = crystalSites();
+  const neighbors = sites.filter(p => p.shell);
+  assert.equal(sites.filter(p => p.center).length, 1);
+  assert.equal(neighbors.length, 12);
+  assert.equal(new Set(neighbors.map(p => [p.x,p.y,p.z].join(','))).size, 12);
+  assert.ok(neighbors.every(p => p.x**2 + p.y**2 + p.z**2 === 2));
+  assert.equal(neighbors.filter(p => p.z <= 0).length, 8);
+  assert.equal(neighbors.filter(p => p.z > 0).length, 4);
+  assert.doesNotMatch(read('crystal.mjs'), /figure-4|gamma110|\.observation/);
+});
+
+test('every mark reproduces the matching predicted and reference-relative error in Figure 4b', () => {
+  const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'figure-4.json'), 'utf8'));
+  assert.equal(data.blob, 'd87f4a67f9a9537403b85535d57d8293dc1a1144');
+  assert.ok(home.includes('href="' + data.source + '"'));
+  assert.match(home, /Study data.*Figure 4b.*J\/m²/);
+  const labels = { chgnet:'CHGNet', 'mace-mp-small':'MACE-MP-0 small', 'mace-mp-medium':'MACE-MP-0 medium', 'mace-mpa-0-medium':'MACE-MPA-0' };
+  const dots = [...home.matchAll(/<circle class="observation" data-label="([^"]+)" data-prediction="([^"]+)" data-observed="([^"]+)" cx="([^"]+)" cy="([^"]+)"/g)];
+  assert.equal(dots.length, 36);
+  assert.equal(data.cells.length, 36);
+  assert.equal(new Set(dots.map(d => d[1])).size, 36);
+  for (const [i, [model, metal, predicted, observed]] of data.cells.entries()) {
+    const [, label, p, o, x, y] = dots[i];
+    assert.equal(label, metal + ' · ' + labels[model]);
+    assert.equal(Number(p), predicted);
+    assert.equal(Number(o), observed);
+    assert.ok(Math.abs((x - 58) / 220 - .6 - predicted) < .000003);
+    assert.ok(Math.abs((424 - y) / 220 - .6 - observed) < .000003);
+  }
 });
 
 test('direction articles remain indexed as direction, and conference appearances are not papers', () => {

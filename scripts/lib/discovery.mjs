@@ -21,6 +21,7 @@
 // in the inputs, never the wall clock, so CI rebuilds are byte-identical.
 import fs from 'node:fs';
 import path from 'node:path';
+import { renderCopperFigure } from './copper-figure.mjs';
 
 export const SITE = 'https://lupine.science';
 
@@ -282,21 +283,35 @@ export function renderFoundRegion(company) {
   const study = testedRows(company).find((row) => row.id === feature?.resultId);
   if (!study) throw new Error('company.json featuredStudy must name an existing tested result');
   return `
-  <section class="featured-study" id="found" aria-labelledby="found-title">
-    <div class="study-copy">
-      <p class="section-kicker">A published study</p>
-      <h2 id="found-title">${escapeHtml(feature.title)}</h2>
-      <p class="study-question">${escapeHtml(feature.question)}</p>
-      <p class="study-scope">${escapeHtml(study.scope)}</p>
-      <p class="study-status">${resultLabel(study.status)} · Not peer-reviewed.</p>
-      <p class="study-limit">${escapeHtml(feature.correctionBoundary)}</p>
-      <p class="study-link"><a href="${escapeHtml(study.href)}">Read the study <span aria-hidden="true">→</span></a> <a href="/results/">All results, failures included <span aria-hidden="true">→</span></a></p>
+  <div class="experiment" id="found" aria-labelledby="found-title">
+    <div class="argument">
+      <div class="beat" data-cue="Prediction" id="prediction">
+        <p class="folio">The blind test</p>
+        <h2 id="found-title">${escapeHtml(feature.title)}</h2>
+        <p>${escapeHtml(feature.question)}</p>
+        <p>${escapeHtml(feature.method)}</p>
+        <a href="/research/#${escapeHtml(study.id)}">Method and uncertainty →</a>
+      </div>
+      <div class="beat" data-cue="Evidence" id="evidence">
+        <h2>Read the diagonal.</h2>
+        <p id="plot-description">${escapeHtml(feature.finding)}</p>
+        <p class="qualifier">${escapeHtml(feature.control)}</p>
+        <p class="citation"><a href="${escapeHtml(study.href)}">Full study →</a> · Not yet peer-reviewed</p>
+      </div>
     </div>
-    <figure class="study-visual">
-      <a href="${escapeHtml(study.href)}"><img src="${escapeHtml(feature.image)}" alt="${escapeHtml(feature.imageAlt)}" width="2100" height="870" loading="lazy" decoding="async"></a>
-      <figcaption>${escapeHtml(feature.imageCaption)}</figcaption>
-    </figure>
-  </section>
+    ${renderCopperFigure(escapeHtml(feature.image))}
+  </div>
+  <div class="limits" data-cue="Correction" id="limits">
+    <h2>Can we <em>correct</em> it?</h2>
+    <div>
+      <a class="comparison" href="/results/#chgnet-energy-correction" aria-describedby="correction-scope">
+        <span>Nickel <b>9.7% → 1.5%</b></span>
+        <span>Copper <b>28.0% → 13.7%</b></span>
+      </a>
+      <p id="correction-scope">${escapeHtml(feature.correctionBoundary)}</p>
+      <a href="/results/">All results, failures included →</a>
+    </div>
+  </div>
   `;
 }
 
@@ -327,7 +342,7 @@ export function injectBetween(html, name, content) {
 // RESULT_ROW_WORD_BUDGET words and keep their scope qualifiers.
 
 export const LEAN_SCOPE = 'Lean 4 checks the arithmetic and stated inequalities behind published numbers; it does not check the physics, the reference data or the pipeline.';
-export const RESULTS_LEDE = 'Computational studies of model behavior, correction attempts and reference choices, with their scopes, failures and open questions. Not peer-reviewed.';
+export const RESULTS_LEDE = 'How far did a simulation miss the value we compared it with? Could we predict that gap or make it smaller? Each test below names its limits and links to the evidence. Not peer-reviewed.';
 const LEDGER_URL = 'https://github.com/alexwelcing/lupine-rhizo/blob/main/docs/conjectures/ledger.md';
 
 // The question groups are an editorial view of the same evidence rows. Check
@@ -512,8 +527,8 @@ export function renderAboutMain(company, articles, { asOf = asOfDate(company, ar
 ` : '';
   const operating = company.operatingApproach;
   const operatingSection = operating ? `
-      <h2 id="operating-model">How we pursue the science</h2>
-      <p>Founder-led and almost entirely AI-operated. ${escapeHtml(operating.belief)} This is an operating thesis, not a timing benchmark. <a href="/approach/">Our research approach →</a></p>
+      <h2 id="operating-model">Why we build tools for AI</h2>
+      <p>${escapeHtml(operating.belief)} We haven’t measured that speed advantage. <a href="/approach/">Our research approach →</a></p>
 ` : '';
   return `  <main id="content" class="article-shell about">
     <article class="article">

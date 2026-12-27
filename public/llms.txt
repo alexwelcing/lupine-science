@@ -1,12 +1,12 @@
 # Lupine Science
 
-> Lupine Science studies errors in atomic simulations. We investigate how the model, the reference and the way a calculation runs can change the answer. It is an independent research company studying errors in atomic simulations. We study how the reference, model and numerical precision affect a calculation. We publish computational studies and open scientific software. Lupine is founder-led and almost entirely AI-operated. The founder directs research and is responsible for public claims. No Lupine paper has been peer-reviewed or accepted yet. Correction remains research, not a deployable product.
+> Lupine Science studies errors in atomic simulations. Can three errors measured against reference calculations predict the error for a new crystal face? It is an independent research company. We compare what computer models predict about materials with experiments and other calculations. We publish our studies and open research software, including tools for following the motion of atoms. Lupine is founder-led and almost entirely AI-operated. The founder directs research and is responsible for public claims. No Lupine paper has been peer-reviewed or accepted yet. No correction we’ve tested is ready to deploy.
 
 Updated: 2026-12-18
 
 ## Company facts
 
-- Mission: Develop a clearer scientific account of errors in atomic simulations.
+- Mission: Find out why errors arise in atomic simulations and when they follow a pattern.
 - Stage: Early stage, founder-led
 - Founder: Alex Welcing
 - Contact: Research partners, model builders, press and investors: alex@lupinesci.com
