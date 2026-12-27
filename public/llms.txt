@@ -1,12 +1,12 @@
 # Lupine Science
 
-> Lupine Science measures where machine-learned models of atoms go wrong, against published references and pass/fail gates set in advance, and publishes every verdict, failures included. It is an early-stage, founder-led research company. We independently measure the errors of machine-learned interatomic potentials (MLIPs), test corrections against preregistered gates, record any amendment made after results are seen, and publish the verdict: pass, fail or abstain. Correction is a research question here, not a product: it has held only in narrow, stated cases. Nothing we have published is peer-reviewed yet.
+> Lupine Science studies errors in atomic simulations. Can three errors measured against reference calculations predict the error for a new crystal face? It is an independent research company. We compare what computer models predict about materials with experiments and other calculations. We publish our studies and open research software, including tools for following the motion of atoms. Lupine is founder-led and almost entirely AI-operated. The founder directs research and is responsible for public claims. No Lupine paper has been peer-reviewed or accepted yet. No correction we’ve tested is ready to deploy.
 
 Updated: 2026-12-18
 
 ## Company facts
 
-- Mission: Make AI predictions of new materials checkable before a lab commits to them.
+- Mission: Find out why errors arise in atomic simulations and when they follow a pattern.
 - Stage: Early stage, founder-led
 - Founder: Alex Welcing
 - Contact: Research partners, model builders, press and investors: alex@lupinesci.com

@@ -3,455 +3,283 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lupine Science — measuring where AI models of materials go wrong</title>
-  <meta name="description" content="Lupine Science measures where machine-learned models of atoms go wrong, against published references and pass/fail gates set in advance, and publishes every verdict, failures included.">
+  <title>Lupine Science — errors in atomic simulations</title>
+  <meta name="description" content="Lupine Science studies errors in atomic simulations. Can three errors measured against reference calculations predict the error for a new crystal face?">
   <meta name="robots" content="index,follow">
-  <meta property="og:title" content="Lupine Science — measuring where AI models of materials go wrong">
-  <meta property="og:description" content="Lupine Science measures where machine-learned models of atoms go wrong, against published references and pass/fail gates set in advance, and publishes every verdict, failures included.">
+  <meta property="og:title" content="Lupine Science — errors in atomic simulations">
+  <meta property="og:description" content="Lupine Science studies errors in atomic simulations. Can three errors measured against reference calculations predict the error for a new crystal face?">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://lupine.science/">
   <meta property="og:image" content="https://lupine.science/og-lupine-science.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Lupine Science — measuring where AI models of materials go wrong">
-  <meta name="twitter:description" content="Lupine Science measures where machine-learned models of atoms go wrong, against published references and pass/fail gates set in advance, and publishes every verdict, failures included.">
+  <meta name="twitter:title" content="Lupine Science — errors in atomic simulations">
+  <meta name="twitter:description" content="Lupine Science studies errors in atomic simulations. Can three errors measured against reference calculations predict the error for a new crystal face?">
   <meta name="twitter:image" content="https://lupine.science/og-lupine-science.jpg">
-  <meta name="theme-color" content="#faf9f6">
+  <meta name="theme-color" content="#08090d">
   <link rel="canonical" href="https://lupine.science/">
-  <!-- discovery:jsonld --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://lupine.science/#org","name":"Lupine Science","url":"https://lupine.science/","logo":{"@type":"ImageObject","url":"https://lupine.science/lupine-science-icon.png"},"image":"https://lupine.science/og-lupine-science.jpg","slogan":"Evidence before claim.","description":"Lupine Science is an early-stage, founder-led research company. We independently measure the errors of machine-learned interatomic potentials (MLIPs), test corrections against preregistered gates, record any amendment made after results are seen, and publish the verdict: pass, fail or abstain. Correction is a research question here, not a product: it has held only in narrow, stated cases. Nothing we have published is peer-reviewed yet.","email":"alex@lupinesci.com","telephone":"+19404000727","founder":{"@id":"https://lupine.science/about/#founder"},"knowsAbout":["Machine-learned interatomic potentials (MLIPs)","Benchmarking foundation models for atomistic simulation","Error analysis for atomistic simulation","Preregistered evaluation","Elastic and surface properties of metals","Density functional theory (DFT) reference data","Checking arithmetic with Lean 4","Browser-based molecular visualization"],"sameAs":["https://github.com/alexwelcing/lupine","https://github.com/alexwelcing/lupine-rhizo","https://library.lupine.science","https://lupi.live"],"contactPoint":{"@type":"ContactPoint","contactType":"Research partners, model builders, press and investors","email":"alex@lupinesci.com","telephone":"+19404000727","url":"https://lupine.science/about/#contact"}},{"@type":"Person","@id":"https://lupine.science/about/#founder","name":"Alex Welcing","jobTitle":"Founder","worksFor":{"@id":"https://lupine.science/#org"},"url":"https://lupine.science/about/","sameAs":["https://github.com/alexwelcing"]},{"@type":"WebSite","@id":"https://lupine.science/#site","url":"https://lupine.science/","name":"Lupine Science","description":"Lupine Science measures where machine-learned models of atoms go wrong, against published references and pass/fail gates set in advance, and publishes every verdict, failures included.","publisher":{"@id":"https://lupine.science/#org"}},{"@type":"Event","name":"Lupine Science at TMS2027 Annual Meeting & Exhibition: poster presentation","description":"Poster presentation by Alex Welcing in Accelerating Innovation in Materials and Manufacturing: From Transferability to Prediction: The Error Geometry of Interatomic Potentials.","startDate":"2027-03-14","endDate":"2027-03-18","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","location":{"@type":"Place","name":"Orlando World Center Marriott","address":{"@type":"PostalAddress","addressLocality":"Orlando","addressRegion":"FL","addressCountry":"US"}},"organizer":{"@type":"Organization","name":"The Minerals, Metals & Materials Society (TMS)","url":"https://www.tms.org/"},"performer":{"@id":"https://lupine.science/about/#founder"},"url":"https://lupine.science/articles/tms-2027-measuring-what-we-can-trust/","sameAs":"https://www.tms.org/TMS2027"}]}</script><!-- /discovery:jsonld -->
+  <!-- discovery:jsonld --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://lupine.science/#org","name":"Lupine Science","url":"https://lupine.science/","logo":{"@type":"ImageObject","url":"https://lupine.science/lupine-science-icon.png"},"image":"https://lupine.science/og-lupine-science.jpg","slogan":"Evidence before claim.","description":"Lupine Science is an independent research company. We compare what computer models predict about materials with experiments and other calculations. We publish our studies and open research software, including tools for following the motion of atoms. Lupine is founder-led and almost entirely AI-operated. The founder directs research and is responsible for public claims. No Lupine paper has been peer-reviewed or accepted yet. No correction we’ve tested is ready to deploy.","email":"alex@lupinesci.com","telephone":"+19404000727","founder":{"@id":"https://lupine.science/about/#founder"},"knowsAbout":["Machine-learned interatomic potentials (MLIPs)","Benchmarking foundation models for atomistic simulation","Error analysis for atomistic simulation","Preregistered evaluation","Elastic and surface properties of metals","Density functional theory (DFT) reference data","Checking arithmetic with Lean 4","Browser-based molecular visualization"],"sameAs":["https://github.com/alexwelcing/lupine","https://github.com/alexwelcing/lupine-rhizo","https://library.lupine.science","https://lupi.live"],"contactPoint":{"@type":"ContactPoint","contactType":"Research partners, model builders, press and investors","email":"alex@lupinesci.com","telephone":"+19404000727","url":"https://lupine.science/contact/"}},{"@type":"Person","@id":"https://lupine.science/about/#founder","name":"Alex Welcing","jobTitle":"Founder","worksFor":{"@id":"https://lupine.science/#org"},"url":"https://lupine.science/about/","sameAs":["https://github.com/alexwelcing"]},{"@type":"WebSite","@id":"https://lupine.science/#site","url":"https://lupine.science/","name":"Lupine Science","description":"Lupine Science studies errors in atomic simulations. Can three errors measured against reference calculations predict the error for a new crystal face?","publisher":{"@id":"https://lupine.science/#org"}},{"@type":"Event","name":"Lupine Science at TMS2027 Annual Meeting & Exhibition: poster presentation","description":"Poster presentation by Alex Welcing in Accelerating Innovation in Materials and Manufacturing: From Transferability to Prediction: The Error Geometry of Interatomic Potentials.","startDate":"2027-03-14","endDate":"2027-03-18","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","location":{"@type":"Place","name":"Orlando World Center Marriott","address":{"@type":"PostalAddress","addressLocality":"Orlando","addressRegion":"FL","addressCountry":"US"}},"organizer":{"@type":"Organization","name":"The Minerals, Metals & Materials Society (TMS)","url":"https://www.tms.org/"},"performer":{"@id":"https://lupine.science/about/#founder"},"url":"https://lupine.science/articles/tms-2027-measuring-what-we-can-trust/","sameAs":"https://www.tms.org/TMS2027"}]}</script><!-- /discovery:jsonld -->
   <link rel="alternate" type="application/atom+xml" title="Lupine Science" href="/feed.xml">
   <link rel="icon" type="image/svg+xml" href="/lupine-science-mark.svg">
   <link rel="icon" type="image/png" href="/lupine-science-icon.png">
   <link rel="apple-touch-icon" href="/lupine-science-icon.png">
 
   <link rel="preload" href="/fonts/newsreader-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/newsreader-italic-var.woff2" as="font" type="font/woff2" crossorigin>
 
-  <style>
-    /* Self-hosted, subset to the glyphs this site uses (scripts/build-fonts.mjs).
-       No third party sits between a visitor and first paint. */
-    @font-face {
-      font-family: "Newsreader";
-      src: url("/fonts/newsreader-var.woff2") format("woff2");
-      font-style: normal; font-weight: 300 600; font-stretch: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "Newsreader";
-      src: url("/fonts/newsreader-italic-var.woff2") format("woff2");
-      font-style: italic; font-weight: 300 600; font-stretch: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "IBM Plex Mono";
-      src: url("/fonts/plex-mono-400.woff2") format("woff2");
-      font-style: normal; font-weight: 400; font-display: swap;
-    }
-    @font-face {
-      font-family: "IBM Plex Mono";
-      src: url("/fonts/plex-mono-600.woff2") format("woff2");
-      font-style: normal; font-weight: 500 600; font-display: swap;
-    }
-    /* metric-matched serif fallback so the swap moves nothing.
-       Values measured against the real font in-browser (width ratio +
-       font bounding box) — see scripts/dev/measure-fallback note. */
-    @font-face {
-      font-family: "Newsreader-fallback";
-      src: local("Georgia"), local("Times New Roman");
-      font-style: normal;
-      size-adjust: 109.6%; ascent-override: 74%; descent-override: 27%; line-gap-override: 0%;
-    }
-    @font-face {
-      font-family: "Newsreader-fallback";
-      src: local("Georgia Italic"), local("Georgia"), local("Times New Roman");
-      font-style: italic;
-      size-adjust: 102.2%; ascent-override: 74%; descent-override: 27%; line-gap-override: 0%;
-    }
-    :root {
-      --paper:      #faf9f6;
-      --paper-deep: #f2efe7;
-      --ink:        #16171d;
-      --ink-soft:   #4c4e58;
-      --ink-faint:  #6e707a;
-      --rule:       #e2dfd4;
-      --rule-soft:  #ece9e0;
-      --indigo:      #3d4db3;
-      --indigo-deep: #2e3a87;
-      --indigo-wash: rgba(61, 77, 179, 0.08);
-      --indigo-line: rgba(61, 77, 179, 0.24);
-      --ochre:       #8a5e1f;
-      --ochre-wash:  rgba(168, 119, 43, 0.10);
-      --verified:    #3a8f5b;
-      /* result labels: AA contrast on --paper at 12–13px */
-      --supported:   #2f7449;
-      --failed:      #a3402f;
-
-      --serif: "Newsreader", "Newsreader-fallback", Georgia, "Times New Roman", serif;
-      --mono:  "IBM Plex Mono", ui-monospace, "SF Mono", "Cascadia Mono", monospace;
-      --ease: cubic-bezier(0.16, 1, 0.3, 1);
-      --settle: 820ms;
-    }
-
-    * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; }
-    html { scroll-behavior: smooth; }
-    /* prevent any script or focus from yanking the viewport on load */
-    html, body { scroll-padding-top: 0; }
-    body {
-      background: var(--paper); color: var(--ink);
-      font-family: var(--serif); font-size: 18px; line-height: 1.6; font-weight: 400;
-      -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
-      font-optical-sizing: auto; font-kerning: normal;
-      font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
-      hanging-punctuation: first allow-end;
-      overflow-x: hidden;
-    }
-    /* premium paper light — a soft warm luminance from above, a whisper vignette to focus inward */
-    body::before {
-      content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none;
-      background:
-        radial-gradient(150% 96% at 50% -14%, rgba(255,254,249,0.75), rgba(255,254,249,0) 52%),
-        radial-gradient(118% 104% at 50% 44%, rgba(26,28,38,0) 58%, rgba(26,28,38,0.05) 100%);
-    }
-    /* faint laid-paper grain over everything */
-    body::after {
-      content: ""; position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0.5;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.022'/%3E%3C/svg%3E");
-    }
-    a { color: inherit; text-decoration: none; }
-    ::selection { background: rgba(61, 77, 179, 0.18); }
-    .skip { position: absolute; left: -9999px; background: var(--ink); color: var(--paper); padding: 10px 16px; z-index: 200; }
-    .skip:focus { left: 8px; top: 8px; }
-
-    /* ════════ THE INSTRUMENT — one full-viewport field ════════ */
-    .field {
-      position: relative;
-      min-height: 100svh;
-      display: grid;
-      /* generous margins; content sits in [main] after the left gutter, with a
-         breathing [gap] track before the [rail] that holds the caption line */
-      grid-template-columns:
-        [edge] clamp(44px, 7vw, 156px)
-        [main] minmax(0, 1fr)
-        [gap]  clamp(40px, 5vw, 104px)
-        [rail] clamp(212px, 19vw, 292px)
-        [end]  clamp(44px, 7vw, 156px);
-      grid-template-rows: [top] clamp(76px, 10vh, 128px) [horizon] auto [body] 1fr [foot] auto;
-      row-gap: clamp(32px, 4.8vh, 68px);
-      column-gap: 0;
-      isolation: isolate;
-    }
-
-    /* the manifold IS the background — fills the whole field */
-    #ribbon { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
-    /* WebGPU tier: composites the volumetric ribbon field over the 2D canvas.
-       Enters invisible; the module fades it in only after a real frame. */
-    #ribbon-gpu {
-      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; display: block;
-      opacity: 0; transition: opacity 900ms var(--ease); pointer-events: none;
-    }
-    .ribbon-fallback {
-      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-      opacity: 0; z-index: 0; mix-blend-mode: multiply;
-    }
-    .no-canvas .ribbon-fallback { opacity: 0.85; }
-    /* soft paper wash under the reading zone so type always wins */
-    .field::before {
-      content: ""; position: absolute; z-index: 1; pointer-events: none;
-      left: 0; bottom: 0; width: 74%; height: 82%;
-      background: radial-gradient(130% 104% at 6% 100%, rgba(250,249,246,0.96) 0%, rgba(250,249,246,0.72) 46%, transparent 74%);
-    }
-
-    /* ── corner mark ── */
-    .mark {
-      grid-column: main / gap; grid-row: top; z-index: 4;
-      align-self: center; display: flex; align-items: center; gap: 11px;
-      padding-left: 4px; color: var(--ink);
-    }
-    .mark svg { height: 30px; width: auto; display: block; }
-    .mark b { font-weight: 600; font-size: 15px; letter-spacing: 0.01em; }
-    .mark .tld { font-family: var(--mono); font-size: 13.5px; color: var(--ink-faint); }
-
-
-    /* ════════ EVIDENCE — resolves in place by term (ink-settling) ════════ */
-    .reading { grid-column: main / gap; grid-row: body; z-index: 4; align-self: end; max-width: 455px; padding-bottom: clamp(8px, 3vh, 30px); }
-    .evidence { position: relative; }
-    .panel {
-      position: absolute; left: 0; bottom: 0; width: 100%;
-      opacity: 0; transform: translateY(10px); pointer-events: none;
-      transition: opacity var(--settle) var(--ease), transform var(--settle) var(--ease), filter var(--settle) var(--ease);
-      filter: blur(1px);
-    }
-    .panel[data-active] { position: relative; opacity: 1; transform: none; filter: none; pointer-events: auto; }
-    /* the initially-active panel must not slide in on first paint — that reads as a lurch */
-    .panel[data-active] { transition: none; }
-    .reading.is-settled .panel[data-active] { transition: opacity var(--settle) var(--ease), transform var(--settle) var(--ease), filter var(--settle) var(--ease); }
-    .panel .tag {
-      font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.2em; text-transform: uppercase;
-      color: var(--ink-faint); margin: 0 0 18px; display: flex; align-items: center; gap: 9px;
-    }
-    .panel .tag .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--indigo); box-shadow: 0 0 0 3px var(--indigo-wash); }
-    .panel h1, .panel h2 { font-weight: 400; margin: 0 0 20px; }
-    .panel h1 { font-size: clamp(2.05rem, 4vw, 3.2rem); line-height: 1.03; letter-spacing: -0.024em; }
-    .panel h2 { font-size: clamp(1.66rem, 3.2vw, 2.5rem); line-height: 1.08; letter-spacing: -0.018em; }
-    .panel h1 em, .panel h2 em { font-style: italic; color: var(--indigo); }
-    /* balanced rag on display headings: no orphaned last words */
-    .panel h1, .panel h2 { text-wrap: balance; }
-    .panel p { margin: 0 0 16px; color: var(--ink-soft); font-size: clamp(1rem, 1.4vw, 1.12rem); line-height: 1.64; text-wrap: pretty; }
-    .panel p:last-child { margin-bottom: 0; }
-    .panel .why { font-style: italic; color: var(--ink); font-size: clamp(1.02rem, 1.4vw, 1.16rem); margin: 8px 0 22px; }
-    .panel .why em { font-style: italic; color: var(--indigo); }
-    .num { color: var(--indigo); font-style: normal; font-weight: 500; font-feature-settings: "tnum"; }
-
-    /* routes — quiet, only on the objective panel */
-    .routes { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 10px 12px; }
-    .routes a {
-      font-family: var(--mono); font-size: 14px; color: var(--ink-soft);
-      border: 1px solid var(--rule); border-radius: 999px; padding: 9px 16px;
-      transition: all 200ms var(--ease); white-space: nowrap;
-    }
-    .routes a:hover { color: var(--indigo); border-color: var(--indigo-line); background: var(--indigo-wash); }
-    .routes a .ar { color: var(--ink-faint); }
-    .routes a:hover .ar { color: var(--indigo); }
-    .routes a.primary { background: var(--indigo); border-color: var(--indigo); color: var(--paper); }
-    .routes a.primary .ar { color: var(--paper); }
-    .routes a.primary:hover { background: var(--indigo-deep); border-color: var(--indigo-deep); color: var(--paper); }
-
-    /* ════════ THE PICTURE — one caption line, bottom right ════════ */
-    .art-note {
-      grid-column: rail / end; grid-row: foot; z-index: 4; align-self: end;
-      margin: 0; padding: 0 0 22px; max-width: 292px;
-      font-family: var(--mono); font-size: 12px; line-height: 1.55; color: var(--ink-faint);
-      text-shadow: 0 0 7px var(--paper), 0 0 7px var(--paper), 0 0 3px var(--paper);
-    }
-    .art-note a { text-decoration: underline; text-decoration-color: var(--indigo-line); text-underline-offset: 2px; }
-
-    /* ════════ BENEATH — the substance, one scroll down ════════ */
-    .beneath {
-      position: relative; z-index: 4;
-      padding: clamp(64px, 9vh, 120px) clamp(44px, 7vw, 156px) clamp(30px, 4vh, 56px);
-      max-width: 1560px; margin: 0 auto;
-    }
-    .b-label {
-      font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.24em;
-      text-transform: uppercase; color: var(--indigo); margin: 0 0 16px; font-weight: 400;
-    }
-    .b-all .ar { display: inline-block; transition: transform 200ms var(--ease); }
-    .b-all a:hover .ar { transform: translateX(4px); }
-    .b-all { margin: 28px 0 0; font-family: var(--mono); font-size: 13px; }
-    .b-all a { color: var(--indigo); }
-
-    /* ════════ WHAT WE FOUND — three scoped results ════════ */
-    .found-lede { max-width: 68ch; margin: 0 0 24px; font-size: clamp(1rem, 1.3vw, 1.1rem); line-height: 1.6; color: var(--ink-soft); }
-    .found-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: clamp(24px, 3vw, 52px); border-top: 1px solid var(--rule); padding-top: 26px;
-    }
-    .found-card h3 { font-size: 1.22rem; font-weight: 500; line-height: 1.26; margin: 8px 0 8px; text-wrap: balance; }
-    .found-card p { font-size: 0.97rem; line-height: 1.6; color: var(--ink-soft); margin: 0 0 10px; }
-    .found-card .found-status { font-family: var(--mono); font-size: 12.5px; color: var(--ink-faint); margin: 0; }
-    .found-card .found-link { font-family: var(--mono); font-size: 13px; margin: 0; }
-    .found-card .found-link a { color: var(--indigo); }
-    @media (max-width: 1100px) { .found-grid { grid-template-columns: 1fr 1fr; } }
-
-    /* ════════ NEXT — one line ════════ */
-    .next { padding-top: clamp(36px, 5vh, 64px); padding-bottom: 0; }
-    .next-line { margin: 0; border-top: 1px solid var(--rule); padding-top: 22px; font-size: 1.04rem; line-height: 1.6; color: var(--ink-soft); }
-    .next-line .next-k { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ochre); margin-right: 10px; }
-    .next-line a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--indigo-line); text-underline-offset: 3px; }
-    .next-line a:hover { color: var(--indigo); }
-    .next-line .next-note { font-style: italic; }
-
-    /* ════════ FOOT — colophon ════════ */
-    .foot {
-      display: flex; justify-content: space-between; gap: 14px 32px; flex-wrap: wrap; align-items: baseline;
-      padding: 26px clamp(44px, 7vw, 156px) 36px; margin: clamp(36px, 6vh, 72px) auto 0;
-      max-width: 1560px; border-top: 1px solid var(--rule);
-      font-family: var(--mono); font-size: 13px; color: var(--ink-faint);
-    }
-    .foot .creed { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-soft); }
-    .foot a { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 2px; border-bottom: 1px solid transparent; transition: all 180ms; }
-    .foot a:hover { color: var(--indigo); border-color: var(--indigo); }
-    .foot b { color: var(--ink); font-weight: 600; }
-
-    .foot .licence { flex-basis: 100%; font-size: 12px; }
-
-    /* result labels share one closed vocabulary (docs/messaging-canon.md) */
-    .result { font-family: var(--mono); font-size: 12.5px; font-weight: 600; letter-spacing: 0.03em; white-space: nowrap; }
-    .result-supported { color: var(--supported); }
-    .result-open { color: var(--ochre); }
-    .result-failed { color: var(--failed); }
-    .result-abstained, .result-withdrawn { color: var(--ink-soft); }
-    .result-refuted-by-us, .result-self-corrected { color: var(--failed); }
-
-    /* ════════ WHERE THIS IS AIMED — direction, not results ════════ */
-    .lanes-lede { max-width: 68ch; margin: 0 0 24px; font-size: clamp(1rem, 1.3vw, 1.1rem); line-height: 1.6; color: var(--ink-soft); }
-    .doc-status {
-      display: inline-block; margin-right: 10px; padding: 1px 8px; border: 1px solid var(--rule);
-      font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ochre);
-    }
-    .lane-row { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
-    .lane-row li { display: grid; grid-template-columns: minmax(12em, 22em) 1fr; gap: 6px 24px; padding: 11px 0; border-bottom: 1px solid var(--rule-soft); font-size: 1rem; line-height: 1.5; }
-    .lane-row b { font-weight: 500; color: var(--ink); }
-    .lane-row a { color: var(--indigo); text-decoration: underline; text-decoration-color: var(--indigo-line); text-underline-offset: 3px; }
-
-    /* ════════ responsive — instrument → stacked document ════════ */
-    @media (max-width: 920px) {
-      body { font-size: 16px; }
-      .field {
-        display: block; min-height: 0; padding: 0 22px;
-      }
-      /* the illustration is a hero banner that scrolls away — absolute (within
-         the relatively-positioned .field), not fixed, so it never bleeds
-         across the reading content as you scroll */
-      #ribbon, #ribbon-gpu, .ribbon-fallback { position: absolute; height: 46vh; top: 0; }
-      .field::before { position: absolute; width: 100%; height: 46vh; top: 0; bottom: auto;
-        background: linear-gradient(180deg, rgba(250,249,246,0) 50%, var(--paper) 100%); }
-      /* block layout drops grid stacking: re-establish positioning so text
-         paints above the hero band's paper-fade overlay */
-      .mark, .reading, .art-note, .beneath, .foot { position: relative; z-index: 4; }
-      .mark { padding-top: 18px; }
-      /* the descriptor sits under the name instead of wrapping beside it */
-      .mark > span { display: flex; flex-direction: column; gap: 1px; line-height: 1.25; }
-      .mark .tld { font-size: 11.5px; letter-spacing: 0.02em; }
-      /* the reading column starts below the illustration band */
-      .reading { max-width: none; margin-bottom: 40px; padding-top: 32vh; }
-      #ribbon { filter: contrast(1.18) saturate(1.12); }
-      .panel { position: relative !important; opacity: 1 !important; transform: none !important; filter: none !important; pointer-events: auto !important; }
-      .routes a { white-space: normal; }
-      .art-note { max-width: none; padding: 0 0 8px; }
-      .beneath { padding-left: 22px; padding-right: 22px; }
-      .found-grid { grid-template-columns: 1fr; gap: 26px; }
-      .lane-row li { grid-template-columns: 1fr; gap: 2px; }
-      /* colophon stacks cleanly: one item per line */
-      .foot { flex-direction: column; align-items: flex-start; gap: 12px; padding: 26px 22px 40px; }
-      .foot .creed { margin-bottom: 2px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .panel { transition: opacity 1ms; filter: none; transform: none; }
-    }
-  </style>
+  <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/offset/offset.css">
+  <script type="module" src="/offset/offset.js"></script>
 </head>
 <body>
-  <a class="skip" href="#found">Skip to what we found</a>
+  <a class="skip" href="#study">Skip to evidence and limits</a>
+  <main id="content">
+    <div class="room" id="comparison">
+      <header>
+        <a class="wordmark" href="/about/"><img src="/lupine-science-mark.svg" alt="" width="44" height="44">Lupine Science</a>
+        <nav aria-label="Lupine Science">
+          <a href="#company">Company</a>
+          <a href="#study">Evidence</a>
+          <a href="/contact/">Contact <span aria-hidden="true">→</span></a>
+          <button id="motion" aria-controls="film" hidden aria-label="Pause motion">
+            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path class="play" d="M5 3L17 10 5 17Z"/><path class="pause" d="M5 3H8V17H5ZM12 3H15V17H12Z"/></svg>
+          </button>
+        </nav>
+      </header>
 
-  <main class="field">
-    <canvas id="ribbon" aria-hidden="true"></canvas>
-    <canvas id="ribbon-gpu" aria-hidden="true"></canvas>
-    <img class="ribbon-fallback" data-src="/ribbon-still.jpg" alt="">
-    <noscript><style>.ribbon-fallback{opacity:0.85}</style><img class="ribbon-fallback" src="/ribbon-still.jpg" alt="" style="opacity:0.85"></noscript>
+      <div class="invitation" id="opening">
+        <p class="purpose">Lupine Science studies why errors arise in atomic simulations and whether patterns carry across materials.</p>
+        <h1 id="hero-title">One cut. <em>Two models.</em></h1>
+        <p>Splitting a copper crystal takes energy. We forecast two models’ errors in the energy per unit of new surface area. Would subtracting those forecasts help both?</p>
+      </div>
 
-    <!-- corner mark -->
-    <a class="mark" href="/" aria-label="Lupine Science">
-      <svg viewBox="100 44 312 440" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="bb" x1="190" y1="74" x2="324" y2="356" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="#88a7d8"/><stop offset=".35" stop-color="#475b9c"/><stop offset=".78" stop-color="#102f47"/><stop offset="1" stop-color="#071a2a"/>
-          </linearGradient>
-          <linearGradient id="bl" x1="150" y1="330" x2="360" y2="470" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="#7f907c"/><stop offset="1" stop-color="#4c653d"/>
-          </linearGradient>
-          <radialGradient id="bc" cx="48%" cy="30%" r="68%">
-            <stop offset="0" stop-color="#fffdf3"/><stop offset=".7" stop-color="#f1e8c9"/><stop offset="1" stop-color="#d4c58f"/>
-          </radialGradient>
-        </defs>
-        <g fill="none" stroke="#4c653d" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M256 148 C252 224 258 312 254 448"/><path d="M252 402 C222 372 178 354 124 348"/><path d="M260 402 C290 372 334 354 388 348"/>
-        </g>
-        <g fill="url(#bl)" opacity=".96">
-          <ellipse cx="139" cy="348" rx="18" ry="62" transform="rotate(-78 139 348)"/><ellipse cx="167" cy="384" rx="18" ry="62" transform="rotate(-48 167 384)"/><ellipse cx="214" cy="410" rx="17" ry="58" transform="rotate(-20 214 410)"/><ellipse cx="373" cy="348" rx="18" ry="62" transform="rotate(78 373 348)"/><ellipse cx="345" cy="384" rx="18" ry="62" transform="rotate(48 345 384)"/><ellipse cx="298" cy="410" rx="17" ry="58" transform="rotate(20 298 410)"/>
-        </g>
-        <g fill="none" stroke="#fef8f5" stroke-width="5" stroke-linecap="round" opacity=".66">
-          <path d="M132 348 C170 356 205 373 236 405"/><path d="M380 348 C342 356 307 373 276 405"/>
-        </g>
-        <g fill="url(#bb)" stroke="#fef8f5" stroke-width="5" stroke-linejoin="round">
-          <ellipse cx="256" cy="86" rx="22" ry="34"/><ellipse cx="232" cy="122" rx="23" ry="35" transform="rotate(-24 232 122)"/><ellipse cx="280" cy="122" rx="23" ry="35" transform="rotate(24 280 122)"/><ellipse cx="256" cy="150" rx="30" ry="40"/><ellipse cx="211" cy="182" rx="26" ry="38" transform="rotate(-34 211 182)"/><ellipse cx="301" cy="182" rx="26" ry="38" transform="rotate(34 301 182)"/><ellipse cx="256" cy="216" rx="37" ry="48"/><ellipse cx="204" cy="256" rx="30" ry="43" transform="rotate(-42 204 256)"/><ellipse cx="308" cy="256" rx="30" ry="43" transform="rotate(42 308 256)"/><ellipse cx="256" cy="306" rx="40" ry="52"/>
-        </g>
-        <g fill="url(#bc)">
-          <path d="M244 142 C251 124 261 124 268 142 C262 136 250 136 244 142Z"/><path d="M244 207 C252 186 263 186 271 207 C263 199 252 199 244 207Z"/><path d="M242 296 C252 272 265 272 274 296 C264 286 252 286 242 296Z"/>
-        </g>
-      </svg>
-      <span><b>Lupine Science</b> <span class="tld">measuring where AI models of materials go wrong</span></span>
-    </a>
+      <div class="pair" id="film" aria-label="Two selected copper (110) examples from Figure 4" role="group" aria-describedby="reference illustration scope">
+        <figure class="disc ember" data-model="chgnet" data-forecast="-0.3954381403990754" data-error="-0.436450452508496" style="--offset:-43.6450453%">
+          <div class="glass" aria-hidden="true">
+            <div class="optic">
+              <div class="top"><img src="/offset/ember.webp" alt="" width="800" height="800"><canvas width="720" height="360"></canvas></div>
+              <div class="base"><img src="/offset/ember.webp" alt="" width="800" height="800"><canvas width="720" height="360"></canvas></div>
+              <div class="register"><i></i></div>
+              <div class="register slide"><i></i></div>
+            </div>
+          </div>
+          <figcaption>
+            <h2>CHGNet</h2>
+            <div class="number"><span class="sr">Signed gap </span><span class="value">−0.43645</span> <small>J/m²</small></div>
+            <div class="forecast">Forecast <b>−0.39544</b> J/m²</div>
+          </figcaption>
+        </figure>
+        <figure class="disc iris" data-model="mace-mp-medium" data-forecast="0.04787210206267813" data-error="0.006024016195862236" style="--offset:0.6024016%">
+          <div class="glass" aria-hidden="true">
+            <div class="optic">
+              <div class="top"><img src="/offset/iris.webp" alt="" width="800" height="800"><canvas width="720" height="360"></canvas></div>
+              <div class="base"><img src="/offset/iris.webp" alt="" width="800" height="800"><canvas width="720" height="360"></canvas></div>
+              <div class="register"><i></i></div>
+              <div class="register slide"><i></i></div>
+            </div>
+          </div>
+          <figcaption>
+            <h2>MACE-MP-0 medium</h2>
+            <div class="number"><span class="sr">Signed gap </span><span class="value">+0.00602</span> <small>J/m²</small></div>
+            <div class="forecast">Forecast <b>+0.04787</b> J/m²</div>
+          </figcaption>
+        </figure>
+      </div>
 
-    <!-- ════ FIRST SCREEN — what this is, and two ways in ════ -->
-    <section class="reading" id="evidence" aria-label="What Lupine Science does">
-      <div class="evidence">
-        <div class="panel" data-active>
-          <p class="tag"><span class="dot"></span>Evidence before claim</p>
-          <h1>Before a lab spends a year on a material, <em>know whether to trust the prediction.</em></h1>
-          <p>Lupine Science measures where machine-learned models of atoms go wrong, against published references and pass/fail gates set in advance, and publishes every verdict, failures included.</p>
-          <p class="why">Our mission: Make AI predictions of new materials checkable before a lab commits to them.</p>
-          <div class="routes">
-            <a class="primary" href="/results/">See every result <span class="ar">→</span></a>
-            <a href="https://lupi.live">Open LUPI <span class="ar">→</span></a>
+      <div class="definition">
+        <p id="reference"><strong>Starting error = model − approximate DFT-PBE reference.</strong> Both are calculations. Neither is a physical measurement.</p>
+        <p id="illustration">Conceptual discs · Same scale · Left is negative · Aligned halves mean zero</p>
+      </div>
+      <div class="operation">
+        <p id="key">Both forecasts have the right sign. Is that enough?</p>
+        <a class="static" href="#arithmetic">Compare the two subtractions ↓</a>
+        <div class="action" hidden>
+          <button id="subtract">Subtract both forecasts <span aria-hidden="true">→</span></button>
+          <label class="amount" for="scale">
+            <span>Subtract <b id="percent">0%</b></span>
+            <input type="range" min="0" max="100" step="1" value="0" id="scale" aria-controls="film" aria-label="Percentage of each forecast to subtract" aria-describedby="scope reference illustration">
+          </label>
+        </div>
+        <p id="scope">Hypothetical arithmetic only. <a href="#experiment">Separate correction experiment ↓</a></p>
+        <span id="status" class="sr" role="status" aria-atomic="true"></span>
+      </div>
+
+      <nav class="basis" aria-label="Copper study">
+        <p><strong>Copper · (110) surface energy</strong> <a href="#arithmetic">Two cases from Figure 4b · See arithmetic</a></p>
+        <a href="#study">How we predicted the errors <span aria-hidden="true">↓</span></a>
+      </nav>
+    </div>
+
+    <article id="study" tabindex="-1">
+      <div class="paper" id="found">
+        <nav class="folio" aria-label="Study record">
+          <span>Study record · Figure 4</span>
+          <a href="#comparison">Back to copper ↑</a>
+        </nav>
+        <h2 id="found-title">Can three errors<br>predict <em>a fourth?</em></h2>
+        <div class="columns">
+          <div id="prediction">
+            <h3 id="questions-title">The test</h3>
+            <p id="surface">We withheld the (110) surface-energy error. We used three signed errors against DFT-PBE calculations — surface energies on faces (100) and (111), and vacancy formation energy (creating an empty lattice site).</p>
+            <a class="more" href="/research/#fcc-110-blind">Method and uncertainty →</a>
+          </div>
+          <div id="evidence">
+            <h3>What held</h3>
+            <p>Nine face-centered cubic metals × four models. Pooled correlation r = 0.906 (metal-clustered 95% CI 0.82–0.96, permutation null near 0.44, significant for three of the four models).</p>
+            <p>MACE-MP-0 medium was the exception (r = 0.47, p = 0.10, n = 9). Generalization remains open.</p>
+            <a class="more" href="/articles/a-smooth-environment-resolved-error-field/">Read the study →</a>
           </div>
         </div>
+        <details id="inside">
+          <summary>From neighbors to a forecast</summary>
+          <p>Creating a new surface costs energy. The cost per unit of new area is <strong>surface energy</strong>. A copper atom inside an ideal crystal has twelve nearest neighbors. Change the direction of the cut and a different set of neighbors disappears. The labels (100), (111) and (110) identify those faces.</p>
+          <p>For each model and metal we fitted a cubic function of neighbor count to the three errors. The surface atoms on faces (100) and (111) have eight and nine neighbors. An atom beside a vacancy has eleven. We set the field to zero at twelve by convention, without assuming the model is exact in bulk.</p>
+          <p>We extrapolated to seven neighbors for (110). The metal and model were known. The correlation compares these forecasts with errors against approximate reference calculations. It cannot establish what a laboratory would measure.</p>
+          <p>How much of the pattern could come from pooling models with different error scales? Shuffling metals within each model left a pooled correlation centered near 0.44. That is the permutation null.</p>
+          <a class="more" href="/copper/">Follow one atom in the illustrated study →</a>
+          <a class="more" href="/articles/the-order-is-right-the-size-is-wrong/">The separate ranking study with published reference values →</a>
+        </details>
+        <details id="values">
+          <summary id="plot-title">Inspect all 36 comparisons</summary>
+          <p id="plot-description">Figure 4b · (110) surface energy. Each pair gives the forecast first and the <strong>model minus DFT-PBE calculation</strong> second, in J/m². Values rounded to five decimals.</p>
+          <table>
+            <caption class="sr">Signed (110) errors in joules per square meter. Forecast, then model minus reference.</caption>
+            <thead><tr><th scope="col">Metal</th><th scope="col">CHGNet</th><th scope="col">MACE-MP-0 small</th><th scope="col">MACE-MP-0 medium</th><th scope="col">MACE-MPA-0</th></tr></thead>
+            <tbody>
+              <tr>
+                <th scope="row">Ag</th>
+                <td data-name="CHGNet"><span>−0.19936</span> <b>−0.24066</b></td>
+                <td data-name="MACE-MP-0 small"><span>+0.16267</span> <b>+0.08134</b></td>
+                <td data-name="MACE-MP-0 medium"><span>+0.04079</span> <b>−0.02185</b></td>
+                <td data-name="MACE-MPA-0"><span>+0.05965</span> <b>−0.02032</b></td>
+              </tr>
+              <tr>
+                <th scope="row">Al</th>
+                <td data-name="CHGNet"><span>−0.41514</span> <b>−0.46012</b></td>
+                <td data-name="MACE-MP-0 small"><span>−0.04762</span> <b>−0.10696</b></td>
+                <td data-name="MACE-MP-0 medium"><span>−0.04237</span> <b>−0.12676</b></td>
+                <td data-name="MACE-MPA-0"><span>+0.13033</span> <b>−0.03406</b></td>
+              </tr>
+              <tr>
+                <th scope="row">Au</th>
+                <td data-name="CHGNet"><span>−0.39214</span> <b>−0.38104</b></td>
+                <td data-name="MACE-MP-0 small"><span>+0.14530</span> <b>+0.17993</b></td>
+                <td data-name="MACE-MP-0 medium"><span>+0.04430</span> <b>+0.04989</b></td>
+                <td data-name="MACE-MPA-0"><span>+0.06755</span> <b>+0.08301</b></td>
+              </tr>
+              <tr>
+                <th scope="row">Ca</th>
+                <td data-name="CHGNet"><span>−0.05978</span> <b>−0.14020</b></td>
+                <td data-name="MACE-MP-0 small"><span>+0.06332</span> <b>−0.02220</b></td>
+                <td data-name="MACE-MP-0 medium"><span>+0.01798</span> <b>−0.07109</b></td>
+                <td data-name="MACE-MPA-0"><span>−0.00769</span> <b>−0.07093</b></td>
+              </tr>
+              <tr>
+                <th scope="row">Cu</th>
+                <td data-name="CHGNet"><span>−0.39544</span> <b>−0.43645</b></td>
+                <td data-name="MACE-MP-0 small"><span>+0.10884</span> <b>+0.08847</b></td>
+                <td data-name="MACE-MP-0 medium"><span>+0.04787</span> <b>+0.00602</b></td>
+                <td data-name="MACE-MPA-0"><span>−0.01929</span> <b>−0.04714</b></td>
+              </tr>
+              <tr>
+                <th scope="row">Ni</th>
+                <td data-name="CHGNet"><span>−0.26240</span> <b>−0.22128</b></td>
+                <td data-name="MACE-MP-0 small"><span>+0.31260</span> <b>+0.55667</b></td>
+                <td data-name="MACE-MP-0 medium"><span>−0.37187</span> <b>−0.14482</b></td>
+                <td data-name="MACE-MPA-0"><span>+1.13436</span> <b>+0.98080</b></td>
+              </tr>
+              <tr>
+                <th scope="row">Pd</th>
+                <td data-name="CHGNet"><span>−0.40033</span> <b>−0.36882</b></td>
+                <td data-name="MACE-MP-0 small"><span>+0.15688</span> <b>+0.23698</b></td>
+                <td data-name="MACE-MP-0 medium"><span>−0.15309</span> <b>+0.01207</b></td>
+                <td data-name="MACE-MPA-0"><span>+0.10023</span> <b>+0.05361</b></td>
+              </tr>
+              <tr>
+                <th scope="row">Pt</th>
+                <td data-name="CHGNet"><span>−0.52984</span> <b>−0.33398</b></td>
+                <td data-name="MACE-MP-0 small"><span>+0.21884</span> <b>+0.61575</b></td>
+                <td data-name="MACE-MP-0 medium"><span>−0.20299</span> <b>−0.03333</b></td>
+                <td data-name="MACE-MPA-0"><span>+0.18507</span> <b>+0.39057</b></td>
+              </tr>
+              <tr>
+                <th scope="row">Sr</th>
+                <td data-name="CHGNet"><span>−0.09008</span> <b>−0.15748</b></td>
+                <td data-name="MACE-MP-0 small"><span>−0.02204</span> <b>−0.08702</b></td>
+                <td data-name="MACE-MP-0 medium"><span>−0.02924</span> <b>−0.10107</b></td>
+                <td data-name="MACE-MPA-0"><span>−0.04513</span> <b>−0.07811</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </details>
+        <details id="reading">
+          <summary>Why one subtraction overshoots</summary>
+          <section class="interpret" id="arithmetic">
+          <h2>Right sign. <em>Wrong size.</em></h2>
+          <p>Both forecasts have the right sign. Subtracting each in full brings CHGNet closer to zero. MACE-MP-0 medium starts so close that it crosses zero and ends farther away.</p>
+          <div class="equations">
+            <h3>Hypothetical arithmetic · starting error − forecast</h3>
+            <p>Starting error = model − approximate DFT-PBE reference. Neither is a physical measurement.</p>
+            <p><strong>CHGNet</strong> −0.43645 − (−0.39544) = −0.04101 J/m²</p>
+          <p><strong>MACE-MP-0 medium</strong> +0.00602 − (+0.04787) = −0.04185 J/m²</p>
+          </div>
+          <p>The discs show two selected cases using unrounded values. Choosing a fraction after seeing the answer cannot establish how to correct a new case. No simulation runs here.</p>
+          <a class="more" href="#comparison">Back to the comparison ↑</a>
+          </section>
+        </details>
+        <div class="sources">
+          <a href="/copper/#evidence">Interactive plot →</a>
+          <a href="/articles/a-smooth-environment-resolved-error-field/fig4.png">Original figure →</a>
+          <a href="https://github.com/alexwelcing/lupine-rhizo/blob/fea2af7c89a5ea77d8c067414ae96be1f3949e47/paper/figures/envfield/figures_manifest.json">Source values →</a>
+          <span>Not yet peer-reviewed or independently reproduced</span>
+        </div>
+
+        <div class="columns" id="experiment">
+          <div id="limits">
+            <h3>The separate correction experiment</h3>
+            <p id="correction-scope">CHGNet’s energy-only correction reduced (110) surface-energy error on nickel (9.7% to 1.5%) and copper (28.0% to 13.7%). Force error against a proxy model on 20 nickel (110) slabs stayed unchanged. No tested correction is ready to deploy.</p>
+            <a class="more" href="/results/#chgnet-energy-correction">Correction record →</a>
+          </div>
+          <div>
+            <h3>A failed transfer</h3>
+            <p>Transferring a correction from elemental metals to two alloys worsened median bulk-modulus error from 9.1% to 16.9%.</p>
+            <a class="more" href="/results/#alloy-correction">Failed transfer →</a>
+            <a class="more" href="/results/#ambiguity-triage-547">547 held-out cases · failed triage →</a>
+          </div>
+        </div>
+        <nav class="sources" aria-label="Sources of error">
+          <a href="/results/#reference-tests">Reference choices</a>
+          <a href="/results/#error-patterns">Model errors</a>
+          <a href="/research/#execution">Numerical precision</a>
+          <a href="/results/">All results and failures →</a>
+        </nav>
       </div>
-    </section>
-
-    <!-- the background, in one line: an illustration, with its sources -->
-    <p class="art-note">Background illustration, not a result: <a href="/data/benchmark_manifold.json">error data</a> from four classical (EAM) potentials, which says nothing about machine-learned potentials, and <a href="/data/mof5_structure.json">MOF-5</a> (Li, Eddaoudi, O’Keeffe &amp; Yaghi, Nature 402, 276 (1999); COD 1516287).</p>
-
-  </main>
-
-  <!-- ════ WHAT WE FOUND — three scoped results, generated from
-       data/company.json "highlights" by scripts/build-articles.mjs
-       (scripts/lib/discovery.mjs); edit the data, not this region.
-       Every other result is on /results/. ════ -->
-  <!-- discovery:found -->
-  <section class="beneath found" id="found" aria-labelledby="found-title">
-    <h2 class="b-label" id="found-title">What we found</h2>
-    <p class="found-lede">Three results, each with its scope. Not yet peer-reviewed.</p>
-    <div class="found-grid">
-      <article class="found-card">
-        <p class="found-status"><span class="result result-supported">Supported</span><span class="found-note"> · narrow scope</span></p>
-        <h3>A blind prediction held</h3>
-        <p>For nine fcc metals, an error field fitted to three other properties predicted the never-fitted (110) surface-energy error of four foundation models, significantly for three of the four.</p>
-        <p class="found-link"><a href="/articles/a-smooth-environment-resolved-error-field/">The error field <span class="ar">→</span></a></p>
-      </article>
-      <article class="found-card">
-        <p class="found-status"><span class="result result-open">Open</span><span class="found-note"> · not deployable</span></p>
-        <h3>A correction ceiling, not a fix</h3>
-        <p>On 16 cubic metals, an elastic-constant correction helped only when the held-out answer set how far to correct. One that works without seeing the answer is still open.</p>
-        <p class="found-link"><a href="/results/#elastic-ceiling-16">The 16-metal result <span class="ar">→</span></a></p>
-      </article>
-      <article class="found-card">
-        <p class="found-status"><span class="result result-failed">Failed</span><span class="found-note"> · three failed, one abstained</span></p>
-        <h3>Round 4: no gate passed</h3>
-        <p>In July 2026, migration barriers, a lattice and elastic correction, and a catalyst correction failed. Magnetism abstained: no available model had the spin physics it needed.</p>
-        <p class="found-link"><a href="/articles/four-gates-three-honest-failures-one-live-experiment/">What failed, and why <span class="ar">→</span></a></p>
-      </article>
-    </div>
-    <p class="b-all"><a href="/results/">Every result, failures included <span class="ar">→</span></a></p>
-  </section>
-  <!-- /discovery:found -->
-
-  <!-- ════ WHERE THIS IS AIMED — Direction pieces, one line per lane ════ -->
-  <section class="beneath lanes" id="aimed" aria-labelledby="aimed-title">
-    <h2 class="b-label" id="aimed-title">Where this is aimed</h2>
-    <p class="lanes-lede"><span class="doc-status">Direction</span>Where the work is aimed, not results.</p>
-    <ul class="lane-row">
-      <li><b>Solid electrolytes and batteries</b> <a href="/articles/from-predicted-crystal-to-commercial-cell/">From Predicted Crystal to Commercial Cell</a></li>
-      <li><b>Catalysts</b> <a href="/articles/five-materials-for-5-to-12-gtco2-year/">Five candidate materials</a></li>
-      <li><b>Frameworks and MOFs</b> <a href="/articles/from-fantasy-frameworks-to-makeable-materials/">From Fantasy Frameworks to Makeable Materials</a></li>
-      <li><b>Environmental and climate materials</b> <a href="/articles/beyond-carbon-the-error-geometry-of-environmental-materials/">Beyond Carbon</a></li>
-      <li><b>Alloys</b> <a href="/articles/the-correction-that-hurt-and-the-theorem-that-stopped-it/">What we tested: The Correction That Hurt</a></li>
-    </ul>
-    <p class="b-all"><a href="/articles/#direction">All Direction pieces <span class="ar">→</span></a></p>
-  </section>
-
-  <!-- ════ NEXT — generated from data/company.json "upcoming" ════ -->
-  <!-- discovery:next -->
+    </article>
+    <section id="company" tabindex="-1">
+      <div id="work">
+        <h2 id="work-title">Which error<br>would you <em>test?</em></h2>
+        <a class="meet" href="/contact/#research">Discuss a calculation with Alex Welcing →</a>
+        <nav aria-label="Research conversations">
+          <a href="/research/">Model builders · Explore the studies</a>
+          <a href="/software/">Simulation teams · Inspect a trajectory</a>
+        </nav>
+      </div>
+      <div>
+        <p id="ai-method-title">We’re founder-led and almost entirely AI-operated. Alex Welcing directs research and answers for public claims. We believe structuring research for AI can accelerate it. We have no comparative benchmark.</p>
+        <a class="meet" href="/approach/#ai-assisted-work">How we organize research for AI →</a>
+        <nav aria-label="Company and research">
+          <a href="/about/">About</a><a href="/approach/">Approach</a><a href="/about/#2027">2027 outlook</a><a href="/corrections/">Corrections</a>
+        </nav>
+      </div>
+      <!-- discovery:next -->
   <section class="beneath next" aria-label="Next public appearance">
     <p class="next-line"><span class="next-k">Next</span> <a href="/articles/tms-2027-measuring-what-we-can-trust/">TMS2027, Orlando, 14–18 March 2027 — poster</a> <span class="next-note">(a conference presentation, not a paper)</span></p>
   </section>
   <!-- /discovery:next -->
-
-  <!-- ════ COLOPHON — generated by scripts/lib/brand-header.mjs ════ -->
+    </section>
+  </main>
+  <div id="knowledge-title">
   <!-- discovery:footer -->
   <footer class="foot">
     <span class="creed">Evidence before claim.</span>
@@ -460,529 +288,6 @@
     <span class="licence">Code MIT · our text and data CC BY 4.0 unless noted · third-party material keeps its own licence</span>
   </footer>
   <!-- /discovery:footer -->
-  <script>
-  (() => {
-    "use strict";
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const body = document.body;
-
-    /* ───────────────────────────────────────────────────────────
-       REAL DATA — the manifold is rendered from the committed
-       benchmark_manifold.json, computed live in the browser.
-       Inline fallback (a subset of that file) guarantees first paint.
-       ─────────────────────────────────────────────────────────── */
-    const FALLBACK = [
-      { potential:"Adams-1989",  eigenvalues:[60.449,22.010,9.238,0],        eigenvectors:[[-0.9571,0.2374,-0.1659,-0.0081,-0.0004]], effective_dimensionality:1.9907, cumulative_variance:[0.6592], log_r_squared:0.9981, is_hyper_ribbon:true },
-      { potential:"Foiles-1986", eigenvalues:[83.599,19.398,9.009,0],        eigenvectors:[[-0.8735,0.3298,-0.3580,-0.0062,-0.0004]], effective_dimensionality:1.6848, cumulative_variance:[0.7464], log_r_squared:0.9687, is_hyper_ribbon:true },
-      { potential:"Zhou-2004",   eigenvalues:[28.070,1.980,0.125,0.0002,0],  eigenvectors:[[0.7893,0.5647,0.2409,-0.0033,-0.0003]],  effective_dimensionality:1.1499, cumulative_variance:[0.9302], log_r_squared:0.9493, is_hyper_ribbon:true },
-      { potential:"Ackland-1987",eigenvalues:[1611.42,390.71,0.176,0],       eigenvectors:[[-0.5589,-0.5853,-0.5874,-0.0003,0]],     effective_dimensionality:1.4583, cumulative_variance:[0.8048], log_r_squared:0.8633, is_hyper_ribbon:true },
-    ];
-    const DATALINK = "/data/benchmark_manifold.json";
-
-    const hypot = (v) => Math.sqrt(v.reduce((s, x) => s + x * x, 0)) || 1;
-    const cosAbs = (a, b) => { let s = 0; const n = Math.min(a.length, b.length); for (let i = 0; i < n; i++) s += a[i] * b[i]; return Math.abs(s / (hypot(a) * hypot(b))); };
-    const mean = (a) => a.reduce((s, x) => s + x, 0) / (a.length || 1);
-
-    function process(raw) {
-      const pots = raw.map((r) => {
-        const eig = (r.eigenvalues || []).filter((e) => e > 1e-9);
-        const pc1 = r.eigenvectors[0];
-        const thin = eig.length > 1 ? Math.sqrt(eig[1] / eig[0]) : 0.12;
-        return { name: r.potential, eig, pc1, pr: r.effective_dimensionality,
-                 var1: (r.cumulative_variance && r.cumulative_variance[0]) || 0,
-                 r2: r.log_r_squared, ribbon: !!r.is_hyper_ribbon, thin };
-      });
-      const prs = pots.map((p) => p.pr), pairs = [];
-      for (let i = 0; i < pots.length; i++) for (let j = i + 1; j < pots.length; j++) pairs.push(cosAbs(pots[i].pc1, pots[j].pc1));
-      return { pots, n: pots.length, prMin: Math.min(...prs), prMax: Math.max(...prs), prMean: mean(prs),
-               var1Min: Math.min(...pots.map((p) => p.var1)), var1Max: Math.max(...pots.map((p) => p.var1)),
-               meanThin: mean(pots.map((p) => p.thin)), cosMean: mean(pairs), nPairs: pairs.length,
-               nRibbon: pots.filter((p) => p.ribbon).length };
-    }
-    let M = process(FALLBACK);
-    // the illustration redraws from the committed file when it arrives; the
-    // inline fallback keeps first paint from going blank. No statistic from
-    // this file is shown as a result: it is four classical potentials.
-    fetch(DATALINK)
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((raw) => { if (Array.isArray(raw) && raw.length) M = process(raw); })
-      .catch(() => {});
-
-    /* ───────────────────────────────────────────────────────────
-       REAL MATTER — one cavity of MOF-5 (Zn₄O(BDC)₃), from the committed
-       crystal structure (COD 1516287; Yaghi et al., Nature 402, 276).
-       The canvas renders these coordinates directly: published atoms,
-       not an artist's impression.
-       ─────────────────────────────────────────────────────────── */
-    const MATTERLINK = "/data/mof5_structure.json";
-    let MOF = null;             // { els, pos, bonds, rmax, zn: [indices] }
-    let onMatterReady = () => {};
-    fetch(MATTERLINK)
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((raw) => {
-        // hydrogens are omitted from the drawing, as in standard MOF renders
-        const keep = [];
-        raw.elements.forEach((el, i) => { if (el !== "H") keep.push(i); });
-        const remap = new Map(keep.map((old, now) => [old, now]));
-        const els = keep.map((i) => raw.elements[i]);
-        const pos = keep.map((i) => raw.positions[i]);
-        const bonds = raw.bonds
-          .filter(([a, b]) => remap.has(a) && remap.has(b))
-          .map(([a, b]) => [remap.get(a), remap.get(b)]);
-        let rmax = 0;
-        for (const p of pos) rmax = Math.max(rmax, Math.hypot(p[0], p[1], p[2]));
-        const zn = [];
-        els.forEach((el, i) => { if (el === "Zn") zn.push(i); });
-        MOF = { els, pos, bonds, rmax, zn, proj: new Array(pos.length) };
-        onMatterReady();
-      })
-      .catch(() => {});
-
-    /* one settled target for the illustration (there is no term navigation) */
-    const FOCUS = { converge: 0.55, ribbon: 0.92, vector: 0.5, ledger: 0.35, ochre: 0.0, spectrum: 0.2, fan: 0.2, matter: 0.92 };
-    // first paint opens scattered and the loop's easing settles it once.
-    // Reduced motion starts (and stays) settled.
-    const cur = reduced ? { ...FOCUS }
-      : { ...FOCUS, converge: 0, ribbon: 0.18, vector: 1, fan: 0.7, matter: 0 };
-    const tgt = { ...FOCUS };
-    let recomputeZones = () => {};   // assigned by the renderer; keeps the mask in sync
-    let wake = () => {};             // assigned by the renderer; resumes a settled canvas
-
-    /* ── the manifold renderer ── */
-    const canvas = document.getElementById("ribbon");
-    const ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
-    if (!ctx) {
-      body.classList.add("no-canvas");
-      const fb = document.querySelector(".ribbon-fallback[data-src]");
-      if (fb) fb.src = fb.dataset.src;
-    }
-    else {
-      const INK = "22,23,29", IND = "61,77,179", OCH = "168,119,43";
-      let w = 0, h = 0, dpr = 1, raf = 0, t0 = 0, pts = [];
-
-      function seed() {
-        const n = Math.max(60, Math.min(190, Math.round((w * h) / 9000)));
-        pts = [];
-        for (let i = 0; i < n; i++) {
-          const r1 = frac(Math.sin(i * 12.9898) * 43758.5453);
-          const r2 = frac(Math.sin(i * 78.233) * 12543.123);
-          const r3 = frac(Math.sin(i * 39.425) * 9123.77);
-          // bias samples toward the right/centre so the lower-left reading zone stays calm
-          const u = 0.32 + r1 * 0.72;
-          // every third sample drifts toward a lattice site of the drawn crystal
-          pts.push({ u: Math.min(u, 1), sy: (r2 - 0.5), ph: r3 * 6.283, sp: 0.4 + r3 * 0.9, pot: i % M.n,
-                     site: i % 3 === 0 ? (i * 7) % 97 : -1 });
-        }
-      }
-      const frac = (x) => x - Math.floor(x);
-      const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
-
-      /* ── layout-aware mask: the manifold parts around the type zones so no
-         object ever sits on top of text. Computed from the live DOM rects. ── */
-      let zones = [], STAGE = { x0: 0, x1: 0, y0: 0, y1: 0, cx: 0, cy: 0, w: 0, h: 0 };
-      const FEATHER = 36;
-      const mobileMQ = matchMedia("(max-width: 920px)");
-      function rectOf(sel) {
-        const el = document.querySelector(sel); if (!el) return null;
-        const b = el.getBoundingClientRect(), c = canvas.getBoundingClientRect();
-        if (b.width < 1 || b.height < 1) return null;
-        return { l: b.left - c.left, t: b.top - c.top, r: b.right - c.left, bo: b.bottom - c.top };
-      }
-      function computeZones() {
-        zones = [];
-        if (mobileMQ.matches) {
-          const m = rectOf(".mark"); if (m) zones.push(m);
-          STAGE = { x0: w * 0.04, x1: w * 0.96, y0: h * 0.15, y1: h * 0.97 };
-        } else {
-          [".reading .panel[data-active]", ".art-note"]
-            .forEach((s) => { const z = rectOf(s); if (z) zones.push(z); });
-          const m = rectOf(".mark"); if (m) zones.push({ l: m.l, t: m.t, r: Math.min(m.r, m.l + 250), bo: m.bo });
-          const rd = rectOf(".reading .panel[data-active]") || rectOf(".reading");
-          const mk = rectOf(".mark");
-          STAGE = { x0: (rd ? rd.r : w * 0.34) + 28, x1: w * 0.95 - 28,
-                    y0: (mk ? mk.bo : h * 0.12) + 30, y1: h * 0.94 };
-        }
-        STAGE.cx = (STAGE.x0 + STAGE.x1) / 2; STAGE.cy = (STAGE.y0 + STAGE.y1) / 2;
-        STAGE.w = STAGE.x1 - STAGE.x0; STAGE.h = STAGE.y1 - STAGE.y0;
-      }
-      recomputeZones = computeZones;
-      // 1 inside a clear area, ramps to 0 inside any type zone (feathered)
-      function clearAt(x, y) {
-        let f = 1;
-        for (let i = 0; i < zones.length; i++) {
-          const z = zones[i];
-          const dx = Math.max(z.l - x, 0, x - z.r), dy = Math.max(z.t - y, 0, y - z.bo);
-          if (dx === 0 && dy === 0) return 0;
-          const d = Math.sqrt(dx * dx + dy * dy);
-          if (d < FEATHER) { const k = d / FEATHER; if (k < f) f = k; }
-        }
-        return f;
-      }
-      // soft paper halo, so a focal glyph reads on its own ground
-      function scrim(cx, cy, r, alpha) {
-        if (alpha < 0.02) return;
-        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-        g.addColorStop(0, `rgba(250,249,246,${0.94 * alpha})`);
-        g.addColorStop(0.62, `rgba(250,249,246,${0.55 * alpha})`);
-        g.addColorStop(1, "rgba(250,249,246,0)");
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.2832); ctx.fill();
-      }
-      // a soft particle with a fading trail (no arrowhead) — subatomic, not a quiver vector
-      function comet(x, y, ang, len, alpha, rgb) {
-        rgb = rgb || "61,77,179";
-        const hx = x + Math.cos(ang) * len, hy = y + Math.sin(ang) * len;
-        const g = ctx.createLinearGradient(x, y, hx, hy);
-        g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(1, `rgba(${rgb},${alpha})`);
-        ctx.strokeStyle = g; ctx.lineWidth = 1.3; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(hx, hy); ctx.stroke();
-        const hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, 4.5);
-        hg.addColorStop(0, `rgba(${rgb},${alpha * 1.1})`); hg.addColorStop(1, `rgba(${rgb},0)`);
-        ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(hx, hy, 4.5, 0, 6.2832); ctx.fill();
-      }
-
-      function resize() {
-        // phones fire resize whenever the address bar collapses; resizing the
-        // backing store wipes the canvas, so only do it when the box changed
-        // phones draw at 1.5x: ~45% fewer pixels per frame than 2x, still crisp
-        const nd = Math.min(devicePixelRatio || 1, mobileMQ.matches ? 1.5 : 2);
-        if (w && canvas.clientWidth === w && canvas.clientHeight === h && nd === dpr) { computeZones(); return; }
-        dpr = nd;
-        w = canvas.clientWidth; h = canvas.clientHeight;
-        canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); seed(); computeZones();
-      }
-      // ribbon spine biased to the upper-right of the field
-      function spineY(u, time, amp) {
-        const cy = h * 0.42;
-        return cy + Math.sin(u * 3.0 + time * 0.16) * amp + Math.sin(u * 6.1 - time * 0.1) * amp * 0.32;
-      }
-      function slope(u, time, amp) {
-        const e = 0.004;
-        return (spineY(u + e, time, amp) - spineY(u - e, time, amp)) / (e * 2 * w);
-      }
-      function arrow(x, y, ang, len, col, lw) {
-        const ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len;
-        ctx.strokeStyle = col; ctx.lineWidth = lw;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey);
-        const a = 0.45, hl = Math.min(4, len * 0.34);
-        ctx.lineTo(ex - Math.cos(ang - a) * hl, ey - Math.sin(ang - a) * hl);
-        ctx.moveTo(ex, ey); ctx.lineTo(ex - Math.cos(ang + a) * hl, ey - Math.sin(ang + a) * hl);
-        ctx.stroke();
-      }
-
-      // decorative shells: each ring's weight follows one classical potential's
-      // eigenvalue share from the committed file (illustration, not a result).
-      function drawShells(time) {
-        if (cur.spectrum < 0.03 || !M.pots.length) return;
-        const pot = M.pots[Math.floor(time * 0.14) % M.n];
-        const eig = pot.eig.slice().sort((p, q) => q - p); if (eig.length < 2) return;
-        const cx = STAGE.cx, cy = STAGE.y0 + STAGE.h * 0.6;
-        const a = cur.spectrum * clearAt(cx, cy); if (a < 0.03) return;
-        const Rmax = Math.min(STAGE.h * 0.3, STAGE.w * 0.32, 122);
-        scrim(cx, cy, Rmax * 1.45, cur.spectrum);
-        const total = eig.reduce((s, e) => s + e, 0) || 1, n = eig.length;
-        // nucleus glow
-        const ng = ctx.createRadialGradient(cx, cy, 0, cx, cy, 12);
-        ng.addColorStop(0, `rgba(${IND},${0.45 * a})`); ng.addColorStop(1, `rgba(${IND},0)`);
-        ctx.fillStyle = ng; ctx.beginPath(); ctx.arc(cx, cy, 12, 0, 6.2832); ctx.fill();
-        ctx.fillStyle = `rgba(${IND},${0.7 * a})`; ctx.beginPath(); ctx.arc(cx, cy, 2.3, 0, 6.2832); ctx.fill();
-        for (let i = 0; i < n; i++) {
-          const share = eig[i] / total;                 // real variance fraction
-          const r = Rmax * ((i + 1) / n);
-          const rot = i * 0.7 + time * 0.05;
-          const ringA = a * (0.07 + 0.5 * share);
-          ctx.strokeStyle = `rgba(${IND},${ringA})`; ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.ellipse(cx, cy, r, r * 0.4, rot, 0, 6.2832); ctx.stroke();
-          // electron riding the shell (inner shells faster)
-          const ang = time * (0.5 + 1.1 / (i + 1)) + i * 1.7;
-          const ex = cx + Math.cos(ang) * r * Math.cos(rot) - Math.sin(ang) * r * 0.4 * Math.sin(rot);
-          const ey = cy + Math.cos(ang) * r * Math.sin(rot) + Math.sin(ang) * r * 0.4 * Math.cos(rot);
-          const eg = ctx.createRadialGradient(ex, ey, 0, ex, ey, 5.5);
-          eg.addColorStop(0, `rgba(${IND},${a * (0.3 + 0.6 * share)})`); eg.addColorStop(1, `rgba(${IND},0)`);
-          ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(ex, ey, 5.5, 0, 6.2832); ctx.fill();
-          ctx.fillStyle = `rgba(${IND},${a * (0.4 + 0.5 * share)})`; ctx.beginPath(); ctx.arc(ex, ey, 1.4, 0, 6.2832); ctx.fill();
-        }
-      }
-
-      // decorative particle stream: each classical potential's first principal
-      // direction sets a comet's drift angle (illustration, not a result).
-      function drawAlignment(time) {
-        if (cur.fan < 0.03 || M.pots.length < 2) return;
-        const cx = STAGE.x0 + STAGE.w * 0.28, cy = STAGE.y0 + STAGE.h * 0.34;
-        const L = Math.min(STAGE.w * 0.5, 156);
-        const a = cur.fan * clearAt(cx + L * 0.4, cy); if (a < 0.03) return;
-        scrim(cx + L * 0.42, cy, L * 0.85, cur.fan);
-        const ref = M.pots[0].pc1; let mx = 0, my = 0;
-        M.pots.forEach((p, i) => {
-          const c = Math.min(1, cosAbs(p.pc1, ref));
-          const dev = Math.acos(c) * (i % 2 ? 1 : -1);
-          mx += Math.cos(dev); my += Math.sin(dev);
-          // a short train of particles per direction → a flowing, near-parallel stream
-          for (let k = 0; k < 3; k++) {
-            const drift = ((time * 0.16 + i * 0.29 + k * 0.34) % 1);
-            const bx = cx + Math.cos(dev) * L * drift, by = cy + Math.sin(dev) * L * drift + (i - 1.5) * 5;
-            const fade = Math.sin(drift * Math.PI);          // born → travel → fade
-            comet(bx, by, dev, 20 + 14 * (1 - drift), a * (0.34 + 0.4 * c) * (0.3 + 0.7 * fade), IND);
-          }
-        });
-        comet(cx, cy, Math.atan2(my, mx), L * 0.82, a * 0.6, OCH);   // consensus direction
-      }
-
-      /* ── real matter: the MOF-5 cavity, drawn from published coordinates ──
-         Orthographic projection of the committed structure, slowly turning.
-         Zn nodes in deep indigo, carboxylate O in ochre, C in ink — the same
-         dialect as the rest of the instrument. The projected Zn positions
-         are kept so converging error-particles can land on real lattice
-         sites: the math correcting real matter, literally. */
-      let latticeXY = [];
-      function drawMatter(time) {
-        latticeXY.length = 0;
-        if (!MOF || cur.matter < 0.03) return;
-        const cx = STAGE.cx + STAGE.w * 0.02;
-        const cy = STAGE.y0 + STAGE.h * (mobileMQ.matches ? 0.5 : 0.4);
-        const R = Math.min(STAGE.w, STAGE.h) * (mobileMQ.matches ? 0.38 : 0.37);
-        const A = cur.matter * clearAt(cx, cy);
-        if (A < 0.03 || R < 40) return;
-        const s = R / MOF.rmax;
-        const ry = time * 0.11, rx = -0.42;                 // slow turn, gentle tilt
-        const cyr = Math.cos(ry), syr = Math.sin(ry), cxr = Math.cos(rx), sxr = Math.sin(rx);
-        const breath = 1 + 0.012 * Math.sin(time * 0.5);
-        scrim(cx, cy, R * 1.5, cur.matter * 0.8);
-        // project all atoms
-        const P = MOF.proj;
-        for (let i = 0; i < MOF.pos.length; i++) {
-          const p = MOF.pos[i];
-          const x1 = p[0] * cyr + p[2] * syr;
-          const z1 = -p[0] * syr + p[2] * cyr;
-          const y1 = p[1] * cxr - z1 * sxr;
-          const z2 = p[1] * sxr + z1 * cxr;
-          P[i] = [cx + x1 * s * breath, cy + y1 * s * breath, z2 / MOF.rmax]; // z in [-1,1]
-        }
-        // bonds, painter's order, depth-cued
-        const order = MOF.bonds.map((b, i) => [i, (P[b[0]][2] + P[b[1]][2]) / 2]).sort((a, b) => a[1] - b[1]);
-        ctx.lineCap = "round";
-        for (const [bi, z] of order) {
-          const [i, j] = MOF.bonds[bi];
-          const d = (z + 1) / 2;                             // 0 far → 1 near
-          const m = Math.min(clearAt(P[i][0], P[i][1]), clearAt(P[j][0], P[j][1]));
-          if (m <= 0.02) continue;
-          ctx.strokeStyle = `rgba(${INK},${A * m * (0.13 + 0.34 * d)})`;
-          ctx.lineWidth = 0.8 + 0.7 * d;
-          ctx.beginPath(); ctx.moveTo(P[i][0], P[i][1]); ctx.lineTo(P[j][0], P[j][1]); ctx.stroke();
-        }
-        // atoms, far to near
-        const aorder = P.map((p, i) => [i, p[2]]).sort((a, b) => a[1] - b[1]);
-        for (const [i, z] of aorder) {
-          const d = (z + 1) / 2;
-          const m = clearAt(P[i][0], P[i][1]); if (m <= 0.02) continue;
-          const el = MOF.els[i];
-          const rgb = el === "Zn" ? "46,58,135" : el === "O" ? OCH : INK;
-          const r = (el === "Zn" ? 3.1 : el === "O" ? 2.0 : 1.45) * (0.62 + 0.5 * d);
-          const a = A * m * (0.30 + 0.62 * d);
-          if (el === "Zn") {                                 // metal nodes glow like the focal bloom
-            const g = ctx.createRadialGradient(P[i][0], P[i][1], 0, P[i][0], P[i][1], r * 3.4);
-            g.addColorStop(0, `rgba(${IND},${a * 0.5})`); g.addColorStop(1, `rgba(${IND},0)`);
-            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(P[i][0], P[i][1], r * 3.4, 0, 6.2832); ctx.fill();
-            if (z > -0.1) latticeXY.push([P[i][0], P[i][1]]);
-          }
-          ctx.fillStyle = `rgba(${rgb},${a})`;
-          ctx.beginPath(); ctx.arc(P[i][0], P[i][1], r, 0, 6.2832); ctx.fill();
-        }
-      }
-
-      let lastPaint = 0;
-      // true while the WebGPU tier is compositing the ribbon field; the 2D
-      // renderer then skips its own ribbon so the two never double-expose.
-      // Flips back the instant the GPU device is lost — no dark frames.
-      let gpuOwnsRibbon = false;
-      function frame(ts) {
-        // Keep the ambient canvas below the browser's interaction budget.
-        // The drawing is intentionally slow-moving, so 30 fps is visually
-        // equivalent while leaving alternate frames free for input work.
-        if (lastPaint && ts - lastPaint < 32) {
-          raf = requestAnimationFrame(frame);
-          return;
-        }
-        lastPaint = ts;
-        if (!t0) t0 = ts; const time = (ts - t0) / 1000;
-        for (const k in cur) cur[k] += (tgt[k] - cur[k]) * 0.045;
-        ctx.clearRect(0, 0, w, h);
-        const amp = h * (0.16 + 0.07 * cur.ribbon);
-        // ribbon thickness derives from the REAL mean eigenvalue ratio √(λ₂/λ₁)
-        const bandW = h * (0.05 + 0.34 * M.meanThin);
-        // slow, ambient breath so the ribbon never reads as a frozen image
-        const breath = 0.88 + 0.12 * Math.sin(time * 0.55);
-
-        // ── the ribbon: the background motif ──
-        // (skipped while the WebGPU tier renders the same field volumetrically)
-        if (!gpuOwnsRibbon) {
-        // (a) focal bloom — the single indigo light source, seated in the clear window
-        {
-          const fx = STAGE.cx, fy = spineY(clamp01(STAGE.cx / w), time, amp);
-          const R = Math.min(w, h) * 0.34;
-          const bg = ctx.createRadialGradient(fx, fy, 0, fx, fy, R);
-          bg.addColorStop(0, `rgba(${IND},${0.09 * cur.ribbon * breath})`);
-          bg.addColorStop(0.55, `rgba(${IND},${0.035 * cur.ribbon * breath})`);
-          bg.addColorStop(1, `rgba(${IND},0)`);
-          ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(fx, fy, R, 0, 6.2832); ctx.fill();
-        }
-        // (b) fine parallel curves — the "many wrong simulations" texture
-        // phones: half the curves at fewer points; the band reads the same at that width
-        const bands = mobileMQ.matches ? 13 : 26, segs = mobileMQ.matches ? 64 : 96;
-        for (let b = -bands; b <= bands; b++) {
-          const env = 1 - Math.abs(b / bands);
-          const off = (b / bands) * bandW;
-          ctx.strokeStyle = `rgba(${IND},${(0.04 + env * 0.17 * cur.ribbon * breath)})`;
-          ctx.lineWidth = 0.7; ctx.beginPath();
-          for (let s = 0; s <= segs; s++) {
-            const u = s / segs, x = u * w, y = spineY(u, time, amp) + off * (0.5 + 0.5 * env);
-            s === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-          }
-          ctx.stroke();
-        }
-        // (c) luminous core thread — emerges from behind the hero text, dissolves toward the rail
-        ctx.save();
-        // shadow blur is the costliest canvas op; phones skip the glow on the thread
-        if (!mobileMQ.matches) { ctx.shadowColor = `rgba(${IND},${0.55 * cur.ribbon * breath})`; ctx.shadowBlur = 9; }
-        const a0 = STAGE.x0 / w, a1 = STAGE.x1 / w;
-        const cg = ctx.createLinearGradient(0, 0, w, 0);
-        cg.addColorStop(clamp01(a0 - 0.05), `rgba(${IND},0)`);
-        cg.addColorStop(clamp01(a0 + 0.07), `rgba(${IND},${0.34 * cur.ribbon * breath})`);
-        cg.addColorStop(clamp01(a1 - 0.03), `rgba(${IND},${0.26 * cur.ribbon * breath})`);
-        cg.addColorStop(clamp01(a1 + 0.06), `rgba(${IND},0)`);
-        ctx.strokeStyle = cg; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.beginPath();
-        for (let s = 0; s <= 110; s++) { const u = s / 110, x = u * w, y = spineY(u, time, amp); s === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
-        ctx.stroke(); ctx.restore();
-        }
-
-        drawMatter(time);
-
-        // scattered error samples collapsing onto the spine, with vectors.
-        // converged band-thickness per sample = its potential's real √(λ₂/λ₁)
-        for (const p of pts) {
-          const pot = M.pots[p.pot % M.n] || { thin: 0.3 };
-          let x = p.u * w, ribY = spineY(p.u, time, amp);
-          const wide = p.sy * h * 0.46;
-          const spread = wide * (1 + (pot.thin - 1) * cur.converge);
-          let y = ribY + spread + Math.sin(time * p.sp + p.ph) * h * 0.06 * (1 - 0.55 * cur.converge);
-          // a share of the samples drift onto the drawn Zn lattice sites
-          if (p.site >= 0 && latticeXY.length) {
-            const t2 = latticeXY[p.site % latticeXY.length];
-            const k = cur.matter * (0.55 + 0.45 * Math.sin(time * 0.4 + p.ph) ** 2) * 0.8;
-            x += (t2[0] - x) * k; y += (t2[1] - y) * k;
-          }
-          const cm = clearAt(x, y); if (cm <= 0.02) continue;   // never sit on text
-          const aligned = Math.atan2(slope(p.u, time, amp) * w, w);
-          const ang = p.ph + (aligned - p.ph) * Math.max(cur.converge, cur.vector);
-          const len = 7 + 7 * p.sp, core = 1 - Math.abs(p.sy);
-          // soft motion trail (no arrowhead)
-          ctx.strokeStyle = `rgba(${IND},${(0.12 + 0.46 * cur.vector) * (0.4 + 0.6 * core) * cm})`;
-          ctx.lineWidth = 1.0; ctx.lineCap = "round";
-          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len); ctx.stroke();
-          // electron: faint halo + core
-          ctx.fillStyle = `rgba(${IND},${0.08 * cm})`;
-          ctx.beginPath(); ctx.arc(x, y, 2.6 + 1.7 * core, 0, 6.2832); ctx.fill();
-          ctx.fillStyle = `rgba(${INK},${(0.14 + 0.14 * (1 - cur.converge)) * cm})`;
-          ctx.beginPath(); ctx.arc(x, y, 1.0 + 0.95 * core, 0, 6.2832); ctx.fill();
-        }
-
-        drawShells(time);
-        drawAlignment(time);
-
-        // ochre particles along the ribbon (decorative)
-        if (cur.ledger > 0.02) {
-          for (let i = 0; i < 30; i++) {
-            const u = (i + 0.5) / 30, x = u * w;
-            const y = spineY(u, time, amp) - bandW - 6 + Math.sin(time * 0.9 + i * 1.3) * 3;
-            const cm = clearAt(x, y); if (cm <= 0.02) continue;
-            const blink = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(time * 1.6 + i));
-            const al = cur.ledger * 0.55 * blink * cm;
-            ctx.fillStyle = `rgba(${OCH},${0.18 * al})`;
-            ctx.beginPath(); ctx.arc(x, y, 3, 0, 6.2832); ctx.fill();
-            ctx.fillStyle = `rgba(${OCH},${al})`;
-            ctx.beginPath(); ctx.arc(x, y, 1.3, 0, 6.2832); ctx.fill();
-          }
-        }
-        // phones animate only while something is moving (the opening collapse,
-        // a tapped term), then hold the settled picture: no idle frame cost.
-        // wake() resumes on the next tap; desktop keeps its ambient breath.
-        if (mobileMQ.matches && !Object.keys(cur).some((k) => Math.abs(tgt[k] - cur[k]) > 0.004)) {
-          running = false;
-          return;
-        }
-        raf = requestAnimationFrame(frame);
-      }
-
-      // reduced motion gets one settled frame; everyone else, phones included,
-      // gets the live instrument (30 fps cap above, paused whenever the hero
-      // is off-screen or the tab is hidden, so scrolling the page costs nothing)
-      const staticCanvas = reduced;
-      const still = () => requestAnimationFrame((ts) => { for (const k in cur) cur[k] = tgt[k]; frame(ts); cancelAnimationFrame(raf); });
-      let onscreen = true, running = false;
-      const run = () => {
-        if (staticCanvas || running || !onscreen || document.hidden) return;
-        // start after the page has loaded, so the canvas never competes with
-        // the first paint of the headline and evidence text
-        if (document.readyState !== "complete") { addEventListener("load", run, { once: true }); return; }
-        running = true; lastPaint = 0; raf = requestAnimationFrame(frame);
-      };
-      const halt = () => { running = false; cancelAnimationFrame(raf); };
-      wake = run;
-      resize();
-      addEventListener("resize", () => {
-        const bw = canvas.width; resize();
-        if (canvas.width === bw) return;
-        if (staticCanvas) still(); else if (!running) requestAnimationFrame((ts) => { frame(ts); cancelAnimationFrame(raf); });
-      }, { passive: true });
-      // when the structure arrives after the reduced-motion single frame (or
-      // after a phone's canvas settled), draw again so the crystal appears
-      onMatterReady = () => { if (staticCanvas) still(); else run(); };
-      if (staticCanvas) still();
-      else {
-        run();
-        document.addEventListener("visibilitychange", () => { if (document.hidden) halt(); else run(); });
-        if ("IntersectionObserver" in window) {
-          new IntersectionObserver(([e]) => { onscreen = e.isIntersecting; if (onscreen) run(); else halt(); })
-            .observe(canvas);
-        }
-      }
-
-      /* ── WebGPU tier: the same instrument, volumetrically lit. Loaded lazily,
-         long after first paint, and only where the ambient loop already runs.
-         Pure bonus — any failure at any step leaves the 2D renderer exactly
-         as it is, so the user never sees anything change. ── */
-      const gpuCanvas = document.getElementById("ribbon-gpu");
-      const saveData = navigator.connection && navigator.connection.saveData;
-      // desktop only: on phones the 2D instrument is the right trade for battery and heat
-      if (gpuCanvas && navigator.gpu && !staticCanvas && !saveData && !mobileMQ.matches) {
-        const bridge = {
-          canvas: gpuCanvas,
-          getData: () => M,
-          getTargets: () => tgt,
-          getZones: () => zones,
-          getStage: () => STAGE,
-          claim: () => { gpuOwnsRibbon = true; },
-          onLost: () => { gpuOwnsRibbon = false; gpuCanvas.style.opacity = "0"; },
-        };
-        const boot = () => import("/assets/ribbon-gpu.js?v=1")
-          .then((m) => m.start(bridge))
-          .catch(() => {});
-        if ("requestIdleCallback" in window) requestIdleCallback(boot, { timeout: 4000 });
-        else setTimeout(boot, 2500);
-      }
-    }
-
-    /* ── the contact address, assembled here so the visible markup carries no
-       mailto: link for address-rewriting proxies to mangle (and then need a
-       script our CSP rightly blocks). JS-off visitors see the [at] spelling. ── */
-    document.querySelectorAll("a.mail").forEach((a) => {
-      const addr = `${a.dataset.u}@${a.dataset.d}`;
-      a.href = `mailto:${addr}` + (a.dataset.subject ? `?subject=${encodeURIComponent(a.dataset.subject)}` : "");
-      if (!("keepText" in a.dataset)) a.textContent = addr;
-    });
-
-    wake();
-  })();
-  </script>
+  </div>
 </body>
 </html>

@@ -24,6 +24,11 @@ function read(relativePath) {
 
 for (const relativePath of [
   'public/index.html',
+  'public/copper/index.html',
+  'public/offset/offset.css',
+  'public/offset/offset.js',
+  'public/offset/ember.webp',
+  'public/offset/iris.webp',
   'public/health',
   'public/robots.txt',
   'public/sitemap.xml',
@@ -38,7 +43,15 @@ for (const relativePath of [
   // frontmatter `> **Ontology:** ...` lines. Required by build-articles.mjs
   // and shipped with the site so /articles/<slug>/ pages render the footer.
   'public/data/article_ontology.json',
-  // the WebGPU tier module; index.html imports it behind a navigator.gpu gate
+  'public/marketing.css',
+  'public/marketing-motion.js',
+  'public/media/simulation-error-concept.mp4',
+  'public/media/simulation-error-concept.jpg',
+  'public/media/reference.svg',
+  'public/media/precision.svg',
+  'public/media/environment.svg',
+  'public/media/trajectories.svg',
+  // Historical asset retained for existing links.
   'public/assets/ribbon-gpu.js',
   'public/lupine-science-icon.png',
   'public/lupine-science-mark.svg',
@@ -58,14 +71,45 @@ const sitemap = read('public/sitemap.xml');
 const nginx = read('nginx.conf');
 const wrangler = read('wrangler.toml');
 
-// the homepage crystal must stay provenanced: committed data + published source
+// The marketing illustration must be labelled, and evidence stays one click away.
 const requiredIndexSnippets = [
-  '/data/mof5_structure.json',
-  'Nature 402, 276',
+  'Lupine Science studies why errors arise in atomic simulations and whether patterns carry across materials.',
+  'Conceptual discs',
+  'Starting error = model − approximate DFT-PBE reference',
+  'Neither is a physical measurement',
+  'Hypothetical arithmetic only',
+  'href="#arithmetic"',
+  'href="/copper/#evidence"',
+  'href="/articles/the-order-is-right-the-size-is-wrong/"',
+  'href="/results/#alloy-correction"',
+  'href="/results/#chgnet-energy-correction"',
+  'href="/results/#ambiguity-triage-547"',
+  '<strong>surface energy</strong>',
+  'published reference values',
+  'href="/research/#fcc-110-blind"',
+  'href="/research/"',
+  'href="/software/"',
+  'href="/contact/#research"',
+  'almost entirely AI-operated',
+  '/articles/a-smooth-environment-resolved-error-field/fig4.png',
+  'href="/approach/"',
+  'href="/results/"',
+  'href="/corrections/"',
+  'href="/articles/"',
+  'href="https://library.lupine.science"',
 ];
 
 for (const snippet of requiredIndexSnippets) {
   if (!index.includes(snippet)) fail(`index.html missing required snippet: ${snippet}`);
+}
+
+const copper = read('public/copper/index.html');
+for (const snippet of [
+  'Errors in atomic simulations', 'Conceptual illustration', 'href="/media/copper-cut.mp4"',
+  'src="/media/copper-split.webp"', 'Study data <span>Figure 4b',
+  'aria-describedby="film-description film-caption"', 'published reference values',
+]) {
+  if (!copper.includes(snippet)) fail(`copper/index.html missing required snippet: ${snippet}`);
 }
 
 // perf regression guards: these must never come back
@@ -179,8 +223,10 @@ for (const file of walkHtml(path.join(PUBLIC, 'articles'))) {
   }
 }
 
-if (/\bpeer[-\s]?reviewed\b/i.test(index) && !/\bnot\s+yet\s+peer[-\s]?reviewed\b/i.test(index)) {
-  fail('index.html mentions peer review without the required "not yet peer-reviewed" qualifier');
+if (/\bpeer[-\s]?reviewed\b/i.test(index)
+  && !/\bnot\s+yet\s+peer[-\s]?reviewed\b/i.test(index)
+  && !/No Lupine paper has been peer-reviewed or accepted yet\./.test(index)) {
+  fail('index.html mentions peer review without an explicit not-yet-reviewed qualifier');
 }
 
 for (const [name, body] of Object.entries({ llms, sitemap })) {

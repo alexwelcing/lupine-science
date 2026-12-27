@@ -44,6 +44,7 @@ function lintFile(file) {
   }
 }
 
+lintFile(path.join(ROOT, 'public', 'marketing-motion.js'));
 for (const dir of ['scripts', 'tests', 'public/assets']) {
   for (const file of walk(path.join(ROOT, dir), ['.mjs', '.js', '.cjs'])) {
     lintFile(file);

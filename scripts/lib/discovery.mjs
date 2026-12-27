@@ -5,7 +5,7 @@
 // build-articles.mjs already parses. One page, one question:
 //
 //   homepage  <!-- discovery:jsonld -->  Organization / founder / Event graph
-//   homepage  <!-- discovery:found -->   "What we found": three scoped results
+//   homepage  <!-- discovery:found -->   one source-linked research study
 //   homepage  <!-- discovery:next -->    the next public appearance, one line
 //   /results/                            what held and what did not
 //   /about/                              who, how, contact
@@ -21,6 +21,7 @@
 // in the inputs, never the wall clock, so CI rebuilds are byte-identical.
 import fs from 'node:fs';
 import path from 'node:path';
+import { renderCopperFigure } from './copper-figure.mjs';
 
 export const SITE = 'https://lupine.science';
 
@@ -164,7 +165,7 @@ export function organizationGraph(company, { asOf } = {}) {
       contactType: company.contactLine,
       email,
       ...(company.phone ? { telephone: company.phone.e164 } : {}),
-      url: `${SITE}/about/#contact`,
+      url: `${SITE}/contact/`,
     },
   };
   const founder = {
@@ -267,7 +268,7 @@ export function rowWords(row) {
 
 // ── homepage regions ────────────────────────────────────────────────────────
 // The homepage answers one question: what is this, and is it real? Its
-// generated regions are three scoped highlights (<!-- discovery:found -->) and
+// generated regions are one scoped research study (<!-- discovery:found -->) and
 // the next public appearance (<!-- discovery:next -->). Every other result,
 // failure and qualifier lives on /results/, one click away.
 
@@ -278,21 +279,39 @@ export function highlights(company) {
 }
 
 export function renderFoundRegion(company) {
-  const cards = highlights(company).map((h) => `
-      <article class="found-card">
-        <p class="found-status">${resultLabel(h.status)}<span class="found-note"> · ${escapeHtml(h.note)}</span></p>
-        <h3>${escapeHtml(h.title)}</h3>
-        <p>${escapeHtml(h.text)}</p>
-        <p class="found-link"><a href="${escapeHtml(h.href)}">${escapeHtml(h.link)} <span class="ar">→</span></a></p>
-      </article>`).join('');
+  const feature = company.featuredStudy;
+  const study = testedRows(company).find((row) => row.id === feature?.resultId);
+  if (!study) throw new Error('company.json featuredStudy must name an existing tested result');
   return `
-  <section class="beneath found" id="found" aria-labelledby="found-title">
-    <h2 class="b-label" id="found-title">What we found</h2>
-    <p class="found-lede">Three results, each with its scope. Not yet peer-reviewed.</p>
-    <div class="found-grid">${cards}
+  <div class="experiment" id="found" aria-labelledby="found-title">
+    <div class="argument">
+      <div class="beat" data-cue="Prediction" id="prediction">
+        <p class="folio">The blind test</p>
+        <h2 id="found-title">${escapeHtml(feature.title)}</h2>
+        <p>${escapeHtml(feature.question)}</p>
+        <p>${escapeHtml(feature.method)}</p>
+        <a href="/research/#${escapeHtml(study.id)}">Method and uncertainty →</a>
+      </div>
+      <div class="beat" data-cue="Evidence" id="evidence">
+        <h2>Read the diagonal.</h2>
+        <p id="plot-description">${escapeHtml(feature.finding)}</p>
+        <p class="qualifier">${escapeHtml(feature.control)}</p>
+        <p class="citation"><a href="${escapeHtml(study.href)}">Full study →</a> · Not yet peer-reviewed</p>
+      </div>
     </div>
-    <p class="b-all"><a href="/results/">Every result, failures included <span class="ar">→</span></a></p>
-  </section>
+    ${renderCopperFigure(escapeHtml(feature.image))}
+  </div>
+  <div class="limits" data-cue="Correction" id="limits">
+    <h2>Can we <em>correct</em> it?</h2>
+    <div>
+      <a class="comparison" href="/results/#chgnet-energy-correction" aria-describedby="correction-scope">
+        <span>Nickel <b>9.7% → 1.5%</b></span>
+        <span>Copper <b>28.0% → 13.7%</b></span>
+      </a>
+      <p id="correction-scope">${escapeHtml(feature.correctionBoundary)}</p>
+      <a href="/results/">All results, failures included →</a>
+    </div>
+  </div>
   `;
 }
 
@@ -323,11 +342,32 @@ export function injectBetween(html, name, content) {
 // RESULT_ROW_WORD_BUDGET words and keep their scope qualifiers.
 
 export const LEAN_SCOPE = 'Lean 4 checks the arithmetic and stated inequalities behind published numbers; it does not check the physics, the reference data or the pipeline.';
-export const RESULTS_LEDE = 'What held and what did not, each with its scope. Not peer-reviewed.';
+export const RESULTS_LEDE = 'How far did a simulation miss the value we compared it with? Could we predict that gap or make it smaller? Each test below names its limits and links to the evidence. Not peer-reviewed.';
 const LEDGER_URL = 'https://github.com/alexwelcing/lupine-rhizo/blob/main/docs/conjectures/ledger.md';
 
-export function renderTestedTable(company) {
-  const rows = testedRows(company).map((r) => `
+// The question groups are an editorial view of the same evidence rows. Check
+// coverage so reorganizing the page cannot silently drop or duplicate a test.
+export function resultGroups(company) {
+  const rows = testedRows(company);
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const seen = new Set();
+  const groups = (company.resultGroups || []).map((group) => ({
+    ...group,
+    rows: group.rows.map((id) => {
+      if (!byId.has(id)) throw new Error(`result group "${group.id}" names unknown row "${id}"`);
+      if (seen.has(id)) throw new Error(`result row "${id}" appears in more than one group`);
+      seen.add(id);
+      return byId.get(id);
+    }),
+  }));
+  for (const row of rows) {
+    if (!seen.has(row.id)) throw new Error(`result row "${row.id}" has no question group`);
+  }
+  return groups;
+}
+
+export function renderTestedTable(company, selectedRows = testedRows(company), caption = '') {
+  const rows = selectedRows.map((r) => `
           <tr id="${escapeHtml(r.id)}">
             <th scope="row"><a href="${escapeHtml(r.href)}">${escapeHtml(r.what)}</a></th>
             <td>${escapeHtml(r.scope)}</td>
@@ -335,6 +375,7 @@ export function renderTestedTable(company) {
           </tr>`).join('');
   return `<div class="tested-wrap">
         <table class="tested-table">
+          ${caption ? `<caption class="sr-only">${escapeHtml(caption)}</caption>` : ''}
           <thead>
             <tr><th scope="col">What we tested</th><th scope="col">Scope and numbers</th><th scope="col">Result</th></tr>
           </thead>
@@ -352,7 +393,12 @@ export function resultsJsonLd(company, asOf) {
     url: `${SITE}/results/`,
     name: `Results — ${company.name}`,
     description: RESULTS_LEDE,
-    dateModified: asOf,
+    citation: company.resultProvenance ? [{
+      '@type': 'CreativeWork',
+      name: 'Lupine Science research direction',
+      url: company.resultProvenance.href,
+      dateModified: company.resultProvenance.sourceUpdated,
+    }] : [],
     isPartOf: { '@id': `${SITE}/#site` },
     publisher: { '@id': `${SITE}/#org` },
   };
@@ -362,18 +408,43 @@ export function renderResultsMain(company, { asOf } = {}) {
   const cannot = company.cannotClaim.map((c) =>
     `        <li>${escapeHtml(c.text)} <a href="${escapeHtml(c.href)}">See →</a></li>`).join('\n');
   const lean = company.lean;
+  const provenance = company.resultProvenance;
   const notes = (company.resultNotes || []).map((n) =>
     `      <p class="results-note">${inlineMarkup(n)}</p>`).join('\n');
+  const groups = resultGroups(company);
+  const groupLinks = groups.map((group) =>
+    `<a href="#${escapeHtml(group.id)}">${escapeHtml(group.title)}</a>`).join('\n        ');
+  const groupedResults = groups.map((group) => `
+      <section class="result-question" aria-labelledby="${escapeHtml(group.id)}">
+        <h3 id="${escapeHtml(group.id)}">${escapeHtml(group.title)}</h3>
+        <p class="question-intro">${escapeHtml(group.text)}</p>
+        ${renderTestedTable(company, group.rows, group.title)}
+      </section>`).join('\n');
+  const instrument = company.instrumentation;
+  const instrumentation = instrument ? `
+      <section class="results-instrumentation" aria-labelledby="instrumentation">
+        <p class="section-kicker">Software · separate from research verdicts</p>
+        <h2 id="instrumentation">${escapeHtml(instrument.title)}</h2>
+        <p>${escapeHtml(instrument.text)}</p>
+        <p>${escapeHtml(instrument.limitation)}</p>
+        <p><a href="${escapeHtml(instrument.href)}">${escapeHtml(instrument.link)} →</a> · <a href="${escapeHtml(instrument.sourceHref)}">${escapeHtml(instrument.sourceLink)} →</a></p>
+      </section>` : '';
   return `  <main id="content" class="article-shell about results">
     <article class="article">
-      <p class="article-kicker">Results · updated <time datetime="${escapeHtml(asOf)}">${escapeHtml(formatLongDate(asOf))}</time></p>
+      <p class="article-kicker">Results · Sources through <time datetime="${escapeHtml(provenance.sourceUpdated)}">${escapeHtml(formatLongDate(provenance.sourceUpdated))}</time></p>
       <h1>Results</h1>
       <p class="lead">${escapeHtml(RESULTS_LEDE)}</p>
+      <p class="source-provenance">Source dates describe publication or updates, not new experiments or independent review. The 547-case negative result appears in the <a href="${escapeHtml(provenance.contextHref)}">${escapeHtml(provenance.contextLabel)}</a> and the <a href="${escapeHtml(provenance.href)}">${escapeHtml(provenance.label)}</a>.</p>
+
+      <nav class="results-questions" aria-label="Research questions">
+        ${groupLinks}
+      </nav>
 
       <h2 id="tested">Every result, failures included</h2>
-      ${renderTestedTable(company)}
+${groupedResults}
 ${notes}
       <p class="results-note">Other rounds, including Round 3, and our self-corrections are in the <a href="${LEDGER_URL}">hypothesis ledger</a>. Claims we have retired are in the <a href="/corrections/">corrections log</a>.</p>
+${instrumentation}
 
       <h2 id="cannot">What we cannot claim</h2>
       <ul>
@@ -410,7 +481,6 @@ export function aboutJsonLd(company, asOf) {
         name: `About ${company.name}`,
         about: { '@id': `${SITE}/#org` },
         isPartOf: { '@id': `${SITE}/#site` },
-        dateModified: asOf,
       },
       {
         '@type': 'FAQPage',
@@ -428,7 +498,7 @@ export function aboutJsonLd(company, asOf) {
 
 function mailLink(company, subject, text) {
   const { user, domain } = company.email;
-  return `<a class="mail" href="/about/#contact" data-u="${escapeHtml(user)}" data-d="${escapeHtml(domain)}" data-subject="${escapeHtml(subject)}">${text ?? `${escapeHtml(user)} [at] ${escapeHtml(domain)}`}</a>`;
+  return `<a class="mail" href="/contact/" data-u="${escapeHtml(user)}" data-d="${escapeHtml(domain)}" data-subject="${escapeHtml(subject)}">${text ?? `${escapeHtml(user)} [at] ${escapeHtml(domain)}`}</a>`;
 }
 
 export function renderAboutMain(company, articles, { asOf = asOfDate(company, articles) } = {}) {
@@ -450,15 +520,28 @@ export function renderAboutMain(company, articles, { asOf = asOfDate(company, ar
   const howItems = how.items.map((s) => `        <li>${escapeHtml(s)}</li>`).join('\n');
   const faq = faqEntries(company).map(({ q, a }) =>
     `      <h3>${escapeHtml(q)}</h3>\n      <p>${inlineMarkup(a)}</p>`).join('\n');
+  const context = company.context2027;
+  const contextSection = context ? `
+      <h2 id="2027">Our 2027 research direction</h2>
+      <p><strong>${escapeHtml(context.thesis)}</strong> ${inlineMarkup(context.text)}</p>
+` : '';
+  const operating = company.operatingApproach;
+  const operatingSection = operating ? `
+      <h2 id="operating-model">Why we build tools for AI</h2>
+      <p>${escapeHtml(operating.belief)} We haven’t measured that speed advantage. <a href="/approach/">Our research approach →</a></p>
+` : '';
   return `  <main id="content" class="article-shell about">
     <article class="article">
-      <p class="article-kicker">Company facts · updated <time datetime="${escapeHtml(asOf)}">${escapeHtml(formatLongDate(asOf))}</time></p>
+      <p class="article-kicker">Independent research company · Atomic simulation</p>
       <h1>About ${escapeHtml(company.name)}</h1>
       <p class="lead">${escapeHtml(company.description)}</p>
       <dl class="about-facts">
 ${factRows}
       </dl>
-
+      ${company.contactInvitation ? `<p class="contact-invitation">${escapeHtml(company.contactInvitation)}</p>` : ''}
+      <p class="contact-path"><a href="/contact/">Start a research conversation →</a></p>
+${contextSection}
+${operatingSection}
       <h2 id="how-we-work">How we work</h2>
       <ul>
 ${howItems}

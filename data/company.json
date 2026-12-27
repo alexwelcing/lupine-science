@@ -7,9 +7,9 @@
     "domain": "lupinesci.com"
   },
   "tagline": "Evidence before claim.",
-  "mission": "Make AI predictions of new materials checkable before a lab commits to them.",
-  "oneLiner": "Lupine Science measures where machine-learned models of atoms go wrong, against published references and pass/fail gates set in advance, and publishes every verdict, failures included.",
-  "description": "Lupine Science is an early-stage, founder-led research company. We independently measure the errors of machine-learned interatomic potentials (MLIPs), test corrections against preregistered gates, record any amendment made after results are seen, and publish the verdict: pass, fail or abstain. Correction is a research question here, not a product: it has held only in narrow, stated cases. Nothing we have published is peer-reviewed yet.",
+  "mission": "Find out why errors arise in atomic simulations and when they follow a pattern.",
+  "oneLiner": "Lupine Science studies errors in atomic simulations. Can three errors measured against reference calculations predict the error for a new crystal face?",
+  "description": "Lupine Science is an independent research company. We compare what computer models predict about materials with experiments and other calculations. We publish our studies and open research software, including tools for following the motion of atoms. Lupine is founder-led and almost entirely AI-operated. The founder directs research and is responsible for public claims. No Lupine paper has been peer-reviewed or accepted yet. No correction we’ve tested is ready to deploy.",
   "stage": "Early stage, founder-led",
   "contactLine": "Research partners, model builders, press and investors",
   "phone": {
@@ -46,28 +46,28 @@
   },
   "highlights": [
     {
-      "title": "A blind prediction held",
+      "title": "Blind prediction held",
       "status": "Supported",
-      "note": "narrow scope",
-      "text": "For nine fcc metals, an error field fitted to three other properties predicted the never-fitted (110) surface-energy error of four foundation models, significantly for three of the four.",
+      "note": "",
+      "text": "Across nine fcc metals and four models, a field fitted to three other properties predicted blind (110) surface-energy error, significantly for three models.",
       "href": "/articles/a-smooth-environment-resolved-error-field/",
-      "link": "The error field"
+      "link": "Read study"
     },
     {
-      "title": "A correction ceiling, not a fix",
+      "title": "Correction remains open",
       "status": "Open",
-      "note": "not deployable",
-      "text": "On 16 cubic metals, an elastic-constant correction helped only when the held-out answer set how far to correct. One that works without seeing the answer is still open.",
+      "note": "",
+      "text": "On 16 cubic metals, elastic correction helped only with the held-out answer setting its size. Blind correction is still open.",
       "href": "/results/#elastic-ceiling-16",
-      "link": "The 16-metal result"
+      "link": "See scope"
     },
     {
-      "title": "Round 4: no gate passed",
+      "title": "Learned triage failed",
       "status": "Failed",
-      "note": "three failed, one abstained",
-      "text": "In July 2026, migration barriers, a lattice and elastic correction, and a catalyst correction failed. Magnetism abstained: no available model had the spin physics it needed.",
-      "href": "/articles/four-gates-three-honest-failures-one-live-experiment/",
-      "link": "What failed, and why"
+      "note": "",
+      "text": "Across three domains—electronic/spin, local elasticity and Li-ion migration—0/3 learned policies cleared preregistered matched-budget controls at the 95% cluster-bootstrap lower bound (547 held-out cases).",
+      "href": "/results/#ambiguity-triage-547",
+      "link": "Review record"
     }
   ],
   "tested": [
@@ -175,6 +175,13 @@
       "scope": "Preregistered 40 meV gate against published VASP barriers failed on path 7 (118.8 meV). A post-failure amendment moved the gate to a same-engine check, which passed; against published references the error was 693.0–705.7 meV. Same-engine only.",
       "status": "Open",
       "href": "/articles/shared-dft-anchors/"
+    },
+    {
+      "id": "ambiguity-triage-547",
+      "what": "Electronic-state ambiguity triage",
+      "scope": "547 held-out cases across electronic/spin branches, local elasticity and Li-ion migration: none of three learned triage policies cleared preregistered matched-budget controls at the 95% cluster-bootstrap lower bound.",
+      "status": "Failed",
+      "href": "https://github.com/alexwelcing/lupine-science/blob/1c1f5c1dd52c15f7e2ee132d162e23606ff79fb4/RESEARCH_DIRECTION.md#2-current-epistemic-record-proven-vs-negative-vs-open"
     }
   ],
   "resultNotes": [
@@ -208,25 +215,25 @@
   },
   "howWeWork": {
     "items": [
-      "Gates first: we write the pass/fail gate before a test runs, label any amendment made after results are seen, and publish the data, the gate and the verdict together: pass, fail or abstain.",
-      "Founder-led, with AI coding and research agents working under rules that live in code. AI assistance is disclosed, and a human author is responsible for every public summary.",
-      "Key-person risk is real: the program depends on one founder. Public data, code and the failure ledger mean the results can be checked without us."
+      "We set criteria before testing. We publish passes, failures and abstentions, with data and any later changes to the test.",
+      "We disclose AI assistance. A human author is responsible for every public summary.",
+      "The research depends on one founder. Public data, code and records of failures let others check our work."
     ],
     "href": "https://github.com/alexwelcing/lupine-rhizo/blob/main/docs/ai-and-data.md",
-    "linkText": "How we use AI agents and handle data: the rules, how far each reaches, and where data goes"
+    "linkText": "AI assistance and data handling"
   },
   "faq": [
     {
       "q": "Is the work peer-reviewed?",
-      "a": "No Lupine paper has been peer-reviewed or accepted yet. The TMS2027 poster is a conference presentation, not a paper. Each article carries a status label and links the data it uses."
+      "a": "No Lupine paper has been peer-reviewed or accepted yet. TMS2027 is a poster presentation, not a paper."
     },
     {
-      "q": "Will newer multi-head models, with their own uncertainty estimates, make this unnecessary?",
-      "a": "They may change what needs testing, and we have not tested them yet. A model’s own uncertainty still needs an outside, preregistered check against published references: models trained on similar data can agree and still be wrong. If you build one, we would like to test it."
+      "q": "What changes as multi-head models improve?",
+      "a": "We have not tested the newest multi-head, multi-fidelity or confidence-head models. Their uncertainty estimates need evaluation against the observable and reference of interest."
     },
     {
       "q": "Can I reuse your data?",
-      "a": "Yes. You can reuse our code (MIT) and our first-party text and data (CC BY 4.0) with attribution and no share-alike obligations; third-party material keeps its own terms. The data is in [lupine-rhizo](https://github.com/alexwelcing/lupine-rhizo)."
+      "a": "Our code is MIT; first-party text and data are CC BY 4.0 with attribution. Third-party terms remain. [Research code and data](https://github.com/alexwelcing/lupine-rhizo)."
     }
   ],
   "upcoming": [
@@ -251,5 +258,90 @@
       "href": "/articles/tms-2027-measuring-what-we-can-trust/",
       "cta": "Meet us at TMS2027"
     }
-  ]
+  ],
+  "resultGroups": [
+    {
+      "id": "error-patterns",
+      "title": "Can we predict where a model goes wrong?",
+      "text": "We related three signed errors against reference calculations to the number of neighboring atoms. We then tested the prediction on a crystal face left out of the fit. We found no convincing evidence that different models make the same pattern of mistakes.",
+      "rows": [
+        "fcc-110-blind",
+        "surface-energy-rankings",
+        "shared-direction-21",
+        "projection-law-round-2"
+      ]
+    },
+    {
+      "id": "correction-tests",
+      "title": "Does a correction help on unseen cases?",
+      "text": "A narrow energy correction held. Elastic correction remains a ceiling, and attempts to transfer corrections made some predictions worse.",
+      "rows": [
+        "chgnet-energy-correction",
+        "elastic-ceiling-16",
+        "global-elastic-correction",
+        "alloy-correction"
+      ]
+    },
+    {
+      "id": "campaign-gates",
+      "title": "Do broader campaigns pass their gates?",
+      "text": "These tests extend beyond elemental-metal surfaces. Failed and abstained campaigns remain part of the research record.",
+      "rows": [
+        "round-4-barriers",
+        "round-4-lattice-elastic",
+        "round-4-adsorption",
+        "round-4-magnetism",
+        "round-5-barrier-correction",
+        "ambiguity-triage-547"
+      ]
+    },
+    {
+      "id": "reference-tests",
+      "title": "What do benchmark choices change?",
+      "text": "Temperature and the calculation method can both affect a stiffness comparison. The first test below varied the size of the simulated crystal for the same 16 metals. The second shows how two calculations can agree within one program and still differ from published values.",
+      "rows": [
+        "small-cell-elastic",
+        "sparse-dft-anchors"
+      ]
+    }
+  ],
+  "instrumentation": {
+    "title": "Software for inspecting and supervising simulations",
+    "text": "The desktop/WebAssembly workbench provides trajectory inspection and four-tier elastic reference switching in Error geometry. The lupinectl CLI provides i-PI proxy routing and MPI/SLURM run supervision.",
+    "limitation": "i-PI proxy routing is CI-tested with stock LAMMPS (fix ipi). CP2K, Quantum ESPRESSO and VASP/ASE snippets are documented, not CI-tested. This software release does not establish model accuracy or a deployable correction.",
+    "href": "/articles/lupine-1-0-proof-carrying-atomistic-observatory/",
+    "link": "Read the release and its limitations",
+    "sourceHref": "https://github.com/alexwelcing/lupine-rhizo/releases/tag/desktop-v1.0.0",
+    "sourceLink": "Inspect the software release"
+  },
+  "resultProvenance": {
+    "sourceUpdated": "2026-12-22",
+    "href": "https://github.com/alexwelcing/lupine-science/blob/1c1f5c1dd52c15f7e2ee132d162e23606ff79fb4/RESEARCH_DIRECTION.md#2-current-epistemic-record-proven-vs-negative-vs-open",
+    "label": "December 22 program summary",
+    "contextHref": "/articles/lupine-1-0-proof-carrying-atomistic-observatory/",
+    "contextLabel": "December 18 release note"
+  },
+  "contactInvitation": "Curious about a result? Tell us what you expected and what surprised you. Keep private coordinates local.",
+  "context2027": {
+    "thesis": "What happens when the same model takes on more kinds of materials?",
+    "text": "Our 2027 research direction is to test when errors change with an atom’s surroundings, the comparison we choose or how the computer does the math. [UMA v2, revised March 4, 2026](https://arxiv.org/abs/2506.23971v2) and [MIRAP v1, December 10, 2026](https://arxiv.org/abs/2612.16718v1) are preprints about broader models and designing models alongside simulation software. The [NIST AIMS workshop program, June 16–17, 2026](https://www.nist.gov/system/files/documents/2026/07/13/NIST%20AIMS%202026.pdf) includes uncertainty and data quality. They provide context, not validation of Lupine, model compatibility or autonomous readiness."
+  },
+  "featuredStudy": {
+    "resultId": "fcc-110-blind",
+    "title": "Leave one face out.",
+    "question": "For nine face-centered cubic metals, we calculated three signed errors, each model estimate minus its reference calculation. Those references (DFT-PBE) are approximations.",
+    "method": "We used surface energy errors on (100) and (111) and the error in vacancy formation energy, the cost of removing one atom. For each metal and model, we fitted a cubic curve against neighbor count to predict the withheld (110) surface-energy error.",
+    "finding": "Each dot pairs our prediction with the model’s error against the reference. Exact predictions lie on the diagonal.",
+    "control": "Across 36 pairs, correlation was 0.906 (metal-clustered 95% confidence interval 0.82–0.96). Shuffling metals within models gave a baseline near 0.44. The association was significant for three of four models.",
+    "image": "/articles/a-smooth-environment-resolved-error-field/fig4.png",
+    "correctionBoundary": "CHGNet’s (110) surface energy errors fell. Force error against a proxy model on 20 Ni(110) slabs stayed unchanged. No tested correction is ready to deploy."
+  },
+  "operatingApproach": {
+    "belief": "We believe that structuring the system for AI can advance research faster than routing every step through a human researcher.",
+    "limitation": "This is an operating thesis, not a comparative timing result or a demonstrated autonomous materials-design platform.",
+    "humanResponsibility": "The founder directs the programme and is responsible for public claims.",
+    "sourceHref": "https://github.com/alexwelcing/lupine-rhizo/blob/main/glim-think/README.md",
+    "sourceType": "First-party system documentation; not independent autonomy or speed validation.",
+    "sourceBlobSha": "caf19a5579ef4cbd2b7a49402a42e4b85b48de71"
+  }
 }

@@ -13,11 +13,13 @@ import { renderArticleMarkdown } from './lib/article-markdown.mjs';
 import { readProofPackMetadata } from './lib/proof-pack-metadata.mjs';
 import {
   loadCompany, normalizeArticles, asOfDate, aboutJsonLd, renderAboutMain,
-  renderLlmsTxt, renderAtomFeed, renderFoundRegion, renderNextRegion, organizationGraph, jsonLdScript, injectBetween,
+  renderLlmsTxt, renderAtomFeed,
   renderResultsMain, resultsJsonLd, RESULTS_LEDE, loadCorrections, renderCorrectionsMain, correctionsJsonLd,
   documentStatus, DOCUMENT_STATUS_MEANING,
 } from './lib/discovery.mjs';
-import { renderSiteHeader, renderSiteFooter } from './lib/brand-header.mjs';
+import { renderSiteHeader, renderMarketingHeader, renderSiteFooter } from './lib/brand-header.mjs';
+import { frontPages } from './lib/front-door.mjs';
+import { marketingPageDefinitions } from './lib/marketing-pages.mjs';
 import { filmListed, listedFilmSlugs, RETIRED_FILMS } from './lib/film-listing.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -474,7 +476,7 @@ import { initAllShareWidgets } from "/components/share/share.mjs";
 initAllShareWidgets();
 </script>`;
 
-export function renderHead({ title, description, url, ogTitle = title, ogDescription = description, ogUrl = url, ogImage, ogType, jsonld, preloadImage, math, videoUrl, robots = 'index,follow' }) {
+export function renderHead({ title, description, url, ogTitle = title, ogDescription = description, ogUrl = url, ogImage, ogType, jsonld, preloadImage, math, videoUrl, robots = 'index,follow', marketing = false }) {
   return `<meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(title)}</title>
@@ -500,16 +502,16 @@ export function renderHead({ title, description, url, ogTitle = title, ogDescrip
   <link rel="preload" href="/fonts/newsreader-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
 ${videoUrl ? `  <link rel="alternate" type="video/mp4" href="${esc(videoUrl)}">\n` : ''}${preloadImage ? `  <link rel="preload" href="${esc(preloadImage)}" as="image" fetchpriority="high">\n` : ''}${math ? '  <link rel="stylesheet" href="/katex/katex.min.css">\n' : ''}  <link rel="stylesheet" href="/articles/styles.css?v=${ARTICLES_STYLES_HASH}">
-  <style>${SHARE_CSS}</style>
+${marketing ? '  <link rel="stylesheet" href="/marketing.css">\n' : ''}  <style>${SHARE_CSS}</style>
   <script type="application/ld+json">${JSON.stringify(jsonld)}</script>`;
 }
 
 // Header and footer come from scripts/lib/brand-header.mjs, the one source for
 // the nav (Home · Results · Articles · About · Library · LUPI; Videos only
 // while a film is listed) and the footer links and contact line.
-function chrome(inner, { current = '/articles/' } = {}) {
+function chrome(inner, { current = '/articles/', marketing = false } = {}) {
   return `  <a class="skip" href="#content">Skip to content</a>
-  ${renderSiteHeader({ ariaCurrentPath: current, showVideos: FILMS_LISTED })}
+  ${marketing ? renderMarketingHeader({ ariaCurrentPath: current }) : renderSiteHeader({ ariaCurrentPath: current, showVideos: FILMS_LISTED })}
 ${inner}
   ${renderSiteFooter(COMPANY_CONTACT)}`;
 }
@@ -1152,10 +1154,10 @@ function writePage(dir, { head, main, current }) {
   writeAtomic(path.join(target, 'index.html'), `<!doctype html>
 <html lang="en">
 <head>
-  ${renderHead({ ogImage: `${SITE}/og-lupine-science.jpg`, ogType: 'website', ...head })}
+  ${renderHead({ ogImage: `${SITE}/og-lupine-science.jpg`, ogType: 'website', marketing: true, ...head })}
 </head>
-<body>
-${chrome(main, { current })}
+<body class="marketing-page">
+${chrome(main, { current, marketing: true })}
 ${PAGE_SCRIPT}
 </body>
 </html>
@@ -1204,18 +1206,15 @@ function buildDiscoverySurfaces(builtArticles) {
     current: null,
   });
 
+  for (const { dir, main, current, ...head } of marketingPageDefinitions(company)) {
+    writePage(dir, { head, main, current });
+  }
+
   writeAtomic(path.join(PUBLIC_ROOT, 'llms.txt'), renderLlmsTxt(company, list, { asOf, leanCount, filmsListed: FILMS_LISTED }));
   writeAtomic(path.join(PUBLIC_ROOT, 'feed.xml'), renderAtomFeed(company, list, { asOf }));
   console.log(`built /llms.txt and /feed.xml (${list.length} articles, as of ${asOf})`);
 
-  // alternate build roots (tests) may not carry the hand-authored homepage
-  const homePath = path.join(PUBLIC_ROOT, 'index.html');
-  if (!fs.existsSync(homePath)) return;
-  let home = fs.readFileSync(homePath, 'utf8');
-  home = injectBetween(home, 'jsonld', jsonLdScript(organizationGraph(company, { asOf })));
-  home = injectBetween(home, 'found', renderFoundRegion(company));
-  home = injectBetween(home, 'next', renderNextRegion(company, { asOf }));
-  home = injectBetween(home, 'footer', `\n  ${renderSiteFooter(COMPANY_CONTACT)}\n  `);
-  writeAtomic(homePath, home);
-  console.log('refreshed homepage structured data, What we found, Next and footer');
+  for (const [file, html] of frontPages(PUBLIC_ROOT, company, asOf)) {
+    writeAtomic(file, html);
+  }
 }

@@ -14,56 +14,78 @@ should be rewritten.
 `tests/front-door-structure.test.mjs` pins its structure and word budgets
 (§9).
 
-## 1. Mission and positioning
+## 1. Company proposition
 
-- **Mission:** Make AI predictions of new materials checkable before a lab
-  commits to them.
-- **One-liner** (metadata descriptions, llms.txt summary, README first line):
-  "Lupine Science measures where machine-learned models of atoms go wrong,
-  against published references and pass/fail gates set in advance, and
-  publishes every verdict, failures included."
-- **Short description:** "Lupine Science is an early-stage, founder-led
-  research company. We independently measure the errors of machine-learned
-  interatomic potentials (MLIPs), test corrections against preregistered
-  gates, record any amendment made after results are seen, and publish the
-  verdict: pass, fail or abstain. Correction is a research question here, not
-  a product: it has held only in narrow, stated cases. Nothing we have
-  published is peer-reviewed yet."
-- **Homepage headline:** "Before a lab spends a year on a material, know
-  whether to trust the prediction."
-- **Tagline:** "Evidence before claim."
-- **Descriptor beside the name:** "measuring where AI models of materials go
-  wrong".
+The scientific subject is **errors in atomic simulations**. The prediction-trust,
+materials-AI-workbench and AI-operation-led propositions were rejected. Do not
+restore those frames through synonyms. [site-strategy-2027.md](site-strategy-2027.md)
+records the dated comparisons, independent guidance and reasoning.
 
-## 2. Pillars
+- **Mission** — "Find out why errors arise in atomic simulations and when they follow a pattern."
+- **One-liner** — "Lupine Science studies errors in atomic simulations. Can three errors measured against reference calculations predict the error for a new crystal face?"
+- **Homepage headline** — "One cut. Two models." The opening line asks why
+  errors arise in atomic simulations and whether patterns carry across
+  materials. The copper comparison explores one question about correction.
+- **Descriptor:** "Research on errors in atomic simulations".
+- **Research principle:** "Evidence before claim."
 
-1. **Gates first, verdicts always.** Pass lines are written before a test
-   runs, records are hash-locked, and the verdict is published whether it
-   passes, fails or abstains. Amendments made after results are seen are
-   labelled as such, and the original gate's verdict stays beside the amended
-   one.
-2. **Look inside the average.** A pooled MLIP error can hide where a model
-   fails. Stratify (by functional, pair style, element) and pool with random
-   effects before trusting a leaderboard number. Our own cautionary example: a
-   pooled "1.8× gate efficacy" was withdrawn as a class-composition
-   (Simpson's) artifact.
-3. **Check it yourself.** Committed data, replication kits, and the LUPI
-   browser viewer (a WebGPU-capable browser, no installation).
-4. **Narrow results, scope attached.**
+Start with the energy cost of splitting copper. In the two selected Figure 4b
+cases both forecasts have the right sign. Subtracting them in full moves only
+one model closer to its reference. The conceptual discs encode the signed gap
+through horizontal offset. The starting value is model minus approximate
+DFT-PBE in J/m². Every subtraction is hypothetical arithmetic, separate from
+the reported CHGNet correction experiment. Keep the three inputs, all 36 pairs,
+the permutation null, uncertainty and model exception available.
 
-## 3. Audiences, in this order
+The illustrated essay at `/copper/` follows one atom from twelve neighbors in
+the interior to eight on an ideal (100) surface. Its geometry illustrates why
+the local environment changes. The prediction requires three signed errors.
+Define surface energy and name the published reference values in the
+[ranking study](../articles/the-order-is-right-the-size-is-wrong.md).
 
-1. MLIP builders and benchmark maintainers
-2. Computational materials scientists and lab directors
-3. HPC, security and legal reviewers
-4. Press and analysts
+Explain which values are being compared before discussing a pattern. In the
+[nine-metal test](../articles/a-smooth-environment-resolved-error-field.md),
+all three inputs are errors against reference calculations, including the
+error in vacancy formation energy. Those calculations have their own limits.
+Keep prediction separate from correction. Link the plain-language finding to
+the full statistical record, failures and original study.
 
-Investors are reached through the contact line only, never as a lead
-audience. The contact line, used only in contact blocks, is: "Research
-partners, model builders, press and investors: alex@lupinesci.com." The
-contact blocks are /about/#contact, the llms.txt contact line and the READMEs;
-the site footer carries only "Lupine Science · alex [at] lupinesci.com". We do
-not publish funding statements of any kind.
+## 2. Supporting operating approach and outcomes
+
+The founder-led, almost entirely AI-operated organisation is a positive
+**supporting differentiator**, not the subject of the company proposition.
+Explain it after the scientific focus and concrete work. Questions, tools,
+data and records are structured for AI to work with directly.
+
+- **Belief:** "We believe that structuring the system for AI can advance research faster than routing every step through a human researcher."
+- **Boundary:** this is a belief about the operating approach, not an established
+  comparative benchmark. Never turn it into measured speed, savings or superiority.
+- **Documentation:** first-party research control-plane documentation describes
+  agendas, hypotheses, agent workflows, evaluations and records. It is not
+  independent validation of end-to-end autonomy. Avoid a technical inventory.
+- **Accountability:** the founder directs the programme and remains responsible
+  for public claims. AI-led operations do not establish an autonomous materials-
+  design platform, synthesis capability or physical reliability.
+
+## 3. Audience and pathways
+
+Model builders can investigate which errors change across observables and
+material environments. Simulation teams can examine a discrepancy in light of
+a reference, configuration and numerical execution. These are reasons to begin
+a scientific conversation, not promised analyses, improvements or services.
+
+- `/research/`: understand questions about simulation errors and selected scoped
+  findings; `/results/` retains every verdict and limitation.
+- `/approach/`: understand how scientific comparisons are defined, tested and
+  recorded; the AI operating approach supports this work.
+- `/software/`: inspect released functions, setup/source paths and exact tested
+  integration coverage, without promising turnkey maturity.
+- `/contact/` welcomes a question about a result, a model or a simulation.
+  AI-research-system discussion is a secondary route. Keep private
+  coordinates local; no upload, response-time or research-outcome promise.
+
+Investors appear only in the neutral contact line. No funding statements,
+customer claims, invented partnerships or borrowed third-party maturity.
 
 ## 4. Voice
 
@@ -178,7 +200,7 @@ Each retirement that was ever public is listed on `/corrections/`.
 | "measured" for the 72.4% figure | "projected" |
 | "correction license" in prose | "correction clearance" (code identifiers may stay) |
 | internal model-review stage names | "model review stage"; "the founder reviews every public summary" |
-| "Accelerating materials discovery", "Unlocking the materials that build the future" | "measuring where AI models of materials go wrong"; "Evidence before claim." |
+| "Accelerating materials discovery", "Unlocking the materials that build the future" | "research on errors in atomic simulations"; "Evidence before claim." |
 
 Partners: never describe a lab, company, agency or person as a partner,
 pilot or collaborator unless they have agreed to it publicly. Citing a lab's
@@ -222,14 +244,30 @@ A first-time visitor should understand Lupine in ten seconds and reach every
 result, failure and correction in one click. Less text everywhere; nothing
 hidden.
 
-- **Homepage**: what is this, and is it real? The H1, the one-liner and the
-  mission verbatim, two buttons (every result; LUPI), three scoped highlights,
-  one row of Direction lanes, the next public appearance, the footer.
-  At most 350 visible words, not counting the nav and footer. No jargon on
-  the first screen.
-- **`/results/`**: what held and what did not? Every tested row, failures and
-  abstentions included, at most 45 words per row with its scope qualifier
-  kept; what we cannot claim; the Lean scope sentence.
+- **Homepage** leads with errors in atomic simulations. Distinguish the
+  conceptual discs and hypothetical arithmetic from the study data.
+  Give visitors a real study with its limits, the
+  route to every outcome and a way to discuss a calculation. Describe AI
+  operations as a supporting method. Keep the Library accessible without
+  freshness or verification promises. At most 350 visible words excluding
+  navigation and footer. Count closed disclosure headings on first view.
+  Keep the finding, statistical limits and failed transfer visible without
+  opening a disclosure. Visitors must be able to understand it without motion.
+- **`/approach/`** explains how to frame a comparison, test a hypothesis
+  and keep the record. Distinguish AI operations, beliefs and demonstrated
+  outcomes. At most 450 words.
+- **`/research/`**: what questions are being pursued and what work exists?
+  Programme plus selected evidence, not a second article index. At most 650 words.
+- **`/software/`**: which tool does what, what has been tested, and where can I
+  inspect the release or source? At most 550 words. Scope licences to project-owned
+  code and first-party material; third-party licences remain their own.
+- **`/contact/`**: how can a concrete conversation start? At most 350 words.
+- **`/results/`**: what held and what did not? Every tested row, grouped by
+  research question, with failures and abstentions included and all existing
+  anchors preserved. At most 45 words per row with scope qualifiers kept.
+  Separate software evidence from scientific verdicts; retain what we cannot
+  claim and the Lean scope sentence. Label source update dates explicitly;
+  they are not new experiment or independent-review dates.
 - **`/about/`**: who, how, contact. At most 450 visible words.
 - **`/corrections/`**: what we retracted. At most 60 words per entry.
 - **`/articles/`**: what can I read? At most five pieces under Start here,

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lupine Science — errors in atomic simulations</title>
+  <meta name="description" content="Lupine Science studies errors in atomic simulations. Can three errors measured against reference calculations predict the error for a new crystal face?">
+  <meta name="robots" content="noindex,follow">
+  <meta property="og:title" content="Lupine Science — errors in atomic simulations">
+  <meta property="og:description" content="Lupine Science studies errors in atomic simulations. Can three errors measured against reference calculations predict the error for a new crystal face?">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://lupine.science/copper/">
+  <meta property="og:image" content="https://lupine.science/og-lupine-science.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Lupine Science — errors in atomic simulations">
+  <meta name="twitter:description" content="Lupine Science studies errors in atomic simulations. Can three errors measured against reference calculations predict the error for a new crystal face?">
+  <meta name="twitter:image" content="https://lupine.science/og-lupine-science.jpg">
+  <meta name="theme-color" content="#050f18">
+  <link rel="canonical" href="https://lupine.science/copper/">
+  <!-- discovery:jsonld --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://lupine.science/#org","name":"Lupine Science","url":"https://lupine.science/","logo":{"@type":"ImageObject","url":"https://lupine.science/lupine-science-icon.png"},"image":"https://lupine.science/og-lupine-science.jpg","slogan":"Evidence before claim.","description":"Lupine Science is an independent research company. We compare what computer models predict about materials with experiments and other calculations. We publish our studies and open research software, including tools for following the motion of atoms. Lupine is founder-led and almost entirely AI-operated. The founder directs research and is responsible for public claims. No Lupine paper has been peer-reviewed or accepted yet. No correction we’ve tested is ready to deploy.","email":"alex@lupinesci.com","telephone":"+19404000727","founder":{"@id":"https://lupine.science/about/#founder"},"knowsAbout":["Machine-learned interatomic potentials (MLIPs)","Benchmarking foundation models for atomistic simulation","Error analysis for atomistic simulation","Preregistered evaluation","Elastic and surface properties of metals","Density functional theory (DFT) reference data","Checking arithmetic with Lean 4","Browser-based molecular visualization"],"sameAs":["https://github.com/alexwelcing/lupine","https://github.com/alexwelcing/lupine-rhizo","https://library.lupine.science","https://lupi.live"],"contactPoint":{"@type":"ContactPoint","contactType":"Research partners, model builders, press and investors","email":"alex@lupinesci.com","telephone":"+19404000727","url":"https://lupine.science/contact/"}},{"@type":"Person","@id":"https://lupine.science/about/#founder","name":"Alex Welcing","jobTitle":"Founder","worksFor":{"@id":"https://lupine.science/#org"},"url":"https://lupine.science/about/","sameAs":["https://github.com/alexwelcing"]},{"@type":"WebSite","@id":"https://lupine.science/#site","url":"https://lupine.science/","name":"Lupine Science","description":"Lupine Science studies errors in atomic simulations. Can three errors measured against reference calculations predict the error for a new crystal face?","publisher":{"@id":"https://lupine.science/#org"}},{"@type":"Event","name":"Lupine Science at TMS2027 Annual Meeting & Exhibition: poster presentation","description":"Poster presentation by Alex Welcing in Accelerating Innovation in Materials and Manufacturing: From Transferability to Prediction: The Error Geometry of Interatomic Potentials.","startDate":"2027-03-14","endDate":"2027-03-18","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","location":{"@type":"Place","name":"Orlando World Center Marriott","address":{"@type":"PostalAddress","addressLocality":"Orlando","addressRegion":"FL","addressCountry":"US"}},"organizer":{"@type":"Organization","name":"The Minerals, Metals & Materials Society (TMS)","url":"https://www.tms.org/"},"performer":{"@id":"https://lupine.science/about/#founder"},"url":"https://lupine.science/articles/tms-2027-measuring-what-we-can-trust/","sameAs":"https://www.tms.org/TMS2027"}]}</script><!-- /discovery:jsonld -->
+  <link rel="alternate" type="application/atom+xml" title="Lupine Science" href="/feed.xml">
+  <link rel="icon" type="image/svg+xml" href="/lupine-science-mark.svg">
+  <link rel="icon" type="image/png" href="/lupine-science-icon.png">
+  <link rel="apple-touch-icon" href="/lupine-science-icon.png">
+
+  <link rel="preload" href="/fonts/newsreader-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/newsreader-italic-var.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/marketing.css">
+  <link rel="stylesheet" href="/cut.css">
+  <link rel="modulepreload" href="/crystal.mjs">
+  <script type="module" src="/marketing-motion.js"></script>
+</head>
+<body class="marketing-page home-page">
+  <a class="skip" href="#content">Skip to content</a>
+  <!-- discovery:index --><header class="site-header">
+    <a class="mark" href="/" aria-label="Lupine Science home"><img src="/lupine-science-mark.svg" width="42" height="42" alt=""><b>Lupine Science</b></a>
+    <a class="write" href="/contact/">Contact <span aria-hidden="true">→</span></a>
+    <button class="index-toggle" popovertarget="site-index">Index <i aria-hidden="true"></i></button>
+    <div popover id="site-index">
+      <button popovertarget="site-index" popovertargetaction="hide" aria-label="Close index">×</button>
+      <a class="index-home" href="/">Lupine Science</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/approach/">Approach</a>
+        <a href="/research/">Research</a>
+        <a href="/software/">Software</a>
+        <a href="/about/">About</a>
+        <a href="/contact/">Contact</a>
+      </nav>
+      <nav class="record-nav" aria-label="Evidence and resources">
+        <a href="/results/">Results</a>
+        <a href="/articles/">Articles</a>
+        <a href="/corrections/">Corrections</a>
+        <a href="https://library.lupine.science">Library</a>
+        <a href="https://lupi.live">LUPI</a>
+        <a href="https://github.com/alexwelcing/lupine">GitHub</a>
+      </nav>
+      <nav class="record-nav" aria-label="Sources of error">
+        <a href="/results/#reference-tests">Reference choices</a>
+        <a href="/results/#error-patterns">Model errors</a>
+        <a href="/research/#execution">Numerical precision</a>
+      </nav>
+    </div>
+  </header><!-- /discovery:index -->
+  <main id="content">
+    <div class="reel">
+      <figure class="camera" id="film" aria-describedby="film-description film-caption">
+        <div class="field">
+          <div class="orbit" aria-hidden="true"></div>
+          <img class="poster" src="/media/copper-split.webp" width="960" height="960" alt="">
+          <canvas width="960" height="960" id="error-film" aria-hidden="true"></canvas>
+          <span class="specimen" aria-hidden="true">Cu <small>29</small></span>
+          <span class="datum" aria-hidden="true">(100)</span>
+        </div>
+        <figcaption id="film-caption"><a href="/media/copper-cut.mp4" aria-label="Watch the 12 second conceptual illustration as a silent MP4">Conceptual illustration →</a> · <span id="frame-name">Ideal crystal</span></figcaption>
+        <span id="film-description" class="sr-only">Orange marks cut faces, then the central atom. Lines show neighbors.</span>
+        <span id="film-status" class="sr-only" role="status"></span>
+      </figure>
+      <div class="voice">
+        <div class="beat overture" id="opening" data-cue="The cut">
+          <p class="folio">Errors in atomic simulations</p>
+          <h1 id="hero-title">The cost <br>of <em>a cut.</em></h1>
+          <p>Splitting a copper crystal takes energy. Can three errors measured against reference calculations predict a simulation’s error for a new cut?</p>
+          <a class="begin" href="#inside"><span aria-hidden="true">↓</span> Follow one atom</a>
+        </div>
+        <div class="beat" id="inside" data-cue="Inside copper">
+          <img class="still" loading="lazy" src="/media/copper-bulk.webp" alt="One highlighted interior atom surrounded by twelve neighbors." width="960" height="960">
+          <h2 id="questions-title">Twelve <em>neighbors.</em></h2>
+          <p>Inside ideal copper, each atom has twelve equally close neighbors. Cut along the plane labeled (100). Four neighbors fall across the divide.</p>
+        </div>
+        <div class="beat" id="surface" data-cue="At the surface">
+          <img class="still" loading="lazy" src="/media/copper-surface.webp" alt="Eight neighbors remain around the highlighted atom after the ideal cut." width="960" height="960">
+          <h2>Eight <em>remain.</em></h2>
+          <p>The cost per unit of new area is <strong>surface energy</strong>.</p>
+          <p>Four models nearly reproduced the ranking of the tested metals by published reference values, yet missed individual values by tens of percent. Do those errors follow a pattern?</p>
+          <a href="/articles/the-order-is-right-the-size-is-wrong/">Ranking study →</a>
+        </div>
+      </div>
+    </div>
+    <!-- discovery:found -->
+  <div class="experiment" id="found" aria-labelledby="found-title">
+    <div class="argument">
+      <div class="beat" data-cue="Prediction" id="prediction">
+        <p class="folio">The blind test</p>
+        <h2 id="found-title">Leave one face out.</h2>
+        <p>For nine face-centered cubic metals, we calculated three signed errors, each model estimate minus its reference calculation. Those references (DFT-PBE) are approximations.</p>
+        <p>We used surface energy errors on (100) and (111) and the error in vacancy formation energy, the cost of removing one atom. For each metal and model, we fitted a cubic curve against neighbor count to predict the withheld (110) surface-energy error.</p>
+        <a href="/research/#fcc-110-blind">Method and uncertainty →</a>
+      </div>
+      <div class="beat" data-cue="Evidence" id="evidence">
+        <h2>Read the diagonal.</h2>
+        <p id="plot-description">Each dot pairs our prediction with the model’s error against the reference. Exact predictions lie on the diagonal.</p>
+        <p class="qualifier">Across 36 pairs, correlation was 0.906 (metal-clustered 95% confidence interval 0.82–0.96). Shuffling metals within models gave a baseline near 0.44. The association was significant for three of four models.</p>
+        <p class="citation"><a href="/articles/a-smooth-environment-resolved-error-field/">Full study →</a> · Not yet peer-reviewed</p>
+      </div>
+    </div>
+    <figure class="scatter" aria-labelledby="plot-title">
+      <figcaption id="plot-title">Study data <span>Figure 4b · (110) · J/m²</span></figcaption>
+      <svg viewBox="0 0 480 490" role="img" aria-labelledby="plot-title" aria-describedby="plot-description">
+        <path class="grid-line" d="M58 402.000H454 M80.000 28V424"/>
+        <text x="80.000" y="449" text-anchor="middle">-0.5</text>
+        <text x="46" y="407" text-anchor="end">-0.5</text>
+        <path class="zero-line" d="M58 292.000H454 M190.000 28V424"/>
+        <text x="190.000" y="449" text-anchor="middle">0</text>
+        <text x="46" y="297" text-anchor="end">0</text>
+        <path class="grid-line" d="M58 182.000H454 M300.000 28V424"/>
+        <text x="300.000" y="449" text-anchor="middle">0.5</text>
+        <text x="46" y="187" text-anchor="end">0.5</text>
+        <path class="grid-line" d="M58 72.000H454 M410.000 28V424"/>
+        <text x="410.000" y="449" text-anchor="middle">1</text>
+        <text x="46" y="77" text-anchor="end">1</text>
+        <path d="M58 424L454 28" class="equality"/>
+        <text x="58" y="15">Model minus reference ↑</text>
+        <text x="256" y="481" text-anchor="middle">Predicted error →</text>
+        <circle class="observation" data-label="Ag · CHGNet" data-prediction="-0.19936490478730545" data-observed="-0.2406642761018033" cx="146.140" cy="344.946" r="5"/>
+        <circle class="observation" data-label="Al · CHGNet" data-prediction="-0.41513950067796274" data-observed="-0.46012353033723696" cx="98.669" cy="393.227" r="5"/>
+        <circle class="observation" data-label="Au · CHGNet" data-prediction="-0.3921447783736003" data-observed="-0.3810440692886802" cx="103.728" cy="375.830" r="5"/>
+        <circle class="observation" data-label="Ca · CHGNet" data-prediction="-0.05978118096424321" data-observed="-0.1401981109112318" cx="176.848" cy="322.844" r="5"/>
+        <circle class="observation" data-label="Cu · CHGNet" data-prediction="-0.3954381403990754" data-observed="-0.436450452508496" cx="103.004" cy="388.019" r="5"/>
+        <circle class="observation" data-label="Ni · CHGNet" data-prediction="-0.26240209861998653" data-observed="-0.22127530227248737" cx="132.272" cy="340.681" r="5"/>
+        <circle class="observation" data-label="Pd · CHGNet" data-prediction="-0.40032918671875034" data-observed="-0.3688249532643737" cx="101.928" cy="373.141" r="5"/>
+        <circle class="observation" data-label="Pt · CHGNet" data-prediction="-0.5298418512343926" data-observed="-0.33398408352261466" cx="73.435" cy="365.476" r="5"/>
+        <circle class="observation" data-label="Sr · CHGNet" data-prediction="-0.09008437317100348" data-observed="-0.15747987359463753" cx="170.181" cy="326.646" r="5"/>
+        <circle class="observation" data-label="Ag · MACE-MP-0 small" data-prediction="0.16266611699732514" data-observed="0.08133567613246473" cx="225.787" cy="274.106" r="5"/>
+        <circle class="observation" data-label="Al · MACE-MP-0 small" data-prediction="-0.04761797107731405" data-observed="-0.10696197499554894" cx="179.524" cy="315.532" r="5"/>
+        <circle class="observation" data-label="Au · MACE-MP-0 small" data-prediction="0.14530285155874428" data-observed="0.1799273061852511" cx="221.967" cy="252.416" r="5"/>
+        <circle class="observation" data-label="Ca · MACE-MP-0 small" data-prediction="0.06331962910196991" data-observed="-0.022198361099496355" cx="203.930" cy="296.884" r="5"/>
+        <circle class="observation" data-label="Cu · MACE-MP-0 small" data-prediction="0.10884222673910565" data-observed="0.08847322539067726" cx="213.945" cy="272.536" r="5"/>
+        <circle class="observation" data-label="Ni · MACE-MP-0 small" data-prediction="0.31260058974388805" data-observed="0.5566709893866961" cx="258.772" cy="169.532" r="5"/>
+        <circle class="observation" data-label="Pd · MACE-MP-0 small" data-prediction="0.15688014258757416" data-observed="0.2369823424504438" cx="224.514" cy="239.864" r="5"/>
+        <circle class="observation" data-label="Pt · MACE-MP-0 small" data-prediction="0.21884267025760312" data-observed="0.6157456393640977" cx="238.145" cy="156.536" r="5"/>
+        <circle class="observation" data-label="Sr · MACE-MP-0 small" data-prediction="-0.022041306741885064" data-observed="-0.0870239622442403" cx="185.151" cy="311.145" r="5"/>
+        <circle class="observation" data-label="Ag · MACE-MP-0 medium" data-prediction="0.040792923591316546" data-observed="-0.02185479918763411" cx="198.974" cy="296.808" r="5"/>
+        <circle class="observation" data-label="Al · MACE-MP-0 medium" data-prediction="-0.04237031517194151" data-observed="-0.12675874802530196" cx="180.679" cy="319.887" r="5"/>
+        <circle class="observation" data-label="Au · MACE-MP-0 medium" data-prediction="0.04430406218521142" data-observed="0.04988857439584782" cx="199.747" cy="281.025" r="5"/>
+        <circle class="observation" data-label="Ca · MACE-MP-0 medium" data-prediction="0.01798035842155005" data-observed="-0.07109424228160505" cx="193.956" cy="307.641" r="5"/>
+        <circle class="observation" data-label="Cu · MACE-MP-0 medium" data-prediction="0.04787210206267813" data-observed="0.006024016195862236" cx="200.532" cy="290.675" r="5"/>
+        <circle class="observation" data-label="Ni · MACE-MP-0 medium" data-prediction="-0.3718729128122141" data-observed="-0.1448217056195582" cx="108.188" cy="323.861" r="5"/>
+        <circle class="observation" data-label="Pd · MACE-MP-0 medium" data-prediction="-0.15309107787327222" data-observed="0.012070641717989883" cx="156.320" cy="289.344" r="5"/>
+        <circle class="observation" data-label="Pt · MACE-MP-0 medium" data-prediction="-0.20299211587384822" data-observed="-0.033329108127089224" cx="145.342" cy="299.332" r="5"/>
+        <circle class="observation" data-label="Sr · MACE-MP-0 medium" data-prediction="-0.029240132846654058" data-observed="-0.1010654133526348" cx="183.567" cy="314.234" r="5"/>
+        <circle class="observation" data-label="Ag · MACE-MPA-0" data-prediction="0.05964934013287456" data-observed="-0.02032242139058238" cx="203.123" cy="296.471" r="5"/>
+        <circle class="observation" data-label="Al · MACE-MPA-0" data-prediction="0.13033019580818264" data-observed="-0.03406138209153409" cx="218.673" cy="299.494" r="5"/>
+        <circle class="observation" data-label="Au · MACE-MPA-0" data-prediction="0.06754880942816904" data-observed="0.0830111354080375" cx="204.861" cy="273.738" r="5"/>
+        <circle class="observation" data-label="Ca · MACE-MPA-0" data-prediction="-0.007693097949959491" data-observed="-0.070927859330222" cx="188.308" cy="307.604" r="5"/>
+        <circle class="observation" data-label="Cu · MACE-MPA-0" data-prediction="-0.019294966824427245" data-observed="-0.047136850336048974" cx="185.755" cy="302.370" r="5"/>
+        <circle class="observation" data-label="Ni · MACE-MPA-0" data-prediction="1.134357458837602" data-observed="0.9807986908004778" cx="439.559" cy="76.224" r="5"/>
+        <circle class="observation" data-label="Pd · MACE-MPA-0" data-prediction="0.10022639090569167" data-observed="0.05360533885234253" cx="212.050" cy="280.207" r="5"/>
+        <circle class="observation" data-label="Pt · MACE-MPA-0" data-prediction="0.18506853164544737" data-observed="0.3905650882789753" cx="230.715" cy="206.076" r="5"/>
+        <circle class="observation" data-label="Sr · MACE-MPA-0" data-prediction="-0.04512516929796441" data-observed="-0.07810802206758338" cx="180.072" cy="309.184" r="5"/>
+        <circle id="selection" r="12" visibility="hidden"/>
+      </svg>
+      <div class="inspection" hidden>
+        <button type="button" aria-label="Previous data point" data-delta="-1">←</button>
+        <output id="reading" aria-live="polite"></output>
+        <button type="button" aria-label="Next data point" data-delta="1">→</button>
+      </div>
+      <p class="plot-source"><a href="/articles/a-smooth-environment-resolved-error-field/fig4.png">Original figure →</a> · <a href="https://github.com/alexwelcing/lupine-rhizo/blob/fea2af7c89a5ea77d8c067414ae96be1f3949e47/paper/figures/envfield/figures_manifest.json">Source values →</a></p>
+    </figure>
+  </div>
+  <div class="limits" data-cue="Correction" id="limits">
+    <h2>Can we <em>correct</em> it?</h2>
+    <div>
+      <a class="comparison" href="/results/#chgnet-energy-correction" aria-describedby="correction-scope">
+        <span>Nickel <b>9.7% → 1.5%</b></span>
+        <span>Copper <b>28.0% → 13.7%</b></span>
+      </a>
+      <p id="correction-scope">CHGNet’s (110) surface energy errors fell. Force error against a proxy model on 20 Ni(110) slabs stayed unchanged. No tested correction is ready to deploy.</p>
+      <a href="/results/">All results, failures included →</a>
+    </div>
+  </div>
+  <!-- /discovery:found -->
+    <div class="coda" data-cue="Lupine Science" id="work">
+      <h2 id="work-title">Which error <br><em>would you test?</em></h2>
+      <p id="ai-method-title">Lupine is founder-led and almost entirely AI-operated. We believe designing for AI can accelerate research. We have no comparative benchmark.</p>
+      <a class="begin" href="/contact/#research"><span aria-hidden="true">→</span> Talk to the founder</a>
+      <nav aria-label="Continue exploring">
+        <a href="/research/">Model builders · Explore the studies</a>
+        <a href="/software/">Simulation teams · Inspect a trajectory</a>
+        <a href="/approach/">Our approach</a>
+        <a href="/about/#2027">2027 outlook</a>
+      </nav>
+      <!-- discovery:next -->
+  <section class="beneath next" aria-label="Next public appearance">
+    <p class="next-line"><span class="next-k">Next</span> <a href="/articles/tms-2027-measuring-what-we-can-trust/">TMS2027, Orlando, 14–18 March 2027 — poster</a> <span class="next-note">(a conference presentation, not a paper)</span></p>
+  </section>
+  <!-- /discovery:next -->
+    </div>
+  </main>
+  <nav id="film-controls" aria-label="Visual essay controls" hidden>
+    <button type="button" id="film-toggle" aria-label="Pause motion" aria-controls="film">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path class="pause" d="M5 3H8V17H5ZM12 3H15V17H12Z"/><path class="play" d="M5 2L17 10L5 18Z"/></svg>
+    </button>
+    <span class="cue" aria-hidden="true">The cut</span>
+    <div class="track">
+      <input id="film-scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Explore the visual essay" aria-controls="content">
+    </div>
+    <div class="steps">
+      <button aria-label="Previous passage" id="previous" type="button">↑</button>
+      <button aria-label="Next passage" id="forward" type="button">↓</button>
+    </div>
+  </nav>
+  <div id="knowledge-title">
+  <!-- discovery:footer -->
+  <footer class="foot">
+    <span class="creed">Evidence before claim.</span>
+    <nav class="foot-nav" aria-label="Footer"><a href="/">Home</a> · <a href="/results/">Results</a> · <a href="/articles/">Articles</a> · <a href="/about/">About</a> · <a href="/corrections/">Corrections</a> · <a href="https://library.lupine.science">Library</a> · <a href="https://lupi.live">LUPI</a> · <a href="https://github.com/alexwelcing/lupine">GitHub</a></nav>
+    <span class="contact">Lupine Science · <a class="mail" href="/about/#contact" data-u="alex" data-d="lupinesci.com">alex [at] lupinesci.com</a></span>
+    <span class="licence">Code MIT · our text and data CC BY 4.0 unless noted · third-party material keeps its own licence</span>
+  </footer>
+  <!-- /discovery:footer -->
+  </div>
+</body>
+</html>

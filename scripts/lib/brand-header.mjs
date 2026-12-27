@@ -61,6 +61,17 @@ function escapeAttr(s) {
     .replace(/'/g, '&#39;');
 }
 
+export const BRAND_TAGLINE = 'Research on errors in atomic simulations';
+
+// Refresh site positioning on existing static pages without regenerating any
+// article or Atlas content. Custom header art/navigation stays intact, and a
+// homepage header with no tagline is unchanged. Full builders use the same
+// BRAND_TAGLINE through renderSiteHeader().
+export function refreshSiteHeaderTagline(html) {
+  return String(html).replace(/<header class="site-header">[\s\S]*?<\/header>/g, (header) =>
+    header.replace(/(<span class="tld">)[\s\S]*?(<\/span>)/g, (_, open, close) => `${open}${escapeAttr(BRAND_TAGLINE)}${close}`));
+}
+
 // Primary nav: one question per page (Home, Results, Articles, About) plus
 // the two outside surfaces. Videos shows only while a film is listed
 // (scripts/lib/film-listing.mjs); Corrections lives in the footer.
@@ -72,6 +83,16 @@ export const SITE_NAV = [
   { href: '/about/', label: 'About' },
   { href: 'https://library.lupine.science', label: 'Library' },
   { href: 'https://lupi.live', label: 'LUPI' },
+];
+
+// The company pages offer the current operating approach, programme and
+// software remit. Historical article and Atlas navigation stays unchanged.
+export const MARKETING_NAV = [
+  { href: '/approach/', label: 'Approach' },
+  { href: '/research/', label: 'Research' },
+  { href: '/software/', label: 'Software' },
+  { href: '/about/', label: 'About' },
+  { href: '/contact/', label: 'Contact' },
 ];
 
 // Footer links, in reading order. GitHub is the earlier monorepo the site has
@@ -93,7 +114,7 @@ export function renderSiteHeader({
   ariaCurrentPath = null,
   links = SITE_NAV,
   brandLabel = 'Lupine Science',
-  brandTagline = 'measuring where AI models of materials go wrong',
+  brandTagline = BRAND_TAGLINE,
   // false while no film is listed (scripts/lib/film-listing.mjs listedFilmSlugs)
   showVideos = true,
 } = {}) {
@@ -112,6 +133,31 @@ export function renderSiteHeader({
     <nav class="site-nav" aria-label="Primary">
 ${navItems}
     </nav>
+  </header>`;
+}
+
+export function renderMarketingHeader({ ariaCurrentPath = null } = {}) {
+  const entry = ({ href, label }) =>
+    `<a href="${href}"${href === ariaCurrentPath ? ' aria-current="page"' : ''}>${label}</a>`;
+  return `<header class="site-header">
+    <a class="mark" href="/" aria-label="Lupine Science home"><img src="/lupine-science-mark.svg" width="42" height="42" alt=""><b>Lupine Science</b></a>
+    <a class="write" href="/contact/">Contact <span aria-hidden="true">→</span></a>
+    <button class="index-toggle" popovertarget="site-index">Index <i aria-hidden="true"></i></button>
+    <div popover id="site-index">
+      <button popovertarget="site-index" popovertargetaction="hide" aria-label="Close index">×</button>
+      <a class="index-home" href="/">Lupine Science</a>
+      <nav class="site-nav" aria-label="Primary">
+        ${MARKETING_NAV.map(entry).join('\n        ')}
+      </nav>
+      <nav class="record-nav" aria-label="Evidence and resources">
+        ${FOOTER_LINKS.filter(link => !['/', '/about/'].includes(link.href)).map(entry).join('\n        ')}
+      </nav>
+      <nav class="record-nav" aria-label="Sources of error">
+        <a href="/results/#reference-tests">Reference choices</a>
+        <a href="/results/#error-patterns">Model errors</a>
+        <a href="/research/#execution">Numerical precision</a>
+      </nav>
+    </div>
   </header>`;
 }
 

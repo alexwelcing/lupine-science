@@ -102,6 +102,27 @@ const server = http.createServer((req, res) => {
   const ext = path.extname(filePath).toLowerCase();
   res.setHeader('content-type', MIME[ext] || 'application/octet-stream');
   for (const [k, v] of headersFor(urlPath, rules)) res.setHeader(k, v);
+  // Browsers use single byte ranges for media seeking, including an initial
+  // bytes=0- probe. The hosting edge must also support these for reliable seeking.
+  if (ext === '.mp4' || ext === '.webm') {
+    const size = fs.statSync(filePath).size;
+    res.setHeader('Accept-Ranges', 'bytes');
+    const range = req.method === 'GET' && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+    if (range && (range[1] || range[2])) {
+      const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+      const end = range[1] && range[2] ? Math.min(size - 1, Number(range[2])) : size - 1;
+      if (start > end) {
+        res.writeHead(416, { 'Content-Range': `bytes */${size}` }).end();
+        return;
+      }
+      res.writeHead(206, {
+        'Content-Range': `bytes ${start}-${end}/${size}`,
+        'Content-Length': end - start + 1,
+      });
+      fs.createReadStream(filePath, { start, end }).pipe(res);
+      return;
+    }
+  }
   let body = fs.readFileSync(filePath);
   // Compress text like Cloudflare does (it serves Brotli), so local transfer
   // sizes and Lighthouse timings match production instead of overstating them.
@@ -120,4 +141,4 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
-server.listen(PORT, () => console.log(`lupine.science dev server → http://localhost:${PORT} (serving ${PUBLIC}, _headers enforced)`));
+server.listen(PORT, () => console.log(`lupine.science dev server → http://localhost:${server.address().port} (serving ${PUBLIC}, _headers enforced)`));

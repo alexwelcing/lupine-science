@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadCompany, asOfDate, documentStatus } from './lib/discovery.mjs';
+import { documentStatus } from './lib/discovery.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = path.join(ROOT, 'public');
@@ -40,13 +40,8 @@ function correctionsUpdated() {
   return fs.readFileSync(page, 'utf8').match(/Corrections log · updated <time datetime="(\d{4}-\d{2}-\d{2})"/)?.[1] || null;
 }
 
-// The homepage, /results/ and /about/ carry the newest dated fact on the site (the same
-// "as of" scripts/lib/discovery.mjs stamps on them): deterministic, and it
-// tells crawlers the front door moves whenever anything ships.
-const company = loadCompany(ROOT);
-const siteAsOf = asOfDate(company, fs.readdirSync(path.join(ROOT, 'articles'))
-  .filter((f) => f.endsWith('.md') && !articleArchived(f.replace(/\.md$/, '')))
-  .map((f) => ({ date: articleDate(f.replace(/\.md$/, '')) || '' })));
+// Marketing pages have no intrinsic publication date. Article dates below
+// remain tied to the dated source records rather than the redesign.
 
 // Generated film detail pages (listed films only; scripts/lib/film-listing.mjs).
 // The /videos/ index is offered only while it has a film to show.
@@ -55,10 +50,14 @@ const filmPages = fs.readdirSync(path.join(PUBLIC, 'videos'), { withFileTypes: t
   .map((entry) => entry.name);
 
 const urls = [
-  { loc: `${SITE}/`, lastmod: siteAsOf || null },
-  { loc: `${SITE}/results/`, lastmod: siteAsOf || null },
-  { loc: `${SITE}/about/`, lastmod: siteAsOf || null },
-  // hand-written phone/contact page (owner-published, 2026-11-13)
+  { loc: `${SITE}/`, lastmod: null },
+  // Results labels cited source updates explicitly; those do not date this page.
+  { loc: `${SITE}/results/`, lastmod: null },
+  { loc: `${SITE}/about/`, lastmod: null },
+  // Company remit pages carry no inferred publication or update date.
+  ...['approach', 'research', 'software'].filter((dir) => fs.existsSync(path.join(PUBLIC, dir, 'index.html')))
+    .map((dir) => ({ loc: `${SITE}/${dir}/`, lastmod: null })),
+  // The contact route retains the owner's public phone and email details.
   ...(fs.existsSync(path.join(PUBLIC, 'contact', 'index.html'))
     ? [{ loc: `${SITE}/contact/`, lastmod: null }]
     : []),

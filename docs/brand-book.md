@@ -12,23 +12,17 @@ labels live there. Where this book and the canon disagree, the canon wins.
 
 ### 1.1 Mission
 
-Make AI predictions of new materials checkable before a lab commits to them.
+Find out why errors arise in atomic simulations and when they follow a pattern.
 
-Lupine Science measures where machine-learned models of atoms go wrong,
-against published references and pass/fail gates set in advance, and
-publishes every verdict, failures included. Tagline: **Evidence before
-claim.**
+Lupine Science studies errors in atomic simulations. Can three errors measured against reference calculations predict the error for a new crystal face?
 
-### 1.2 Positioning
+### 1.2 Company identity
 
-Lupine Science is an early-stage, founder-led research company doing
-independent, preregistered measurement of MLIP error. Correction is a research
-question here, not a product: it has held only in narrow, stated cases.
-
-Audiences, in order: MLIP builders and benchmark maintainers; computational
-materials scientists and lab directors; HPC, security and legal reviewers;
-press and analysts. Investors are reached through the contact line only;
-decks are shared privately and are not part of the site.
+An independent research company focused on errors in atomic simulations.
+Its almost entirely AI-operated approach supports this scientific focus; its comparative speed
+advantage is a belief, not a measured result. The founder remains accountable.
+Use real work and clear next steps to connect this ambition to the company today.
+See [site-strategy-2027.md](site-strategy-2027.md).
 
 ### 1.3 Voice
 
@@ -50,7 +44,20 @@ Retired wording and its replacements are listed in
 
 ## 2. Visual System
 
-### 2.1 Palette
+### Marketing front door
+
+The company pages use `public/marketing.css`. The homepage adds `public/cut.css`.
+In the conceptual film, copper light marks the two cut faces, then one atom.
+The lines identify neighbors in an ideal crystal. Keep the illustration label,
+text equivalent and stills. Label the separate study plot with its units,
+reference convention and source. Link the original figure and values.
+
+Self-hosted Newsreader carries the headlines. Use system sans-serif for
+explanations and Plex Mono for labels. Ink (`#102330`) and paper (`#f7f7f3`)
+carry the longer reading sections. Keep the botanical mark. Historical
+articles retain their publication style.
+
+### 2.1 Publication palette
 
 | Token | Hex | Usage |
 |---|---|---|
@@ -87,7 +94,7 @@ Retired wording and its replacements are listed in
 
 ### 2.4 Background motifs
 
-The ribbon-and-particles motif on the homepage is decoration, drawn from error
+The retired ribbon-and-particles homepage motif was decoration, drawn from error
 statistics of four classical potentials. Caption it as an illustration
 wherever it appears; never present it as a result about machine-learned
 potentials, and do not call it a "hyper-ribbon", a "manifold" or "the shape
