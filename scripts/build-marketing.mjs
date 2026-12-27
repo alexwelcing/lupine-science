@@ -13,9 +13,10 @@ import {
   loadCompany, loadCorrections, normalizeArticles, asOfDate, escapeHtml, SITE,
   renderResultsMain, resultsJsonLd, RESULTS_LEDE, renderAboutMain, aboutJsonLd,
   renderCorrectionsMain, correctionsJsonLd, renderLlmsTxt, renderAtomFeed,
-  renderFoundRegion, renderNextRegion, organizationGraph, jsonLdScript, injectBetween,
+  jsonLdScript,
 } from './lib/discovery.mjs';
 import { renderMarketingHeader, renderSiteFooter, refreshSiteHeaderTagline } from './lib/brand-header.mjs';
+import { frontPages } from './lib/front-door.mjs';
 import { marketingPageDefinitions } from './lib/marketing-pages.mjs';
 import { listedFilmSlugs } from './lib/film-listing.mjs';
 
@@ -106,16 +107,7 @@ if (!HEADERS_ONLY) {
   outputs.set(path.join(PUBLIC, 'llms.txt'), renderLlmsTxt(company, articles, { asOf, filmsListed }));
   outputs.set(path.join(PUBLIC, 'feed.xml'), renderAtomFeed(company, articles, { asOf }));
 
-  const homePath = path.join(PUBLIC, 'index.html');
-  if (fs.existsSync(homePath)) {
-    let home = fs.readFileSync(homePath, 'utf8');
-    home = injectBetween(home, 'jsonld', jsonLdScript(organizationGraph(company, { asOf })));
-    home = injectBetween(home, 'index', renderMarketingHeader({ ariaCurrentPath: '/' }));
-    home = injectBetween(home, 'found', renderFoundRegion(company));
-    home = injectBetween(home, 'next', renderNextRegion(company, { asOf }));
-    home = injectBetween(home, 'footer', `\n  ${renderSiteFooter(company)}\n  `);
-    outputs.set(homePath, home);
-  }
+  for (const [file, html] of frontPages(PUBLIC, company, asOf)) outputs.set(file, html);
 }
 
 function* htmlPages(dir) {

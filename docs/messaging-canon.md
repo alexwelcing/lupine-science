@@ -23,15 +23,25 @@ records the dated comparisons, independent guidance and reasoning.
 
 - **Mission** — "Find out why errors arise in atomic simulations and when they follow a pattern."
 - **One-liner** — "Lupine Science studies errors in atomic simulations. Can three errors measured against reference calculations predict the error for a new crystal face?"
-- **Homepage headline** — "The cost of a cut." under "Errors in atomic simulations".
+- **Homepage headline** — "One cut. Two models." The opening line asks why
+  errors arise in atomic simulations and whether patterns carry across
+  materials. The copper comparison explores one question about correction.
 - **Descriptor:** "Research on errors in atomic simulations".
 - **Research principle:** "Evidence before claim."
 
-Start with the energy cost of splitting a crystal. Follow one atom from
-twelve neighbors in the interior to eight on an ideal (100) surface.
-The geometry illustrates why the local environment changes. The prediction
-requires three signed errors. Define surface energy and name the published
-reference values in the [ranking study](../articles/the-order-is-right-the-size-is-wrong.md).
+Start with the energy cost of splitting copper. In the two selected Figure 4b
+cases both forecasts have the right sign. Subtracting them in full moves only
+one model closer to its reference. The conceptual discs encode the signed gap
+through horizontal offset. The starting value is model minus approximate
+DFT-PBE in J/m². Every subtraction is hypothetical arithmetic, separate from
+the reported CHGNet correction experiment. Keep the three inputs, all 36 pairs,
+the permutation null, uncertainty and model exception available.
+
+The illustrated essay at `/copper/` follows one atom from twelve neighbors in
+the interior to eight on an ideal (100) surface. Its geometry illustrates why
+the local environment changes. The prediction requires three signed errors.
+Define surface energy and name the published reference values in the
+[ranking study](../articles/the-order-is-right-the-size-is-wrong.md).
 
 Explain which values are being compared before discussing a pattern. In the
 [nine-metal test](../articles/a-smooth-environment-resolved-error-field.md),
@@ -235,12 +245,14 @@ result, failure and correction in one click. Less text everywhere; nothing
 hidden.
 
 - **Homepage** leads with errors in atomic simulations. Distinguish the
-  labelled crystal illustration and stills from the actual study plot.
+  conceptual discs and hypothetical arithmetic from the study data.
   Give visitors a real study with its limits, the
   route to every outcome and a way to discuss a calculation. Describe AI
   operations as a supporting method. Keep the Library accessible without
   freshness or verification promises. At most 350 visible words excluding
-  navigation and footer. Visitors must be able to understand it without motion.
+  navigation and footer. Count closed disclosure headings on first view.
+  Keep the finding, statistical limits and failed transfer visible without
+  opening a disclosure. Visitors must be able to understand it without motion.
 - **`/approach/`** explains how to frame a comparison, test a hypothesis
   and keep the record. Distinguish AI operations, beliefs and demonstrated
   outcomes. At most 450 words.

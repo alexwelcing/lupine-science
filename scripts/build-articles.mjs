@@ -13,11 +13,12 @@ import { renderArticleMarkdown } from './lib/article-markdown.mjs';
 import { readProofPackMetadata } from './lib/proof-pack-metadata.mjs';
 import {
   loadCompany, normalizeArticles, asOfDate, aboutJsonLd, renderAboutMain,
-  renderLlmsTxt, renderAtomFeed, renderFoundRegion, renderNextRegion, organizationGraph, jsonLdScript, injectBetween,
+  renderLlmsTxt, renderAtomFeed,
   renderResultsMain, resultsJsonLd, RESULTS_LEDE, loadCorrections, renderCorrectionsMain, correctionsJsonLd,
   documentStatus, DOCUMENT_STATUS_MEANING,
 } from './lib/discovery.mjs';
 import { renderSiteHeader, renderMarketingHeader, renderSiteFooter } from './lib/brand-header.mjs';
+import { frontPages } from './lib/front-door.mjs';
 import { marketingPageDefinitions } from './lib/marketing-pages.mjs';
 import { filmListed, listedFilmSlugs, RETIRED_FILMS } from './lib/film-listing.mjs';
 
@@ -1213,15 +1214,7 @@ function buildDiscoverySurfaces(builtArticles) {
   writeAtomic(path.join(PUBLIC_ROOT, 'feed.xml'), renderAtomFeed(company, list, { asOf }));
   console.log(`built /llms.txt and /feed.xml (${list.length} articles, as of ${asOf})`);
 
-  // alternate build roots (tests) may not carry the hand-authored homepage
-  const homePath = path.join(PUBLIC_ROOT, 'index.html');
-  if (!fs.existsSync(homePath)) return;
-  let home = fs.readFileSync(homePath, 'utf8');
-  home = injectBetween(home, 'jsonld', jsonLdScript(organizationGraph(company, { asOf })));
-  home = injectBetween(home, 'index', renderMarketingHeader({ ariaCurrentPath: '/' }));
-  home = injectBetween(home, 'found', renderFoundRegion(company));
-  home = injectBetween(home, 'next', renderNextRegion(company, { asOf }));
-  home = injectBetween(home, 'footer', `\n  ${renderSiteFooter(COMPANY_CONTACT)}\n  `);
-  writeAtomic(homePath, home);
-  console.log('refreshed homepage structured data, What we found, Next and footer');
+  for (const [file, html] of frontPages(PUBLIC_ROOT, company, asOf)) {
+    writeAtomic(file, html);
+  }
 }

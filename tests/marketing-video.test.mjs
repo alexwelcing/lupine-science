@@ -48,7 +48,7 @@ async function checkVideoRanges(t, path) {
   assert.equal(invalid.headers.get('content-range'), 'bytes */' + bytes.length);
 }
 
-test('the opening fragment and next passage agree with the visible text and announced cue', { timeout: 45000 }, async (t) => {
+test('the copper essay opening fragment and next passage agree with the visible text and announced cue', { timeout: 45000 }, async (t) => {
   const url = await preview(t);
   const browser = await chromium.launch({ executablePath: chromiumExecutablePath() });
   t.after(() => browser.close());
@@ -56,7 +56,7 @@ test('the opening fragment and next passage agree with the visible text and anno
     const touch = width < 780;
     const page = await browser.newPage({ viewport: { width, height }, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce' });
     page.setDefaultTimeout(5000);
-    await page.goto(url);
+    await page.goto(url + '/copper/');
     await page.evaluate(() => document.fonts.ready);
     await page.locator('#film-toggle[aria-label="Play motion"]').waitFor();
     const start = page.locator('.begin[href="#inside"]');
@@ -83,6 +83,45 @@ test('the opening fragment and next passage agree with the visible text and anno
     await page.locator('#film-scrub').press('Home');
     await page.waitForFunction(() => scrollY === 0);
     assert.equal(await page.locator('#film-toggle').getAttribute('aria-label'), 'Play motion');
+    await page.close();
+  }
+});
+
+test('the homepage offers direct paths, keyboard arithmetic and a working script-free comparison', { timeout: 45000 }, async (t) => {
+  const url = await preview(t);
+  const browser = await chromium.launch({ executablePath: chromiumExecutablePath() });
+  t.after(() => browser.close());
+  for (const [width, height, scripts] of [[1280, 720, true], [320, 568, true], [390, 844, false]]) {
+    const page = await browser.newPage({
+      viewport: { width, height }, reducedMotion: 'reduce', javaScriptEnabled: scripts,
+      hasTouch: width < 500, isMobile: width < 500,
+    });
+    page.setDefaultTimeout(6000);
+    await page.goto(url);
+    await page.evaluate(() => document.fonts.ready);
+    for (const href of ['#company', '#study', '/contact/']) {
+      assert.ok(await page.locator('header a[href="' + href + '"]').isVisible());
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const range = page.locator('#scale');
+    if (scripts) {
+      await page.locator('#motion[aria-label="Play motion"]').waitFor();
+      await range.press('Home');
+      for (let n = 0; n < 5; ++n) await range.press('PageUp');
+      assert.equal(await range.inputValue(), '50');
+      assert.match(await range.getAttribute('aria-valuetext'), /Hypothetical.*50 percent.*CHGNet −0.23873.*MACE-MP-0 medium −0.01791/);
+      assert.match(await page.locator('#key').innerText(), /Hypothetical.*50%/);
+      assert.ok(await page.locator('#scale:focus-visible').count());
+      await range.press('End');
+      assert.deepEqual(await page.locator('.value').allTextContents(), ['−0.04101', '−0.04185']);
+      await page.locator('#subtract').press('Enter');
+      assert.equal(await range.inputValue(), '0');
+    } else {
+      assert.ok(await range.isHidden());
+      await page.locator('.static').tap();
+      await page.locator('#arithmetic .equations').waitFor();
+      assert.match(await page.locator('.equations').innerText(), /Hypothetical.*[\s\S]+DFT-PBE[\s\S]+−0.04101[\s\S]+−0.04185/);
+    }
     await page.close();
   }
 });

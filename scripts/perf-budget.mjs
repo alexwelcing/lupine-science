@@ -12,9 +12,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = path.join(ROOT, 'public');
 
 const BUDGETS = {
-  // Static pages and stills. The homepage can also start its in-view film.
+  // Static pages and stills. The copper essay also offers an optional silent film.
   page: {
-    '/': 1200 * 1024,             // poster, study figure, diagrams, styles and player
+    '/copper/': 1200 * 1024,             // poster, study figure, diagrams, styles and player
     '/articles/': 2500 * 1024,
     '/brand-assets/': 45000 * 1024,
     default: 1024 * 1024,         // ample headroom for graphics-heavy static pages
@@ -136,7 +136,7 @@ for (const page of pages) {
     const rel2 = '/' + path.relative(PUBLIC, asset).replace(/\\/g, '/');
     if (VIDEO.test(asset)) {
       if (s > BUDGETS.singleVideo) failures.push(`${rel2}: video ${kb(s)} > ${kb(BUDGETS.singleVideo)}`);
-      if (urlPath === '/') motion += s;
+      if (urlPath === '/' || urlPath === '/copper/') motion += s;
       continue; // Narrated article films require an explicit play request.
     }
     if (IMAGE.test(asset) && s > BUDGETS.singleImage) {
@@ -148,11 +148,11 @@ for (const page of pages) {
     if (DOWNLOAD.test(asset)) continue; // user-initiated downloads are not cold-transfer render bytes
     total += s;
   }
-  if (urlPath === '/') {
+  if (urlPath === '/' || urlPath === '/copper/') {
     const combined = total + motion;
-    console.log(`  / with motion: ${kb(combined)} including ${kb(motion)} video`);
-    if (motion > BUDGETS.homeMotion) failures.push(`/: motion ${kb(motion)} > ${kb(BUDGETS.homeMotion)}`);
-    if (combined > BUDGETS.homeWithMotion) failures.push(`/: with motion ${kb(combined)} > ${kb(BUDGETS.homeWithMotion)}`);
+    console.log(`  ${urlPath} with motion: ${kb(combined)} including ${kb(motion)} video`);
+    if (motion > BUDGETS.homeMotion) failures.push(`${urlPath}: motion ${kb(motion)} > ${kb(BUDGETS.homeMotion)}`);
+    if (combined > BUDGETS.homeWithMotion) failures.push(`${urlPath}: with motion ${kb(combined)} > ${kb(BUDGETS.homeWithMotion)}`);
   }
   const cap = BUDGETS.page[urlPath]
       || (urlPath.startsWith('/articles/') && urlPath !== '/articles/' ? BUDGETS.articlePage : BUDGETS.page.default);

@@ -1,6 +1,7 @@
 // Pins the front door's information architecture: one page, one question.
 //
 //   /             what is this, and is it real?
+//   /copper/      archived visual explanation, original evidence intact
 //   /results/     what held and what did not?
 //   /about/       who, how, contact
 //   /corrections/ what did you retract?
@@ -14,6 +15,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { JSDOM } from 'jsdom';
 import { fileURLToPath } from 'node:url';
 import {
   loadCompany, loadCorrections, wordCount, rowWords, correctionWords, testedRows, escapeHtml, highlights,
@@ -27,29 +29,37 @@ const company = loadCompany(ROOT);
 const corrections = loadCorrections(ROOT);
 
 const home = read('index.html');
+const homeDocument = new JSDOM(home).window.document;
+const homeText = (selector) => homeDocument.querySelector(selector)?.textContent.replace(/\s+/g, ' ').trim() || '';
+const copper = read('copper', 'index.html');
 const results = read('results', 'index.html');
 const about = read('about', 'index.html');
 const correctionsPage = read('corrections', 'index.html');
 const llms = read('llms.txt');
 const sitemap = read('sitemap.xml');
 
-// The front door is static HTML. Strip its non-content containers before
-// counting, so this structure/copy gate does not need the article DOM stack.
-// This is deliberately limited to these committed page shells, not a general
-// HTML parser; browser checks cover rendering and accessibility separately.
+// Count the initial visible scope; the browser tests separately exercise
+// revealed controls. Closed disclosures keep their summaries in this budget.
 function visibleWords(html) {
-  const content = html
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<(head|script|style|noscript|template|header|nav|footer)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
-    .replace(/<a\b[^>]*class="[^"]*\bskip\b[^"]*"[^>]*>[\s\S]*?<\/a>/gi, '')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&(?:quot|apos|lt|gt);/g, ' ')
-    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([a-f\d]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)));
-  return wordCount(content);
+  const document = new JSDOM(html).window.document;
+  document.querySelectorAll('head, script, style, noscript, template, header, nav, footer:not(#company), .skip, .sr, .sr-only, .visually-hidden, [hidden], [aria-hidden="true"]')
+    .forEach((element) => element.remove());
+  for (const details of document.querySelectorAll('details:not([open])')) {
+    const summary = details.querySelector(':scope > summary');
+    details.replaceChildren(...(summary ? [summary] : []));
+  }
+  const text = [];
+  const walker = document.createTreeWalker(document.body, 4); // SHOW_TEXT
+  while (walker.nextNode()) text.push(walker.currentNode.nodeValue);
+  return wordCount(text.join(' '));
 }
+
+test('visible-word budgets count closed disclosure summaries and exclude hidden readouts', () => {
+  assert.equal(visibleWords('<h1>One<br>cut. <em>Two models.</em></h1>'), 4);
+  assert.equal(visibleWords('<main>Visible <details><summary>Two words</summary><p>Hidden disclosure words</p><details open><summary>Also hidden</summary>Nested body</details></details><p>Still visible</p></main>'), 5);
+  assert.equal(visibleWords('<details open><summary>Two words</summary><p>Visible body</p></details>'), 4);
+  assert.equal(visibleWords('<p>Visible <span aria-hidden="true">Hidden <b>nested</b></span></p><p class="sr">Screen reader</p><div hidden>Hidden control</div>'), 1);
+});
 
 const HOME_BUDGET = 350;
 const ABOUT_BUDGET = 450;
@@ -57,6 +67,11 @@ const ABOUT_BUDGET = 450;
 test(`homepage stays within ${HOME_BUDGET} visible words`, () => {
   const words = visibleWords(home);
   assert.ok(words <= HOME_BUDGET, `homepage has ${words} visible words`);
+});
+
+test(`/copper/ stays within ${HOME_BUDGET} visible words`, () => {
+  const words = visibleWords(copper);
+  assert.ok(words <= HOME_BUDGET, `/copper/ has ${words} visible words`);
 });
 
 test(`/about/ stays within ${ABOUT_BUDGET} visible words`, () => {
@@ -76,45 +91,155 @@ test(`every corrections entry stays within ${CORRECTION_WORD_BUDGET} words`, () 
   }
 });
 
-test('homepage leads with simulation error, concrete audiences and research conversations', () => {
+test('the two-disc homepage makes the company purpose and useful next actions explicit', () => {
   assert.equal([...home.matchAll(/<h1\b/g)].length, 1, 'one main headline');
   const headline = home.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, ' ') || '';
+  assert.match(headline, /One cut\.\s+Two models\./);
+  assert.ok(wordCount(headline) >= 3 && wordCount(headline) <= 14);
+  assert.match(homeText('#opening .purpose'), /Lupine Science studies why errors arise in atomic simulations.*whether patterns carry across materials/i);
+  assert.match(homeText('#opening'), /Splitting (?:a )?copper(?: crystal)? takes energy.*two models’ errors.*energy per unit of new surface(?: area)?/);
+  for (const field of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
+    assert.ok(home.includes(`<meta ${field} content="${escapeHtml(company.oneLiner)}">`), field);
+  }
+  for (const [href, label] of [['/research/', 'Model builders'], ['/software/', 'Simulation teams']]) {
+    assert.match(home, new RegExp(`href="${href}">${label}`));
+  }
+  for (const href of ['/approach/', '/approach/#ai-assisted-work', '/contact/#research', '/about/#2027']) {
+    assert.ok(home.includes(`href="${href}"`), href);
+  }
+  assert.match(about, /id="2027"/);
+  assert.match(home, /founder-led[\s\S]*?AI-operated/);
+  assert.match(home, /We believe[\s\S]*?(?:no comparative benchmark|haven’t measured a comparative advantage|comparative advantage has not been measured)/);
+  assert.doesNotMatch(headline, /workbench|trust.*prediction|built around AI/i);
+});
+
+test('the homepage distinguishes selected numerical examples from simulation and physical validation', () => {
+  assert.match(home, /Two selected copper \(110\) examples from Figure 4/);
+  assert.match(home, /Copper · \(110\) surface energy/);
+  assert.match(home, /Two (?:selected comparisons|cases) from Figure 4b/);
+  assert.match(home, /id="reference"[^>]*>[\s\S]*?Starting error = model − approximate DFT-PBE reference[\s\S]*?(?:Both are calculations\. )?Neither is a physical measurement/);
+  assert.match(home, /id="illustration"[^>]*>Conceptual discs · Same scale · Left is negative · Aligned halves mean zero/);
+  assert.match(home, /id="scope"[^>]*>Hypothetical arithmetic only/);
+  assert.match(home, /Hypothetical arithmetic · starting error − forecast/);
+  assert.match(home, /Choosing a fraction after seeing the answer cannot establish how to correct a new case\. No simulation runs here/);
+  assert.match(home, /CHGNet closer to zero[\s\S]*?MACE-MP-0 medium[\s\S]*?(?:past|crosses) zero[\s\S]*?farther away/);
+  assert.match(home, /The separate correction experiment/);
+  assert.match(home, /energy-only correction[\s\S]*?nickel \(9\.7% to 1\.5%\) and copper \(28\.0% to 13\.7%\)[\s\S]*?Force error against a proxy model on 20 nickel \(110\) slabs stayed unchanged/);
+  assert.match(home, /No tested correction is ready to deploy/);
+  assert.match(home, /correction(?:, transferred)? from elemental metals to two alloys,? worsened median bulk-modulus error from 9\.1% to 16\.9%/);
+  for (const id of ['chgnet-energy-correction', 'alloy-correction', 'ambiguity-triage-547']) {
+    assert.ok(home.includes(`href="/results/#${id}"`), id);
+  }
+});
+
+test('the homepage retains full study scope and a source route behind the selected comparisons', () => {
+  const row = testedRows(company).find((item) => item.id === 'fcc-110-blind');
+  assert.match(home, /three signed errors[\s\S]*?DFT-PBE[\s\S]*?\(100\) and \(111\)[\s\S]*?vacancy formation/i);
+  assert.match(home, /For each model and metal[\s\S]*?cubic function of (?:nearest-)?neighbor count[\s\S]*?zero at twelve(?: neighbors)? by convention/);
+  assert.match(home, /withheld the[\s\S]*?\(110\) surface-energy error[\s\S]*?seven neighbors[\s\S]*?metal and model were (?:already )?known/);
+  assert.match(home, /Nine face-centered cubic metals (?:and|×) four models[\s\S]*?0\.906[\s\S]*?metal-clustered 95% (?:confidence interval|CI) 0\.82–0\.96[\s\S]*?Shuffling metals within (?:each )?models?[\s\S]*?0\.44/i);
+  assert.match(home, /[Ss]ignificant for[\s\S]*?three of (?:the )?four models[\s\S]*?MACE-MP-0 medium[\s\S]*?0\.47, p = 0\.10, n = 9/);
+  assert.match(home, /cannot establish what (?:an experiment|a laboratory) would measure/);
+  assert.match(home, /Not (?:yet )?peer-reviewed or independently reproduced/);
+  const statistics = homeText('#evidence p');
+  assert.match(statistics, /Nine face-centered cubic metals × four models.*0\.906.*metal-clustered 95% CI 0\.82–0\.96.*(?:permutation null|baseline) near 0\.44.*significant for three of (?:the )?four models/, 'the headline statistic carries its panel, uncertainty and null in the same paragraph');
+  assert.ok(home.includes(`href="/research/#${row.id}"`));
+  assert.ok(home.includes(`href="${row.href}"`));
+  assert.ok(home.includes(`href="${company.featuredStudy.image}"`));
+  const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'figure-4.json'), 'utf8'));
+  assert.ok(home.includes(`href="${data.source}"`), 'the original numerical source remains accessible');
+});
+
+test('the two-disc interaction has a static path, native controls and opt-out motion', () => {
+  assert.match(home, /<a class="static" href="#arithmetic">/);
+  assert.match(home, /<div class="action" hidden>/);
+  assert.match(home, /<button id="subtract">Subtract both forecasts/);
+  assert.match(home, /<input[^>]*type="range"[^>]*min="0"[^>]*max="100"[^>]*value="0"[^>]*id="scale"[^>]*aria-label="Percentage of each forecast to subtract"[^>]*aria-describedby="scope reference illustration"/);
+  assert.match(home, /<button id="motion"[^>]*aria-controls="film"[^>]*hidden[^>]*aria-label="Pause motion"/);
+  assert.match(home, /id="status"[^>]*class="sr"[^>]*role="status"[^>]*aria-atomic="true"/);
+  assert.equal([...home.matchAll(/<canvas\b/g)].length, 4);
+  assert.equal([...home.matchAll(/<div class="glass" aria-hidden="true">/g)].length, 2, 'decorative light has a complete text equivalent');
+  for (const asset of ['/offset/ember.webp', '/offset/iris.webp']) {
+    assert.ok(home.includes(`src="${asset}"`));
+    assert.ok(fs.statSync(path.join(PUBLIC, asset)).size > 0);
+  }
+  assert.deepEqual(home.match(/<script\b[^>]*\ssrc=[^>]*>/g), ['<script type="module" src="/offset/offset.js">']);
+  const player = read('offset', 'offset.js');
+  for (const hook of ['prefers-reduced-motion: reduce', 'saveData', 'visibilitychange', 'IntersectionObserver', 'aria-valuetext', 'Play motion', 'lostpointercapture']) {
+    assert.ok(player.includes(hook), hook);
+  }
+  assert.match(player, /amount\.addEventListener\('input'/);
+  assert.match(player, /action\.addEventListener\('click'/);
+  assert.doesNotMatch(home + player, /ribbon-gpu|navigator\.gpu|<video\b/);
+});
+
+test('both front doors preserve evidence, knowledge and historical fragment routes', () => {
+  for (const [name, page] of [['homepage', home], ['/copper/', copper]]) {
+    for (const href of ['https://library.lupine.science', 'https://lupi.live', '/articles/', '/corrections/', '/results/']) {
+      assert.ok(page.includes(`href="${href}"`), `${name}: ${href}`);
+    }
+    for (const id of ['hero-title', 'work-title', 'found', 'found-title', 'knowledge-title']) {
+      assert.equal(page.split(`id="${id}"`).length - 1, 1, `${name}: legacy fragment #${id}`);
+    }
+    assert.doesNotMatch(page, /Research connections|latest research|fully verified|all.*verified|complete.*verification/i);
+  }
+  for (const target of ['/results/#reference-tests', '/results/#error-patterns', '/research/#execution']) {
+    assert.ok(home.includes(`href="${target}"`), `homepage: ${target}`);
+  }
+  const retiredControls = new Set(['error-film', 'film-caption', 'film-controls', 'film-description', 'film-scrub', 'film-status', 'film-toggle', 'forward', 'frame-name', 'previous', 'selection', 'site-index']);
+  for (const [, id] of copper.matchAll(/\bid="([^"]+)"/g)) {
+    assert.equal(copper.split(`id="${id}"`).length - 1, 1, `/copper/: unique #${id}`);
+    if (!retiredControls.has(id)) {
+      assert.equal(home.split(`id="${id}"`).length - 1, 1, `homepage: retained content fragment #${id}`);
+    }
+  }
+  assert.match(copper, /<meta name="robots" content="noindex(?:,follow)?">/);
+  assert.match(copper, /<link rel="canonical" href="https:\/\/lupine\.science\/copper\/">/);
+  assert.match(home, /<link rel="canonical" href="https:\/\/lupine\.science\/">/);
+  for (const marker of ['jsonld', 'found', 'next', 'footer']) {
+    assert.ok(copper.includes(`<!-- discovery:${marker} -->`) && copper.includes(`<!-- /discovery:${marker} -->`), `/copper/ generated ${marker} region`);
+  }
+});
+
+test('/copper/: homepage leads with simulation error, concrete audiences and research conversations', () => {
+  assert.equal([...copper.matchAll(/<h1\b/g)].length, 1, 'one main headline');
+  const headline = copper.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, ' ') || '';
   assert.ok(wordCount(headline) >= 3 && wordCount(headline) <= 14, 'short, readable main headline');
-  const opening = home.slice(home.indexOf('id="opening"'), home.indexOf('id="inside"'));
+  const opening = copper.slice(copper.indexOf('id="opening"'), copper.indexOf('id="inside"'));
   assert.match(opening, /Errors in atomic simulations[\s\S]*?<h1/);
   assert.match(headline, /cost\s+of\s+a cut/i);
   assert.match(opening, /copper crystal.*energy.*three errors measured against reference calculations.*predict.*simulation.*error.*new cut\?/i);
   assert.match(company.oneLiner, /three errors measured against reference calculations.*predict.*error/i);
   assert.match(opening, /href="#inside"/);
   assert.match(company.oneLiner, /errors in atomic simulations/);
-  assert.match(home, /href="\/research\/">Model builders/);
-  assert.match(home, /href="\/software\/">Simulation teams/);
-  assert.ok(home.indexOf('id="found"') < home.indexOf('id="ai-method-title"'), 'research proof precedes the supporting operating method');
+  assert.match(copper, /href="\/research\/">Model builders/);
+  assert.match(copper, /href="\/software\/">Simulation teams/);
+  assert.ok(copper.indexOf('id="found"') < copper.indexOf('id="ai-method-title"'), 'research proof precedes the supporting operating method');
   for (const field of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
-    assert.ok(home.includes(`<meta ${field} content="${escapeHtml(company.oneLiner)}">`), field);
+    assert.ok(copper.includes(`<meta ${field} content="${escapeHtml(company.oneLiner)}">`), field);
   }
-  assert.match(home, /href="\/approach\/"/);
-  assert.match(home, /href="\/contact\/#research"/);
-  assert.match(home, /founder-led/i);
-  assert.match(home, /href="\/about\/#2027"/);
+  assert.match(copper, /href="\/approach\/"/);
+  assert.match(copper, /href="\/contact\/#research"/);
+  assert.match(copper, /founder-led/i);
+  assert.match(copper, /href="\/about\/#2027"/);
   assert.match(about, /id="2027"/);
-  assert.match(home, /We believe .*no comparative benchmark/);
+  assert.match(copper, /We believe .*no comparative benchmark/);
   assert.doesNotMatch(headline, /workbench|trust.*prediction|built around AI/i, 'retired positioning is not the company identity');
 });
 
-test('the ranking example explains the property, basis for comparison and size of the miss', () => {
-  const example = home.slice(home.indexOf('id="questions-title"'), home.indexOf('<!-- discovery:found -->'));
+test('/copper/: the ranking example explains the property, basis for comparison and size of the miss', () => {
+  const example = copper.slice(copper.indexOf('id="questions-title"'), copper.indexOf('<!-- discovery:found -->'));
   const ranking = testedRows(company).find((row) => row.id === 'surface-energy-rankings');
   assert.match(example, /cost per unit of new area is <strong>surface energy<\/strong>/);
   assert.match(example, /Four models nearly.*ranking of the tested metals.*published reference values.*tens of percent/);
   assert.ok(example.includes(`href="${ranking.href}"`), 'direct link to the ranking study');
 });
 
-test('the featured study shows its scope and links directly to the full statistical record', () => {
+test('/copper/: the featured study shows its scope and links directly to the full statistical record', () => {
   const feature = company.featuredStudy;
   assert.equal(feature.resultId, 'fcc-110-blind', 'the selected study has an existing evidence record');
   const row = testedRows(company).find((item) => item.id === feature.resultId);
-  const found = home.slice(home.indexOf('<!-- discovery:found -->'), home.indexOf('<!-- /discovery:found -->'));
+  const found = copper.slice(copper.indexOf('<!-- discovery:found -->'), copper.indexOf('<!-- /discovery:found -->'));
   assert.match(found, /nine face-centered cubic metals.*three signed errors.*model estimate minus its reference calculation.*DFT-PBE.*approximations/i);
   assert.match(found, /surface energy errors on \(100\) and \(111\).*error in vacancy formation energy.*each metal and model.*cubic curve against neighbor count.*withheld \(110\) surface-energy error/);
   assert.match(found, /36 pairs.*0\.906.*metal-clustered 95% confidence interval 0\.82–0\.96.*Shuffling metals within models.*0\.44.*significant for three of four models/);
@@ -138,25 +263,25 @@ test('the featured study shows its scope and links directly to the full statisti
   assert.match(found, /href="\/results\/#chgnet-energy-correction"/);
   assert.match(found, /No tested correction is ready to deploy/i);
   assert.match(found, /href="\/results\/"/);
-  assert.doesNotMatch(home, /found-card|workbench-figure|Capability map/);
+  assert.doesNotMatch(copper, /found-card|workbench-figure|Capability map/);
 });
 
-test('the homepage preserves knowledge and evidence routes without promising Library freshness', () => {
+test('/copper/ preserves knowledge and evidence routes without promising Library freshness', () => {
   for (const href of ['https://library.lupine.science', '/articles/', '/corrections/', '/results/']) {
-    assert.ok(home.includes(`href="${href}"`), `${href} remains accessible`);
+    assert.ok(copper.includes(`href="${href}"`), `${href} remains accessible`);
   }
-  assert.doesNotMatch(home, /Research connections|latest research|fully verified|all.*verified|complete.*verification/i);
-  assert.doesNotMatch(home, /ribbon-gpu|navigator\.gpu/);
-  assert.equal([...home.matchAll(/<canvas\b/g)].length, 1, 'only the labelled crystal illustration uses canvas');
+  assert.doesNotMatch(copper, /Research connections|latest research|fully verified|all.*verified|complete.*verification/i);
+  assert.doesNotMatch(copper, /ribbon-gpu|navigator\.gpu/);
+  assert.equal([...copper.matchAll(/<canvas\b/g)].length, 1, 'only the labelled crystal illustration uses canvas');
   for (const target of ['/results/#reference-tests', '/results/#error-patterns', '/research/#execution']) {
-    assert.ok(home.includes('href="' + target + '"'), target);
+    assert.ok(copper.includes('href="' + target + '"'), target);
   }
-  assert.match(home, /href="https:\/\/lupi\.live"/);
+  assert.match(copper, /href="https:\/\/lupi\.live"/);
   for (const id of ['hero-title', 'work-title', 'found', 'found-title', 'knowledge-title']) {
-    assert.equal(home.split('id="' + id + '"').length - 1, 1, 'legacy fragment #' + id);
+    assert.equal(copper.split('id="' + id + '"').length - 1, 1, 'legacy fragment #' + id);
   }
   for (const gone of [/class="tested-table"/, /id="lean"/, /rail-ledger/, /Recent notes/, /scope-strip/]) {
-    assert.doesNotMatch(home, gone);
+    assert.doesNotMatch(copper, gone);
   }
 });
 
@@ -175,31 +300,31 @@ test('the previous evidence selections still resolve, including the open and neg
   assert.match(selections[2].title, /triage/i);
 });
 
-test('the scroll film includes an equivalent still sequence and opt-in video export', () => {
-  assert.match(home, /<figure class="camera"[^>]*aria-describedby="film-description film-caption"/);
-  assert.match(home, /id="film-caption".*Conceptual illustration/);
-  assert.match(home, /id="film-description".*Orange marks cut faces.*central atom.*Lines show neighbors/);
-  assert.match(home, /<canvas[^>]*id="error-film"[^>]*aria-hidden="true"/);
+test('/copper/: the scroll film includes an equivalent still sequence and opt-in video export', () => {
+  assert.match(copper, /<figure class="camera"[^>]*aria-describedby="film-description film-caption"/);
+  assert.match(copper, /id="film-caption".*Conceptual illustration/);
+  assert.match(copper, /id="film-description".*Orange marks cut faces.*central atom.*Lines show neighbors/);
+  assert.match(copper, /<canvas[^>]*id="error-film"[^>]*aria-hidden="true"/);
   for (const name of ['split', 'bulk', 'surface']) {
     const asset = '/media/copper-' + name + '.webp';
-    assert.ok(home.includes('src="' + asset + '"'));
+    assert.ok(copper.includes('src="' + asset + '"'));
     assert.ok(fs.statSync(path.join(PUBLIC, asset)).size > 0);
   }
-  assert.match(home, /href="\/media\/copper-cut.mp4"/);
-  assert.doesNotMatch(home, /<(?:video|source)\b|\bsrc="[^"]*\.mp4/);
-  assert.match(home, /id="film-controls"[^>]*hidden/);
-  assert.match(home, /<button[^>]*id="film-toggle"[^>]*aria-label="Pause motion"[^>]*aria-controls="film"/);
-  assert.match(home, /<input id="film-scrub" type="range"[^>]*aria-label="Explore the visual essay"/);
+  assert.match(copper, /href="\/media\/copper-cut.mp4"/);
+  assert.doesNotMatch(copper, /<(?:video|source)\b|\bsrc="[^"]*\.mp4/);
+  assert.match(copper, /id="film-controls"[^>]*hidden/);
+  assert.match(copper, /<button[^>]*id="film-toggle"[^>]*aria-label="Pause motion"[^>]*aria-controls="film"/);
+  assert.match(copper, /<input id="film-scrub" type="range"[^>]*aria-label="Explore the visual essay"/);
   for (const label of ['Previous passage', 'Next passage', 'Previous data point', 'Next data point']) {
-    assert.ok(home.includes('aria-label="' + label + '"'), label);
+    assert.ok(copper.includes('aria-label="' + label + '"'), label);
   }
-  assert.deepEqual(home.match(/<script\b[^>]*\ssrc=[^>]*>/g), ['<script type="module" src="/marketing-motion.js">']);
+  assert.deepEqual(copper.match(/<script\b[^>]*\ssrc=[^>]*>/g), ['<script type="module" src="/marketing-motion.js">']);
   const player = read('marketing-motion.js');
   assert.match(player, /prefers-reduced-motion: reduce/);
   assert.match(player, /saveData/);
   assert.match(player, /visibilitychange/);
   assert.match(player, /IntersectionObserver/);
-  assert.match(home, /id="film-status"[^>]*role="status"/);
+  assert.match(copper, /id="film-status"[^>]*role="status"/);
   assert.match(player, /aria-valuetext/);
   assert.match(player, /scrollPaddingTop/);
   assert.match(player, /scrollMarginTop/);
@@ -220,13 +345,13 @@ test('the geometric cut preserves the exact nearest-neighbor shell independently
   assert.doesNotMatch(read('crystal.mjs'), /figure-4|gamma110|\.observation/);
 });
 
-test('every mark reproduces the matching predicted and reference-relative error in Figure 4b', () => {
+test('/copper/: every mark reproduces the matching predicted and reference-relative error in Figure 4b', () => {
   const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'figure-4.json'), 'utf8'));
   assert.equal(data.blob, 'd87f4a67f9a9537403b85535d57d8293dc1a1144');
-  assert.ok(home.includes('href="' + data.source + '"'));
-  assert.match(home, /Study data.*Figure 4b.*J\/m²/);
+  assert.ok(copper.includes('href="' + data.source + '"'));
+  assert.match(copper, /Study data.*Figure 4b.*J\/m²/);
   const labels = { chgnet:'CHGNet', 'mace-mp-small':'MACE-MP-0 small', 'mace-mp-medium':'MACE-MP-0 medium', 'mace-mpa-0-medium':'MACE-MPA-0' };
-  const dots = [...home.matchAll(/<circle class="observation" data-label="([^"]+)" data-prediction="([^"]+)" data-observed="([^"]+)" cx="([^"]+)" cy="([^"]+)"/g)];
+  const dots = [...copper.matchAll(/<circle class="observation" data-label="([^"]+)" data-prediction="([^"]+)" data-observed="([^"]+)" cx="([^"]+)" cy="([^"]+)"/g)];
   assert.equal(dots.length, 36);
   assert.equal(data.cells.length, 36);
   assert.equal(new Set(dots.map(d => d[1])).size, 36);
@@ -249,8 +374,10 @@ test('direction articles remain indexed as direction, and conference appearances
       assert.ok(index.includes(`href="/articles/${file.replace(/\.md$/, '')}/"`), `${file} remains indexed`);
     }
   }
-  assert.match(home, /<span class="next-k">Next<\/span> <a href="\/articles\/tms-2027-measuring-what-we-can-trust\/">TMS2027, Orlando, 14–18 March 2027 — poster<\/a>/);
-  assert.match(home, /\(a conference presentation, not a paper\)/);
+  for (const page of [home, copper]) {
+    assert.match(page, /<span class="next-k">Next<\/span> <a href="\/articles\/tms-2027-measuring-what-we-can-trust\/">TMS2027, Orlando, 14–18 March 2027 — poster<\/a>/);
+    assert.match(page, /\(a conference presentation, not a paper\)/);
+  }
 });
 
 test('/results/ carries every tested row, the cannot-claim list, the Lean scope and the ledgers', () => {

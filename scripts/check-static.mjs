@@ -24,6 +24,11 @@ function read(relativePath) {
 
 for (const relativePath of [
   'public/index.html',
+  'public/copper/index.html',
+  'public/offset/offset.css',
+  'public/offset/offset.js',
+  'public/offset/ember.webp',
+  'public/offset/iris.webp',
   'public/health',
   'public/robots.txt',
   'public/sitemap.xml',
@@ -68,15 +73,20 @@ const wrangler = read('wrangler.toml');
 
 // The marketing illustration must be labelled, and evidence stays one click away.
 const requiredIndexSnippets = [
-  'Errors in atomic simulations',
+  'Lupine Science studies why errors arise in atomic simulations and whether patterns carry across materials.',
+  'Conceptual discs',
+  'Starting error = model − approximate DFT-PBE reference',
+  'Neither is a physical measurement',
+  'Hypothetical arithmetic only',
+  'href="#arithmetic"',
+  'href="/copper/#evidence"',
+  'href="/articles/the-order-is-right-the-size-is-wrong/"',
+  'href="/results/#alloy-correction"',
+  'href="/results/#chgnet-energy-correction"',
+  'href="/results/#ambiguity-triage-547"',
   '<strong>surface energy</strong>',
   'published reference values',
   'href="/research/#fcc-110-blind"',
-  'Conceptual illustration',
-  'href="/media/copper-cut.mp4"',
-  'src="/media/copper-split.webp"',
-  'Study data <span>Figure 4b',
-  'aria-describedby="film-description film-caption"',
   'href="/research/"',
   'href="/software/"',
   'href="/contact/#research"',
@@ -91,6 +101,15 @@ const requiredIndexSnippets = [
 
 for (const snippet of requiredIndexSnippets) {
   if (!index.includes(snippet)) fail(`index.html missing required snippet: ${snippet}`);
+}
+
+const copper = read('public/copper/index.html');
+for (const snippet of [
+  'Errors in atomic simulations', 'Conceptual illustration', 'href="/media/copper-cut.mp4"',
+  'src="/media/copper-split.webp"', 'Study data <span>Figure 4b',
+  'aria-describedby="film-description film-caption"', 'published reference values',
+]) {
+  if (!copper.includes(snippet)) fail(`copper/index.html missing required snippet: ${snippet}`);
 }
 
 // perf regression guards: these must never come back
