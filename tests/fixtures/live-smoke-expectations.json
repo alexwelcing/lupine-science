@@ -2,6 +2,10 @@
   "canonicalOrigin": "https://lupine.science",
   "routes": [
     {
+      "path": "/copper/",
+      "sitemap": false
+    },
+    {
       "path": "/brand-assets/",
       "sitemap": false
     },

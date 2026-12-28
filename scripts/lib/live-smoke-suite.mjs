@@ -2,6 +2,8 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { JSDOM } from 'jsdom';
+import { renderArticleMarkdown } from './article-markdown.mjs';
 
 const MEDIA_TYPES = {
   audio: 'audio/',
@@ -21,13 +23,6 @@ const normalize = (value) => value.replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
   .trim();
 
 export const normalizeExtractedText = (value) => value.replace(/\s+/g, ' ').trim();
-
-const tagValue = (html, attribute, name, valueAttribute = 'content') => {
-  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const first = new RegExp(`<[^>]+\\b${attribute}=["']${escaped}["'][^>]+\\b${valueAttribute}=["']([^"']+)["'][^>]*>`, 'i');
-  const second = new RegExp(`<[^>]+\\b${valueAttribute}=["']([^"']+)["'][^>]+\\b${attribute}=["']${escaped}["'][^>]*>`, 'i');
-  return (html.match(first) || html.match(second))?.[1]?.trim() || '';
-};
 
 const classifyFailure = (status, error) => {
   if (error || status === 0 || status === 408 || status === 429 || status >= 500) return 'infrastructure';
@@ -157,24 +152,66 @@ function assetUrlForTarget(rawUrl, canonicalOrigin, target) {
     const assetUrl = new URL(rawUrl);
     const canonical = new URL(canonicalOrigin);
     if (assetUrl.origin !== canonical.origin) return assetUrl.toString();
-    return new URL(`${assetUrl.pathname}${assetUrl.search}${assetUrl.hash}`, `${target}/`).toString();
+    const local = new URL(target);
+    local.pathname = assetUrl.pathname;
+    local.search = assetUrl.search;
+    local.hash = assetUrl.hash;
+    return local.toString();
   } catch {
     return null;
   }
 }
 
+// Article titles come from the matching checkout, never the artifact being tested.
+// The rendered Markdown H1 supplies the page title. Only a declared OG Title
+// in the opening metadata block changes both social titles.
+export function articleTitleCheck(document, source) {
+  const h1 = renderArticleMarkdown(source).match(/<h1>.*?<\/h1>/s)?.[0];
+  const heading = h1 && JSDOM.fragment(h1).textContent.trim();
+  const metadata = source.match(/^(?:> .*(?:\r?\n|$))+/m)?.[0] || '';
+  const overrides = [...metadata.matchAll(/^> \*\*OG Title:\*\*(.*)$/gm)];
+  const title = heading && heading + ' — Lupine Science';
+  const social = overrides.length ? overrides[0][1].trim() : title;
+  const expected = { heading, title, ogTitle: social, twitterTitle: social };
+  const unique = (selector) => {
+    const nodes = document.querySelectorAll(selector);
+    return nodes.length === 1 ? (nodes[0].content ?? nodes[0].textContent).trim() : null;
+  };
+  const actual = {
+    heading: unique('h1'),
+    title: unique('head > title'),
+    ogTitle: unique('meta[property="og:title"]'),
+    twitterTitle: unique('meta[name="twitter:title"]'),
+  };
+  return {
+    ok: overrides.length <= 1 && Object.keys(expected).every(key => Boolean(expected[key]) && actual[key] === expected[key]),
+    expected, actual,
+    message: 'Article heading, page title and social titles must match the Markdown source',
+  };
+}
+
 function validateMetadata(checks, { html, pageUrl, route, canonicalOrigin, target }) {
-  const title = normalize(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '');
+  // Parse quoted attributes and HTML entities as the browser does. Scientific
+  // titles may contain apostrophes or encoded comparison signs.
+  const dom = new JSDOM(html);
+  const document = dom.window.document;
+  const tagValue = (attribute, name, valueAttribute = 'content') =>
+    document.querySelector(`meta[${attribute}="${name}"], link[${attribute}="${name}"]`)?.getAttribute(valueAttribute)?.trim() || '';
+  const title = document.title.replace(/\s+/g, ' ').trim();
   const values = {
     title,
-    description: tagValue(html, 'name', 'description'),
-    ogTitle: tagValue(html, 'property', 'og:title'),
-    ogDescription: tagValue(html, 'property', 'og:description'),
-    ogType: tagValue(html, 'property', 'og:type'),
-    ogUrl: tagValue(html, 'property', 'og:url'),
-    ogImage: tagValue(html, 'property', 'og:image'),
-    canonical: tagValue(html, 'rel', 'canonical', 'href'),
+    description: tagValue('name', 'description'),
+    ogTitle: tagValue('property', 'og:title'),
+    ogDescription: tagValue('property', 'og:description'),
+    ogType: tagValue('property', 'og:type'),
+    ogUrl: tagValue('property', 'og:url'),
+    ogImage: tagValue('property', 'og:image'),
+    canonical: tagValue('rel', 'canonical', 'href'),
   };
+  const slug = route.path.match(/^\/articles\/([a-z0-9-]+)\/$/)?.[1];
+  const source = slug && new URL('../../articles/' + slug + '.md', import.meta.url);
+  const article = source && articleTitleCheck(document, fs.existsSync(source) ? fs.readFileSync(source, 'utf8') : '');
+  dom.window.close();
   const expectedCanonical = new URL(route.path, `${canonicalOrigin}/`).toString();
   const required = [
     ['title', 'non-empty <title>'],
@@ -199,9 +236,11 @@ function validateMetadata(checks, { html, pageUrl, route, canonicalOrigin, targe
   }
   addCheck(checks, {
     id: `meta:${route.path}:title-consistency`, category: 'metadata', target, url: pageUrl,
-    ok: Boolean(title && values.ogTitle && (values.ogTitle === title || values.ogTitle.startsWith(`${title} —`))),
-    expected: title, actual: values.ogTitle || null,
-    message: 'og:title does not match the page title',
+    ...(article || {
+      ok: Boolean(title && values.ogTitle && (values.ogTitle === title || values.ogTitle.startsWith(`${title} —`))),
+      expected: title, actual: values.ogTitle || null,
+      message: 'og:title does not match the page title',
+    }),
   });
   return values;
 }
@@ -231,6 +270,17 @@ export function resolveBaseUrls(env = process.env) {
   return [...new Set(bases)];
 }
 
+function sitemapPages(xml) {
+  const dom = new JSDOM(xml, { contentType: 'application/xml' });
+  try {
+    const locations = dom.window.document.querySelectorAll('urlset > url > loc');
+    return [...locations].map(loc => new URL(loc.textContent.trim()).pathname)
+      .filter(routePath => !routePath.toLowerCase().endsWith('.pdf'));
+  } finally {
+    dom.window.close();
+  }
+}
+
 export async function runSmokeSuite({
   baseUrl,
   expectations,
@@ -255,8 +305,7 @@ export async function runSmokeSuite({
   // covered automatically.
   //
   // `expectations.routes` remains for the two things the sitemap cannot tell us:
-  // routes that are deliberately absent from it (marked `sitemap: false`, e.g.
-  // /brand-assets/, /result-graphics/), and per-route overrides keyed by path.
+  // routes deliberately absent from it (including /copper/) and per-route overrides.
   const declared = expectations?.routes || (paths || []).map(routePath => ({ path: routePath }));
   const overrides = new Map(declared.map(route => [route.path, route]));
   let routes = declared;
@@ -270,9 +319,19 @@ export async function runSmokeSuite({
       message: 'sitemap is unreachable', classification: classifyFailure(sitemap.status, sitemap.error),
     });
     if (sitemap.ok) {
-      const livePaths = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)]
-        .map(match => new URL(match[1]).pathname)
-        .filter(routePath => !routePath.toLowerCase().endsWith('.pdf'));
+      // Extra routes must never mask empty or malformed publication coverage.
+      let livePaths = [];
+      let parseError;
+      try {
+        livePaths = sitemapPages(sitemap.body);
+      } catch (error) {
+        parseError = error.message;
+      }
+      addCheck(checks, {
+        id: 'sitemap:pages', category: 'route', target, url: sitemapUrl,
+        ok: livePaths.length > 0, expected: '>= 1 non-PDF sitemap route', actual: parseError || livePaths.length,
+        message: 'sitemap did not yield a valid set of published pages',
+      });
       const derived = livePaths.map(routePath => overrides.get(routePath) ?? { path: routePath });
       const extras = declared.filter(route => route.sitemap === false);
       const seen = new Set();
@@ -280,9 +339,7 @@ export async function runSmokeSuite({
     }
   }
 
-  // The one invariant worth asserting about coverage: the suite actually checked
-  // something. A broken build that publishes an empty sitemap and declares no
-  // routes would otherwise pass vacuously.
+  // Keep the combined route check for direct path callers as well.
   addCheck(checks, {
     id: 'routes:non-empty', category: 'route', target, url: target,
     ok: routes.length > 0, expected: '>= 1 route to check', actual: `${routes.length}`,
@@ -330,7 +387,10 @@ export async function runSmokeSuite({
       if (ogImageUrl) assets.set(ogImageUrl, { kind: 'image', source: pageUrl });
     }
     for (const resource of extractResources(pageUrl, result.body)) {
-      if (!assets.has(resource.url)) assets.set(resource.url, { ...resource, source: pageUrl });
+      // Check the artifact's own copy, even when an article uses an absolute
+      // production URL. External media retain their declared origin.
+      const url = resource.invalid ? resource.url : assetUrlForTarget(resource.url, canonicalOrigin, target) ?? resource.url;
+      if (!assets.has(url)) assets.set(url, { kind: resource.kind, invalid: resource.invalid, source: pageUrl });
     }
   }
 

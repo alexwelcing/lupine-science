@@ -117,6 +117,29 @@ async function checkTargets(page) {
   assert.deepEqual(problems, [], JSON.stringify(page.viewportSize()) + ' reachable controls');
 }
 
+// Inspect the rendered artwork alongside the source-table and projection tests.
+// Recover both signed errors from the SVG centres in the unrotated camera.
+async function checkRenderedSpheres(page) {
+  const readings = await page.locator('#film .disc').evaluateAll(discs => discs.map(disc => {
+    const img = disc.querySelector('.optic img');
+    const cos = Math.cos(Number(document.querySelector('#instrument').dataset.tilt) * Math.PI/180);
+    const recover = selector => -disc.querySelector(selector).cy.baseVal.value * 0.60 / (460*cos);
+    const value = selector => Number(disc.querySelector(selector).textContent.replace('−', '-'));
+    const canvas = disc.querySelector('canvas');
+    return {
+      image: img.complete && img.naturalWidth > 0 && img.getBoundingClientRect().height > 0,
+      drawn: canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some(n => n > 0),
+      error: recover('.axis') - value('.value'),
+      forecast: recover('.estimate') - value('.forecast b')
+    };
+  }));
+  assert.equal(readings.length, 2);
+  for (const {image, drawn, error, forecast} of readings) {
+    assert.ok(image && drawn, 'the self-hosted texture and projected light must both render');
+    assert.ok(Math.abs(error) <= .000005 && Math.abs(forecast) <= .000005, 'signed values agree to display precision');
+  }
+}
+
 async function camera(page) {
   return page.locator('#instrument').evaluate(el => ({
     turn: Number(el.dataset.turn), tilt: Number(el.dataset.tilt), zoom: Number(el.dataset.zoom),
@@ -175,6 +198,7 @@ test('touch and keyboard explore the same data, read it in place and return to t
       assert.ok(await page.locator('header a[href="' + href + '"]').isVisible());
     }
     await page.locator('#motion[aria-label="Play motion"]').waitFor();
+    await checkRenderedSpheres(page);
     await checkTargets(page);
     if (!touch) {
       await page.setViewportSize({width:1024, height:768});
@@ -193,6 +217,7 @@ test('touch and keyboard explore the same data, read it in place and return to t
     const values = () => page.locator('.value, .forecast b').allTextContents();
     const numeric = await values();
     assert.deepEqual(numeric, ['−0.22128', '−0.26240', '−0.14482', '−0.37187']);
+    await checkRenderedSpheres(page);
     const start = await camera(page);
     assert.ok(Number.isFinite(start.tilt) && Number.isFinite(start.zoom));
     const sphere = page.locator('.iris .glass');

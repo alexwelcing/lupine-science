@@ -20,6 +20,75 @@ env:
   CF_PAGES_PROJECT: lupine-science
 
 jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run lint
+      - run: node --check public/offset/offset.js
+
+  typecheck:
+    name: Type check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      # The narration tests compare all ten scripts with the original VTTs.
+      - run: git fetch --depth=1 origin 4641d96269617a365346b4ff7feead54f026c6a9
+      - run: npm ci --ignore-scripts
+      - run: sudo apt-get update && sudo apt-get install --yes poppler-utils ffmpeg
+      - run: ./node_modules/.bin/playwright-core install chromium
+      - run: npm run build
+      - run: npm test
+
+  publication-visual-checks:
+    name: Publication visual checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: release/visual-checks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: release/visual-checks/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - run: npm run visual:selftest -- --update-snapshots=none
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: publication-visual-gate-${{ github.sha }}
+          path: release/visual-checks/visual-results/
+          if-no-files-found: error
+          retention-days: 7
+
   build:
     name: Build site
     runs-on: ubuntu-latest
@@ -40,7 +109,6 @@ jobs:
       - run: npx --yes playwright@1.61.1 install chromium
 
       - run: npm run build
-      - run: npm run lint
       - run: npm run verify
 
       - uses: actions/upload-artifact@v4
@@ -50,14 +118,58 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
+  publication-smoke-checks:
+    name: Publication route, media, PDF, and OG smoke checks
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: sudo apt-get update && sudo apt-get install --yes poppler-utils
+      # A missing artifact file must never be filled in by the checkout.
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: ${{ runner.temp }}/publication-site
+      - name: Validate the built site on loopback
+        env:
+          SMOKE_BASE_URL: http://127.0.0.1:4174
+          SMOKE_REPORT_PATH: ${{ runner.temp }}/publication-smoke.json
+          SMOKE_ATTEMPTS: '1'
+        run: |
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory "$RUNNER_TEMP/publication-site" >"$RUNNER_TEMP/publication-server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 5 --retry-connrefused "$SMOKE_BASE_URL/health" | grep -Fx ok
+          kill -0 "$pid"
+          npm run smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: publication-smoke-gate-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/publication-smoke.json
+            ${{ runner.temp }}/publication-server.log
+          if-no-files-found: error
+          retention-days: 7
+
   deploy:
     name: Deploy
-    needs: build
+    needs: [build, lint, typecheck, unit-tests, publication-visual-checks, publication-smoke-checks]
     # Deploy credentials never reach fork or bot pull requests, and this job
     # never runs repository code: it ships the artifact the build job made.
+    # PR previews use the head branch even when the base is not main.
     if: >-
       (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
       (github.event_name == 'pull_request' &&
+       github.head_ref != '' && github.head_ref != 'main' &&
        github.event.pull_request.head.repo.full_name == github.repository &&
        github.event.pull_request.user.type != 'Bot')
     runs-on: ubuntu-latest
@@ -73,6 +185,7 @@ jobs:
 
       - name: Deploy to Cloudflare Pages
         id: deploy
+        shell: bash
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -83,7 +196,7 @@ jobs:
           npx --yes wrangler@latest pages deploy public \
             --project-name "$CF_PAGES_PROJECT" --branch "$BRANCH" \
             --commit-hash "$SHA" --commit-dirty=true | tee "$log"
-          url="$(grep -Eo 'https://[^[:space:]]+\.pages\.dev' "$log" | tail -n 1)"
+          url="$(grep -Eo 'https://[^[:space:]]+\.pages\.dev' "$log" | tail -n 1)" || url=''
           [ -n "$url" ] || { echo "::error::no Pages URL in wrangler output"; exit 1; }
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "### Deployed: $url" >> "$GITHUB_STEP_SUMMARY"
