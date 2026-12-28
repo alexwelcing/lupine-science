@@ -1,172 +1,306 @@
-// Figure 4b is embedded at full precision in the accessible table. A choice
-// indexes a real row. No fractional states or refitting in the browser.
-const get = id => document.getElementById(id);
-const picker = get('metal');
-const rows = new Map(Array.from(document.querySelectorAll('#values tbody tr'), row =>
-  [row.cells[0].textContent, row]));
-const signed = n => (n < 0 ? '−' : '+') + Math.abs(n).toFixed(5);
-const stage = get('instrument');
-const full = get('immersive');
-const guide = get('guide');
-const expand = get('expand');
-const motion = get('motion');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-const models = Array.from(stage.querySelectorAll('.disc'), el => {
-  const id = el.dataset.model;
-  const readout = guide.querySelector('[data-reading="' + id + '"]');
-  return {
-    el, id, readout, elColor:el.classList.contains('iris') ? '#d6caff' : '#ffd3a3', name:el.querySelector('h2').textContent,
-    pen:el.querySelector('canvas').getContext('2d'),
-    orbits:Array.from(el.querySelectorAll('.tracks ellipse'), ring => {
-      // Same projection as the static SVG. Angle encodes error. Depth,
-      // phase and speed are graphical conventions, never atomic motion.
-      const angle = Number(ring.getAttribute('transform').slice(7, -1)) * Math.PI / 180;
-      return { metal:ring.dataset.metal, angle, u:Math.cos(angle), v:Math.sin(angle) };
-    }),
-  };
-});
+import { section, coreRadius, homeTilt, radius, signed } from './geometry.js';
 
-function choose(announce = true) {
-  const metal = picker.value;
-  const name = picker.selectedOptions[0].textContent;
+const get = id => document.getElementById(id);
+const stage = get('instrument');
+const guide = get('guide');
+const explain = get('explain');
+const motion = get('motion');
+const expand = get('expand');
+const mount = get('mount');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const elements = JSON.parse(stage.querySelector('.metal').dataset.elements);
+const ledger = [...document.querySelectorAll('#values tbody tr')];
+const models = [...stage.querySelectorAll('.disc')].map(el => ({
+  el, id:el.dataset.model, name:el.querySelector('h2').textContent,
+  button:el.querySelector('.glass'), lens:el.querySelector('.lens'),
+  pen:el.querySelector('canvas').getContext('2d'),
+  ink:el.classList.contains('iris') ? '#cdcaff' : '#ffc397',
+}));
+let current = ledger.findIndex(row => row.cells[0].textContent === 'Cu');
+let turn = 0, tilt = homeTilt, zoom = 1, topic = '', readingFrom;
+const supported = models.every(m => m.pen);
+let frame, last, phase = 0, visible = true;
+let playing = supported && !reduce.matches && !navigator.connection?.saveData;
+const announce = label => { get('status').textContent = label; };
+
+// One click selects one record, never a fraction of two records. The visible
+// table and the geometry are backed by the same unrounded numbers.
+function choose(step) {
+  current = (current + step + ledger.length) % ledger.length;
+  const row = ledger[current];
+  const name = elements[row.cells[0].textContent];
   const label = name + ' (110) · Figure 4b';
   get('film').setAttribute('aria-label', label);
-  get('symbol').textContent = metal;
-  get('element-name').textContent = get('chosen').textContent = name;
+  get('symbol').textContent = row.cells[0].textContent;
+  get('element-name').textContent = name;
   const reports = [];
-  for (const {el, id, readout, name:model} of models) {
-    const cell = rows.get(metal).querySelector('[data-series="' + id + '"]');
-    const error = Number(cell.dataset.error);
-    const forecast = Number(cell.dataset.forecast);
-    el.querySelector('.axis').setAttribute('transform', 'rotate(' + -150 * error + ')');
-    el.querySelector('.estimate').setAttribute('transform', 'rotate(' + -150 * forecast + ')');
-    el.querySelector('img').style.transform = 'rotate(' + -150 * error + 'deg)';
-    el.querySelector('.value').textContent = signed(error);
-    el.querySelector('.forecast b').textContent = signed(forecast);
-    const text = 'Error ' + signed(error) + ' · Forecast ' + signed(forecast) +
-      ' · Residual ' + signed(error - forecast) + ' J/m²';
-    readout.querySelector('p').textContent = text;
-    reports.push(model + '. ' + text);
+  for (const m of models) {
+    const {el, id} = m;
+    const cell = row.querySelector('[data-series="' + id + '"]');
+    m.error = Number(cell.dataset.error);
+    m.forecast = Number(cell.dataset.forecast);
+    const residual = m.error - m.forecast;
+    el.querySelector('.value').textContent = signed(m.error);
+    el.querySelector('.forecast b').textContent = signed(m.forecast);
+    el.querySelector('.residual').firstChild.nodeValue = signed(residual) + ' ';
+    m.core = coreRadius(m.error, m.forecast);
+    el.querySelector('.core').setAttribute('r', m.core);
+    reports.push(m.name + '. Error ' + signed(m.error) + ' · Forecast ' + signed(m.forecast) +
+      ' · Residual ' + signed(residual) + ' J/m²');
   }
-  if (announce) get('status').textContent = label + '. ' + reports.join('. ');
+  camera(tilt,zoom,false);
+  if (step) announce(label + '. ' + reports.join('. '));
+}
+function camera(degrees, power, report = true, bearing = turn) {
+  turn = Math.round(bearing) % 360;
+  stage.dataset.turn = turn;
+  stage.style.setProperty('--turn', turn + 'deg');
+  tilt = Math.max(-78, Math.min(78, Math.round(degrees)));
+  zoom = Math.max(1, Math.min(2, Math.round(power*10)/10));
+  stage.dataset.tilt = tilt;
+  stage.dataset.zoom = zoom;
+  const details = stage.querySelector('.camera-state');
+  details.textContent = 'Axis ' + turn + '°   ·   Tilt ' + tilt + '°   ·   ' + zoom + '×';
+  details.hidden = (tilt === homeTilt && !turn && zoom === 1) || !!topic;
+  stage.querySelector('.hint').hidden = !details.hidden || !!topic;
+  get('zoom').textContent = zoom + '×';
+  for (const m of models) {
+    // Magnify about the midpoint of the cuts. Turning or zooming never
+    // changes the projected cross sections or the stored values.
+    m.lens.style.transform = !turn && zoom === 1 ? '' : 'rotate(' + turn + 'deg) translateY(' +
+      ((1-zoom)*(section(m.error,tilt).cy+section(m.forecast,tilt).cy)/20) + '%) scale(' + zoom + ')';
+    if (m.tilt === tilt && m.index === current) continue;
+    m.tilt = tilt;
+    m.index = current;
+    const move = (selector, value) => {
+      const ring = section(value, tilt);
+      const ellipse = m.el.querySelector(selector);
+      for (const [key, n] of Object.entries(ring)) ellipse.setAttribute(key, n);
+      if (!tilt) {
+        const line = m.el.querySelector('.edge-' + selector.slice(1));
+        line.setAttribute('x1',-ring.rx);
+        line.setAttribute('x2',ring.rx);
+        line.setAttribute('y1',ring.cy);
+        line.setAttribute('y2',ring.cy);
+      }
+      return ring;
+    };
+    m.el.querySelector('.profile').style.display = tilt ? 'none' : '';
+    m.cut = move('.axis', m.error);
+    m.prediction = move('.estimate', m.forecast);
+    move('.horizon', 0);
+    // The same fixed family of latitudes lights the gap in each view.
+    // Keep it on the static SVG layer during animation.
+    const sin = Math.abs(Math.sin(tilt*Math.PI/180)), cos = Math.cos(tilt*Math.PI/180);
+    for (const layer of m.el.querySelectorAll('.halo ellipse')) {
+      for (const [key,n] of Object.entries(m.cut)) layer.setAttribute(key,n);
+    }
+    let zone = '';
+    for (let i=0; i<=22; i++) {
+      const cy = m.cut.cy + (m.prediction.cy - m.cut.cy)*i/22;
+      const r = Math.sqrt(radius*radius-(cy/cos)**2);
+      zone += `M${r},${cy}A${r},${r*sin} 0 1 0 ${-r},${cy}A${r},${r*sin} 0 1 0 ${r},${cy}`;
+    }
+    m.el.querySelector('.zone').setAttribute('d',zone);
+  }
+  if (report) announce(details.textContent);
   draw();
 }
-picker.hidden = false;
-picker.addEventListener('change', () => choose());
-for (const [id, step] of [['prev', -1], ['next', 1]]) {
-  get(id).hidden = false;
-  get(id).addEventListener('click', () => {
-    picker.selectedIndex = (picker.selectedIndex + step + picker.length) % picker.length;
-    choose();
-  });
-}
+const reset = () => camera(homeTilt, 1, true, 0);
+const adjust = {
+  'turn-left':() => camera(tilt,zoom,true,turn-15), 'turn-right':() => camera(tilt,zoom,true,turn+15),
+  'tilt-left':() => camera(tilt-9,zoom), 'tilt-right':() => camera(tilt+9,zoom),
+  'zoom-in':() => camera(tilt,zoom+.2), 'zoom-out':() => camera(tilt,zoom-.2), reset,
+};
+for (const [id, action] of Object.entries(adjust)) get(id).addEventListener('click',action);
+get('prev').addEventListener('click', () => choose(-1));
+get('next').addEventListener('click', () => choose(1));
 
-// Move the same instrument into the HTML top layer. No system fullscreen,
-// duplicate IDs, state resets or reloads. The guide can open above either view.
-function toggleView() {
-  if (full.open) {
-    full.close();
-    get('mount').append(stage);
+// Read in place. Only the central controls and the ink inside the two
+// spheres change. No modal, scroll lock, or duplicate interaction surface.
+function read(which, from) {
+  if (!topic && which) readingFrom = from;
+  topic = which;
+  const open = !!topic;
+  stage.toggleAttribute('data-reading', open);
+  guide.hidden = !open;
+  motion.hidden = open || !supported;
+  get('camera').hidden = open;
+  explain.setAttribute('aria-expanded', open);
+  explain.textContent = open ? 'Close' : 'Read';
+  camera(tilt,zoom,false);
+  stage.querySelector('.purpose').hidden = !open;
+  for (const b of guide.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.topic === topic);
+  for (const m of models) {
+    m.button.setAttribute('aria-expanded', open);
+    m.el.querySelector('.notes').hidden = !open;
+    for (const note of m.el.querySelectorAll('[data-text]')) note.hidden = note.dataset.text !== topic;
+  }
+  if (open) {
+    const spoken = models.map(m => m.name + '. ' + m.el.querySelector('[data-text="'+topic+'"]').innerText);
+    announce(spoken.join('. '));
+    if (from) {
+      guide.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+      if (guide.getBoundingClientRect().top < 0) mount.scrollIntoView();
+    }
   } else {
-    full.append(stage);
-    full.showModal();
+    readingFrom?.focus({preventScroll:true});
   }
-  expand.querySelector('span').textContent = full.open ? 'Exit view' : 'Full view';
-  expand.focus({preventScroll:true});
-  sizeCanvas();
+  playback();
 }
-if (typeof full.showModal === 'function') {
-  get('explain').hidden = guide.hidden = expand.hidden = false;
-  expand.addEventListener('click', toggleView);
-  full.addEventListener('cancel', event => { event.preventDefault(); toggleView(); });
-  function explain(model) {
-    for (const m of models) m.readout.classList.toggle('picked', m === model);
-    guide.showModal();
-    guide.scrollTop = 0;
-    playback();
-  }
-  get('explain').addEventListener('click', () => explain());
-  for (const model of models) {
-    const glass = model.el.querySelector('.glass');
-    glass.disabled = false;
-    glass.addEventListener('click', () => explain(model));
-  }
-  get('close').addEventListener('click', () => guide.close());
-  guide.addEventListener('close', playback);
-  guide.addEventListener('click', event => {
-    if (event.target.closest('a')) {
-      guide.close();
-      if (full.open) toggleView();
-    } else if (event.target === guide && event.clientX < guide.getBoundingClientRect().left) {
-      guide.close();
-    }
+for (const b of guide.querySelectorAll('button')) b.addEventListener('click', () => read(b.dataset.topic));
+explain.addEventListener('click', () => read(topic ? '' : 'values', explain));
+for (const {button} of models) {
+  let drag, moved = false;
+  button.disabled = false;
+  button.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    moved = false;
+    if (topic) return;
+    drag = { x:e.clientX, y:e.clientY, start:tilt, bearing:turn, id:e.pointerId, width:button.clientWidth };
+    button.setPointerCapture(e.pointerId);
   });
-  document.querySelector('.static').hidden = true;
+  button.addEventListener('pointermove', e => {
+    if (drag?.id !== e.pointerId) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!moved && Math.hypot(dx,dy) < 6) return;
+    // Let a vertical swipe start page scrolling without changing the view.
+    if (!moved && e.pointerType === 'touch' && Math.abs(dy) >= Math.abs(dx)) return;
+    moved = true;
+    camera(drag.start - dy * 150 / drag.width, zoom, false, drag.bearing + dx * 200 / drag.width);
+  });
+  button.addEventListener('lostpointercapture', () => {
+    drag = null;
+    if (moved) announce(stage.querySelector('.camera-state').textContent);
+  });
+  button.addEventListener('click', e => {
+    if (e.detail && moved) return;
+    read(topic ? '' : 'values',button);
+  });
+  button.addEventListener('keydown', e => {
+    const key = {ArrowLeft:'turn-left', ArrowRight:'turn-right', ArrowUp:'tilt-right', ArrowDown:'tilt-left', '+':'zoom-in', '=':'zoom-in', '-':'zoom-out', Home:'reset'}[e.key];
+    if (!key || e.metaKey || e.ctrlKey || e.altKey) return;
+    e.preventDefault();
+    adjust[key]();
+  });
 }
 
-let frame, last, phase = 0;
-let visible = true;
-const supported = models.every(m => m.pen);
-let playing = supported && !reduce.matches && !navigator.connection?.saveData;
-function sizeCanvas() {
-  if (!supported) return;
-  for (const {pen} of models) {
-    const size = Math.min(1536, Math.round(pen.canvas.clientWidth * devicePixelRatio));
-    if (size > 0 && pen.canvas.width !== size) {
-      pen.canvas.width = pen.canvas.height = size;
-    }
+// The heading scrolls away normally. Grow into the space it vacates. The
+// mount reserves its final height, so the study never moves during growth.
+let full = false, pending = false;
+function layout() {
+  pending = false;
+  const top = mount.getBoundingClientRect().top;
+  const intro = mount.offsetTop;
+  full = top <= 1;
+  const inset = full ? 0 : reduce.matches ? intro : Math.min(intro,top);
+  stage.style.setProperty('--intro', inset + 'px');
+  stage.style.setProperty('--progress', 1 - inset / (intro || 1));
+  stage.toggleAttribute('data-full',full);
+  const label = expand.querySelector('span');
+  const title = full ? 'Exit view' : 'Full view';
+  if (label.textContent !== title) label.textContent = title;
+}
+function onScroll() {
+  if (!pending) {
+    pending = true;
+    requestAnimationFrame(layout);
   }
-  draw();
 }
+function toggleView() {
+  (full ? get('comparison') : mount).scrollIntoView({behavior:'instant'});
+  layout();
+  expand.focus({preventScroll:true});
+}
+expand.addEventListener('click',toggleView);
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || stage.getBoundingClientRect().bottom <= 0 || !stage.contains(document.activeElement) && document.activeElement !== document.body) return;
+  if (topic) read('');
+  else if (full && stage.getBoundingClientRect().bottom > 0) toggleView();
+});
+window.addEventListener('scroll',onScroll,{passive:true});
+window.addEventListener('resize',resize);
+document.fonts?.ready.then(resize);
+reduce.addEventListener('change', () => { playing = false; playback(); layout(); });
 
-// Trace the nine projected great circles. An orthographic projection of
-// a tilted circle of radius 444 has semiaxes 444 and 138 in 1000 view units.
-// Draw only the moving points and arcs. The engraved ground and dials stay static.
+// Lighting only. Orthographic points along the two source circles and
+// between them trace the spherical zone. The core projects a sphere of
+// the radius specified in geometry.js. No fitted or intermediate datum.
+const tau = 2*Math.PI;
 function draw() {
   if (!supported) return;
-  for (const {pen, orbits, elColor} of models) {
-    const size = pen.canvas.width;
-    const k = size / 1000;
-    pen.setTransform(k, 0, 0, k, size/2, size/2);
-    pen.clearRect(-500, -500, 1000, 1000);
-    pen.fillStyle = '#fff4d8';
-    for (let i = 0; i < orbits.length; i++) {
-      const {u, v, metal, angle} = orbits[i];
-      const active = picker.value === metal;
-      const start = phase * (i % 2 ? -.27 : .27) + i * 2.4;
-      // The selected ellipse has two brighter arcs. Their ends follow
-      // the same projected angle as the points on that ellipse.
-      const direction = i % 2 ? -1 : 1;
-      pen.strokeStyle = elColor;
-      for (let head = 0; head < 2; head++) {
-        const t = start + head*Math.PI;
-        const brightness = (active ? .79 : .32) * (.76 + .24*Math.sin(t));
-        for (let n = 0; n < (active ? 3 : 1); n++) {
-          pen.globalAlpha = brightness / (n + 1);
-          pen.lineWidth = active ? 3 - n : 1.65;
-          pen.beginPath();
-          pen.ellipse(0, 0, 444, 138, angle, t - direction * (n+1) * .33, t, direction < 0);
-          pen.stroke();
-        }
-        const x = 444*Math.cos(t), y = 138*Math.sin(t);
-        pen.globalAlpha = Math.min(1, brightness * 1.7);
-        pen.beginPath();
-        pen.arc(u*x - v*y, v*x + u*y, active ? 4.8 : 2.8, 0, 2*Math.PI);
-        pen.fill();
+  const sin = Math.sin(tilt*Math.PI/180), cos = Math.cos(tilt*Math.PI/180);
+  for (const m of models) {
+    const {pen,core,cut,prediction,ink} = m;
+    const s = pen.canvas.width;
+    pen.setTransform(s/1000,0,0,s/1000,s/2,s/2);
+    pen.clearRect(-500,-500,1000,1000);
+    pen.strokeStyle = ink;
+    // Illuminate the nearer halves of the cuts. Depth uses the same tilt
+    // as their projection. The moving strands are texture within this zone.
+    pen.fillStyle = '#fff1cf';
+    for (const ring of [cut,prediction]) {
+      const primary = ring === cut;
+      const t = (primary ? 1 : -1)*phase*.36;
+      for (let i=0; i<360; i++) {
+        const a = t + i*tau/360, z = Math.sin(a);
+        const x = ring.rx*Math.cos(a), y = ring.cy+ring.rx*z*sin;
+        const w = (i%37 ? 2.1 : 6) * (1 + .42*z);
+        pen.globalAlpha = (primary ? .85 : .38) * (.6+.4*Math.sin(a*3-t*5));
+        pen.fillRect(x-w/2,y-w/2,w,w);
       }
-      for (let j = 0; j < 54; j++) {
-        const a = start + j * Math.PI / 27;
-        const depth = Math.sin(a);
-        const x = 444 * Math.cos(a), y = 138 * depth;
-        const w = (active ? 3 : 2) * (1 + .52*depth) * (j%9 ? .7 : 1.25);
-        pen.globalAlpha = (active ? .8 : .43) + .17 * depth;
-        pen.fillRect(u*x - v*y - w/2, v*x + u*y - w/2, w, w);
+    }
+    // Meridians on the selected zone, illuminated by a moving light.
+    pen.lineWidth = 1.05;
+    for (let j=0; j<96; j++) {
+      const a = j*tau/96 + phase*.09, depth = Math.sin(a);
+      if (depth < 0) continue;
+      pen.globalAlpha = .48*(.6+.4*Math.sin(a*9-phase)) * depth;
+      pen.beginPath();
+      for (let i=0; i<=8; i++) {
+        const cy = cut.cy + (prediction.cy-cut.cy)*i/8;
+        const r = Math.sqrt(radius*radius-(cy/cos)**2);
+        pen.lineTo(r*Math.cos(a), cy+r*depth*sin);
       }
+      pen.stroke();
+    }
+    pen.fillStyle = ink;
+    // Spins about a fixed axis. The lighting speed is illustrative.
+    const twist = phase*.23;
+    pen.globalAlpha = .27;
+    pen.lineWidth = 1;
+    pen.beginPath();
+    for (let i=0; i<18; i++) {
+      const a = twist+i*tau/18;
+      const r = Math.abs(Math.cos(i*.121+twist))*core;
+      pen.moveTo(core*Math.cos(a), core*Math.sin(a));
+      pen.ellipse(0,0,core,r,a,0,tau);
+    }
+    pen.stroke();
+    for (let j=0; j<860; j++) {
+      const h = (j+.5)/430-1;
+      const a = j*2.39996323 + twist;
+      const r = core*Math.sqrt(1-h*h);
+      const z = Math.sin(a)*r;
+      const w = j%11 ? 2.6 : 4.8;
+      pen.globalAlpha = .5 + .38*z/core;
+      pen.fillRect(Math.cos(a)*r, sin*z - h*core*cos, w,w);
     }
   }
 }
+function resize() {
+  layout();
+  if (!supported) return;
+  // Reserve at the largest scroll size. Don't reallocate on each frame.
+  // Only the animated light is rasterized here. Keep the cuts and core vector-sharp.
+  const s = Math.min(720,Math.ceil(Math.min(innerWidth,innerHeight*.86)*devicePixelRatio));
+  for (const {pen} of models) {
+    if (s > 0 && pen.canvas.width !== s) pen.canvas.width = pen.canvas.height = s;
+  }
+  draw();
+}
 function tick(now) {
-  if (last !== undefined) phase += Math.min(now - last, 64) / 1000;
+  if (last !== undefined) phase += Math.min(now-last,64)/1000;
   last = now;
   draw();
   frame = requestAnimationFrame(tick);
@@ -175,24 +309,25 @@ function playback() {
   if (!supported) return;
   cancelAnimationFrame(frame);
   last = undefined;
-  motion.setAttribute('aria-label', playing ? 'Pause motion' : 'Play motion');
-  const active = playing && visible && !document.hidden && !guide.open;
-  stage.toggleAttribute('data-playing', active);
+  motion.setAttribute('aria-label',playing ? 'Pause motion' : 'Play motion');
+  const active = playing && visible && !document.hidden && !topic;
+  stage.toggleAttribute('data-playing',active);
   if (active) frame = requestAnimationFrame(tick);
 }
-choose(false);
+for (const id of ['prev','next','camera','explain','expand']) get(id).hidden = false;
+stage.querySelector('.static').hidden = true;
+stage.querySelector('.hint').hidden = false;
 if (supported) {
   motion.hidden = false;
-  motion.addEventListener('click', () => { playing = !playing; playback(); });
-  reduce.addEventListener('change', () => { playing = false; playback(); });
-  document.addEventListener('visibilitychange', playback);
-  window.addEventListener('resize', sizeCanvas);
+  motion.addEventListener('click', () => {playing = !playing; playback();});
+  document.addEventListener('visibilitychange',playback);
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       playback();
     }).observe(get('film'));
   }
-  sizeCanvas();
-  playback();
 }
+choose(0);
+resize();
+playback();

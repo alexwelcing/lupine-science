@@ -88,17 +88,28 @@ test('the copper essay opening fragment and next passage agree with the visible 
 });
 
 async function checkFullView(page) {
+  await page.waitForFunction(() => Math.abs(document.querySelector('#mount').getBoundingClientRect().top) < 2);
+  assert.match(await page.locator('#expand').textContent(), /Exit view/i);
+  await checkTargets(page);
+}
+
+async function checkTargets(page) {
   const problems = await page.evaluate(() => {
-    const modal = document.querySelector('#immersive');
+    const stage = document.querySelector('#mount #instrument');
     const issues = [];
-    if (!modal.open || document.fullscreenElement) issues.push('not an in-page dialog');
-    if (modal.scrollWidth > innerWidth || modal.scrollHeight > innerHeight + 1) issues.push('overflow');
-    for (const el of modal.querySelectorAll('button:not([hidden]),select')) {
+    if (!stage || document.fullscreenElement || document.querySelector('dialog[open], [aria-modal="true"]')) {
+      issues.push('comparison must remain in the page');
+    }
+    if (document.documentElement.scrollWidth > innerWidth) issues.push('page overflow');
+    for (const el of document.querySelectorAll('#instrument button')) {
+      if (!el.getClientRects().length || el.disabled) continue;
       const r = el.getBoundingClientRect();
-      if (r.width < 44 || r.height < 44 || r.left < 0 || r.right > innerWidth ||
-          r.top < 0 || r.bottom > innerHeight ||
-          !el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) {
-        issues.push(el.id || el.className);
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      // Short screens can scroll vertically. When the center is in view it
+      // must be clickable, including the controls beside long metal names.
+      const covered = y >= 0 && y < innerHeight && !el.contains(document.elementFromPoint(x, y));
+      if (r.width < 44 || r.height < 44 || r.left < -0.1 || r.right > innerWidth + 0.1 || covered) {
+        issues.push([el.id || el.className, r.width, r.height, covered]);
       }
     }
     return issues;
@@ -106,7 +117,45 @@ async function checkFullView(page) {
   assert.deepEqual(problems, [], JSON.stringify(page.viewportSize()) + ' reachable controls');
 }
 
-test('the same two spheres expand, explain selected data in place and restore focus', { timeout: 45000 }, async t => {
+async function camera(page) {
+  return page.locator('#instrument').evaluate(el => ({
+    turn: Number(el.dataset.turn), tilt: Number(el.dataset.tilt), zoom: Number(el.dataset.zoom),
+  }));
+}
+
+test('scrolling enlarges the same spheres, then continues into the study', { timeout: 20000 }, async t => {
+  const url = await preview(t);
+  const browser = await chromium.launch({ executablePath: chromiumExecutablePath() });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: {width:1280, height:800}, reducedMotion:'no-preference' });
+  page.setDefaultTimeout(5000);
+  await page.goto(url);
+  await page.evaluate(() => document.fonts.ready);
+  const sphere = page.locator('.ember .glass');
+  const initial = await sphere.boundingBox();
+  const distance = (await page.locator('#mount').boundingBox()).y;
+  assert.ok(distance > 0);
+  await page.mouse.move(initial.x + initial.width / 2, initial.y + initial.height / 2);
+  await page.mouse.wheel(0, Math.round(distance));
+  await checkFullView(page);
+  await page.waitForFunction(width => document.querySelector('.ember .glass').getBoundingClientRect().width > width, initial.width);
+  const enlarged = await sphere.boundingBox();
+  const before = await camera(page);
+  await page.mouse.move(enlarged.x + enlarged.width / 2, enlarged.y + enlarged.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(enlarged.x + enlarged.width * .8, enlarged.y + enlarged.height * .65, {steps:6});
+  await page.mouse.up();
+  assert.notEqual((await camera(page)).turn, before.turn);
+  assert.notEqual((await camera(page)).tilt, before.tilt);
+  assert.ok(await page.locator('#guide').isHidden(), 'dragging is not a click');
+  await page.mouse.wheel(0, 800);
+  await page.waitForFunction(() => document.querySelector('#study').getBoundingClientRect().top < innerHeight);
+  await page.mouse.wheel(0, -2000);
+  await page.waitForFunction(() => scrollY === 0);
+  await page.waitForFunction(width => Math.abs(document.querySelector('.ember .glass').getBoundingClientRect().width - width) < 1, initial.width);
+});
+
+test('touch and keyboard explore the same data, read it in place and return to the page', { timeout: 60000 }, async t => {
   const url = await preview(t);
   const browser = await chromium.launch({ executablePath: chromiumExecutablePath() });
   t.after(() => browser.close());
@@ -121,58 +170,143 @@ test('the same two spheres expand, explain selected data in place and restore fo
     await page.goto(url);
     await page.evaluate(() => document.fonts.ready);
     const activate = selector => touch ? page.locator(selector).tap() : page.locator(selector).press('Enter');
+    const topic = id => activate('#guide [data-topic="' + id + '"]');
     for (const href of ['#company', '#study', '/contact/']) {
       assert.ok(await page.locator('header a[href="' + href + '"]').isVisible());
     }
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.locator('#motion[aria-label="Play motion"]').waitFor();
+    await checkTargets(page);
     if (!touch) {
       await page.setViewportSize({width:1024, height:768});
-      await page.locator('#metal').selectOption('Al');
-      const [left, prev, next, right] = await Promise.all(
-        ['.ember .glass', '#prev', '#next', '.iris .glass'].map(sel => page.locator(sel).boundingBox()));
-      assert.ok(left.x + left.width <= prev.x && next.x + next.width <= right.x,
-        'long metal names leave both arrow targets clear of the spheres');
-      await page.locator('#metal').selectOption('Cu');
+      for (let i = 0; i < 3; ++i) await activate('#prev');
+      assert.equal(await page.locator('#symbol').textContent(), 'Al');
+      await checkTargets(page);
+      for (let i = 0; i < 3; ++i) await activate('#next');
       await page.setViewportSize({width, height});
     }
-    const size = (await page.locator('.ember .glass').boundingBox()).width;
     await activate('#expand');
     await checkFullView(page);
-    assert.ok((await page.locator('.ember .glass').boundingBox()).width > size);
     if (!touch) assert.equal(await page.locator('#expand:focus-visible').count(), 1);
     await activate('#next');
-    assert.equal(await page.locator('#metal').inputValue(), 'Ni');
-    assert.deepEqual(await page.locator('.value').allTextContents(), ['−0.22128', '−0.14482']);
+    assert.equal(await page.locator('#symbol').textContent(), 'Ni');
+    assert.equal(await page.locator('#element-name').textContent(), 'Nickel');
+    const values = () => page.locator('.value, .forecast b').allTextContents();
+    const numeric = await values();
+    assert.deepEqual(numeric, ['−0.22128', '−0.26240', '−0.14482', '−0.37187']);
+    const start = await camera(page);
+    assert.ok(Number.isFinite(start.tilt) && Number.isFinite(start.zoom));
+    const sphere = page.locator('.iris .glass');
+    if (touch) {
+      assert.match(await sphere.evaluate(el => getComputedStyle(el).touchAction), /auto|pan-y|manipulation/);
+      await activate('#turn-right');
+      await activate('#tilt-right');
+      await activate('#zoom-in');
+    } else {
+      await sphere.press('ArrowRight');
+      await sphere.press('ArrowUp');
+      await sphere.press('=');
+    }
+    const moved = await camera(page);
+    assert.equal(moved.turn, start.turn + 15);
+    assert.equal(moved.tilt, start.tilt + 9);
+    for (const lens of await page.locator('.lens').all()) {
+      assert.ok(await lens.evaluate(el => el.style.transform.includes('rotate(15deg)')));
+    }
+    assert.ok(moved.zoom > start.zoom);
+    const readout = page.locator('.camera-state');
+    assert.match(await readout.textContent(), /Axis 15°.*Tilt 27°.*1\.2×/);
+    for (const el of [readout, page.locator('#reference')]) {
+      assert.ok(await el.evaluate(node => {
+        const rect = node.getBoundingClientRect();
+        return rect.height > 0 && rect.top >= 0 && rect.bottom <= window.innerHeight;
+      }), 'camera and reference are visible together');
+    }
+    assert.deepEqual(await values(), numeric, 'view controls preserve the selected calculations');
+    if (touch) await activate('#reset');
+    else await sphere.press('Home');
+    assert.deepEqual(await camera(page), start);
+    assert.deepEqual(await values(), numeric);
     await activate('.iris .glass');
-    assert.match(await page.locator('#guide').innerText(), /Nickel \(110\)/);
-    assert.match(await page.locator('#guide .picked').innerText(), /MACE-MP-0 medium[\s\S]*Residual \+0.22705/);
+    await page.locator('#instrument #guide').waitFor();
+    assert.equal(await page.locator('.disc .notes:visible').count(), 2);
+    assert.match(await page.locator('.iris .notes').innerText(), /\+0\.22705/);
+    await checkTargets(page);
+    await topic('shape');
+    const notes = async () => (await page.locator('.disc .notes').allInnerTexts()).join(' ');
+    assert.match(await notes(), /core/i);
+    await topic('study');
+    assert.match(await notes(), /\(110\)/);
+    await topic('limits');
+    assert.ok(await page.locator('#instrument a[href="#study"]').isVisible());
+    assert.ok(await page.locator('#instrument a[href="#experiment"]').isVisible());
+    await topic('values');
     await page.keyboard.press('Escape');
     assert.ok(await page.locator('#guide').isHidden());
     assert.equal(await page.locator('.iris .glass:focus').count(), 1);
     await page.setViewportSize(touch ? { width:height, height:width } : { width:1920, height:1080 });
-    await checkFullView(page);
+    await checkTargets(page);
     await page.setViewportSize({width, height});
-    await checkFullView(page);
+    await checkTargets(page);
     if (touch) await activate('#expand');
     else await page.keyboard.press('Escape');
+    await page.waitForFunction(() => scrollY === 0);
     assert.equal(await page.locator('#mount #expand:focus').count(), 1);
-    assert.equal(await page.locator('#metal').inputValue(), 'Ni');
+    assert.deepEqual(await values(), numeric);
     await activate('#prev');
     assert.deepEqual(await page.locator('.value').allTextContents(), ['−0.43645', '+0.00602']);
     await activate('#explain');
-    assert.match(await page.locator('#readouts').innerText(), /−0.04101[\s\S]*−0.04185/);
-    await activate('#close');
+    assert.match(await notes(), /−0\.04101[\s\S]*−0\.04185/);
+    await activate('#explain');
+    assert.ok(await page.locator('#guide').isHidden());
     await activate('#expand');
     await activate('#explain');
-    await page.locator('#guide a[href="#experiment"]').click();
+    await topic('limits');
+    await activate('#instrument a[href="#experiment"]');
     await page.waitForURL(url + '/#experiment');
-    assert.ok(await page.locator('#immersive').isHidden());
-    assert.ok(await page.locator('#guide').isHidden());
     assert.ok(await page.locator('#experiment').evaluate(el => el.getBoundingClientRect().top < innerHeight));
     assert.deepEqual(errors, []);
     await page.close();
   }
+});
+
+test('a horizontal touch turns the axis while a vertical swipe scrolls through the scene', {timeout:18000}, async t => {
+  const url = await preview(t);
+  const browser = await chromium.launch({executablePath:chromiumExecutablePath()});
+  t.after(() => browser.close());
+  const page = await browser.newPage({
+    viewport:{width:390,height:844}, isMobile:true, hasTouch:true, reducedMotion:'reduce',
+  });
+  page.setDefaultTimeout(4000);
+  await page.goto(url);
+  await page.locator('#expand').tap();
+  await checkFullView(page);
+  const start = await camera(page);
+  const session = await page.context().newCDPSession(page);
+  const drag = async (dx,dy) => {
+    const rect = await page.locator('.iris .glass').boundingBox();
+    for (let i=0; i<=8; i++) {
+      const x = rect.x + rect.width/2 + dx*i/8;
+      const y = rect.y + rect.height/2 + dy*i/8;
+      await session.send('Input.dispatchTouchEvent', {
+        type: i ? 'touchMove' : 'touchStart', touchPoints:[{x,y}],
+      });
+    }
+    await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  };
+  await drag(92, 0);
+  assert.notEqual((await camera(page)).turn, start.turn);
+  assert.equal((await camera(page)).tilt, start.tilt);
+  assert.ok(await page.locator('#guide').isHidden());
+  // Separate the gestures. Chromium can suppress the synthetic click when
+  // the second touch lands during its post-swipe tap suppression interval.
+  await page.waitForTimeout(250);
+  await page.locator('#reset').tap();
+  await page.locator('#instrument[data-turn="0"]').waitFor();
+  assert.deepEqual(await camera(page), start);
+  await drag(0,-250);
+  await page.waitForFunction(() => document.querySelector('#study').getBoundingClientRect().top < innerHeight);
+  assert.deepEqual(await camera(page), start);
+  assert.ok(await page.locator('#guide').isHidden());
 });
 
 test('motion is optional, pauses offscreen and respects an explicit pause', {timeout:20000}, async t => {
@@ -227,10 +361,13 @@ test('static copper and no-canvas paths retain the calculated comparison and lim
     if (scripts) {
       await page.locator('#expand').tap();
       await checkFullView(page);
-      await page.locator('#metal').selectOption('Ag');
+      for (let i = 0; i < 4; i++) await page.locator('#prev').tap();
+      assert.equal(await page.locator('#symbol').textContent(), 'Ag');
       assert.deepEqual(await page.locator('.value').allTextContents(), ['−0.24066', '−0.02185']);
       await page.locator('.ember .glass').tap();
-      assert.match(await page.locator('#guide').innerText(), /Silver \(110\)/);
+      assert.equal(await page.locator('#element-name').textContent(), 'Silver');
+      assert.ok(await page.locator('#guide').isVisible());
+      assert.match(await page.locator('.ember .notes').innerText(), /−0\.04130/);
     } else {
       assert.ok(await page.locator('#expand').isHidden());
       await page.locator('.static').tap();

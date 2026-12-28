@@ -96,9 +96,9 @@ test('the two-sphere homepage makes the company purpose and useful next actions 
   const headline = home.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, ' ') || '';
   assert.match(headline, /One cut\.\s+Two models\./);
   assert.ok(wordCount(headline) >= 3 && wordCount(headline) <= 14);
-  assert.match(homeText('#guide .purpose'), /Lupine Science studies why errors arise in atomic simulations.*whether patterns carry across materials/i);
+  assert.match(homeText('#instrument .purpose'), /Lupine Science studies why errors arise in atomic simulations.*whether patterns carry across materials/i);
   assert.match(homeText('#opening'), /predict an atomic simulation’s error/);
-  assert.match(homeText('#guide'), /Splitting a crystal takes energy.*cost per unit of new area.*surface energy.*forecast how far two models/);
+  assert.match(homeText('.ember [data-text="study"]'), /Splitting a crystal takes energy.*cost per unit of new area.*surface energy.*forecast each model/);
   for (const field of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
     assert.ok(home.includes(`<meta ${field} content="${escapeHtml(company.oneLiner)}">`), field);
   }
@@ -115,12 +115,15 @@ test('the two-sphere homepage makes the company purpose and useful next actions 
 });
 
 test('the homepage distinguishes selected numerical examples from simulation and physical validation', () => {
-  assert.match(homeText('#guide'), /Figure 4b · Copper \(110\)/);
-  assert.match(homeText('#film'), /\(110\) surface energy/);
+  assert.match(homeDocument.querySelector('#film').getAttribute('aria-label'), /Copper \(110\) · Figure 4b/);
+  assert.match(homeText('#illustration'), /\(110\) surface energy/);
   assert.match(homeText('#reference'), /Error = model − approximate DFT-PBE reference.*Calculations, not physical measurements/);
-  assert.match(homeText('#illustration'), /Conceptual spheres.*Model error.*Forecast/);
-  assert.match(homeText('#guide'), /right edge.*positive.*negative.*zero.*0\.10 J\/m²/);
-  assert.match(homeText('#scope'), /Residual = model error − forecast.*No corrected simulation runs here/);
+  assert.match(homeText('#illustration'), /Model error.*Forecast.*Size of miss/);
+  assert.match(homeText('#reference'), /Conceptual spheres/);
+  assert.match(homeText('.ember [data-text="shape"]'), /ring centers.*dotted equator is zero.*±0\.60 J\/m²/);
+  assert.match(homeText('.iris [data-text="shape"]'), /1×.*core area.*disk area.*absolute residual.*0\.35 J\/m².*not atomic motion/);
+  assert.match(homeText('#scope'), /Residual = model error − forecast/);
+  assert.match(homeText('.iris [data-text="values"]'), /No corrected simulation runs here/);
   assert.match(homeText('#arithmetic'), /CHGNet.*understates the shortfall.*MACE-MP-0 medium.*overstates the excess/);
   assert.match(homeText('#arithmetic'), /unrounded Figure 4b values.*not the outcome of a correction experiment/);
   assert.match(home, /The separate correction experiment/);
@@ -155,8 +158,15 @@ test('the sphere comparison has a static path, native controls and opt-out motio
   for (const id of ['expand','motion','prev','next','explain']) {
     assert.ok(homeDocument.querySelector('button#' + id + '[hidden]'), id);
   }
-  for (const id of ['guide','immersive']) assert.ok(homeDocument.querySelector('dialog#' + id));
-  assert.equal(homeDocument.querySelectorAll('#metal option').length, 9);
+  assert.equal(homeDocument.querySelector('#comparison dialog, #comparison [aria-modal="true"]'), null);
+  assert.deepEqual(Object.keys(JSON.parse(homeDocument.querySelector('.metal').dataset.elements)), ['Ag','Al','Au','Ca','Cu','Ni','Pd','Pt','Sr']);
+  for (const topic of ['values','shape','study','limits']) {
+    assert.ok(homeDocument.querySelector('#guide button[data-topic="' + topic + '"]'));
+    assert.equal(homeDocument.querySelectorAll('.disc .notes [data-text="' + topic + '"]').length, 2);
+  }
+  for (const id of ['reset','turn-right','turn-left','tilt-right','tilt-left','zoom-in','zoom-out']) {
+    assert.ok(homeDocument.querySelector('#camera button#' + id + '[aria-label]'));
+  }
   assert.equal(homeDocument.querySelectorAll('input[type=range]').length, 0);
   assert.match(home, /id="status"[^>]*class="sr"[^>]*role="status"[^>]*aria-atomic="true"/);
   assert.equal(homeDocument.querySelectorAll('canvas[aria-hidden="true"]').length, 2);
@@ -167,10 +177,10 @@ test('the sphere comparison has a static path, native controls and opt-out motio
   }
   assert.deepEqual(home.match(/<script\b[^>]*\ssrc=[^>]*>/g), ['<script type="module" src="/offset/offset.js">']);
   const player = read('offset', 'offset.js');
-  for (const hook of ['prefers-reduced-motion: reduce', 'saveData', 'visibilitychange', 'IntersectionObserver', 'showModal', 'Play motion', 'cancelAnimationFrame']) {
+  for (const hook of ['prefers-reduced-motion: reduce', 'saveData', 'visibilitychange', 'IntersectionObserver', 'scrollIntoView', 'setPointerCapture', 'ArrowUp', 'Home', 'Play motion', 'cancelAnimationFrame']) {
     assert.ok(player.includes(hook), hook);
   }
-  assert.doesNotMatch(player, /requestFullscreen|webkitEnterFullscreen/);
+  assert.doesNotMatch(player, /requestFullscreen|webkitEnterFullscreen|showModal/);
   assert.doesNotMatch(home + player, /ribbon-gpu|navigator\.gpu|<video\b/);
 });
 

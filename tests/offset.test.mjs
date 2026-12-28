@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
+import * as geometry from '../public/offset/geometry.js';
 
 const file = name => new URL('../' + name, import.meta.url);
 const read = name => readFileSync(file(name), 'utf8');
@@ -11,9 +12,9 @@ const html = read('public/index.html');
 const {document} = new JSDOM(html).window;
 const signed = number => (number < 0 ? '−' : '+') + Math.abs(number).toFixed(5);
 const models = { chgnet:'CHGNet', 'mace-mp-medium':'MACE-MP-0 medium' };
+const elements = { Ag:'Silver', Al:'Aluminium', Au:'Gold', Ca:'Calcium', Cu:'Copper', Ni:'Nickel', Pd:'Palladium', Pt:'Platinum', Sr:'Strontium' };
 const metals = [...new Set(figure.cells.map(row => row[1]))];
 const pair = (model, metal) => figure.cells.find(([id, symbol]) => id === model && symbol === metal);
-const tilt = error => 'rotate(' + -150 * error + ')';
 
 test('offset entry reproduces from the checked-in Figure 4 projection', () => {
   execFileSync(process.execPath, [file('scripts/build-marketing.mjs').pathname, '--check']);
@@ -25,7 +26,7 @@ test('offset entry reproduces from the checked-in Figure 4 projection', () => {
   const names = ['chgnet', 'mace-mp-small', 'mace-mp-medium', 'mace-mpa-0-medium'];
   const rows = Array.from(document.querySelectorAll('#values tbody tr'));
   assert.equal(rows.length, 9);
-  assert.equal(metals.length, 9);
+  assert.deepEqual(metals, Object.keys(elements));
   assert.equal(figure.cells.length, 36);
   const pairs = [];
   for (const row of rows) {
@@ -41,12 +42,53 @@ test('offset entry reproduces from the checked-in Figure 4 projection', () => {
   assert.deepEqual(pairs.sort(), figure.cells.map(([model,metal,f,e]) => [model, metal, f, e, signed(f), signed(e)]).sort());
 });
 
-function checkSpheres(page, metal, announced = false) {
-  assert.equal(page.querySelector('#metal').value, metal);
+function near(actual, expected) {
+  assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} should be near ${expected}`);
+}
+
+// Recover the physical units from the projected SVG, independently of the
+// renderer. A reversed sign, transposed column or early rounding must fail.
+function checkSection({rx, ry, cy}, value, tilt) {
+  const angle = tilt * Math.PI / 180;
+  const height = -cy / Math.cos(angle);
+  near(height * 0.60 / 460, value);
+  near(Math.hypot(rx, height), 460);
+  near(ry, Math.abs(rx * Math.sin(angle)));
+  assert.ok(rx >= 0 && ry >= 0);
+}
+
+test('cross-sections retain signed heights under tilt and core area encodes absolute residual', () => {
+  for (const id of Object.keys(models)) {
+    for (const metal of metals) {
+      const [, , forecast, error] = pair(id, metal);
+      for (const tilt of [-60, 0, 18, 55]) {
+        checkSection(geometry.section(error, tilt), error, tilt);
+        checkSection(geometry.section(forecast, tilt), forecast, tilt);
+      }
+      const core = geometry.coreRadius(error, forecast);
+      near((core / 460) ** 2 * 0.35, Math.abs(error - forecast));
+      assert.equal(core, geometry.coreRadius(forecast, error));
+    }
+  }
+  checkSection(geometry.section(0.60, 0), 0.60, 0);
+  checkSection(geometry.section(-0.60, 0), -0.60, 0);
+  assert.equal(geometry.coreRadius(0, 0), 0);
+  assert.equal(geometry.coreRadius(0, 0.35), 460);
+  for (const value of [NaN, -0.61, 0.61]) assert.throws(() => geometry.section(value, 18), RangeError);
+  for (const tilt of [NaN, -90, 90]) assert.throws(() => geometry.section(0, tilt), RangeError);
+  for (const value of [NaN, -0.36, 0.36]) assert.throws(() => geometry.coreRadius(0, value), RangeError);
+});
+
+function attribute(node, name) {
+  const value = node.getAttribute(name);
+  assert.ok(value?.trim(), `Missing ${name} on ${node.outerHTML}`);
+  return Number(value);
+}
+
+function checkSpheres(page, metal, announced = false, tilt = 18) {
   assert.equal(page.querySelector('#symbol').textContent, metal);
-  const name = page.querySelector('#metal').selectedOptions[0].textContent;
+  const name = elements[metal];
   assert.equal(page.querySelector('#element-name').textContent, name);
-  assert.equal(page.querySelector('#chosen').textContent, name);
   assert.ok(page.querySelector('#film').getAttribute('aria-label').includes(name + ' (110)'));
   const status = page.querySelector('#status').textContent;
   if (announced) assert.ok(status.includes(name + ' (110)'));
@@ -54,34 +96,32 @@ function checkSpheres(page, metal, announced = false) {
     const [, , forecast, error] = pair(id, metal);
     const sphere = page.querySelector('[data-model="' + id + '"]');
     assert.equal(sphere.querySelector('h2').textContent, label);
-    assert.equal(sphere.querySelector('.axis').getAttribute('transform'), tilt(error));
-    assert.equal(sphere.querySelector('.estimate').getAttribute('transform'), tilt(forecast));
-    assert.equal(sphere.querySelector('img').style.transform, 'rotate(' + -150 * error + 'deg)');
+    for (const [className, value] of [['horizon', 0], ['axis', error], ['estimate', forecast]]) {
+      const section = sphere.querySelector('ellipse.' + className);
+      checkSection({
+        rx:attribute(section, 'rx'), ry:attribute(section, 'ry'), cy:attribute(section, 'cy'),
+      }, value, tilt);
+    }
+    const core = attribute(sphere.querySelector('circle.core'), 'r');
+    assert.ok(core >= 0 && core <= 460);
+    near((core / 460) ** 2 * 0.35, Math.abs(error - forecast));
     assert.ok(sphere.querySelector('.number').textContent.includes(signed(error) + ' J/m²'));
     assert.ok(sphere.querySelector('.forecast').textContent.includes(signed(forecast) + ' J/m²'));
+    assert.equal(sphere.querySelector('.notes .residual').textContent.trim(), signed(error - forecast) + ' J/m²');
     if (announced) {
       const text = 'Error ' + signed(error) + ' · Forecast ' + signed(forecast) + ' · Residual ' + signed(error - forecast) + ' J/m²';
-      const reading = page.querySelector('[data-reading="' + id + '"]');
-      assert.equal(reading.querySelector('h3').textContent, label);
-      assert.equal(reading.querySelector('p').textContent, text);
       assert.ok(status.includes(label + '. ' + text));
     }
   }
 }
 
-test('static copper dials and all eighteen tracks use the full-precision signed errors', () => {
+test('the no-script Copper pair includes both projections and signed residuals', () => {
   checkSpheres(document, 'Cu');
   assert.equal(document.querySelectorAll('#film [data-model]').length, 2);
   for (const id of Object.keys(models)) {
     const sphere = document.querySelector('[data-model="' + id + '"]');
     assert.equal(sphere.querySelector('.glass').disabled, true);
-    assert.equal(sphere.querySelectorAll('.tracks ellipse').length, 9);
-    for (const metal of metals) {
-      const ring = sphere.querySelector('.tracks ellipse[data-metal="' + metal + '"]');
-      assert.equal(ring.getAttribute('transform'), tilt(pair(id, metal)[3]));
-      assert.equal(ring.getAttribute('rx'), '444');
-      assert.equal(ring.getAttribute('ry'), '138');
-    }
+    assert.equal(sphere.querySelector('.notes').hidden, true);
   }
 });
 
@@ -90,15 +130,17 @@ test('the static path keeps the copper residuals, evidence, company and contact 
   for (const target of ['#company', '#study', '/contact/', '#arithmetic']) assert.ok(links.includes(target));
   assert.ok(document.querySelector('#company a[href="/approach/#ai-assisted-work"]'));
   assert.equal(document.querySelector('a.static').hidden, false);
-  for (const id of ['prev', 'metal', 'next', 'motion', 'explain', 'expand']) {
+  for (const id of ['prev', 'next', 'motion', 'explain', 'expand', 'guide', 'camera']) {
     assert.equal(document.getElementById(id).hidden, true);
   }
   assert.equal(document.querySelector('#instrument input[type="range"], #subtract'), null);
   assert.match(document.querySelector('#reference').textContent, /model − approximate DFT-PBE reference/i);
-  assert.match(document.querySelector('#illustration').textContent, /spheres.*model error.*forecast/i);
-  assert.match(document.querySelector('#scope').textContent, /model error − forecast.*no corrected simulation/i);
-  assert.ok(document.querySelector('#guide a[href="#experiment"]'));
-  assert.ok(document.querySelector('#guide a[href="#study"]'));
+  assert.match(document.querySelector('#reference').textContent, /conceptual spheres.*not physical measurements/i);
+  assert.match(document.querySelector('#illustration').textContent, /model error.*forecast.*miss/i);
+  assert.match(document.querySelector('#scope').textContent, /model error − forecast/i);
+  assert.match(document.querySelector('#film').textContent, /no corrected simulation/i);
+  assert.ok(document.querySelector('.notes a[href="#experiment"]'));
+  assert.ok(document.querySelector('.notes a[href="#study"]'));
   assert.ok(document.querySelector('#status[role="status"][aria-atomic="true"]'));
   const equations = document.querySelector('.equations').textContent;
   assert.match(equations, /residual.*model error − forecast/i);
@@ -122,25 +164,33 @@ test('the static path keeps the copper residuals, evidence, company and contact 
   }
 });
 
-test('without canvas each metal updates both dials, guide and spoken residuals, including wraparound', t => {
-  const { window } = new JSDOM(html, {runScripts:'outside-only'});
+test('without canvas all 18 pairs update the cuts, core and spoken readouts, including wraparound', t => {
+  const { window } = new JSDOM(html, {runScripts:'outside-only', pretendToBeVisual:true});
   t.after(() => window.close());
   const page = window.document;
-  window.matchMedia = () => ({matches:true});
+  window.matchMedia = () => ({matches:true, addEventListener() {}});
   window.HTMLCanvasElement.prototype.getContext = () => null;
-  window.eval(read('public/offset/offset.js'));
-  const picker = page.querySelector('#metal');
-  assert.deepEqual(Array.from(picker.options, option => option.value), metals);
+  // jsdom's outside-only eval does not load ES modules. Bind the real
+  // geometry module to the browser script's named imports in this fixture.
+  window.geometry = geometry;
+  const script = read('public/offset/offset.js').replace(
+    /import\s+(\{[^}]+\})\s+from\s+['"]\.\/geometry\.js['"];?/, 'const $1 = window.geometry;');
+  window.eval(script);
+  const click = id => page.getElementById(id).click();
   assert.equal(page.querySelector('#motion').hidden, true);
-  for (const id of ['prev', 'metal', 'next']) assert.equal(page.getElementById(id).hidden, false);
+  for (const id of ['prev', 'next', 'camera']) assert.equal(page.getElementById(id).hidden, false);
   checkSpheres(page, 'Cu');
-  for (const metal of metals) {
-    picker.value = metal;
-    picker.dispatchEvent(new window.Event('change'));
+  for (let i = 1; i <= metals.length; i++) {
+    click('next');
+    const metal = metals[(metals.indexOf('Cu') + i) % metals.length];
     checkSpheres(page, metal, true);
+    click('tilt-right');
+    const tilt = Number(page.querySelector('#instrument').dataset.tilt);
+    assert.ok(tilt > 18);
+    checkSpheres(page, metal, false, tilt);
+    click('reset');
+    checkSpheres(page, metal);
   }
-  page.querySelector('#next').click();
-  checkSpheres(page, metals[0], true);
-  page.querySelector('#prev').click();
+  for (let i = 0; i <= metals.indexOf('Cu'); i++) click('prev');
   checkSpheres(page, metals.at(-1), true);
 });

@@ -32,11 +32,16 @@ records the dated comparisons, independent guidance and reasoning.
 Compare signed (110) surface-energy errors and forecasts from Figure 4b.
 The two conceptual spheres show CHGNet and MACE-MP-0 medium for the same
 metal. Copper is the initial view. Each choice is one of nine published
-metals. On the right rim, positive values tilt up from horizontal and negative
-values tilt down. A long tick spans 0.10 J/m². The texture and moving light
-are illustration. Each solid diameter encodes model minus approximate
-DFT-PBE, and the dashed radius encodes the forecast of that difference.
-A forecast residual is their difference. Keep it distinct from the separate
+metals. Solid and dashed circles cut each sphere at the model error and
+its forecast. Error is the model value minus the approximate DFT-PBE value.
+The dotted equator is zero. The pole directions are signed, and the two
+ends of the axis represent ±0.60 J/m². Both spheres use the same projection.
+The signed residual is model error minus forecast. The ratio of projected
+core area to full disk area is its absolute value divided by 0.35 J/m².
+The scales, texture, band of light and motion are illustration choices.
+Turning the axis, tilting it and magnifying the cuts cannot change a value.
+Readouts and limits appear inside the spheres. Read the numerical comparison
+as a test of a forecast. Keep it distinct from the separate
 CHGNet energy-only correction experiment and from physical measurements.
 Keep the three inputs, all 36 pairs, permutation null, uncertainty and model
 exception available.

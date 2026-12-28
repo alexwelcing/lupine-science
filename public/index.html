@@ -30,6 +30,7 @@
 
   <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/offset/offset.css">
+  <link rel="modulepreload" href="/offset/geometry.js">
   <script type="module" src="/offset/offset.js"></script>
 </head>
 <body>
@@ -50,80 +51,133 @@
       </div>
       <div id="mount">
         <section id="instrument" aria-label="Compare (110) surface-energy errors">
-          <div class="tools">
-            <button id="motion" aria-controls="film" hidden aria-label="Pause motion">
-              <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path class="play" d="M5 3L17 10 5 17Z"/><path class="pause" d="M5 3H8V17H5ZM12 3H15V17H12Z"/></svg>
-            </button>
-            <button id="expand" aria-haspopup="dialog" aria-controls="immersive" hidden>
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                <path class="enter" d="M1 6V1H6 M12 1H17V6 M17 12V17H12 M6 17H1V12"/>
-                <path class="exit" d="M1 6H6V1 M12 1V6H17 M17 12H12V17 M6 17V12H1"/>
-              </svg><span>Full view</span>
-            </button>
+          <div class="rail">
+            <div class="chooser">
+              <button id="prev" aria-label="Previous metal" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5L8 12 15 19"/></svg></button>
+              <span class="metal" data-elements='{"Ag":"Silver","Al":"Aluminium","Au":"Gold","Ca":"Calcium","Cu":"Copper","Ni":"Nickel","Pd":"Palladium","Pt":"Platinum","Sr":"Strontium"}'><em id="symbol">Cu</em><span id="element-name">Copper</span></span>
+              <button id="next" aria-label="Next metal" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5L16 12 9 19"/></svg></button>
+            </div>
+            <div id="camera" role="group" aria-label="Explore both spheres" hidden>
+              <button id="turn-left" aria-label="Turn left" title="Turn left"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M19 16A8 8 0 1 0 5 8M5 3V8H10"/></svg></button>
+              <button id="turn-right" aria-label="Turn right" title="Turn right"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16A8 8 0 1 1 19 8M19 3V8H14"/></svg></button>
+              <span class="divider"></span>
+              <button id="tilt-right" aria-label="Tilt up" title="Tilt up"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15Q12 21 20 15M8 9L12 5 16 9M12 5V14"/></svg></button>
+              <button id="tilt-left" aria-label="Tilt down" title="Tilt down"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9Q12 3 20 9M8 15L12 19 16 15M12 19V10"/></svg></button>
+              <span class="divider"></span>
+              <button id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19"/></svg></button>
+              <span id="zoom">1×</span>
+              <button id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19M12 5V19"/></svg></button>
+              <span class="divider"></span>
+              <button id="reset" aria-label="Reset view">Reset</button>
+            </div>
+            <div id="guide" role="group" aria-label="Explain this comparison" hidden>
+              <button data-topic="values" aria-pressed="false">Values</button><button data-topic="shape" aria-pressed="false">Shape</button><button data-topic="study" aria-pressed="false">Study</button><button data-topic="limits" aria-pressed="false">Limits</button>
+            </div>
+            <div class="tools">
+              <button id="explain" aria-controls="guide" aria-expanded="false" hidden>Read</button>
+              <button id="motion" aria-controls="film" hidden aria-label="Pause motion">
+                <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path class="play" d="M5 3L17 10 5 17Z"/><path class="pause" d="M5 3H8V17H5ZM12 3H15V17H12Z"/></svg>
+              </button>
+              <button id="expand" aria-controls="film" hidden>
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path class="enter" d="M1 6V1H6 M12 1H17V6 M17 12V17H12 M6 17H1V12"/>
+                  <path class="exit" d="M1 6H6V1 M12 1V6H17 M17 12H12V17 M6 17V12H1"/>
+                </svg><span>Full view</span>
+              </button>
+            </div>
+            <a class="static" href="#arithmetic">Compare errors ↓</a>
           </div>
           <div class="pair" id="film" role="group" aria-label="Copper (110) · Figure 4b" aria-describedby="reference illustration">
             <figure class="disc ember" data-model="chgnet">
-          <button class="glass" type="button" aria-haspopup="dialog" aria-controls="guide" aria-label="Read the CHGNet comparison" disabled>
-            <img src="/offset/ember.webp" alt="" width="800" height="800" style="transform:rotate(65.4675678762744deg)" draggable="false">
-            <canvas width="800" height="800" aria-hidden="true"></canvas>
-            <svg viewBox="-500 -500 1000 1000" fill="none" aria-hidden="true">
-              <g class="tracks"><ellipse data-metal="Ag" rx="444" ry="138" transform="rotate(36.0996414152705)"/><ellipse data-metal="Al" rx="444" ry="138" transform="rotate(69.01852955058554)"/><ellipse data-metal="Au" rx="444" ry="138" transform="rotate(57.156610393302024)"/><ellipse data-metal="Ca" rx="444" ry="138" transform="rotate(21.02971663668477)"/><ellipse data-metal="Cu" rx="444" ry="138" transform="rotate(65.4675678762744)"/><ellipse data-metal="Ni" rx="444" ry="138" transform="rotate(33.191295340873104)"/><ellipse data-metal="Pd" rx="444" ry="138" transform="rotate(55.323742989656054)"/><ellipse data-metal="Pt" rx="444" ry="138" transform="rotate(50.0976125283922)"/><ellipse data-metal="Sr" rx="444" ry="138" transform="rotate(23.621981039195628)"/></g>
-              <path class="ticks" pathLength="120" d="M0 -465A465 465 0 0 1 0 465"/>
-              <path class="ticks major" pathLength="12" d="M0 -472A472 472 0 0 1 0 472"/>
-              <path class="horizon" d="M-463 0H472"/>
-              <g class="axis" transform="rotate(65.4675678762744)">
-                <path d="M-444 0H466"/>
-                <circle cx="466" r="12"/>
-              </g>
-              <g class="estimate" transform="rotate(59.3157210598613)">
-                <path d="M0 0H466" stroke-dasharray="12 10"/>
-                <path d="M466 -14L480 0L466 14L452 0Z" fill="var(--ink)"/>
-              </g>
-              <circle r="7" fill="#fff"/>
-            </svg>
-          </button>
+          <div class="optic">
+            <button class="glass" type="button" aria-controls="guide" aria-expanded="false" aria-label="Explore CHGNet" aria-describedby="directions" disabled>
+              <span class="lens">
+                <img src="/offset/ember.webp" alt="" width="1024" height="1024" draggable="false">
+                <svg viewBox="-500 -500 1000 1000" class="geometry" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="ember-core">
+                      <stop stop-color="currentColor" stop-opacity=".54"/>
+                      <stop offset=".64" stop-color="currentColor" stop-opacity=".24"/>
+                      <stop offset=".93" stop-color="currentColor" stop-opacity=".52"/>
+                      <stop offset="1" stop-color="currentColor" stop-opacity=".88"/>
+                    </radialGradient>
+                  </defs>
+                  <circle class="core" fill="url(#ember-core)" r="157.46387560646963"/>
+                  <g class="profile" style="display:none">
+                    <line class="edge-horizon"/><line class="edge-axis"/><line class="edge-estimate"/>
+                  </g>
+                  <path class="zone"/>
+                  <g class="halo"><ellipse stroke-width="42" opacity="0.0380952380952381"/><ellipse stroke-width="24" opacity="0.06666666666666667"/><ellipse stroke-width="12" opacity="0.13333333333333333"/><ellipse stroke-width="6" opacity="0.26666666666666666"/></g>
+                  <ellipse class="horizon" cy="0" rx="460" ry="142.1478174124758"/>
+                  <ellipse class="axis" cy="318.23493595526645" rx="315.64980652829183" ry="97.54115448840639"/>
+                  <ellipse class="estimate" cy="288.3310821672701" rx="345.9601296798271" ry="106.9075594472272"/>
+                </svg>
+                <canvas width="800" height="800" aria-hidden="true"></canvas>
+              </span>
+              <span class="poles" aria-hidden="true"><b>+</b><b>−</b></span>
+            </button>
+            <div class="notes" hidden>
+            <div data-text="values">
+              <p class="note-name">Forecast residual</p>
+              <p class="residual">−0.04101 <small>J/m²</small></p>
+              <p id="scope">Residual = model error − forecast. It measures how far the forecast missed.</p>
+            </div>
+            <div data-text="shape" hidden><h3>Two cuts</h3><p>Compare ring centers. The ± signs show direction. The dotted equator is zero. The poles mark ±0.60 J/m². The cuts share one axis.</p>
+            </div>
+            <div data-text="study" hidden><h3>Surface energy</h3><p>Splitting a crystal takes energy. The cost per unit of new area is its surface energy. We forecast each model’s difference from an approximate DFT-PBE calculation.</p>
+            </div>
+            <div data-text="limits" hidden><h3>Nine metals</h3><p>The result was significant for three of four models. MACE-MP-0 medium was the exception. Generalization remains open.</p><a href="#study">Study and sources ↓</a>
+            </div>
+          </div>
+          </div>
           <figcaption>
             <h2>CHGNet</h2>
             <span class="number"><span class="sr">Model error </span><span class="value">−0.43645</span> <small>J/m²</small></span>
             <span class="forecast">Forecast <b>−0.39544</b> J/m²</span>
           </figcaption>
         </figure>
-            <div class="selector">
-              <div class="chooser">
-                <button id="prev" aria-label="Previous metal" hidden>‹</button>
-                <label class="element">
-                  <span id="symbol" aria-hidden="true">Cu</span>
-                  <span id="element-name">Copper</span>
-                  <select id="metal" aria-label="Choose a metal" hidden>
-                    <option value="Ag">Silver</option><option value="Al">Aluminium</option><option value="Au">Gold</option><option value="Ca">Calcium</option><option value="Cu" selected>Copper</option><option value="Ni">Nickel</option><option value="Pd">Palladium</option><option value="Pt">Platinum</option><option value="Sr">Strontium</option>
-                  </select>
-                </label>
-                <button id="next" aria-label="Next metal" hidden>›</button>
-              </div>
-              <span class="facet">(110) surface energy</span>
-              <button id="explain" aria-controls="guide" aria-haspopup="dialog" hidden><span class="long">How to read</span><span class="short">Guide</span><span class="plus" aria-hidden="true">+</span></button>
-              <a class="static" href="#arithmetic">Compare errors ↓</a>
-            </div>
             <figure class="disc iris" data-model="mace-mp-medium">
-          <button class="glass" type="button" aria-haspopup="dialog" aria-controls="guide" aria-label="Read the MACE-MP-0 medium comparison" disabled>
-            <img src="/offset/iris.webp" alt="" width="800" height="800" style="transform:rotate(-0.9036024293793354deg)" draggable="false">
-            <canvas width="800" height="800" aria-hidden="true"></canvas>
-            <svg viewBox="-500 -500 1000 1000" fill="none" aria-hidden="true">
-              <g class="tracks"><ellipse data-metal="Ag" rx="444" ry="138" transform="rotate(3.2782198781451166)"/><ellipse data-metal="Al" rx="444" ry="138" transform="rotate(19.013812203795293)"/><ellipse data-metal="Au" rx="444" ry="138" transform="rotate(-7.4832861593771725)"/><ellipse data-metal="Ca" rx="444" ry="138" transform="rotate(10.664136342240758)"/><ellipse data-metal="Cu" rx="444" ry="138" transform="rotate(-0.9036024293793354)"/><ellipse data-metal="Ni" rx="444" ry="138" transform="rotate(21.72325584293373)"/><ellipse data-metal="Pd" rx="444" ry="138" transform="rotate(-1.8105962576984824)"/><ellipse data-metal="Pt" rx="444" ry="138" transform="rotate(4.999366219063384)"/><ellipse data-metal="Sr" rx="444" ry="138" transform="rotate(15.15981200289522)"/></g>
-              <path class="ticks" pathLength="120" d="M0 -465A465 465 0 0 1 0 465"/>
-              <path class="ticks major" pathLength="12" d="M0 -472A472 472 0 0 1 0 472"/>
-              <path class="horizon" d="M-463 0H472"/>
-              <g class="axis" transform="rotate(-0.9036024293793354)">
-                <path d="M-444 0H466"/>
-                <circle cx="466" r="12"/>
-              </g>
-              <g class="estimate" transform="rotate(-7.18081530940172)">
-                <path d="M0 0H466" stroke-dasharray="12 10"/>
-                <path d="M466 -14L480 0L466 14L452 0Z" fill="var(--ink)"/>
-              </g>
-              <circle r="7" fill="#fff"/>
-            </svg>
-          </button>
+          <div class="optic">
+            <button class="glass" type="button" aria-controls="guide" aria-expanded="false" aria-label="Explore MACE-MP-0 medium" aria-describedby="directions" disabled>
+              <span class="lens">
+                <img src="/offset/iris.webp" alt="" width="1024" height="1024" draggable="false">
+                <svg viewBox="-500 -500 1000 1000" class="geometry" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="iris-core">
+                      <stop stop-color="currentColor" stop-opacity=".54"/>
+                      <stop offset=".64" stop-color="currentColor" stop-opacity=".24"/>
+                      <stop offset=".93" stop-color="currentColor" stop-opacity=".52"/>
+                      <stop offset="1" stop-color="currentColor" stop-opacity=".88"/>
+                    </radialGradient>
+                  </defs>
+                  <circle class="core" fill="url(#iris-core)" r="159.06023090477612"/>
+                  <g class="profile" style="display:none">
+                    <line class="edge-horizon"/><line class="edge-axis"/><line class="edge-estimate"/>
+                  </g>
+                  <path class="zone"/>
+                  <g class="halo"><ellipse stroke-width="42" opacity="0.0380952380952381"/><ellipse stroke-width="24" opacity="0.06666666666666667"/><ellipse stroke-width="12" opacity="0.13333333333333333"/><ellipse stroke-width="6" opacity="0.26666666666666666"/></g>
+                  <ellipse class="horizon" cy="0" rx="460" ry="142.1478174124758"/>
+                  <ellipse class="axis" cy="-4.392371223962447" rx="459.9768149230438" ry="142.14065282968045"/>
+                  <ellipse class="estimate" cy="-34.90562387185014" rx="458.53349631131294" ry="141.69464285035795"/>
+                </svg>
+                <canvas width="800" height="800" aria-hidden="true"></canvas>
+              </span>
+              <span class="poles" aria-hidden="true"><b>+</b><b>−</b></span>
+            </button>
+            <div class="notes" hidden>
+            <div data-text="values">
+              <p class="note-name">Forecast residual</p>
+              <p class="residual">−0.04185 <small>J/m²</small></p>
+              <p>The forecast predicts the model’s error against DFT-PBE. No corrected simulation runs here.</p>
+            </div>
+            <div data-text="shape" hidden><h3>One core</h3><p>At 1×, core area divided by disk area equals the absolute residual divided by 0.35 J/m². Moving light illustrates the cuts, not atomic motion.</p>
+            </div>
+            <div data-text="study" hidden><h3>The forecast</h3><p>We used three signed errors against DFT-PBE, for the (100) and (111) faces and for creating a vacancy. We withheld the (110) error.</p>
+            </div>
+            <div data-text="limits" hidden><h3>A separate test</h3><p>The energy-only correction was tested with CHGNet on copper and nickel only. No tested correction is ready to deploy.</p><a href="#experiment">Correction experiment ↓</a>
+            </div>
+          </div>
+          </div>
           <figcaption>
             <h2>MACE-MP-0 medium</h2>
             <span class="number"><span class="sr">Model error </span><span class="value">+0.00602</span> <small>J/m²</small></span>
@@ -132,33 +186,16 @@
         </figure>
           </div>
           <div class="definition">
-            <p id="illustration">Conceptual spheres <span class="solid">Model error</span> <span class="dashed">Forecast</span></p>
-            <p id="reference">Error = model − approximate DFT-PBE reference. Calculations, not physical measurements.</p>
+            <p class="camera-state" hidden></p>
+            <p class="hint" hidden>Drag to turn and tilt <span>·</span> Tap a sphere to read</p>
+            <p class="purpose" hidden>Lupine Science studies why errors arise in atomic simulations and whether patterns carry across materials.</p>
+            <p id="illustration"><span class="facet">(110) surface energy</span> <span class="solid">Model error</span> <span class="dashed">Forecast</span> <span class="dot">Size of miss</span></p>
+            <p id="reference">Conceptual spheres. Error = model − approximate DFT-PBE reference. Calculations, not physical measurements.</p>
           </div>
+          <p id="directions" class="sr">Activate to read or close. Left and right arrows turn the pole axis. Up and down tilt it. Plus and minus zoom, Home resets the view. The spheres are symmetric around their own axes.</p>
           <span id="status" class="sr" role="status" aria-atomic="true"></span>
         </section>
       </div>
-      <dialog id="immersive" aria-label="Full view of the two models"></dialog>
-      <dialog id="guide" aria-labelledby="guide-title" hidden>
-        <div class="guide-bar">
-          <span>Figure 4b · <span id="chosen">Copper</span> (110)</span>
-          <button id="close" aria-label="Close explanation" autofocus>×</button>
-        </div>
-        <h2 id="guide-title">Reading the spheres</h2>
-        <p class="purpose">Lupine Science studies why errors arise in atomic simulations and whether patterns carry across materials.</p>
-        <p>Splitting a crystal takes energy. The cost per unit of new area is its surface energy. We forecast how far two models would differ from an approximate reference calculation (DFT-PBE). Neither is a physical measurement.</p>
-        <p><strong>Read the right edge.</strong> The bright line shows model error, the dashed line its forecast. Up is positive, down is negative. Horizontal is zero. Each long tick is 0.10 J/m².</p>
-        <div id="readouts">
-          <div data-reading="chgnet"><h3>CHGNet</h3><p></p></div>
-          <div data-reading="mace-mp-medium"><h3>MACE-MP-0 medium</h3><p></p></div>
-        </div>
-        <p id="scope">Residual = model error − forecast. It measures how far the forecast missed. No corrected simulation runs here.</p>
-        <h3>Where the forecast comes from</h3>
-        <p>We used three signed errors against DFT-PBE, for the (100) and (111) faces and for creating a vacancy. We withheld the (110) error. Across nine metals the result was significant for three of four models. MACE-MP-0 medium was the exception.</p>
-        <p>The nine thin orbits tilt with each metal’s error. The moving lights are illustrative, not atomic trajectories.</p>
-        <p>The <a href="#experiment">separate correction experiment</a> tested CHGNet on copper and nickel only. No tested correction is ready to deploy.</p>
-        <a class="more" href="#study">Study, limits and sources ↓</a>
-      </dialog>
     </div>
 
     <article id="study" tabindex="-1">

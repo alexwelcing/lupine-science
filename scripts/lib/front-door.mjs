@@ -1,5 +1,6 @@
 // Shared by both build paths. Figure 4 rows store the forecast first,
 // then the model-minus-reference error, in J/m².
+import { section, coreRadius, homeTilt, signed } from '../../public/offset/geometry.js';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { escapeHtml, renderFoundRegion, renderNextRegion, organizationGraph, jsonLdScript, injectBetween } from './discovery.mjs';
@@ -19,41 +20,80 @@ function pair(model, metal) {
   const [, , forecast, observed] = rows[0];
   return { forecast, observed };
 }
-const signed = n => (n < 0 ? '−' : '+') + Math.abs(n).toFixed(5);
 const elements = { Ag:'Silver', Al:'Aluminium', Au:'Gold', Ca:'Calcium', Cu:'Copper', Ni:'Nickel', Pd:'Palladium', Pt:'Platinum', Sr:'Strontium' };
 const selected = ['chgnet', 'mace-mp-medium'];
-// The right tip of a diameter covers ±0.60 J/m² in a semicircle.
-// Positive errors turn counterclockwise in the SVG's downward y axis.
-const angle = n => -150 * n;
+// The two visible series share one projection and scale. The four-model
+// ledger retains the independent, unscaled values for every comparison.
+const icon = d => `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const cameraButton = (id, label, path) => `<button id="${id}" aria-label="${label}" title="${label}">${icon(path)}</button>`;
+function latitude(className, value) {
+  const {rx, ry, cy} = section(value, homeTilt);
+  return `<ellipse class="${className}" cy="${cy}" rx="${rx}" ry="${ry}"/>`;
+}
+
+function notes(id, error, forecast) {
+  const first = id === selected[0];
+  return `<div class="notes" hidden>
+            <div data-text="values">
+              <p class="note-name">Forecast residual</p>
+              <p class="residual">${signed(error-forecast)} <small>J/m²</small></p>
+              <p${first ? ' id="scope"' : ''}>${first
+                ? 'Residual = model error − forecast. It measures how far the forecast missed.'
+                : 'The forecast predicts the model’s error against DFT-PBE. No corrected simulation runs here.'}</p>
+            </div>
+            <div data-text="shape" hidden>${first
+              ? '<h3>Two cuts</h3><p>Compare ring centers. The ± signs show direction. The dotted equator is zero. The poles mark ±0.60 J/m². The cuts share one axis.</p>'
+              : '<h3>One core</h3><p>At 1×, core area divided by disk area equals the absolute residual divided by 0.35 J/m². Moving light illustrates the cuts, not atomic motion.</p>'}
+            </div>
+            <div data-text="study" hidden>${first
+              ? '<h3>Surface energy</h3><p>Splitting a crystal takes energy. The cost per unit of new area is its surface energy. We forecast each model’s difference from an approximate DFT-PBE calculation.</p>'
+              : '<h3>The forecast</h3><p>We used three signed errors against DFT-PBE, for the (100) and (111) faces and for creating a vacancy. We withheld the (110) error.</p>'}
+            </div>
+            <div data-text="limits" hidden>${first
+              ? '<h3>Nine metals</h3><p>The result was significant for three of four models. MACE-MP-0 medium was the exception. Generalization remains open.</p><a href="#study">Study and sources ↓</a>'
+              : '<h3>A separate test</h3><p>The energy-only correction was tested with CHGNet on copper and nickel only. No tested correction is ready to deploy.</p><a href="#experiment">Correction experiment ↓</a>'}
+            </div>
+          </div>`;
+}
 function sphere(id, ink) {
   const {forecast, observed} = pair(id, 'Cu');
-  const orbits = metals.map(metal => {
+  for (const metal of metals) {
     const {observed, forecast} = pair(id, metal);
-    if (!elements[metal] || Math.max(Math.abs(observed), Math.abs(forecast)) > .6) {
-      throw Error('Figure 4 row outside the sphere scale');
-    }
-    return `<ellipse data-metal="${metal}" rx="444" ry="138" transform="rotate(${angle(observed)})"/>`;
-  });
+    if (!elements[metal]) throw Error('Unknown Figure 4 metal');
+    section(observed, homeTilt);
+    section(forecast, homeTilt);
+    coreRadius(observed, forecast);
+  }
   return `<figure class="disc ${ink}" data-model="${id}">
-          <button class="glass" type="button" aria-haspopup="dialog" aria-controls="guide" aria-label="Read the ${names[id]} comparison" disabled>
-            <img src="/offset/${ink}.webp" alt="" width="800" height="800" style="transform:rotate(${angle(observed)}deg)" draggable="false">
-            <canvas width="800" height="800" aria-hidden="true"></canvas>
-            <svg viewBox="-500 -500 1000 1000" fill="none" aria-hidden="true">
-              <g class="tracks">${orbits.join('')}</g>
-              <path class="ticks" pathLength="120" d="M0 -465A465 465 0 0 1 0 465"/>
-              <path class="ticks major" pathLength="12" d="M0 -472A472 472 0 0 1 0 472"/>
-              <path class="horizon" d="M-463 0H472"/>
-              <g class="axis" transform="rotate(${angle(observed)})">
-                <path d="M-444 0H466"/>
-                <circle cx="466" r="12"/>
-              </g>
-              <g class="estimate" transform="rotate(${angle(forecast)})">
-                <path d="M0 0H466" stroke-dasharray="12 10"/>
-                <path d="M466 -14L480 0L466 14L452 0Z" fill="var(--ink)"/>
-              </g>
-              <circle r="7" fill="#fff"/>
-            </svg>
-          </button>
+          <div class="optic">
+            <button class="glass" type="button" aria-controls="guide" aria-expanded="false" aria-label="Explore ${names[id]}" aria-describedby="directions" disabled>
+              <span class="lens">
+                <img src="/offset/${ink}.webp" alt="" width="1024" height="1024" draggable="false">
+                <svg viewBox="-500 -500 1000 1000" class="geometry" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="${ink}-core">
+                      <stop stop-color="currentColor" stop-opacity=".54"/>
+                      <stop offset=".64" stop-color="currentColor" stop-opacity=".24"/>
+                      <stop offset=".93" stop-color="currentColor" stop-opacity=".52"/>
+                      <stop offset="1" stop-color="currentColor" stop-opacity=".88"/>
+                    </radialGradient>
+                  </defs>
+                  <circle class="core" fill="url(#${ink}-core)" r="${coreRadius(observed,forecast)}"/>
+                  <g class="profile" style="display:none">
+                    <line class="edge-horizon"/><line class="edge-axis"/><line class="edge-estimate"/>
+                  </g>
+                  <path class="zone"/>
+                  <g class="halo">${[42,24,12,6].map(w => `<ellipse stroke-width="${w}" opacity="${1.6/w}"/>`).join('')}</g>
+                  ${latitude('horizon', 0)}
+                  ${latitude('axis', observed)}
+                  ${latitude('estimate', forecast)}
+                </svg>
+                <canvas width="800" height="800" aria-hidden="true"></canvas>
+              </span>
+              <span class="poles" aria-hidden="true"><b>+</b><b>−</b></span>
+            </button>
+            ${notes(id,observed,forecast)}
+          </div>
           <figcaption>
             <h2>${names[id]}</h2>
             <span class="number"><span class="sr">Model error </span><span class="value">${signed(observed)}</span> <small>J/m²</small></span>
@@ -111,6 +151,7 @@ export function renderHome(company, asOf) {
 
   <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/offset/offset.css">
+  <link rel="modulepreload" href="/offset/geometry.js">
   <script type="module" src="/offset/offset.js"></script>
 </head>
 <body>
@@ -131,64 +172,57 @@ export function renderHome(company, asOf) {
       </div>
       <div id="mount">
         <section id="instrument" aria-label="Compare (110) surface-energy errors">
-          <div class="tools">
-            <button id="motion" aria-controls="film" hidden aria-label="Pause motion">
-              <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path class="play" d="M5 3L17 10 5 17Z"/><path class="pause" d="M5 3H8V17H5ZM12 3H15V17H12Z"/></svg>
-            </button>
-            <button id="expand" aria-haspopup="dialog" aria-controls="immersive" hidden>
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                <path class="enter" d="M1 6V1H6 M12 1H17V6 M17 12V17H12 M6 17H1V12"/>
-                <path class="exit" d="M1 6H6V1 M12 1V6H17 M17 12H12V17 M6 17V12H1"/>
-              </svg><span>Full view</span>
-            </button>
+          <div class="rail">
+            <div class="chooser">
+              <button id="prev" aria-label="Previous metal" hidden>${icon('M15 5L8 12 15 19')}</button>
+              <span class="metal" data-elements='${JSON.stringify(elements)}'><em id="symbol">Cu</em><span id="element-name">Copper</span></span>
+              <button id="next" aria-label="Next metal" hidden>${icon('M9 5L16 12 9 19')}</button>
+            </div>
+            <div id="camera" role="group" aria-label="Explore both spheres" hidden>
+              ${cameraButton('turn-left','Turn left','M19 16A8 8 0 1 0 5 8M5 3V8H10')}
+              ${cameraButton('turn-right','Turn right','M5 16A8 8 0 1 1 19 8M19 3V8H14')}
+              <span class="divider"></span>
+              ${cameraButton('tilt-right','Tilt up','M4 15Q12 21 20 15M8 9L12 5 16 9M12 5V14')}
+              ${cameraButton('tilt-left','Tilt down','M4 9Q12 3 20 9M8 15L12 19 16 15M12 19V10')}
+              <span class="divider"></span>
+              ${cameraButton('zoom-out','Zoom out','M5 12H19')}
+              <span id="zoom">1×</span>
+              ${cameraButton('zoom-in','Zoom in','M5 12H19M12 5V19')}
+              <span class="divider"></span>
+              <button id="reset" aria-label="Reset view">Reset</button>
+            </div>
+            <div id="guide" role="group" aria-label="Explain this comparison" hidden>
+              ${['Values','Shape','Study','Limits'].map(t=>`<button data-topic="${t.toLowerCase()}" aria-pressed="false">${t}</button>`).join('')}
+            </div>
+            <div class="tools">
+              <button id="explain" aria-controls="guide" aria-expanded="false" hidden>Read</button>
+              <button id="motion" aria-controls="film" hidden aria-label="Pause motion">
+                <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path class="play" d="M5 3L17 10 5 17Z"/><path class="pause" d="M5 3H8V17H5ZM12 3H15V17H12Z"/></svg>
+              </button>
+              <button id="expand" aria-controls="film" hidden>
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path class="enter" d="M1 6V1H6 M12 1H17V6 M17 12V17H12 M6 17H1V12"/>
+                  <path class="exit" d="M1 6H6V1 M12 1V6H17 M17 12H12V17 M6 17V12H1"/>
+                </svg><span>Full view</span>
+              </button>
+            </div>
+            <a class="static" href="#arithmetic">Compare errors ↓</a>
           </div>
           <div class="pair" id="film" role="group" aria-label="Copper (110) · Figure 4b" aria-describedby="reference illustration">
             ${sphere(selected[0],'ember')}
-            <div class="selector">
-              <div class="chooser">
-                <button id="prev" aria-label="Previous metal" hidden>‹</button>
-                <label class="element">
-                  <span id="symbol" aria-hidden="true">Cu</span>
-                  <span id="element-name">Copper</span>
-                  <select id="metal" aria-label="Choose a metal" hidden>
-                    ${metals.map(m => `<option value="${m}"${m === 'Cu' ? ' selected' : ''}>${elements[m]}</option>`).join('')}
-                  </select>
-                </label>
-                <button id="next" aria-label="Next metal" hidden>›</button>
-              </div>
-              <span class="facet">(110) surface energy</span>
-              <button id="explain" aria-controls="guide" aria-haspopup="dialog" hidden><span class="long">How to read</span><span class="short">Guide</span><span class="plus" aria-hidden="true">+</span></button>
-              <a class="static" href="#arithmetic">Compare errors ↓</a>
-            </div>
             ${sphere(selected[1],'iris')}
           </div>
           <div class="definition">
-            <p id="illustration">Conceptual spheres <span class="solid">Model error</span> <span class="dashed">Forecast</span></p>
-            <p id="reference">Error = model − approximate DFT-PBE reference. Calculations, not physical measurements.</p>
+            <p class="camera-state" hidden></p>
+            <p class="hint" hidden>Drag to turn and tilt <span>·</span> Tap a sphere to read</p>
+            <p class="purpose" hidden>Lupine Science studies why errors arise in atomic simulations and whether patterns carry across materials.</p>
+            <p id="illustration"><span class="facet">(110) surface energy</span> <span class="solid">Model error</span> <span class="dashed">Forecast</span> <span class="dot">Size of miss</span></p>
+            <p id="reference">Conceptual spheres. Error = model − approximate DFT-PBE reference. Calculations, not physical measurements.</p>
           </div>
+          <p id="directions" class="sr">Activate to read or close. Left and right arrows turn the pole axis. Up and down tilt it. Plus and minus zoom, Home resets the view. The spheres are symmetric around their own axes.</p>
           <span id="status" class="sr" role="status" aria-atomic="true"></span>
         </section>
       </div>
-      <dialog id="immersive" aria-label="Full view of the two models"></dialog>
-      <dialog id="guide" aria-labelledby="guide-title" hidden>
-        <div class="guide-bar">
-          <span>Figure 4b · <span id="chosen">Copper</span> (110)</span>
-          <button id="close" aria-label="Close explanation" autofocus>×</button>
-        </div>
-        <h2 id="guide-title">Reading the spheres</h2>
-        <p class="purpose">Lupine Science studies why errors arise in atomic simulations and whether patterns carry across materials.</p>
-        <p>Splitting a crystal takes energy. The cost per unit of new area is its surface energy. We forecast how far two models would differ from an approximate reference calculation (DFT-PBE). Neither is a physical measurement.</p>
-        <p><strong>Read the right edge.</strong> The bright line shows model error, the dashed line its forecast. Up is positive, down is negative. Horizontal is zero. Each long tick is 0.10 J/m².</p>
-        <div id="readouts">${selected.map(id => `
-          <div data-reading="${id}"><h3>${names[id]}</h3><p></p></div>`).join('')}
-        </div>
-        <p id="scope">Residual = model error − forecast. It measures how far the forecast missed. No corrected simulation runs here.</p>
-        <h3>Where the forecast comes from</h3>
-        <p>We used three signed errors against DFT-PBE, for the (100) and (111) faces and for creating a vacancy. We withheld the (110) error. Across nine metals the result was significant for three of four models. MACE-MP-0 medium was the exception.</p>
-        <p>The nine thin orbits tilt with each metal’s error. The moving lights are illustrative, not atomic trajectories.</p>
-        <p>The <a href="#experiment">separate correction experiment</a> tested CHGNet on copper and nickel only. No tested correction is ready to deploy.</p>
-        <a class="more" href="#study">Study, limits and sources ↓</a>
-      </dialog>
     </div>
 
     <article id="study" tabindex="-1">
