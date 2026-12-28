@@ -177,6 +177,133 @@
       "href": "/articles/shared-dft-anchors/"
     }
   ],
+  "elasticStudy": {
+    "record": "https://github.com/alexwelcing/lupine-mlip-benchmark/blob/89cd18848c026e67764216806d449a6909a5f94e/results/mlip_elastic_benchmark_results.json",
+    "sha256": "3a3febabb0cc457685e736f9d35f779d9dd934a6461bae8a28dc5851eb454157",
+    "question": "Is a larger cell",
+    "emphasis": "worth the run?",
+    "intro": "In one TensorNet/PBE run against a 0 K computational reference, repeating the unit cell 27 times barely changed the average error.",
+    "scope": "Try nickel, then iron. The larger cell raised the error for nickel and lowered it for iron. Both results describe how closely the model reproduced the calculated response to small strains. Gold uses a PW91-GGA fallback.",
+    "mean": {
+      "unit": 14.5466,
+      "supercell": 14.6101,
+      "corrected": 63.3952
+    },
+    "metals": [
+      {
+        "symbol": "Ag",
+        "name": "Silver",
+        "unit": 3.653333333333331,
+        "supercell": 3.633333333333333,
+        "corrected": 69.33474310246271
+      },
+      {
+        "symbol": "Al",
+        "name": "Aluminium",
+        "unit": 10.611077938741136,
+        "supercell": 10.591077938741133,
+        "corrected": 51.598445591068945
+      },
+      {
+        "symbol": "Au",
+        "name": "Gold",
+        "unit": 21.38,
+        "supercell": 21.409999999999997,
+        "corrected": 41.852177706914944
+      },
+      {
+        "symbol": "Ca",
+        "name": "Calcium",
+        "unit": 2.5131908264921403,
+        "supercell": 2.526524159825474,
+        "corrected": 59.839664969575885
+      },
+      {
+        "symbol": "Cr",
+        "name": "Chromium",
+        "unit": 45.84784149141024,
+        "supercell": 46.081174824743584,
+        "corrected": 87.40950061598174
+      },
+      {
+        "symbol": "Cu",
+        "name": "Copper",
+        "unit": 9.723033333333339,
+        "supercell": 9.729700000000003,
+        "corrected": 76.5255680437341
+      },
+      {
+        "symbol": "Fe",
+        "name": "Iron",
+        "unit": 20.642275025119545,
+        "supercell": 20.40560835845288,
+        "corrected": 52.006571259477425
+      },
+      {
+        "symbol": "Mo",
+        "name": "Molybdenum",
+        "unit": 13.03201833057687,
+        "supercell": 13.158684997243546,
+        "corrected": 57.31831156903405
+      },
+      {
+        "symbol": "Nb",
+        "name": "Niobium",
+        "unit": 21.970127869743973,
+        "supercell": 21.916794536410638,
+        "corrected": 37.56084836982627
+      },
+      {
+        "symbol": "Ni",
+        "name": "Nickel",
+        "unit": 9.164486548235933,
+        "supercell": 9.677819881569272,
+        "corrected": 70.99449839759178
+      },
+      {
+        "symbol": "Pd",
+        "name": "Palladium",
+        "unit": 6.410802374833442,
+        "supercell": 6.554135708166773,
+        "corrected": 71.12445058837739
+      },
+      {
+        "symbol": "Pt",
+        "name": "Platinum",
+        "unit": 18.653816952056143,
+        "supercell": 18.80048361872281,
+        "corrected": 65.73520860586457
+      },
+      {
+        "symbol": "Sr",
+        "name": "Strontium",
+        "unit": 2.2614696492147357,
+        "supercell": 2.264802982548069,
+        "corrected": 64.0942725398816
+      },
+      {
+        "symbol": "Ta",
+        "name": "Tantalum",
+        "unit": 18.607661856903377,
+        "supercell": 18.63099519023671,
+        "corrected": 65.24987454839847
+      },
+      {
+        "symbol": "V",
+        "name": "Vanadium",
+        "unit": 13.936245700009868,
+        "supercell": 13.969579033343209,
+        "corrected": 78.27609979238069
+      },
+      {
+        "symbol": "W",
+        "name": "Tungsten",
+        "unit": 14.337907320924643,
+        "supercell": 14.411240654257986,
+        "corrected": 65.40287625978597
+      }
+    ]
+  },
   "resultStudy": {
     "question": "Did the forecasts get the sign right?",
     "text": "Compare forecasts with computed errors for [silver](/studies/copper-110/#silver) and [platinum](/studies/copper-110/#platinum) across four models. [See the separate correction test](/studies/copper-110/#correction)."

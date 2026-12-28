@@ -78,12 +78,15 @@ test('the release check waits for all three HTML pages before requesting any ass
 test('the release check verifies both image sizes and detects a cached stylesheet', async () => {
   const { checkEdition } = await import('../scripts/lib/check-edition.mjs');
   const fromBuild = async path => read(path.endsWith('/') ? path + 'index.html' : path.split('?')[0]);
-  assert.equal(await checkEdition(fromBuild), 7);
+  assert.equal(await checkEdition(fromBuild), 10);
   const calls = [];
   await assert.rejects(checkEdition(async path => {
     calls.push(path.split('?')[0]);
     return path.startsWith('/articles/styles.css?') ? Buffer.from('earlier stylesheet') : fromBuild(path);
   }), /Unexpected bytes for \/articles\/styles\.css/);
   assert.ok(calls.includes('/assets/copper/small.avif'));
+  assert.ok(calls.includes('/assets/elastic/cells.svg'));
+  assert.ok(calls.includes('/assets/elastic/results.css'));
+  assert.ok(calls.includes('/assets/elastic/compare.js'));
   assert.ok(calls.includes('/assets/copper/facet.avif'));
 });

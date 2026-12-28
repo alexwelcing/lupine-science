@@ -26,6 +26,8 @@ Every such model is an approximation. A model that reproduces one property well 
 
 Measuring error means comparing a prediction with a clearly specified reference. That reference might be an experiment or a calculation made at another level of approximation. Its physical conditions matter. So does the property being measured.
 
+[Compare two cell sizes for 16 cubic metals](/results/#cell-size) in a separate TensorNet/PBE benchmark. Try nickel and iron. How much does changing the cell help when the reference is a 0 K calculation? What else would you need to compare the same metal with a room-temperature measurement?
+
 ## Learn from the pattern of mistakes
 
 Our poster asks whether errors across existing potentials contain patterns that can help us anticipate where another prediction may need closer examination.

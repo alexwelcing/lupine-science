@@ -21,6 +21,7 @@
 // in the inputs, never the wall clock, so CI rebuilds are byte-identical.
 import fs from 'node:fs';
 import path from 'node:path';
+import { renderElastic } from './elastic.mjs';
 
 export const SITE = 'https://lupine.science';
 
@@ -367,18 +368,29 @@ export function renderResultsMain(company, { asOf } = {}) {
   return `  <main id="content" class="article-shell about results">
     <article class="article">
       <header class="results-intro">
-        <div>
-          <p class="article-kicker">Updated <time datetime="${escapeHtml(asOf)}">${escapeHtml(formatLongDate(asOf))}</time></p>
-          <h1>Results</h1>
-          <p class="lead">${escapeHtml(RESULTS_LEDE)}</p>
-        </div>
-        <aside aria-labelledby="study-question">
-          <p class="study-kicker">Interactive study · Surface energy</p>
-          <p class="study-question" id="study-question">${escapeHtml(company.resultStudy.question)}</p>
-          <p class="study-links">${inlineMarkup(company.resultStudy.text)}</p>
-        </aside>
+        <h1>Results</h1>
+        <p class="lead">${escapeHtml(RESULTS_LEDE)}</p>
+        <a href="#tested">All results <span aria-hidden="true">↓</span></a>
       </header>
 
+${renderElastic(company.elasticStudy, escapeHtml)}
+
+      <div class="result-bridges">
+        <section aria-labelledby="lab-question">
+          <p class="rubric">From simulation to experiment</p>
+          <h2 id="lab-question">What would you check in the lab?</h2>
+          <p>Take nickel. Before comparing a measured stiffness with a 0 K prediction, check the temperature and which elastic constant the experiment reports. The mean here combines three constants. It cannot tell you the error in one of them at room temperature.</p>
+          <a href="/articles/tms-2027-measuring-what-we-can-trust/">The question behind our TMS2027 poster →</a>
+        </section>
+        <aside aria-labelledby="study-question">
+          <p class="rubric">Interactive study · Surface energy</p>
+          <h2 id="study-question">${escapeHtml(company.resultStudy.question)}</h2>
+          <p>${inlineMarkup(company.resultStudy.text)}</p>
+          <a href="/studies/copper-110/">Start with copper →</a>
+        </aside>
+      </div>
+
+      <p class="rubric record-date">Updated <time datetime="${escapeHtml(asOf)}">${escapeHtml(formatLongDate(asOf))}</time></p>
       <h2 id="tested">Every result, failures included</h2>
       ${renderTestedTable(company)}
 ${notes}
