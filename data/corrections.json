@@ -1,9 +1,17 @@
 {
   "_comment": "Source of /corrections/ (scripts/lib/discovery.mjs renderCorrectionsMain). Every retired public claim stays listed: add entries, never drop them. Each entry is Was / Now / Why, one line each, within the word budget in docs/messaging-canon.md, with the date retired. Strings may carry [text](href) links and nothing else.",
-  "updated": "2026-11-12",
+  "updated": "2026-12-28",
   "description": "Public claims Lupine Science has retired, each with the date and the reason: what we said, what we say now, and why.",
   "intro": "When we retire a public claim, we list it here with the date and the reason; what we claim now is on the [results page](/results/), and older wording stays in our public git history.",
   "entries": [
+    {
+      "id": "figure-4-method",
+      "title": "How we predicted the (110) error",
+      "was": "The results note attributed the forecast to a cubic fit.",
+      "now": "[Figure 4](https://github.com/alexwelcing/lupine-rhizo/blob/fea2af7c89a5ea77d8c067414ae96be1f3949e47/paper/figures/envfield/common.py#L355-L394) uses linear extrapolation to seven neighbors plus the eleven-neighbor term.",
+      "why": "The cubic fit belongs to the [separate correction experiment](/articles/a-smooth-environment-resolved-error-field/). The plotted values are unchanged.",
+      "retired": "2026-12-28"
+    },
     {
       "id": "verified-ai-predictions",
       "title": "“Verified AI predictions”",

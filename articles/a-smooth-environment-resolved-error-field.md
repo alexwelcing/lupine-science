@@ -2,7 +2,7 @@
 
 > **Type:** Results note
 > **Date:** 2026-07-02
-> **Updated:** 2026-11-11
+> **Updated:** 2026-12-28
 > **Deck:** Universal machine-learned interatomic potentials (uMLIPs) err systematically away from equilibrium; the test is whether those errors share a single, measurable shape.
 > **Summary:** For nine fcc metals, an error field fitted to three other observables predicted the never-fitted (110) surface-energy error of four foundation MLIPs at r = 0.906 across 36 model–material cells (material-clustered 95% CI 0.82–0.96; permutation null centred near 0.44; significant for three of the four models). Used as an energy-only correction beside CHGNet, the field cut blind (110) surface-energy error from 9.7% to 1.5% on nickel and from 28.0% to 13.7% on copper: one model, two metals, one facet.
 > **Status:** Published
@@ -24,7 +24,7 @@ Foundation machine-learned interatomic potentials (uMLIPs) match near-DFT accura
 ## Evidence summary
 
 - **Data.** 21 materials × 4 uMLIPs × up to 9 properties = 228 provenance-annotated reference values. Four models: CHGNet 0.4.2, MACE-MP-0 small, MACE-MP-0 medium, MACE-MPA-0.
-- **Method.** Measure signed errors on γ₁₀₀, γ₁₁₁, and vacancy formation energy; fit a per-(model, material) cubic field over first-shell coordination; predict the blind γ₁₁₀ error at coordination 7.
+- **Method.** For each model and metal, convert the signed errors on γ₁₀₀, γ₁₁₁ and vacancy formation energy into per-atom errors at coordinations 8, 9 and 11. [Figure 4](https://github.com/alexwelcing/lupine-rhizo/blob/fea2af7c89a5ea77d8c067414ae96be1f3949e47/paper/figures/envfield/common.py#L355-L394) extrapolates linearly to coordination 7, adds the subsurface contribution at 11 and converts back to energy per area. [Method correction, December 28, 2026](/corrections/#figure-4-method).
 - **Result.** Across 36 (model, material) cells — nine fcc metals × four models — the blind prediction attains **r = 0.906** (material-clustered 95 % CI [0.82, 0.96]), exceeding all 10,000 within-model material permutations (**p = 10⁻⁴**). That null is centred at r = 0.44, not zero, because pooling across models shares error scales. Per model the result is significant for CHGNet, MACE-MP-0 small and MACE-MPA-0, but not for MACE-MP-0 medium (r = 0.47, p = 0.10, n = 9). As a blind correction, the median residual improves only marginally (0.066 vs 0.104 J/m², p = 0.036).
 - **Energy-only correction.** The field inverts into an additive energy correction beside CHGNet. It recovers fitted observables exactly, improves the blind γ₁₁₀ facet (Ni: 9.7 % → 1.5 %; Cu: 28.0 % → 13.7 %: one model, two metals, one facet), leaves bulk structure untouched, and runs stable MD at 15.6 % overhead. Force error against a MACE-MPA-0 proxy on rattled Ni(110) slabs is unchanged.
 - **Verdict.** Supported for fcc first-shell environments on three of four models; open beyond fcc metals. Where rankings invert, a Lean-checked inequality shows that no monotone correction can recover both orders.
@@ -57,7 +57,7 @@ Each property samples the field at its characteristic coordinations: γ₁₀₀
 
 ![Figure 5: The correction recovers fitted observables and improves the blind facet.](fig5.png)
 
-Because the field is a function of environments, its inverse is an additive energy with analytic forces. Deployed beside a live CHGNet calculator:
+For this separate experiment we used a cubic function through the three anchors with zero at coordination 12. It supplied an additive energy correction with analytic forces alongside CHGNet. We tested its effects on energies, forces and dynamics separately.
 
 - **Statics.** Fitted observables return exactly; blind γ₁₁₀ error falls from 9.7 % to 1.5 % on nickel and from 28.0 % to 13.7 % on copper.
 - **Forces (null result).** Force RMSE against a MACE-MPA-0 proxy (not DFT) on twenty rattled Ni(110) slabs is unchanged — the v1 field is an energy-level correction; correcting forces requires a continuous-coordinate extension.

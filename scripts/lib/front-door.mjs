@@ -248,9 +248,10 @@ export function renderHome(company, asOf) {
         <details id="inside">
           <summary>From neighbors to a forecast</summary>
           <p>Creating a new surface costs energy. The cost per unit of new area is <strong>surface energy</strong>. A copper atom inside an ideal crystal has twelve nearest neighbors. Change the direction of the cut and a different set of neighbors disappears. The labels (100), (111) and (110) identify those faces.</p>
-          <p>For each model and metal we fitted a cubic function of neighbor count to the three errors. The surface atoms on faces (100) and (111) have eight and nine neighbors. An atom beside a vacancy has eleven. We set the field to zero at twelve by convention, without assuming the model is exact in bulk.</p>
-          <p>We extrapolated to seven neighbors for (110). The metal and model were known. The correlation compares these forecasts with errors against approximate reference calculations. It cannot establish what a laboratory would measure.</p>
+          <p>For each model and metal we converted the three errors to energy per atom. Surface atoms on (100) and (111) have eight and nine neighbors. Atoms beside a vacancy have eleven. We set the field to zero at twelve by convention, without assuming the model is exact in bulk.</p>
+          <p>For (110) we extended the line from nine and eight neighbors to seven neighbors, added the eleven-neighbor contribution from the layer below, then divided by the surface area per atom. The metal and model were known. The correlation compares these forecasts with errors against approximate reference calculations. It cannot establish what a laboratory would measure.</p>
           <p>How much of the pattern could come from pooling models with different error scales? Shuffling metals within each model left a pooled correlation centered near 0.44. That is the permutation null.</p>
+          <a class="more" href="https://github.com/alexwelcing/lupine-rhizo/blob/fea2af7c89a5ea77d8c067414ae96be1f3949e47/paper/figures/envfield/common.py#L355-L394">Figure 4 calculation →</a>
           <a class="more" href="/copper/">Follow one atom in the illustrated study →</a>
           <a class="more" href="/articles/the-order-is-right-the-size-is-wrong/">The separate ranking study with published reference values →</a>
         </details>

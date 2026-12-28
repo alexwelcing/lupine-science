@@ -138,7 +138,7 @@ test('the homepage distinguishes selected numerical examples from simulation and
 test('the homepage retains full study scope and a source route behind the selected comparisons', () => {
   const row = testedRows(company).find((item) => item.id === 'fcc-110-blind');
   assert.match(home, /three signed errors[\s\S]*?DFT-PBE[\s\S]*?\(100\) and \(111\)[\s\S]*?vacancy formation/i);
-  assert.match(home, /For each model and metal[\s\S]*?cubic function of (?:nearest-)?neighbor count[\s\S]*?zero at twelve(?: neighbors)? by convention/);
+  assert.match(home, /For each model and metal[\s\S]*?energy per atom[\s\S]*?zero at twelve(?: neighbors)? by convention[\s\S]*?line from nine and eight neighbors to seven[\s\S]*?eleven-neighbor contribution/);
   assert.match(home, /withheld the[\s\S]*?\(110\) surface-energy error[\s\S]*?seven neighbors[\s\S]*?metal and model were (?:already )?known/);
   assert.match(home, /Nine face-centered cubic metals (?:and|×) four models[\s\S]*?0\.906[\s\S]*?metal-clustered 95% (?:confidence interval|CI) 0\.82–0\.96[\s\S]*?Shuffling metals within (?:each )?models?[\s\S]*?0\.44/i);
   assert.match(home, /[Ss]ignificant for[\s\S]*?three of (?:the )?four models[\s\S]*?MACE-MP-0 medium[\s\S]*?0\.47, p = 0\.10, n = 9/);
@@ -252,7 +252,7 @@ test('/copper/: the featured study shows its scope and links directly to the ful
   const row = testedRows(company).find((item) => item.id === feature.resultId);
   const found = copper.slice(copper.indexOf('<!-- discovery:found -->'), copper.indexOf('<!-- /discovery:found -->'));
   assert.match(found, /nine face-centered cubic metals.*three signed errors.*model estimate minus its reference calculation.*DFT-PBE.*approximations/i);
-  assert.match(found, /surface energy errors on \(100\) and \(111\).*error in vacancy formation energy.*each metal and model.*cubic curve against neighbor count.*withheld \(110\) surface-energy error/);
+  assert.match(found, /surface energy errors on \(100\) and \(111\).*error in vacancy formation energy.*each metal and model.*extrapolated linearly to seven neighbors.*eleven-neighbor contribution.*withheld \(110\) surface-energy error/);
   assert.match(found, /36 pairs.*0\.906.*metal-clustered 95% confidence interval 0\.82–0\.96.*Shuffling metals within models.*0\.44.*significant for three of four models/);
   assert.ok(found.includes(`href="/research/#${row.id}"`), 'method and complete scope are one click away');
   const research = read('research', 'index.html');
@@ -536,6 +536,14 @@ test('About identifies the company, its accountable founder and inspectable publ
   assert.match(about, /href="\/corrections\/"/);
   assert.match(about, /CC BY 4\.0/);
   assert.match(about, /MIT/);
+});
+
+test('Figure 4 uses linear continuation and the correction note identifies the separate cubic fit', () => {
+  const note = read('articles', 'a-smooth-environment-resolved-error-field', 'index.html');
+  assert.match(note, /extrapolates linearly to coordination 7.*subsurface contribution at 11/);
+  assert.match(note, /For this separate experiment we used a cubic function/);
+  assert.match(note, /href="\/corrections\/#figure-4-method"/);
+  assert.match(correctionsPage, /id="figure-4-method"[\s\S]*?common\.py#L355-L394/);
 });
 
 test('/corrections/ keeps every retired claim, each as Was / Now / Why with a date', () => {

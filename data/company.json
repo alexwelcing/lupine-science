@@ -330,7 +330,7 @@
     "resultId": "fcc-110-blind",
     "title": "Leave one face out.",
     "question": "For nine face-centered cubic metals, we calculated three signed errors, each model estimate minus its reference calculation. Those references (DFT-PBE) are approximations.",
-    "method": "We used surface energy errors on (100) and (111) and the error in vacancy formation energy, the cost of removing one atom. For each metal and model, we fitted a cubic curve against neighbor count to predict the withheld (110) surface-energy error.",
+    "method": "We used surface energy errors on (100) and (111) and the error in vacancy formation energy, the cost of removing one atom. For each metal and model, we extrapolated linearly to seven neighbors and added the eleven-neighbor contribution to forecast the withheld (110) surface-energy error.",
     "finding": "Each dot pairs our prediction with the model’s error against the reference. Exact predictions lie on the diagonal.",
     "control": "Across 36 pairs, correlation was 0.906 (metal-clustered 95% confidence interval 0.82–0.96). Shuffling metals within models gave a baseline near 0.44. The association was significant for three of four models.",
     "image": "/articles/a-smooth-environment-resolved-error-field/fig4.png",
