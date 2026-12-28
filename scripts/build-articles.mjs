@@ -40,6 +40,7 @@ const COMPANY_CONTACT = (() => {
   const { email, name } = loadCompany(ROOT);
   return { email, name };
 })();
+const SVG_MOTION_HASH = assetVersion(path.join(ROOT, 'public', 'assets', 'svg-motion.js'));
 const ARTICLES_STYLES_HASH = assetVersion(path.join(ROOT, 'public', 'articles', 'styles.css'));
 // The share widget's 3 KB of CSS is inlined into every page head: as its own
 // <link> it was a second render-blocking request (~300 ms on a slow phone).
@@ -366,7 +367,7 @@ function heroFigure(slug) {
       : caption;
     return `<figure class="article-hero article-hero--motion" data-svg-hero aria-labelledby="hero-caption">
   <img src="${bust(`/articles/${slug}/hero-still.svg`, slug)}" data-animated-src="${bust(`/articles/${slug}/hero.svg`, slug)}" width="1200" height="700" loading="eager" fetchpriority="high" decoding="async" alt="${esc(alt)}">
-  <div class="svg-motion-toolbar"><span>Measure · Test · Learn</span><button type="button" hidden>Pause animation</button></div>
+  <div class="svg-motion-toolbar"><span>Measure · Test · Learn</span><button type="button" hidden>Play animation</button></div>
   <figcaption id="hero-caption">${esc(caption)}</figcaption>
 </figure>`;
   }
@@ -807,7 +808,7 @@ ${chrome(`  <main id="content" class="article-shell">
       ${body}
     </article>
   </main>`)}
-${PAGE_SCRIPT}${hero.includes('data-svg-hero') ? '\n<script type="module" src="/assets/svg-motion.js"></script>' : ''}
+${PAGE_SCRIPT}${hero.includes('data-svg-hero') ? `\n<script type="module" src="/assets/svg-motion.js?v=${SVG_MOTION_HASH}"></script>` : ''}
 </body>
 </html>
 `;

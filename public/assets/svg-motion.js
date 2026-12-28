@@ -9,7 +9,8 @@ for (const figure of document.querySelectorAll('[data-svg-hero]')) {
   const still = image.getAttribute('src');
   const animated = image.dataset.animatedSrc;
   if (!still || !animated) continue;
-  let paused = false;
+  // Keep the eager still as the only request until the reader presses Play.
+  let paused = true;
   let inView = true;
   let printing = false;
 
