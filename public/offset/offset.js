@@ -102,6 +102,14 @@ function camera(degrees, power, report = true, bearing = turn) {
       zone += `M${r},${cy}A${r},${r*sin} 0 1 0 ${-r},${cy}A${r},${r*sin} 0 1 0 ${r},${cy}`;
     }
     m.el.querySelector('.zone').setAttribute('d',zone);
+    if (supported) {
+      // The meridian vertices change with tilt and metal, not with the light.
+      m.band = Array.from({length:9}, (_, i) => {
+        const cy = m.cut.cy + (m.prediction.cy-m.cut.cy)*i/8;
+        return {cy, r:Math.sqrt(radius*radius-(cy/cos)**2)};
+      });
+      fitLight(m);
+    }
   }
   if (report) announce(details.textContent);
   draw();
@@ -227,13 +235,34 @@ reduce.addEventListener('change', () => { playing = false; playback(); layout();
 // between them trace the spherical zone. The core projects a sphere of
 // the radius specified in geometry.js. No fitted or intermediate datum.
 const tau = 2*Math.PI;
+// Keep the original pixel grid, but don't composite empty rows above and
+// below the light. Bound every projected meridian vertex, including both
+// end rings, and the core. Allow 10 units for sparks and antialiasing.
+// Round outward in blocks so dragging needn't resize on every degree.
+function fitLight(m) {
+  const {canvas} = m.pen;
+  const s = canvas.width;
+  const sin = Math.abs(Math.sin(tilt*Math.PI/180));
+  let lo = -m.core, hi = m.core;
+  for (const {cy, r} of m.band) {
+    lo = Math.min(lo, cy - r*sin);
+    hi = Math.max(hi, cy + r*sin);
+  }
+  const row = y => (y + 500)*s/1000;
+  const top = Math.max(0, 32 * Math.floor(row(lo-10)/32));
+  const bottom = Math.min(s, 32 * Math.ceil(row(hi+10)/32));
+  m.top = top;
+  if (canvas.height !== bottom-top) canvas.height = bottom-top;
+  canvas.style.top = 100*top/s + '%';
+  canvas.style.height = 100*canvas.height/s + '%';
+}
 function draw() {
   if (!supported) return;
   const sin = Math.sin(tilt*Math.PI/180), cos = Math.cos(tilt*Math.PI/180);
   for (const m of models) {
     const {pen,core,cut,prediction,ink} = m;
     const s = pen.canvas.width;
-    pen.setTransform(s/1000,0,0,s/1000,s/2,s/2);
+    pen.setTransform(s/1000,0,0,s/1000,s/2,s/2-m.top);
     pen.clearRect(-500,-500,1000,1000);
     pen.strokeStyle = ink;
     // Illuminate the nearer halves of the cuts. Depth uses the same tilt
@@ -257,11 +286,8 @@ function draw() {
       if (depth < 0) continue;
       pen.globalAlpha = .48*(.6+.4*Math.sin(a*9-phase)) * depth;
       pen.beginPath();
-      for (let i=0; i<=8; i++) {
-        const cy = cut.cy + (prediction.cy-cut.cy)*i/8;
-        const r = Math.sqrt(radius*radius-(cy/cos)**2);
-        pen.lineTo(r*Math.cos(a), cy+r*depth*sin);
-      }
+      const x = Math.cos(a);
+      for (const {cy, r} of m.band) pen.lineTo(r*x, cy+r*depth*sin);
       pen.stroke();
     }
     pen.fillStyle = ink;
@@ -294,8 +320,9 @@ function resize() {
   // Reserve at the largest scroll size. Don't reallocate on each frame.
   // Only the animated light is rasterized here. Keep the cuts and core vector-sharp.
   const s = Math.min(720,Math.ceil(Math.min(innerWidth,innerHeight*.86)*devicePixelRatio));
-  for (const {pen} of models) {
-    if (s > 0 && pen.canvas.width !== s) pen.canvas.width = pen.canvas.height = s;
+  for (const m of models) {
+    if (s > 0 && m.pen.canvas.width !== s) m.pen.canvas.width = s;
+    fitLight(m);
   }
   draw();
 }

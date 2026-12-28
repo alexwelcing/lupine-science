@@ -309,6 +309,55 @@ test('a horizontal touch turns the axis while a vertical swipe scrolls through t
   assert.ok(await page.locator('#guide').isHidden());
 });
 
+test('the moving light keeps its pixel density and covers the cuts and core after resize', {timeout:20000}, async t => {
+  const url = await preview(t);
+  const browser = await chromium.launch({ executablePath: chromiumExecutablePath() });
+  t.after(() => browser.close());
+  const page = await browser.newPage({viewport:{width:1920, height:1080}, reducedMotion:'reduce'});
+  await page.goto(url);
+  await page.locator('#expand').click();
+  const check = async (width, cropped) => {
+    await page.waitForFunction(w => document.querySelector('canvas').width === w, width, {timeout:3000});
+    const layers = await page.locator('.lens').evaluateAll(lenses => lenses.map(lens => {
+      const canvas = lens.querySelector('canvas');
+      const pen = canvas.getContext('2d');
+      const {a,d,f} = pen.getTransform();
+      const css = getComputedStyle(canvas);
+      const size = parseFloat(getComputedStyle(lens).height);
+      const core = lens.querySelector('.core').r.baseVal.value;
+      const edges = [-core, core];
+      for (const ellipse of lens.querySelectorAll('.axis,.estimate')) {
+        const cy = ellipse.cy.baseVal.value, ry = ellipse.ry.baseVal.value;
+        edges.push(cy-ry, cy+ry);
+      }
+      return {height:canvas.height, width:canvas.width, a, d, f, size,
+        top:parseFloat(css.top), displayed:parseFloat(css.height), edges};
+    }));
+    assert.equal(layers.length, 2);
+    for (const layer of layers) {
+      assert.equal(layer.width, width);
+      if (cropped) assert.ok(layer.height < width);
+      assert.ok(Math.abs(layer.a - width/1000) < 1e-6 && layer.a === layer.d);
+      // Canvas and SVG must agree to within a tenth of a CSS pixel.
+      for (const y of layer.edges) {
+        const row = layer.f + layer.d*y;
+        assert.ok(row >= 4*layer.d && row <= layer.height - 4*layer.d);
+        const cssY = layer.top + row*layer.displayed/layer.height;
+        assert.ok(Math.abs(cssY - layer.size*(.5 + y/1000)) < .1);
+      }
+    }
+  };
+  await check(720, true);
+  for (const id of ['next','turn-right','turn-right','tilt-right','zoom-in']) await page.locator('#' + id).click();
+  await page.setViewportSize({width:1280, height:720});
+  await check(620, true);
+  await page.setViewportSize({width:390, height:844});
+  for (let i=0; i<12; i++) await page.locator('#tilt-left').click();
+  await check(390, false);
+  await page.locator('#reset').click();
+  await check(390, true);
+});
+
 test('motion is optional, pauses offscreen and respects an explicit pause', {timeout:20000}, async t => {
   const url = await preview(t);
   const browser = await chromium.launch({ executablePath: chromiumExecutablePath() });
