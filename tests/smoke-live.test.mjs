@@ -42,6 +42,12 @@ before(async () => {
         links: '<a href="/paper.pdf" download>Paper</a>'
       }));
     }
+    if (request.url === '/citations/') {
+      return send(200, 'text/html', page({
+        path: '/citations/',
+        links: `<a href="/paper.pdf">Our record</a><a href="${externalBaseUrl}/missing.pdf">Citation</a>`
+      }));
+    }
     if (request.url === '/broken-video/') {
       return send(200, 'text/html', page({
         path: '/broken-video/',
@@ -300,4 +306,14 @@ test('runSmokeSuite leaves external OG images on their declared origin', async (
   assert.equal(result.failures.length, 0, result.failures.map(failure => failure.message).join('\n'));
   assert.ok(result.assetsChecked.includes(`${externalBaseUrl}/share.jpg?v=4`));
   assert.equal(result.assetsChecked.includes(`${baseUrl}/share.jpg?v=4`), false);
+});
+
+test('artifact smoke checks downloads locally and live smoke still checks third-party citations', async () => {
+  const options = { baseUrl, paths: ['/citations/'], attempts: 1, timeoutMs: 1000 };
+  const artifact = await runSmokeSuite({ ...options, artifactOnly: true });
+  assert.deepEqual(artifact.failures, []);
+  assert.ok(artifact.assetsChecked.includes(`${baseUrl}/paper.pdf`));
+  const live = await runSmokeSuite(options);
+  assert.equal(live.failures.length, 1);
+  assert.equal(live.failures[0].url, `${externalBaseUrl}/missing.pdf`);
 });

@@ -105,7 +105,7 @@ async function fetchWithRetry(url, { attempts, delayMs, timeoutMs, headers = {},
   return last;
 }
 
-function extractResources(pageUrl, html) {
+function extractResources(pageUrl, html, artifactOnly, canonicalOrigin) {
   const found = [];
   const push = (raw, kind) => {
     if (!raw || /^(?:data:|mailto:|javascript:|#)/i.test(raw)) return;
@@ -130,6 +130,12 @@ function extractResources(pageUrl, html) {
         else if (/\.(?:mp3|wav|ogg|m4a|flac)(?:[?#]|$)/i.test(match[1])) kind = 'audio';
         else if (/\.pdf(?:[?#]|$)/i.test(match[1])) kind = 'pdf';
         else if (kind === 'source') continue;
+      }
+      // Third-party citations are outside the local artifact. Still validate
+      // every embedded asset and all downloads served by the publication.
+      if (artifactOnly && initialKind === 'linked' && URL.canParse(match[1], pageUrl)) {
+        const url = new URL(match[1], pageUrl);
+        if (url.origin !== new URL(pageUrl).origin && url.origin !== new URL(canonicalOrigin).origin) continue;
       }
       push(match[1], kind);
     }
@@ -233,6 +239,7 @@ export function resolveBaseUrls(env = process.env) {
 
 export async function runSmokeSuite({
   baseUrl,
+  artifactOnly = false,
   expectations,
   paths,
   attempts = 1,
@@ -329,7 +336,8 @@ export async function runSmokeSuite({
       const ogImageUrl = assetUrlForTarget(metadata.ogImage, canonicalOrigin, target);
       if (ogImageUrl) assets.set(ogImageUrl, { kind: 'image', source: pageUrl });
     }
-    for (const resource of extractResources(pageUrl, result.body)) {
+    for (const resource of extractResources(pageUrl, result.body, artifactOnly, canonicalOrigin)) {
+      if (!resource.invalid) resource.url = assetUrlForTarget(resource.url, canonicalOrigin, target);
       if (!assets.has(resource.url)) assets.set(resource.url, { ...resource, source: pageUrl });
     }
   }
