@@ -26,7 +26,7 @@
   <link rel="preload" href="/fonts/newsreader-plate.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/articles/styles.css?v=d5f4e93d6c2fca9e">
-  <link rel="stylesheet" href="/assets/articles.css?v=97b5861314dcfb33">
+  <link rel="stylesheet" href="/assets/articles.css?v=fa7a324f53ad9032">
   <style>:root{--share-ink:var(--ink-soft,#4c4e58);--share-ink-hover:var(--indigo,#3d4db3);--share-border:var(--rule,#e2dfd4);--share-bg:var(--paper,#faf9f6);--share-bg-hover:var(--indigo-wash,rgba(61,77,179,0.08));--share-focus:var(--indigo,#3d4db3);--share-gap:8px;--share-icon-size:18px;}.share-root{display:flex;flex-wrap:wrap;align-items:center;gap:var(--share-gap);margin:2.4em 0 0;padding:16px 0 0;border-top:1px solid var(--share-border);font-family:var(--mono,'IBM Plex Mono',ui-monospace,monospace);font-size:13px;position:relative;}.share-label{color:var(--ink-faint,#6e707a);margin-right:4px;}.share-list{display:flex;flex-wrap:wrap;gap:var(--share-gap);list-style:none;margin:0;padding:0;}.share-list[hidden]{display:none;}.share-list li,.share-menu li{margin:0;padding:0;}.share-link,.share-toggle{display:inline-flex;align-items:center;gap:6px;min-width:44px;min-height:44px;padding:6px 12px;border-radius:4px;border:1px solid var(--share-border);background:var(--share-bg);color:var(--share-ink);text-decoration:none;font-family:inherit;font-size:inherit;cursor:pointer;transition:background 180ms,border-color 180ms,color 180ms;}.share-link svg,.share-toggle svg{width:var(--share-icon-size);height:var(--share-icon-size);flex-shrink:0;}.share-link:hover,.share-link:focus,.share-toggle:hover,.share-toggle:focus{background:var(--share-bg-hover);border-color:var(--share-focus);color:var(--share-ink-hover);}.share-link:focus-visible,.share-toggle:focus-visible{outline:2px solid var(--share-focus);outline-offset:2px;}.share-live{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}@media (max-width:600px){.share-root{flex-wrap:wrap;}.share-toggle{min-width:44px;min-height:44px;padding:8px 12px;justify-content:center;}.share-toggle-text{margin-left:4px;}.share-menu{position:static;flex-basis:100%;list-style:none;margin:6px 0 0;padding:6px;border:1px solid var(--share-border);border-radius:6px;background:var(--share-bg);box-shadow:0 8px 24px rgba(22,23,29,0.08);}.share-menu[hidden]{display:none;}.share-menu .share-link{width:100%;justify-content:flex-start;min-height:44px;border:none;border-radius:4px;background:transparent;}.share-menu .share-link:hover,.share-menu .share-link:focus{background:var(--share-bg-hover);}}@media print{.share-root{display:none;}}@media (prefers-reduced-motion:reduce){.share-link,.share-toggle,.share-menu,.article .share-link,.article .share-toggle{transition:none !important;animation:none !important;}}</style>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Articles and releases — Lupine Science","url":"https://lupine.science/articles/","isPartOf":{"@type":"WebSite","name":"Lupine Science","url":"https://lupine.science"}}</script>
 </head>
@@ -128,29 +128,27 @@
       </figure>
     </section>
     <section class="release-log" id="release-notes" aria-labelledby="notes-title">
-      <div class="issue-line">
-        <h2 id="notes-title">Website release notes</h2>
-        <time datetime="2026-12-28">28 December 2026</time>
-      </div>
+      <p class="folio">Release notes · <time datetime="2026-12-28">28 December 2026</time></p>
+      <h2 id="notes-title">The answer depends on <em>what you measure</em></h2>
       <p class="review-line">No Lupine paper has been peer-reviewed or accepted yet. See <a href="/results/">all results</a> and the <a href="/corrections/">corrections log</a>.</p>
       <div class="updates">
         <section id="elasticity">
           <p class="folio">01 &nbsp; Elasticity</p>
-          <h3>Share a comparison</h3>
-          <p>Each metal now has a permanent link. Compare <a href="/results/#elastic-nickel">nickel</a> with <a href="/results/#elastic-iron">iron</a> in one TensorNet/PBE run. Select a value to see its source. The error uses a 0 K calculation as the reference.</p>
+          <h3>Look past the mean</h3>
+          <p>Across 16 metals in one TensorNet/PBE run, going from one cell to 27 barely shifted the mean absolute error against a 0 K calculation, from <a href="https://github.com/alexwelcing/lupine-mlip-benchmark/blob/89cd18848c026e67764216806d449a6909a5f94e/results/mlip_elastic_benchmark_results.json#L13-L22">14.55</a> to <a href="https://github.com/alexwelcing/lupine-mlip-benchmark/blob/89cd18848c026e67764216806d449a6909a5f94e/results/mlip_elastic_benchmark_results.json#L35-L44">14.61</a>&nbsp;GPa. Error rose for <a href="/results/#elastic-nickel">nickel</a> and fell for <a href="/results/#elastic-iron">iron</a>.</p>
           <a href="/results/#elastic-record">All metals and the failed correction <span aria-hidden="true">→</span></a>
         </section>
         <section id="surfaces">
           <p class="folio">02 &nbsp; Surface energy</p>
-          <h3>Check the forecast</h3>
-          <p>Open <a href="/studies/copper-110/#silver">silver</a> or <a href="/studies/copper-110/#platinum">platinum</a> in the copper study. Compare the forecast with the model’s error against a density functional theory (DFT) calculation for the (110) face. The <a href="/studies/copper-110/#correction">correction test</a> is separate.</p>
+          <h3>Right sign, wrong size</h3>
+          <p>All four <a href="/studies/copper-110/#platinum">platinum</a> forecasts got the sign of the (110) error against density functional theory (DFT) right. One missed by 0.397&nbsp;J/m², the largest gap across 36 forecasts. Compare <a href="/studies/copper-110/#silver">silver</a> or see the separate <a href="/studies/copper-110/#correction">correction test</a>.</p>
           <a href="/studies/copper-110/">Explore the copper study <span aria-hidden="true">→</span></a>
         </section>
         <section id="lupi">
           <p class="folio">03 &nbsp; Lupi viewer</p>
-          <h3>Inspect a structure</h3>
-          <p>From the comparison, open <a href="https://lupi.live/library/">Lupi’s free library</a>. Rotate a structure or step through a trajectory without an account. These demos use other potentials from the NIST catalog and require JavaScript.</p>
-          <a href="https://lupi.live/library/potentials/?elements=Ni">Explore nickel in Lupi <span aria-hidden="true">→</span></a>
+          <h3>Reopen an angle</h3>
+          <p>Try a separate geometry exercise in <a href="https://lupi.live/library/">Lupi’s free library</a>. Inspect the H–O–H angle in one water structure, then choose “Download JSON” for the coordinates, units and source. No account needed. The viewer requires JavaScript.</p>
+          <a id="water" href="https://lupi.live/?sim=water&amp;measure=v1.2-1-3.4ca06463903e2d5c4c79814d11890a26e84102f31aa72b3393dff7f4db385d00">Measure water in Lupi <span aria-hidden="true">→</span></a>
         </section>
       </div>
     </section>
@@ -174,8 +172,8 @@
         </div>
         <div>
           <dt><a href="https://lupi.live/">Lupi in the browser</a></dt>
-          <dd>Choose “Open a file” for a LAMMPS dump or XYZ file. You can browse examples without an account. Saving a view link requires sign-in.</dd>
-          <dd><a href="https://lupi.live/library/gallery/">Gallery</a><a href="/articles/why-lupi/">Why Lupi?</a></dd>
+          <dd>Open a LAMMPS dump or XYZ file, or rotate a demo. The nickel demos use other potentials from the NIST catalog. Saving a view requires sign-in.</dd>
+          <dd><a href="https://lupi.live/library/gallery/">Gallery</a><a href="https://lupi.live/library/potentials/?elements=Ni">Nickel demos</a><a href="/articles/why-lupi/">Why Lupi?</a></dd>
         </div>
         <div>
           <dt><a href="/articles/lupine-1-0-proof-carrying-atomistic-observatory/">Lupine Desktop</a></dt>
