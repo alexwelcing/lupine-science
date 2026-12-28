@@ -103,6 +103,28 @@ try {
       assert.deepEqual([...errors, ...problems], [], `${route} at ${width}px`);
       console.log(`PASS ${route} at ${width}px`);
     }
+    // Chromium can replay the previous article’s full fonts from memory.
+    // Inspect a first visit independently so a cache hit cannot mask a fetch.
+    const guide = await browser.newPage({
+      baseURL,
+      viewport: { width, height: width === 390 ? 844 : 960 },
+      isMobile: width === 390,
+      reducedMotion: 'reduce'
+    });
+    await guide.goto('/articles/tms-2027-measuring-what-we-can-trust/');
+    await guide.evaluate(() => document.fonts.ready);
+    const faces = await guide.evaluate(() => performance.getEntriesByType('resource')
+      .map(entry => new URL(entry.name).pathname)
+      .filter(path => path.startsWith('/fonts/newsreader-')).sort());
+    assert.deepEqual(faces, ['/fonts/newsreader-tms-italic.woff2', '/fonts/newsreader-tms.woff2'],
+      'one request per conference face with no unused preload');
+    const nickel = guide.locator('.conference-cells a[href="/results/#elastic-nickel"]');
+    const target = await nickel.boundingBox();
+    assert.ok(target && target.height >= 44);
+    await nickel.press('Enter');
+    await guide.locator('#elastic-nickel:visible').waitFor();
+    assert.equal(await guide.locator('#metal-choice option:checked').textContent(), 'Nickel');
+    await guide.close();
     await page.close();
   }
   const enlarged = await browser.newPage({ baseURL, viewport: { width: 1024, height: 900 } });

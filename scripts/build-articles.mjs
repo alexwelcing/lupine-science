@@ -478,14 +478,30 @@ import { initAllShareWidgets } from "/components/share/share.mjs";
 initAllShareWidgets();
 </script>`;
 
+// Only the TMS guide needs this combination of weights. Keep the preload
+// and CSS on the same content key and retain the full faces as fallbacks.
+function conferenceFace(file) {
+  const key = assetVersion(path.join(ROOT, 'public', 'fonts', file));
+  return `/fonts/${file}?v=${key}`;
+}
+
+const TMS_ROMAN = conferenceFace('newsreader-tms.woff2');
+const TMS_ITALIC = conferenceFace('newsreader-tms-italic.woff2');
+const TMS_TYPE = `<style>
+    @font-face{font-family:Conference;src:url("${TMS_ROMAN}") format("woff2"),url("/fonts/newsreader-var.woff2") format("woff2");font-weight:400 600;font-display:swap}
+    @font-face{font-family:Conference;src:url("${TMS_ITALIC}") format("woff2"),url("/fonts/newsreader-italic-var.woff2") format("woff2");font-style:italic;font-weight:400;font-display:swap}
+    .conference-announcement{--serif:Conference,"Newsreader-fallback",Georgia,"Times New Roman",serif}
+  </style>`;
+
 export function renderHead({ title, description, url, ogTitle = title, ogDescription = description, ogUrl = url, ogImage, ogType, jsonld, preloadImage, math, videoUrl, robots = 'index,follow' }) {
+  const conference = url === SITE + '/articles/tms-2027-measuring-what-we-can-trust/';
   const styles = `<link rel="stylesheet" href="/articles/styles.css?v=${ARTICLES_STYLES_HASH}">`;
   const resources = url === SITE + '/results/' ? `${styles}
   <link rel="stylesheet" href="${elasticAsset('results.css')}">
   <link rel="preload" href="/fonts/newsreader-plate.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="${elasticAsset('cells.svg')}" as="image" fetchpriority="high">
   <script defer fetchpriority="low" src="${elasticAsset('compare.js')}"></script>`
-    : `<link rel="preload" href="/fonts/newsreader-var.woff2" as="font" type="font/woff2" crossorigin>
+    : `<link rel="preload" href="${conference ? TMS_ROMAN : '/fonts/newsreader-var.woff2'}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
 ${videoUrl ? `  <link rel="alternate" type="video/mp4" href="${esc(videoUrl)}">\n` : ''}${preloadImage ? `  <link rel="preload" href="${esc(preloadImage)}" as="image" fetchpriority="high">\n` : ''}${math ? '  <link rel="stylesheet" href="/katex/katex.min.css">\n' : ''}  ${styles}`;
   return `<meta charset="utf-8">
@@ -511,7 +527,7 @@ ${videoUrl ? `  <link rel="alternate" type="video/mp4" href="${esc(videoUrl)}">\
   <link rel="apple-touch-icon" href="/lupine-science-icon.png">
   <link rel="alternate" type="application/atom+xml" title="Lupine Science" href="/feed.xml">
   ${resources}
-  <style>${SHARE_CSS}</style>
+  ${conference ? TMS_TYPE + '\n  ' : ''}<style>${SHARE_CSS}</style>
   <script type="application/ld+json">${JSON.stringify(jsonld)}</script>`;
 }
 
