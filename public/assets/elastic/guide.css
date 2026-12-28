@@ -1,0 +1,67 @@
+/* Inlined only in the conference guide alongside its two Newsreader faces. */
+.conference-announcement {
+  --serif: Conference, "Newsreader-fallback", Georgia, "Times New Roman", serif;
+  --guide-body: "Helvetica Neue", Arial, sans-serif;
+}
+.site-header { padding: 1.1rem 0; width: min(90%, 1152px); border-bottom: 1px solid var(--ink); }
+.mark { gap: .55rem; }
+.mark b { font: 400 1.85rem/1 var(--serif); letter-spacing: -.04em; }
+.mark .tld { display: none; }
+.mark svg { height: 2.55rem; }
+.conference-announcement .site-nav {
+  font: .94rem/1 var(--guide-body);
+  gap: 0 clamp(.75rem, 2vw, 2.25rem);
+}
+.site-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.site-nav a[aria-current] { color: #9e4121; border-color: currentColor; }
+.article .article-kicker { color: #9e4121; font: .78rem/1.5 var(--mono); letter-spacing: .1em; margin: 0 0 .9rem; }
+.conference-announcement .article h1 {
+  margin: 0;
+  font: 400 clamp(2.75rem, 7.5vw, 5.35rem)/1 var(--serif);
+  letter-spacing: -.05em;
+}
+.article .article-deck { text-wrap: balance; font-size: clamp(1.25rem, 3vw, 1.65rem); line-height: 1.3; color: #364151; margin: 1rem 0 1.3rem; }
+.conference-announcement .article .article-byline {
+  max-width: none;
+  font: .9rem/1.5 var(--guide-body);
+  color: #465266;
+  padding-block: .45rem;
+  border-block: 1px solid #a4aaba;
+  gap: .25rem 1.5rem;
+}
+.article-byline li { margin: 0; flex-wrap: wrap; gap: 0 .35em; }
+.article-byline li[aria-hidden="true"] { display: none; }
+.article-byline time { color: #172233; }
+.article-byline li:last-child { margin-left: auto; gap: 0 1.25rem; }
+.article .guide-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .45rem;
+  color: #214f79;
+  font-size: 1rem;
+  text-decoration-color: #9e4121;
+  text-underline-offset: .22em;
+}
+.guide-link span { color: #9e4121; }
+#cell-guide { scroll-margin-top: 1.25rem; }
+.article-byline .article-status { border: 0; padding: 0; background: none; font: .78rem/1.6 var(--mono); color: #225d39; }
+@media (max-width: 760px) {
+  .site-header { gap: .25rem; padding: .75rem 0 0; }
+  .mark b { font-size: 1.6rem; }
+  .mark svg { height: 2rem; }
+  .conference-announcement .site-nav {
+    flex-basis: 100%;
+    justify-content: space-between;
+    gap: 0 .45rem;
+    font-size: .84rem;
+  }
+  .article-shell { padding-inline: 5%; }
+  .conference-announcement .article .article-byline { padding: .75rem 0 .25rem; display: grid; margin-bottom: 1.25rem; }
+  .article-byline li { justify-content: space-between; }
+  .article-byline li:last-child { margin-left: 0; }
+  .conference-announcement .article-hero--motion { margin-block: 1.25rem 1.5rem; }
+}
+@media (max-width: 370px) {
+  .conference-announcement .site-nav { font-size: .79rem; }
+}

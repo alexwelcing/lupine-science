@@ -90,3 +90,25 @@ test('the release check verifies both image sizes and detects a cached styleshee
   assert.ok(calls.includes('/assets/elastic/compare.js'));
   assert.ok(calls.includes('/assets/copper/facet.avif'));
 });
+
+test('the TMS article preloads its own roman face and keeps both full fallbacks', () => {
+  const html = read('/articles/tms-2027-measuring-what-we-can-trust/index.html').toString();
+  const doc = new JSDOM(html).window.document;
+  assert.match(doc.querySelector('style[media="screen"]').textContent, /font-family:Conference/);
+  assert.ok(doc.querySelector('.guide-link[href="#cell-guide"]'));
+  assert.equal(doc.querySelector('h2#cell-guide').textContent, 'Would you run the larger cell?');
+  const keys = ['newsreader-tms', 'newsreader-tms-italic'].map(face => {
+    const file = '/fonts/' + face + '.woff2';
+    const key = file + '?v=' + createHash('sha256').update(read(file)).digest('hex').slice(0, 16);
+    assert.ok(html.includes('url("' + key + '")'), key);
+    return key;
+  });
+  const hints = [...doc.querySelectorAll('link[as="font"]')].map(l => l.getAttribute('href'));
+  assert.deepEqual(hints, [keys[0], '/fonts/plex-mono-400.woff2']);
+  for (const full of ['newsreader-var', 'newsreader-italic-var']) {
+    assert.ok(html.includes('url("/fonts/' + full + '.woff2")'));
+  }
+  const total = keys.reduce((bytes, key) => bytes + read(key.split('?')[0]).length, 0);
+  assert.ok(total <= 110 * 1024);
+  assert.ok(!read('/articles/the-small-cell-held-mlip-elastic-benchmark/index.html').toString().includes('newsreader-tms'));
+});

@@ -29,6 +29,7 @@ const PUBLIC_ROOT = process.env.LUPINE_BUILD_PUBLIC_ROOT
   : path.join(ROOT, 'public');
 const OUT = path.join(PUBLIC_ROOT, 'articles');
 const SITE = 'https://lupine.science';
+const TMS_GUIDE = 'tms-2027-measuring-what-we-can-trust';
 // With no film listed, /videos/ holds only an empty state: no page links to it,
 // it is noindex, and llms.txt does not offer it (scripts/lib/film-listing.mjs).
 const FILMS_LISTED = listedFilmSlugs({ articlesDir: SRC, videosDir: path.join(PUBLIC_ROOT, 'videos') }).length > 0;
@@ -360,7 +361,7 @@ function heroFigure(slug) {
       throw new Error(`SVG hero for ${slug} requires hero-still.svg and hero.jpg fallbacks`);
     }
     const caption = HERO_CAPTIONS[slug] || 'Conceptual illustration; no plotted data.';
-    const alt = slug === 'tms-2027-measuring-what-we-can-trust'
+    const alt = slug === TMS_GUIDE
       ? 'A surveyed landscape: scattered traces connect through reference landmarks toward a flowering lupine and an unfinished path.'
       : caption;
     return `<figure class="article-hero article-hero--motion" data-svg-hero aria-labelledby="hero-caption">
@@ -478,14 +479,36 @@ import { initAllShareWidgets } from "/components/share/share.mjs";
 initAllShareWidgets();
 </script>`;
 
+// Only the TMS guide needs this combination of weights. Keep the preload
+// and CSS on the same content key and retain the full faces as fallbacks.
+function conferenceFace(file) {
+  const key = assetVersion(path.join(ROOT, 'public', 'fonts', file));
+  return `/fonts/${file}?v=${key}`;
+}
+
+const TMS_ROMAN = conferenceFace('newsreader-tms.woff2');
+const TMS_ITALIC = conferenceFace('newsreader-tms-italic.woff2');
+const TMS_TYPE = `<style media="screen">
+    @font-face{font-family:Conference;src:url("${TMS_ROMAN}") format("woff2"),url("/fonts/newsreader-var.woff2") format("woff2");font-weight:400 600;font-display:swap}
+    @font-face{font-family:Conference;src:url("${TMS_ITALIC}") format("woff2"),url("/fonts/newsreader-italic-var.woff2") format("woff2");font-style:italic;font-weight:400;font-display:swap}
+    ${fs.readFileSync(path.join(ROOT, 'public/assets/elastic/guide.css'), 'utf8').replace(/\s+/g, ' ').trim()}
+  </style>
+  <style media="print">
+    .article .article-byline{font-size:10pt}
+    .article-byline li{display:block}
+    .article .guide-link,.article-byline li[aria-hidden]{display:none}
+    .conference-cells{break-inside:avoid;background:none}
+  </style>`;
+
 export function renderHead({ title, description, url, ogTitle = title, ogDescription = description, ogUrl = url, ogImage, ogType, jsonld, preloadImage, math, videoUrl, robots = 'index,follow' }) {
+  const conference = url === SITE + '/articles/' + TMS_GUIDE + '/';
   const styles = `<link rel="stylesheet" href="/articles/styles.css?v=${ARTICLES_STYLES_HASH}">`;
   const resources = url === SITE + '/results/' ? `${styles}
   <link rel="stylesheet" href="${elasticAsset('results.css')}">
   <link rel="preload" href="/fonts/newsreader-plate.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="${elasticAsset('cells.svg')}" as="image" fetchpriority="high">
   <script defer fetchpriority="low" src="${elasticAsset('compare.js')}"></script>`
-    : `<link rel="preload" href="/fonts/newsreader-var.woff2" as="font" type="font/woff2" crossorigin>
+    : `<link rel="preload" href="${conference ? TMS_ROMAN : '/fonts/newsreader-var.woff2'}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
 ${videoUrl ? `  <link rel="alternate" type="video/mp4" href="${esc(videoUrl)}">\n` : ''}${preloadImage ? `  <link rel="preload" href="${esc(preloadImage)}" as="image" fetchpriority="high">\n` : ''}${math ? '  <link rel="stylesheet" href="/katex/katex.min.css">\n' : ''}  ${styles}`;
   return `<meta charset="utf-8">
@@ -511,7 +534,7 @@ ${videoUrl ? `  <link rel="alternate" type="video/mp4" href="${esc(videoUrl)}">\
   <link rel="apple-touch-icon" href="/lupine-science-icon.png">
   <link rel="alternate" type="application/atom+xml" title="Lupine Science" href="/feed.xml">
   ${resources}
-  <style>${SHARE_CSS}</style>
+  ${conference ? TMS_TYPE + '\n  ' : ''}<style>${SHARE_CSS}</style>
   <script type="application/ld+json">${JSON.stringify(jsonld)}</script>`;
 }
 
@@ -634,7 +657,11 @@ async function buildArticle(raw, slug) {
   if (meta.date || meta.updated || meta.status) {
     const datePart = meta.date ? `${meta.updated ? 'Originally published ' : ''}<time datetime="${esc(meta.date)}">${formatDate(meta.date)}</time>` : '';
     const updatedPart = meta.updated ? `Updated <time datetime="${esc(meta.updated)}">${formatDate(meta.updated)}</time>` : '';
-    const statusPart = `<span class="article-status ${statusClass(status)}">${esc(status)}</span>`;
+    let statusPart = `<span class="article-status ${statusClass(status)}">${esc(status)}</span>`;
+    if (slug === TMS_GUIDE) {
+      body = body.replace('<h2>Would you run the larger cell?', '<h2 id="cell-guide">Would you run the larger cell?');
+      statusPart += '<a class="guide-link" href="#cell-guide">Compare nickel and iron <span aria-hidden="true">↓</span></a>';
+    }
     if (meta.updated) {
       const parts = [datePart, updatedPart, statusPart].filter(Boolean);
       headerParts.push(`<ul class="article-byline" aria-label="Publication details">${parts.map((part, index) => `${index ? '<li aria-hidden="true"><span class="byline-sep">·</span></li>' : ''}<li>${part}</li>`).join('')}</ul>`);
