@@ -102,7 +102,7 @@ test('return visits load the matching study styles and behavior, even with a war
   assert.ok(assets.length >= 4);
   for (const asset of assets) {
     const url = new URL(asset.getAttribute('src') || asset.getAttribute('href'), 'https://lupine.science');
-    const hash = createHash('sha256').update(read('public' + url.pathname)).digest('hex').slice(0, 12);
+    const hash = createHash('sha256').update(read('public' + url.pathname)).digest('hex').slice(0, 16);
     assert.equal(url.searchParams.get('v'), hash, url.pathname);
   }
 });

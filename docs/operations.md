@@ -13,7 +13,7 @@ One workflow, `.github/workflows/ci.yml`, a few minutes end to end:
    artifact.
 2. **Deploy**: ships that exact artifact to Cloudflare Pages. Pull requests from
    this repository get a preview URL (in the run summary and the PR's
-   deployments); a push to `main` deploys production, purges the
+   deployments). A push to `main` deploys production, attempts to purge the
    `lupine.science` cache, and checks `/health`. Fork and bot pull requests
    never reach deploy credentials, and the deploy job never runs repository
    code.
@@ -23,8 +23,21 @@ It runs only when a pull request touches media, and it never blocks merging or
 deploying. Run it on demand from the Actions tab.
 
 `npm run ci` polls the newest run for your branch and prints a per-job
-breakdown (`--once`, `--branch main`, `--sha <sha>`). Unit tests are not part of
-CI; run `npm test` locally when it helps.
+breakdown (`--once`, `--branch main`, `--sha <sha>`). CI also runs lint,
+type checking, unit tests and the publication visual and smoke checks.
+
+## Verify the public edition
+
+After production deploys, run `node scripts/check-edition-live.mjs` from
+the matching main checkout. This read-only check compares the public
+homepage, copper study and Results to the built HTML before requesting their
+versioned styles, scripts and crystal images. If a page is still propagating,
+wait and run it again. Fetching a new versioned asset before its HTML has
+reached the edge can cache old bytes under the new URL.
+
+A successful health check confirms the service answers. Check the deploy
+log for any cache warning and verify the actual files before reporting the
+release live.
 
 ## Local Checks
 
