@@ -35,6 +35,13 @@ try {
         await page.locator('input[value="Cu"]').press('ArrowRight');
         assert.equal(await page.locator('table[data-metal]:visible').getAttribute('data-metal'), 'Ag');
         assert.equal(await page.locator('circle.selected[data-symbol="Ag"]').count(), 4);
+        assert.equal(await page.locator('line.selected[data-symbol="Ag"]').count(), 4);
+        assert.equal(new URL(page.url()).hash, '#silver');
+        await page.reload();
+        assert.equal(await page.locator('table[data-metal]:visible').getAttribute('data-metal'), 'Ag');
+        await page.locator('.section-heading a[href="#platinum"]').click();
+        await page.locator('#platinum table').waitFor({ state: 'visible' });
+        assert.equal(await page.locator('input:checked').getAttribute('value'), 'Pt');
         await page.locator('.comparisons').screenshot({ path: `${output}/comparison-${width}.png` });
       }
       const problems = await page.evaluate(() => {

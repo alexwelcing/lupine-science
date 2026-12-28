@@ -2,7 +2,7 @@
 
 > **Type:** Results note
 > **Date:** 2026-07-02
-> **Updated:** 2026-11-11
+> **Updated:** 2026-12-28
 > **Deck:** Universal machine-learned interatomic potentials (uMLIPs) err systematically away from equilibrium; the test is whether those errors share a single, measurable shape.
 > **Summary:** For nine fcc metals, an error field fitted to three other observables predicted the never-fitted (110) surface-energy error of four foundation MLIPs at r = 0.906 across 36 model–material cells (material-clustered 95% CI 0.82–0.96; permutation null centred near 0.44; significant for three of the four models). Used as an energy-only correction beside CHGNet, the field cut blind (110) surface-energy error from 9.7% to 1.5% on nickel and from 28.0% to 13.7% on copper: one model, two metals, one facet.
 > **Status:** Published
@@ -21,6 +21,8 @@ Foundation machine-learned interatomic potentials (uMLIPs) match near-DFT accura
 ---
 
 ## Evidence summary
+
+Read the four forecasts for [silver](/studies/copper-110/#silver) and [platinum](/studies/copper-110/#platinum) side by side with the computed errors. Then see [the separate energy correction](/studies/copper-110/#correction) tested on copper and nickel.
 
 - **Data.** 21 materials × 4 uMLIPs × up to 9 properties = 228 provenance-annotated reference values. Four models: CHGNet 0.4.2, MACE-MP-0 small, MACE-MP-0 medium, MACE-MPA-0.
 - **Method.** Measure signed errors on γ₁₀₀, γ₁₁₁, and vacancy formation energy; fit a per-(model, material) cubic field over first-shell coordination; predict the blind γ₁₁₀ error at coordination 7.

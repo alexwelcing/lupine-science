@@ -1,8 +1,9 @@
 // Publish the original pairs in HTML so all 36 comparisons survive without JS.
 // One scale across all metals. Negative signed errors are underestimates.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
-const { metals } = JSON.parse(readFileSync(new URL('../data/copper-study.json', import.meta.url)));
+const { metals, source: record } = JSON.parse(readFileSync(new URL('../data/copper-study.json', import.meta.url)));
 const file = new URL('../public/studies/copper-110/index.html', import.meta.url);
 const names = {
   Cu: 'Copper', Ag: 'Silver', Al: 'Aluminium', Au: 'Gold', Ca: 'Calcium',
@@ -17,12 +18,32 @@ const models = ['CHGNet', 'MACE-MP-0 small', 'MACE-MP-0 medium', 'MACE-MPA-0'];
 const points = [];
 const inputs = [];
 const panels = [];
+// Each row in the pinned JSON spans six lines, ordered by model, then symbol.
+const symbols = Object.keys(metals).sort();
+function recordFor(symbol, model) {
+  const start = 14 + 6 * (models.indexOf(model) * symbols.length + symbols.indexOf(symbol));
+  return record + '#L' + start + '-L' + (start + 5);
+}
+const deviations = [];
 for (const [symbol, name] of Object.entries(names)) {
+  const slug = name.toLowerCase();
+  const pairs = Object.entries(metals[symbol]);
+  const flips = pairs.filter(([, [x, y]]) => Math.sign(x) !== Math.sign(y)).length;
+  const direction = [
+    'All four forecasts got the direction right.',
+    'One forecast landed on the wrong side of zero.',
+    'Two forecasts landed on the wrong side of zero.',
+    'Three forecasts landed on the wrong side of zero.',
+    'All four forecasts landed on the wrong side of zero.'
+  ][flips];
+  const [largestModel, gap] = pairs.map(([key, [x, y]]) => [key, Math.abs(y - x)])
+    .sort((a, b) => b[1] - a[1])[0];
   inputs.push(`              <label><input type="radio" name="metal" value="${symbol}" aria-label="${symbol} ${name}"${symbol === 'Cu' ? ' checked' : ''}><span>${symbol}<small>${name}</small></span></label>`);
   const rows = models.map(model => {
     const [forecast, measured] = metals[symbol][model];
     const x = (178 + forecast * 200).toFixed(2);
     const y = (260 - measured * 200).toFixed(2);
+    deviations.push(`                <line data-symbol="${symbol}" x1="${x}" x2="${x}" y1="${(260 - forecast * 200).toFixed(2)}" y2="${y}"/>`);
     points.push(`              <circle data-symbol="${symbol}" cx="${x}" cy="${y}" r="4"/>`);
     return `
               <tr>
@@ -31,8 +52,14 @@ for (const [symbol, name] of Object.entries(names)) {
                 <td>${display(measured)}</td>
               </tr>`;
   }).join('');
-  panels.push(`          <table data-metal="${symbol}">
-            <caption>${name} (110) <span>Signed error · J/m²</span></caption>
+  panels.push(`          <div class="case" id="${slug}" tabindex="-1">
+            <div class="case-title">
+              <h3>${name} (110)</h3>
+              <a class="permalink" href="#${slug}" aria-label="Link to the ${slug} comparison">Permalink</a>
+            </div>
+            <p class="case-note">${direction} The largest miss was <a title="See the values in the published record" href="${recordFor(symbol, largestModel)}">${gap.toFixed(3)} J/m² for <span>${largestModel}</span></a>.</p>
+            <table data-metal="${symbol}">
+            <caption><span class="sr-only">${name} (110) · </span>Signed error · Model − DFT · J/m²</caption>
             <thead>
               <tr>
                 <th scope="col">Model</th>
@@ -42,7 +69,8 @@ for (const [symbol, name] of Object.entries(names)) {
             </thead>
             <tbody>${rows}
             </tbody>
-          </table>`);
+            </table>
+          </div>`);
 }
 const html = `          <fieldset hidden>
             <legend>Select a metal</legend>
@@ -63,15 +91,28 @@ ${inputs.join('\n')}
                 <text x="49" y="385">−0.6</text><text x="49" y="265">0</text><text x="49" y="145">+0.6</text><text x="49" y="25">+1.2</text>
               </g>
               <text x="70" y="44">Measured · J/m²</text>
+              <g class="deviations">
+${deviations.join('\n')}
+              </g>
 ${points.join('\n')}
             </svg>
-            <figcaption>Each dot is one model on one metal. The diagonal marks a perfect forecast. <span hidden>Four highlighted dots show the selected metal.</span></figcaption>
+            <figcaption>Each dot pairs one model with one metal. The diagonal marks a perfect forecast. <span hidden>The lines from the four highlighted dots to the diagonal show how far each forecast missed.</span></figcaption>
           </figure>
           <div class="readout">
-            <div class="sr-only" role="status"></div>
+            <div class="sr-only" role="status" aria-atomic="true"></div>
 ${panels.join('\n')}
           </div>`;
 const marker = /<!-- copper:table -->[\s\S]*?<!-- \/copper:table -->/;
 const source = readFileSync(file, 'utf8');
 if (!marker.test(source)) throw new Error('Copper table placeholder missing');
-writeFileSync(file, source.replace(marker, `<!-- copper:table -->\n${html}\n          <!-- /copper:table -->`));
+// Returning readers can have the previous study script in their daily asset
+// cache. Keep these files in lockstep with the HTML that consumes them.
+function stampAssets(markup) {
+  return markup.replace(/(\/assets\/copper\/[a-z-]+\.(?:css|js))(?:\?v=[a-f0-9]+)?/g, (_, path) => {
+    const content = readFileSync(new URL('../public' + path, import.meta.url));
+    const hash = createHash('sha256').update(content).digest('hex').slice(0, 12);
+    return path + '?v=' + hash;
+  });
+}
+const result = source.replace(marker, `<!-- copper:table -->\n${html}\n          <!-- /copper:table -->`);
+writeFileSync(file, stampAssets(result));
