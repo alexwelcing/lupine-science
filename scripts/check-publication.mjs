@@ -118,6 +118,10 @@ try {
       .filter(path => path.startsWith('/fonts/newsreader-')).sort());
     assert.deepEqual(faces, ['/fonts/newsreader-tms-italic.woff2', '/fonts/newsreader-tms.woff2'],
       'one request per conference face with no unused preload');
+    const shortcut = guide.locator('.guide-link');
+    await shortcut.press('Enter');
+    assert.equal(new URL(guide.url()).hash, '#cell-guide');
+    await guide.locator('#cell-guide').waitFor();
     const nickel = guide.locator('.conference-cells a[href="/results/#elastic-nickel"]');
     const target = await nickel.boundingBox();
     assert.ok(target && target.height >= 44);

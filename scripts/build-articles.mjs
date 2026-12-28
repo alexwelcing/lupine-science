@@ -29,6 +29,7 @@ const PUBLIC_ROOT = process.env.LUPINE_BUILD_PUBLIC_ROOT
   : path.join(ROOT, 'public');
 const OUT = path.join(PUBLIC_ROOT, 'articles');
 const SITE = 'https://lupine.science';
+const TMS_GUIDE = 'tms-2027-measuring-what-we-can-trust';
 // With no film listed, /videos/ holds only an empty state: no page links to it,
 // it is noindex, and llms.txt does not offer it (scripts/lib/film-listing.mjs).
 const FILMS_LISTED = listedFilmSlugs({ articlesDir: SRC, videosDir: path.join(PUBLIC_ROOT, 'videos') }).length > 0;
@@ -360,7 +361,7 @@ function heroFigure(slug) {
       throw new Error(`SVG hero for ${slug} requires hero-still.svg and hero.jpg fallbacks`);
     }
     const caption = HERO_CAPTIONS[slug] || 'Conceptual illustration; no plotted data.';
-    const alt = slug === 'tms-2027-measuring-what-we-can-trust'
+    const alt = slug === TMS_GUIDE
       ? 'A surveyed landscape: scattered traces connect through reference landmarks toward a flowering lupine and an unfinished path.'
       : caption;
     return `<figure class="article-hero article-hero--motion" data-svg-hero aria-labelledby="hero-caption">
@@ -490,11 +491,11 @@ const TMS_ITALIC = conferenceFace('newsreader-tms-italic.woff2');
 const TMS_TYPE = `<style>
     @font-face{font-family:Conference;src:url("${TMS_ROMAN}") format("woff2"),url("/fonts/newsreader-var.woff2") format("woff2");font-weight:400 600;font-display:swap}
     @font-face{font-family:Conference;src:url("${TMS_ITALIC}") format("woff2"),url("/fonts/newsreader-italic-var.woff2") format("woff2");font-style:italic;font-weight:400;font-display:swap}
-    .conference-announcement{--serif:Conference,"Newsreader-fallback",Georgia,"Times New Roman",serif}
+    ${fs.readFileSync(path.join(ROOT, 'public/assets/elastic/guide.css'), 'utf8').replace(/\s+/g, ' ').trim()}
   </style>`;
 
 export function renderHead({ title, description, url, ogTitle = title, ogDescription = description, ogUrl = url, ogImage, ogType, jsonld, preloadImage, math, videoUrl, robots = 'index,follow' }) {
-  const conference = url === SITE + '/articles/tms-2027-measuring-what-we-can-trust/';
+  const conference = url === SITE + '/articles/' + TMS_GUIDE + '/';
   const styles = `<link rel="stylesheet" href="/articles/styles.css?v=${ARTICLES_STYLES_HASH}">`;
   const resources = url === SITE + '/results/' ? `${styles}
   <link rel="stylesheet" href="${elasticAsset('results.css')}">
@@ -650,7 +651,11 @@ async function buildArticle(raw, slug) {
   if (meta.date || meta.updated || meta.status) {
     const datePart = meta.date ? `${meta.updated ? 'Originally published ' : ''}<time datetime="${esc(meta.date)}">${formatDate(meta.date)}</time>` : '';
     const updatedPart = meta.updated ? `Updated <time datetime="${esc(meta.updated)}">${formatDate(meta.updated)}</time>` : '';
-    const statusPart = `<span class="article-status ${statusClass(status)}">${esc(status)}</span>`;
+    let statusPart = `<span class="article-status ${statusClass(status)}">${esc(status)}</span>`;
+    if (slug === TMS_GUIDE) {
+      body = body.replace('<h2>Would you run the larger cell?', '<h2 id="cell-guide">Would you run the larger cell?');
+      statusPart += '<a class="guide-link" href="#cell-guide">Compare nickel and iron <span aria-hidden="true">↓</span></a>';
+    }
     if (meta.updated) {
       const parts = [datePart, updatedPart, statusPart].filter(Boolean);
       headerParts.push(`<ul class="article-byline" aria-label="Publication details">${parts.map((part, index) => `${index ? '<li aria-hidden="true"><span class="byline-sep">·</span></li>' : ''}<li>${part}</li>`).join('')}</ul>`);
