@@ -38,7 +38,7 @@ for (const relativePath of [
   // frontmatter `> **Ontology:** ...` lines. Required by build-articles.mjs
   // and shipped with the site so /articles/<slug>/ pages render the footer.
   'public/data/article_ontology.json',
-  // the WebGPU tier module; index.html imports it behind a navigator.gpu gate
+  // Keep the previous illustration assets available at their published URLs.
   'public/assets/ribbon-gpu.js',
   'public/lupine-science-icon.png',
   'public/lupine-science-mark.svg',
@@ -58,12 +58,14 @@ const sitemap = read('public/sitemap.xml');
 const nginx = read('nginx.conf');
 const wrangler = read('wrangler.toml');
 
-// the homepage crystal must stay provenanced: committed data + published source
+// the illustrated cutaway must link to its study and identify the lifted plane
 const requiredIndexSnippets = [
-  '/data/mof5_structure.json',
-  'Nature 402, 276',
+  '/assets/copper/facet.avif',
+  '/studies/copper-110/',
+  'Illustration of copper with the (110) surface lifted above the crystal.',
 ];
 
+if (index.includes('/data/mof5_structure.json')) requiredIndexSnippets.push('Nature 402, 276');
 for (const snippet of requiredIndexSnippets) {
   if (!index.includes(snippet)) fail(`index.html missing required snippet: ${snippet}`);
 }

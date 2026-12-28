@@ -23,12 +23,20 @@ try {
     page.on('response', response => {
       if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
     });
-    for (const route of ['/', '/results/', '/corrections/', '/about/', '/contact/']) {
+    for (const route of ['/', '/studies/copper-110/', '/results/', '/corrections/', '/about/', '/contact/']) {
       const response = await page.goto(route);
       assert.equal(response?.status(), 200, route);
       await page.evaluate(() => document.fonts.ready);
       const file = route.split('/')[1] || 'home';
       await page.screenshot({ path: `${output}/${file}-${width}.png`, animations: 'disabled' });
+      if (route === '/studies/copper-110/') {
+        await page.locator('.reveal summary').press('Space');
+        assert.ok(await page.locator('.reading').isVisible(), 'keyboard reveal');
+        await page.locator('input[value="Cu"]').press('ArrowRight');
+        assert.equal(await page.locator('table[data-metal]:visible').getAttribute('data-metal'), 'Ag');
+        assert.equal(await page.locator('circle.selected[data-symbol="Ag"]').count(), 4);
+        await page.locator('.comparisons').screenshot({ path: `${output}/comparison-${width}.png` });
+      }
       const problems = await page.evaluate(() => {
         const issues = [];
         if (document.documentElement.scrollWidth > innerWidth + 1) issues.push('page overflows horizontally');

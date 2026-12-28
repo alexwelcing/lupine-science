@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can we predict the error in copper? — Lupine Science</title>
+  <meta name="description" content="A blind surface-energy forecast for copper, all 36 model–metal comparisons, and the separate experiment that tested a correction.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://lupine.science/studies/copper-110/">
+  <meta property="og:title" content="Can we predict the error in copper? — Lupine Science">
+  <meta property="og:description" content="A blind surface-energy forecast for copper, all 36 model–metal comparisons, and the separate experiment that tested a correction.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://lupine.science/studies/copper-110/">
+  <meta property="og:image" content="https://lupine.science/assets/copper/cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Can we predict the error in copper? — Lupine Science">
+  <meta name="twitter:description" content="A blind surface-energy forecast for copper, all 36 model–metal comparisons, and the separate experiment that tested a correction.">
+  <meta name="twitter:image" content="https://lupine.science/assets/copper/cover.jpg">
+  <meta name="theme-color" content="#f9f7f0">
+  <link rel="icon" type="image/svg+xml" href="/lupine-science-mark.svg">
+  <link rel="preload" href="/fonts/newsreader-plate.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/newsreader-plate-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/copper/edition.css">
+  <link rel="stylesheet" href="/assets/copper/study.css">
+  <script defer src="/assets/copper/edition.js"></script>
+</head>
+<body class="study">
+  <a class="skip" href="#forecast">Skip to the forecast</a>
+  <header class="mast">
+    <a class="mark" href="/" aria-label="Lupine Science home">
+      <img src="/lupine-science-mark.svg" width="42" height="50" alt="">
+      <span>Lupine Science</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="/results/">Results</a>
+      <a href="/articles/">Articles</a>
+      <a href="/about/">About</a>
+      <a href="/corrections/">Corrections</a>
+    </nav>
+    <a class="contact-us" href="/contact/">Contact <span aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 19 19 5M6 5h13v13"/></svg></span></a>
+  </header>
+
+  <main>
+    <article>
+      <header class="lead">
+        <div>
+          <p class="kicker">Interactive study · Copper (110)</p>
+          <h1>Can we predict <em>the error?</em></h1>
+        </div>
+        <div>
+          <p>Exposing a new face of copper takes energy. The cost depends on which way you cut the crystal. Even on the same metal, a model can get one face right and another wrong.</p>
+          <p class="fine">Lupine Science · Published · Not yet peer-reviewed</p>
+        </div>
+      </header>
+
+      <section class="forecast" id="forecast" aria-labelledby="hidden-face">
+        <div class="prompt">
+          <p class="folio">01 / The blind test</p>
+          <h2 id="hidden-face">Leave one face out.</h2>
+          <p>CHGNet is a machine-learned interatomic potential. It estimates energy from the arrangement of atoms. We checked its errors on two copper faces, (100) and (111), and on removing one atom.</p>
+          <p>We used those three errors to forecast a fourth, keeping the (110) face out of the fit.</p>
+          <a href="#inputs">See the three inputs</a>
+        </div>
+        <div class="instrument">
+          <p class="folio">Cu (110) · Signed error in J/m²</p>
+          <h3>Forecast <strong>−0.395</strong></h3>
+          <p>A negative sign means CHGNet comes in below the reference.</p>
+          <div class="scale" aria-hidden="true">
+            <span class="forecast-mark"></span>
+            <span class="actual-mark"></span>
+            <span class="ticks"><span>−0.5</span><span>−0.4</span><span>−0.3</span><span>−0.2</span><span>−0.1</span><span>0</span></span>
+          </div>
+          <details class="reveal">
+            <summary><span>Reveal the measured error</span><span>Hide the measured error</span></summary>
+            <div class="reading">
+              <h3>Measured <strong>−0.436</strong></h3>
+              <p>The forecast got the direction right. It missed the size of the error by <b>0.041 J/m²</b>.</p>
+              <p>CHGNet gave 1.125 J/m². The reference calculation gave 1.561 J/m². Subtract the reference from the model to get the signed error.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+      <p class="credit">Surface energy is in joules per square meter. Here we measure error against <a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/bound/Cu_fcc_chgnet.evidence.json#L60-L65">Tran et al.’s density functional theory calculations</a> (PBE). No lab measurement enters this comparison.</p>
+
+      <details class="method" id="inputs">
+        <summary>How three measurements become a forecast</summary>
+        <div class="method-body">
+          <figure>
+            <img loading="lazy" src="/assets/copper/facet.avif" srcset="/assets/copper/small.avif 740w, /assets/copper/facet.avif 1300w" sizes="(max-width: 760px) 90vw, 43vw" width="1300" height="1040" alt="The top rows of copper atoms sit above three deeper layers.">
+            <figcaption>Illustration of a face-centered cubic lattice. We’ve lifted and brightened the (110) layer to show the cut.</figcaption>
+          </figure>
+          <div>
+            <p>An atom deep inside copper has 12 nearest neighbors. An atom on the (100) face has eight. On (111) it has nine. An atom next to an empty site has eleven.</p>
+            <table>
+              <caption>CHGNet on copper</caption>
+              <thead><tr><th scope="col">Input</th><th scope="col">Model</th><th scope="col">Reference</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">(100) · J/m²</th><td>1.018</td><td>1.468</td></tr>
+                <tr><th scope="row">(111) · J/m²</th><td>0.836</td><td>1.314</td></tr>
+                <tr><th scope="row">Vacancy · eV</th><td>0.712</td><td>1.070</td></tr>
+              </tbody>
+            </table>
+            <p>A vacancy is a missing atom. Its formation energy is in electronvolts (eV). We converted each difference into an error per atom. Extending the line from nine to eight neighbors gave us an estimate at seven, the exposed atoms on (110). We included the eleven-neighbor layer below and converted back to energy per area.</p>
+            <p>The <a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/bound/Cu_fcc_chgnet.evidence.json#L44-L73">full-precision inputs</a> cite Tran et al. for the surfaces (Dryad DOI 10.5061/dryad.f2n6f) and Angsten et al. for the vacancy. The <a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/paper/figures/envfield/figures_manifest.json#L508-L518">forecast formula</a> uses the model’s relaxed lattice spacing. We rounded the displayed values.</p>
+          </div>
+        </div>
+      </details>
+
+      <section id="compare" class="chapter" aria-labelledby="compare-title">
+        <div class="section-heading">
+          <div>
+            <p class="kicker">02 / The other 35 cases</p>
+            <h2 id="compare-title">What about other metals?</h2>
+          </div>
+          <p>We ran the same test on nine face-centered cubic metals with four models. Try silver (Ag). Two models switch sides of zero between forecast and measurement.</p>
+        </div>
+        <div class="comparisons">
+          <!-- copper:table -->
+          <fieldset hidden>
+            <legend>Select a metal</legend>
+            <div class="selector">
+              <label><input type="radio" name="metal" value="Cu" aria-label="Cu Copper" checked><span>Cu<small>Copper</small></span></label>
+              <label><input type="radio" name="metal" value="Ag" aria-label="Ag Silver"><span>Ag<small>Silver</small></span></label>
+              <label><input type="radio" name="metal" value="Al" aria-label="Al Aluminium"><span>Al<small>Aluminium</small></span></label>
+              <label><input type="radio" name="metal" value="Au" aria-label="Au Gold"><span>Au<small>Gold</small></span></label>
+              <label><input type="radio" name="metal" value="Ca" aria-label="Ca Calcium"><span>Ca<small>Calcium</small></span></label>
+              <label><input type="radio" name="metal" value="Ni" aria-label="Ni Nickel"><span>Ni<small>Nickel</small></span></label>
+              <label><input type="radio" name="metal" value="Pd" aria-label="Pd Palladium"><span>Pd<small>Palladium</small></span></label>
+              <label><input type="radio" name="metal" value="Pt" aria-label="Pt Platinum"><span>Pt<small>Platinum</small></span></label>
+              <label><input type="radio" name="metal" value="Sr" aria-label="Sr Strontium"><span>Sr<small>Strontium</small></span></label>
+            </div>
+          </fieldset>
+          <figure class="scatter">
+            <svg viewBox="0 0 448 445" role="img" aria-label="Measured error versus forecast for all 36 cases. Dots cluster near the diagonal with exceptions including platinum and nickel.">
+              <path class="grid" d="M58 20H418V380H58Z M58 140H418 M298 20V380"/>
+              <path class="axes" d="M58 260H418 M178 20V380"/>
+              <path class="diagonal" d="M58 380L418 20"/>
+              <g text-anchor="middle">
+                <text x="58" y="403">−0.6</text><text x="178" y="403">0</text><text x="298" y="403">+0.6</text><text x="418" y="403">+1.2</text>
+                <text x="238" y="435">Forecast · J/m²</text>
+              </g>
+              <g text-anchor="end">
+                <text x="49" y="385">−0.6</text><text x="49" y="265">0</text><text x="49" y="145">+0.6</text><text x="49" y="25">+1.2</text>
+              </g>
+              <text x="70" y="44">Measured · J/m²</text>
+              <circle data-symbol="Cu" cx="98.91" cy="347.29" r="4"/>
+              <circle data-symbol="Cu" cx="199.77" cy="242.31" r="4"/>
+              <circle data-symbol="Cu" cx="187.57" cy="258.80" r="4"/>
+              <circle data-symbol="Cu" cx="174.14" cy="269.43" r="4"/>
+              <circle data-symbol="Ag" cx="138.13" cy="308.13" r="4"/>
+              <circle data-symbol="Ag" cx="210.53" cy="243.73" r="4"/>
+              <circle data-symbol="Ag" cx="186.16" cy="264.37" r="4"/>
+              <circle data-symbol="Ag" cx="189.93" cy="264.06" r="4"/>
+              <circle data-symbol="Al" cx="94.97" cy="352.02" r="4"/>
+              <circle data-symbol="Al" cx="168.48" cy="281.39" r="4"/>
+              <circle data-symbol="Al" cx="169.53" cy="285.35" r="4"/>
+              <circle data-symbol="Al" cx="204.07" cy="266.81" r="4"/>
+              <circle data-symbol="Au" cx="99.57" cy="336.21" r="4"/>
+              <circle data-symbol="Au" cx="207.06" cy="224.01" r="4"/>
+              <circle data-symbol="Au" cx="186.86" cy="250.02" r="4"/>
+              <circle data-symbol="Au" cx="191.51" cy="243.40" r="4"/>
+              <circle data-symbol="Ca" cx="166.04" cy="288.04" r="4"/>
+              <circle data-symbol="Ca" cx="190.66" cy="264.44" r="4"/>
+              <circle data-symbol="Ca" cx="181.60" cy="274.22" r="4"/>
+              <circle data-symbol="Ca" cx="176.46" cy="274.19" r="4"/>
+              <circle data-symbol="Ni" cx="125.52" cy="304.26" r="4"/>
+              <circle data-symbol="Ni" cx="240.52" cy="148.67" r="4"/>
+              <circle data-symbol="Ni" cx="103.63" cy="288.96" r="4"/>
+              <circle data-symbol="Ni" cx="404.87" cy="63.84" r="4"/>
+              <circle data-symbol="Pd" cx="97.93" cy="333.76" r="4"/>
+              <circle data-symbol="Pd" cx="209.38" cy="212.60" r="4"/>
+              <circle data-symbol="Pd" cx="147.38" cy="257.59" r="4"/>
+              <circle data-symbol="Pd" cx="198.05" cy="249.28" r="4"/>
+              <circle data-symbol="Pt" cx="72.03" cy="326.80" r="4"/>
+              <circle data-symbol="Pt" cx="221.77" cy="136.85" r="4"/>
+              <circle data-symbol="Pt" cx="137.40" cy="266.67" r="4"/>
+              <circle data-symbol="Pt" cx="215.01" cy="181.89" r="4"/>
+              <circle data-symbol="Sr" cx="159.98" cy="291.50" r="4"/>
+              <circle data-symbol="Sr" cx="173.59" cy="277.40" r="4"/>
+              <circle data-symbol="Sr" cx="172.15" cy="280.21" r="4"/>
+              <circle data-symbol="Sr" cx="168.97" cy="275.62" r="4"/>
+            </svg>
+            <figcaption>Each dot is one model on one metal. The diagonal marks a perfect forecast. <span hidden>Four highlighted dots show the selected metal.</span></figcaption>
+          </figure>
+          <div class="readout">
+            <div class="sr-only" role="status"></div>
+          <table data-metal="Cu">
+            <caption>Copper (110) <span>Signed error · J/m²</span></caption>
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">Forecast</th>
+                <th scope="col">Measured</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">CHGNet</th>
+                <td>−0.395</td>
+                <td>−0.436</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MP-0 small</th>
+                <td>+0.109</td>
+                <td>+0.088</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MP-0 medium</th>
+                <td>+0.048</td>
+                <td>+0.006</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MPA-0</th>
+                <td>−0.019</td>
+                <td>−0.047</td>
+              </tr>
+            </tbody>
+          </table>
+          <table data-metal="Ag">
+            <caption>Silver (110) <span>Signed error · J/m²</span></caption>
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">Forecast</th>
+                <th scope="col">Measured</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">CHGNet</th>
+                <td>−0.199</td>
+                <td>−0.241</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MP-0 small</th>
+                <td>+0.163</td>
+                <td>+0.081</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MP-0 medium</th>
+                <td>+0.041</td>
+                <td>−0.022</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MPA-0</th>
+                <td>+0.060</td>
+                <td>−0.020</td>
+              </tr>
+            </tbody>
+          </table>
+          <table data-metal="Al">
+            <caption>Aluminium (110) <span>Signed error · J/m²</span></caption>
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">Forecast</th>
+                <th scope="col">Measured</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">CHGNet</th>
+                <td>−0.415</td>
+                <td>−0.460</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MP-0 small</th>
+                <td>−0.048</td>
+                <td>−0.107</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MP-0 medium</th>
+                <td>−0.042</td>
+                <td>−0.127</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MPA-0</th>
+                <td>+0.130</td>
+                <td>−0.034</td>
+              </tr>
+            </tbody>
+          </table>
+          <table data-metal="Au">
+            <caption>Gold (110) <span>Signed error · J/m²</span></caption>
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">Forecast</th>
+                <th scope="col">Measured</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">CHGNet</th>
+                <td>−0.392</td>
+                <td>−0.381</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MP-0 small</th>
+                <td>+0.145</td>
+                <td>+0.180</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MP-0 medium</th>
+                <td>+0.044</td>
+                <td>+0.050</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MPA-0</th>
+                <td>+0.068</td>
+                <td>+0.083</td>
+              </tr>
+            </tbody>
+          </table>
+          <table data-metal="Ca">
+            <caption>Calcium (110) <span>Signed error · J/m²</span></caption>
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">Forecast</th>
+                <th scope="col">Measured</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">CHGNet</th>
+                <td>−0.060</td>
+                <td>−0.140</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MP-0 small</th>
+                <td>+0.063</td>
+                <td>−0.022</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MP-0 medium</th>
+                <td>+0.018</td>
+                <td>−0.071</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MPA-0</th>
+                <td>−0.008</td>
+                <td>−0.071</td>
+              </tr>
+            </tbody>
+          </table>
+          <table data-metal="Ni">
+            <caption>Nickel (110) <span>Signed error · J/m²</span></caption>
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">Forecast</th>
+                <th scope="col">Measured</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">CHGNet</th>
+                <td>−0.262</td>
+                <td>−0.221</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MP-0 small</th>
+                <td>+0.313</td>
+                <td>+0.557</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MP-0 medium</th>
+                <td>−0.372</td>
+                <td>−0.145</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MPA-0</th>
+                <td>+1.134</td>
+                <td>+0.981</td>
+              </tr>
+            </tbody>
+          </table>
+          <table data-metal="Pd">
+            <caption>Palladium (110) <span>Signed error · J/m²</span></caption>
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">Forecast</th>
+                <th scope="col">Measured</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">CHGNet</th>
+                <td>−0.400</td>
+                <td>−0.369</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MP-0 small</th>
+                <td>+0.157</td>
+                <td>+0.237</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MP-0 medium</th>
+                <td>−0.153</td>
+                <td>+0.012</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MPA-0</th>
+                <td>+0.100</td>
+                <td>+0.054</td>
+              </tr>
+            </tbody>
+          </table>
+          <table data-metal="Pt">
+            <caption>Platinum (110) <span>Signed error · J/m²</span></caption>
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">Forecast</th>
+                <th scope="col">Measured</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">CHGNet</th>
+                <td>−0.530</td>
+                <td>−0.334</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MP-0 small</th>
+                <td>+0.219</td>
+                <td>+0.616</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MP-0 medium</th>
+                <td>−0.203</td>
+                <td>−0.033</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MPA-0</th>
+                <td>+0.185</td>
+                <td>+0.391</td>
+              </tr>
+            </tbody>
+          </table>
+          <table data-metal="Sr">
+            <caption>Strontium (110) <span>Signed error · J/m²</span></caption>
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">Forecast</th>
+                <th scope="col">Measured</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">CHGNet</th>
+                <td>−0.090</td>
+                <td>−0.157</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MP-0 small</th>
+                <td>−0.022</td>
+                <td>−0.087</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MP-0 medium</th>
+                <td>−0.029</td>
+                <td>−0.101</td>
+              </tr>
+              <tr>
+                <th scope="row">MACE-MPA-0</th>
+                <td>−0.045</td>
+                <td>−0.078</td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+          <!-- /copper:table -->
+        </div>
+        <div class="interpretation">
+          <p>Across 36 cases, forecast and measured errors tracked each other <b>(r = 0.906, material-clustered 95% interval 0.82–0.96, permutation average 0.44, significant for three of the four models)</b>.</p>
+          <p>Shuffling the metals within each model still gives a positive correlation because models differ in scale. MACE-MP-0 medium alone fell short of significance (r = 0.47, p = 0.10, nine metals). <a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L231-L296">Check the statistics</a>.</p>
+        </div>
+      </section>
+
+      <section class="chapter" aria-labelledby="correction-title">
+        <div class="section-heading">
+          <div>
+            <p class="kicker">03 / A separate experiment</p>
+            <h2 id="correction-title">Can we <em>correct</em> it?</h2>
+          </div>
+          <p>The forecast tells us how far off the model might be. To test a correction, we added an energy term to CHGNet and let the atoms settle again. We tried just two metals on one face, (110).</p>
+        </div>
+        <div class="correction">
+          <div>
+            <h3>Absolute surface-energy error</h3>
+            <p>Percentage of the reference value</p>
+            <p class="key"><span>Original</span> <span>With correction</span></p>
+          </div>
+          <div class="bars">
+            <h4>Copper</h4>
+            <p><span class="sr-only">Original</span><i style="--length:93.333"></i>28.0%</p>
+            <p><span class="sr-only">With correction</span><i style="--length:45.667"></i>13.7%</p>
+            <h4>Nickel</h4>
+            <p><span class="sr-only">Original</span><i style="--length:32.333"></i>9.7%</p>
+            <p><span class="sr-only">With correction</span><i style="--length:5"></i>1.5%</p>
+          </div>
+        </div>
+        <div class="interpretation">
+          <p>The corrected copper energy reached 1.347 J/m². That still leaves a 13.7% error. The earlier 0.041 J/m² gap describes how close the forecast came to the original error.</p>
+          <p>On disturbed nickel slabs, force error hardly changed against a proxy model (MACE-MPA-0). We have no general correction for other surfaces or alloys. <a href="/articles/four-gates-three-honest-failures-one-live-experiment/">See which other tests failed</a>.</p>
+        </div>
+      </section>
+
+      <section class="record" aria-labelledby="sources">
+        <div>
+          <h2 id="sources">Follow the evidence</h2>
+          <p>First-party data by Lupine Science, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We grouped the published pairs by metal and rounded them for display. Third-party references retain their own terms.</p>
+        </div>
+        <ul>
+          <li><a href="/articles/a-smooth-environment-resolved-error-field/">Read the complete study</a></li>
+          <li><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L12-L230">All 36 signed errors and forecasts</a></li>
+          <li><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/envfield_experiment/report.json">Separate CHGNet correction record</a></li>
+          <li><a href="/results/">Every result, including failures</a></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+  <!-- discovery:footer -->
+  <footer class="foot">
+    <span class="creed">Evidence before claim.</span>
+    <nav class="foot-nav" aria-label="Footer"><a href="/">Home</a> · <a href="/results/">Results</a> · <a href="/articles/">Articles</a> · <a href="/about/">About</a> · <a href="/corrections/">Corrections</a> · <a href="https://library.lupine.science">Library</a> · <a href="https://lupi.live">LUPI</a> · <a href="https://github.com/alexwelcing/lupine">GitHub</a></nav>
+    <span class="contact">Lupine Science · <a class="mail" href="/about/#contact" data-u="alex" data-d="lupinesci.com">alex [at] lupinesci.com</a></span>
+    <span class="licence">Code MIT · our text and data CC BY 4.0 unless noted · third-party material keeps its own licence</span>
+  </footer>
+  <!-- /discovery:footer -->
+</body>
+</html>

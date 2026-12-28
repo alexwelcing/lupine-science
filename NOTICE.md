@@ -23,7 +23,8 @@ CC BY-SA 4.0 / ODbL).
 - Fonts, self-hosted in `public/fonts/`, all under the SIL Open Font License
   1.1:
   - Newsreader (Production Type), glyph subsets built by
-    `scripts/build-fonts.mjs`;
+    `scripts/build-fonts.mjs`. The copper study uses static display instances
+    of those local subsets (weight 400, optical size 38 upright and 48 italic);
   - IBM Plex Mono (IBM), glyph subsets built by `scripts/build-fonts.mjs`;
   - Noto Serif (Google), `proof-unicode.ttf`, used in generated PDFs;
   - Noto Sans Math (Google), `proof-math.ttf`, used in generated PDFs.

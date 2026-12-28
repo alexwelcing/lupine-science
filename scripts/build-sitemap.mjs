@@ -67,6 +67,7 @@ const urls = [
     ? [{ loc: `${SITE}/corrections/`, lastmod: correctionsUpdated() }]
     : []),
   { loc: `${SITE}/articles/`, lastmod: null },
+  { loc: `${SITE}/studies/copper-110/`, lastmod: null },
   ...(filmPages.length ? [{ loc: `${SITE}/videos/`, lastmod: null }] : []),
   // /atlas/ is the wiki-driven ontology page (see scripts/build-atlas-nodes.mjs).
   // No intrinsic date — the page is generated from the wiki DB at build time.

@@ -102,11 +102,12 @@ test('homepage keeps only the lanes row, the next appearance and the footer belo
   for (const gone of [/class="tested-table"/, /id="lean"/, /rail-ledger/, /Recent notes/, /scope-strip/]) {
     assert.doesNotMatch(home, gone);
   }
-  // the background keeps one caption line, with the MOF-5 credit and the
-  // disclaimer that its classical-potential curves say nothing about MLIPs
-  assert.match(home, /<p class="art-note">Background illustration, not a result:[^]*Li, Eddaoudi, O’Keeffe &amp; Yaghi, Nature 402, 276 \(1999\)/);
-  const caption = home.match(/<p class="art-note">([\s\S]*?)<\/p>/)?.[1] || '';
-  assert.match(caption, /four classical \(EAM\) potentials, which says nothing about machine-learned potentials/);
+  const doc = new JSDOM(home).window.document;
+  const study = doc.querySelector('a.plate');
+  assert.equal(study.getAttribute('href'), '/studies/copper-110/');
+  assert.match(study.querySelector('img').alt, /[Ii]llustration of copper.*\(110\)/);
+  // A copper study must never accidentally reuse the old MOF or classical data.
+  assert.doesNotMatch(home, /mof5_structure|benchmark_manifold|ribbon-gpu/);
 });
 
 test('/results/ carries every tested row, the cannot-claim list, the Lean scope and the ledgers', () => {
