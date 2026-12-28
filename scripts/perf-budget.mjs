@@ -14,7 +14,7 @@ const PUBLIC = path.join(ROOT, 'public');
 const BUDGETS = {
   // per-page cold transfer, videos excluded (they are preload=none / user-initiated)
   page: {
-    '/': 180 * 1024,              // both responsive plates + display font subsets
+    '/': 125 * 1024,              // both responsive plates + display font subsets
     '/studies/copper-110/': 180 * 1024,
     '/articles/': 2500 * 1024,
     '/brand-assets/': 45000 * 1024,

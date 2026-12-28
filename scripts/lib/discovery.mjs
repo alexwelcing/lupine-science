@@ -366,10 +366,18 @@ export function renderResultsMain(company, { asOf } = {}) {
     `      <p class="results-note">${inlineMarkup(n)}</p>`).join('\n');
   return `  <main id="content" class="article-shell about results">
     <article class="article">
-      <p class="article-kicker">Results · updated <time datetime="${escapeHtml(asOf)}">${escapeHtml(formatLongDate(asOf))}</time></p>
-      <h1>Results</h1>
-      <p class="lead">${escapeHtml(RESULTS_LEDE)}</p>
-      <p class="results-note">${inlineMarkup(company.resultStudy)}</p>
+      <header class="results-intro">
+        <div>
+          <p class="article-kicker">Updated <time datetime="${escapeHtml(asOf)}">${escapeHtml(formatLongDate(asOf))}</time></p>
+          <h1>Results</h1>
+          <p class="lead">${escapeHtml(RESULTS_LEDE)}</p>
+        </div>
+        <aside aria-labelledby="study-question">
+          <p class="study-kicker">Interactive study · Surface energy</p>
+          <p class="study-question" id="study-question">${escapeHtml(company.resultStudy.question)}</p>
+          <p class="study-links">${inlineMarkup(company.resultStudy.text)}</p>
+        </aside>
+      </header>
 
       <h2 id="tested">Every result, failures included</h2>
       ${renderTestedTable(company)}

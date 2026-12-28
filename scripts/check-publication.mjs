@@ -15,6 +15,7 @@ try {
       baseURL,
       viewport: { width, height: width === 390 ? 844 : 960 },
       isMobile: width === 390,
+      deviceScaleFactor: width === 390 ? 3 : 1,
       reducedMotion: 'reduce'
     });
     /** @type {string[]} */
@@ -27,8 +28,16 @@ try {
       const response = await page.goto(route);
       assert.equal(response?.status(), 200, route);
       await page.evaluate(() => document.fonts.ready);
+      if (route === '/') {
+        const requested = await page.evaluate(() => performance.getEntriesByType('resource')
+          .map(entry => new URL(entry.name).pathname)
+          .filter(path => path.startsWith('/assets/copper/') && path.endsWith('.avif')));
+        const plate = width === 390 ? 'facet' : 'small';
+        assert.deepEqual(requested, ['/assets/copper/' + plate + '.avif'], 'one responsive plate');
+        assert.ok(await page.locator('.lattice').evaluate(img => img instanceof HTMLImageElement && img.naturalWidth > 0));
+      }
       const file = route.split('/')[1] || 'home';
-      await page.screenshot({ path: `${output}/${file}-${width}.png`, animations: 'disabled' });
+      await page.screenshot({ path: `${output}/${file}-${width}.png`, animations: 'disabled', scale: 'css' });
       if (route === '/studies/copper-110/') {
         await page.locator('.reveal summary').press('Space');
         assert.ok(await page.locator('.reading').isVisible(), 'keyboard reveal');

@@ -105,10 +105,10 @@ ${panels.join('\n')}
 const marker = /<!-- copper:table -->[\s\S]*?<!-- \/copper:table -->/;
 const source = readFileSync(file, 'utf8');
 if (!marker.test(source)) throw new Error('Copper table placeholder missing');
-// Returning readers can have the previous study script in their daily asset
-// cache. Keep these files in lockstep with the HTML that consumes them.
+// Scripts, styles and illustrations may be cached for up to a week. Stamp the
+// homepage preload and both responsive images with the same content version.
 function stampAssets(markup) {
-  return markup.replace(/(\/assets\/copper\/[a-z-]+\.(?:css|js))(?:\?v=[a-f0-9]+)?/g, (_, path) => {
+  return markup.replace(/(\/assets\/copper\/[a-z-]+\.(?:css|js|avif))(?:\?v=[a-f0-9]+)?/g, (_, path) => {
     const content = readFileSync(new URL('../public' + path, import.meta.url));
     const hash = createHash('sha256').update(content).digest('hex').slice(0, 12);
     return path + '?v=' + hash;
@@ -116,3 +116,5 @@ function stampAssets(markup) {
 }
 const result = source.replace(marker, `<!-- copper:table -->\n${html}\n          <!-- /copper:table -->`);
 writeFileSync(file, stampAssets(result));
+const home = new URL('../public/index.html', import.meta.url);
+writeFileSync(home, stampAssets(readFileSync(home, 'utf8')));
