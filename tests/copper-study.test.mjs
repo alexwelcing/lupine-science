@@ -53,3 +53,46 @@ test('the study is discoverable with a canonical URL and a local share image', (
   assert.equal(document.querySelector('link[rel=canonical]').href, 'https://lupine.science' + path);
   assert.equal(document.querySelector('meta[property="og:image"]').content, 'https://lupine.science/assets/copper/cover.jpg');
 });
+
+test('permalinks lead to complete cases with signed gaps and exact source lines', () => {
+  const lines = {
+    copper: 146, silver: 68, aluminium: 182, gold: 80, calcium: 140,
+    nickel: 98, palladium: 158, platinum: 110, strontium: 170
+  };
+  const seen = new Set();
+  for (const [slug, start] of Object.entries(lines)) {
+    const panel = document.getElementById(slug);
+    assert.ok(panel && !panel.hidden);
+    assert.equal(panel.querySelector('.permalink').getAttribute('href'), '#' + slug);
+    assert.match(panel.querySelector('caption').textContent, /Model − DFT · J\/m²/);
+    const sym = panel.querySelector('table').dataset.metal;
+    seen.add(sym);
+    const pairs = Object.entries(metals[sym]);
+    const max = Math.max(...pairs.map(([, [x, y]]) => Math.abs(x - y)));
+    const largest = pairs.find(([, [x, y]]) => Math.abs(x - y) === max)[0];
+    const note = panel.querySelector('.case-note');
+    const count = pairs.filter(([, [x, y]]) => x * y < 0).length;
+    assert.ok(note.textContent.startsWith(['All four', 'One forecast', 'Two forecasts'][count]));
+    const sourceLink = note.querySelector('a');
+    assert.equal(sourceLink.textContent, max.toFixed(3) + ' J/m² for ' + largest);
+    assert.equal(sourceLink.href, source + '#L' + start + '-L' + (start + 5));
+    const guides = document.querySelectorAll(`line[data-symbol="${sym}"]`);
+    assert.equal(guides.length, 4);
+    for (const [i, line] of guides.entries()) {
+      const [x, y] = pairs[i][1];
+      const values = ['x1', 'x2', 'y1', 'y2'].map(k => line.getAttribute(k));
+      assert.deepEqual(values, [178 + x * 200, 178 + x * 200, 260 - x * 200, 260 - y * 200].map(v => v.toFixed(2)));
+    }
+  }
+  assert.equal(seen.size, 9);
+});
+
+test('both entry points reach the two contrasting examples and the distinct correction', () => {
+  for (const page of ['results', 'articles/a-smooth-environment-resolved-error-field']) {
+    const { document: entry } = new JSDOM(read('public/' + page + '/index.html')).window;
+    for (const id of ['silver', 'platinum', 'correction']) {
+      assert.ok(entry.querySelector(`a[href="${path}#${id}"]`));
+      assert.ok(document.getElementById(id));
+    }
+  }
+});

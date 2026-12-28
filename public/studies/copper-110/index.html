@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="/assets/copper/edition.css">
   <link rel="stylesheet" href="/assets/copper/study.css">
   <script defer src="/assets/copper/edition.js"></script>
+  <script defer src="/assets/copper/compare.js"></script>
 </head>
 <body class="study">
   <a class="skip" href="#forecast">Skip to the forecast</a>
@@ -111,10 +112,10 @@
       <section id="compare" class="chapter" aria-labelledby="compare-title">
         <div class="section-heading">
           <div>
-            <p class="kicker">02 / The other 35 cases</p>
-            <h2 id="compare-title">What about other metals?</h2>
+            <p class="kicker">02 / Nine metals, four models</p>
+            <h2 id="compare-title">Right sign, <em>wrong size?</em></h2>
           </div>
-          <p>We ran the same test on nine face-centered cubic metals with four models. Try silver (Ag). Two models switch sides of zero between forecast and measurement.</p>
+          <p>On <a href="#silver">silver</a>, two forecasts miss even the sign. On <a href="#platinum">platinum</a>, all four get the sign right. Look at how far one still misses. We measure each error against a density functional theory (DFT) calculation.</p>
         </div>
         <div class="comparisons">
           <!-- copper:table -->
@@ -145,6 +146,44 @@
                 <text x="49" y="385">−0.6</text><text x="49" y="265">0</text><text x="49" y="145">+0.6</text><text x="49" y="25">+1.2</text>
               </g>
               <text x="70" y="44">Measured · J/m²</text>
+              <g class="deviations">
+                <line data-symbol="Cu" x1="98.91" x2="98.91" y1="339.09" y2="347.29"/>
+                <line data-symbol="Cu" x1="199.77" x2="199.77" y1="238.23" y2="242.31"/>
+                <line data-symbol="Cu" x1="187.57" x2="187.57" y1="250.43" y2="258.80"/>
+                <line data-symbol="Cu" x1="174.14" x2="174.14" y1="263.86" y2="269.43"/>
+                <line data-symbol="Ag" x1="138.13" x2="138.13" y1="299.87" y2="308.13"/>
+                <line data-symbol="Ag" x1="210.53" x2="210.53" y1="227.47" y2="243.73"/>
+                <line data-symbol="Ag" x1="186.16" x2="186.16" y1="251.84" y2="264.37"/>
+                <line data-symbol="Ag" x1="189.93" x2="189.93" y1="248.07" y2="264.06"/>
+                <line data-symbol="Al" x1="94.97" x2="94.97" y1="343.03" y2="352.02"/>
+                <line data-symbol="Al" x1="168.48" x2="168.48" y1="269.52" y2="281.39"/>
+                <line data-symbol="Al" x1="169.53" x2="169.53" y1="268.47" y2="285.35"/>
+                <line data-symbol="Al" x1="204.07" x2="204.07" y1="233.93" y2="266.81"/>
+                <line data-symbol="Au" x1="99.57" x2="99.57" y1="338.43" y2="336.21"/>
+                <line data-symbol="Au" x1="207.06" x2="207.06" y1="230.94" y2="224.01"/>
+                <line data-symbol="Au" x1="186.86" x2="186.86" y1="251.14" y2="250.02"/>
+                <line data-symbol="Au" x1="191.51" x2="191.51" y1="246.49" y2="243.40"/>
+                <line data-symbol="Ca" x1="166.04" x2="166.04" y1="271.96" y2="288.04"/>
+                <line data-symbol="Ca" x1="190.66" x2="190.66" y1="247.34" y2="264.44"/>
+                <line data-symbol="Ca" x1="181.60" x2="181.60" y1="256.40" y2="274.22"/>
+                <line data-symbol="Ca" x1="176.46" x2="176.46" y1="261.54" y2="274.19"/>
+                <line data-symbol="Ni" x1="125.52" x2="125.52" y1="312.48" y2="304.26"/>
+                <line data-symbol="Ni" x1="240.52" x2="240.52" y1="197.48" y2="148.67"/>
+                <line data-symbol="Ni" x1="103.63" x2="103.63" y1="334.37" y2="288.96"/>
+                <line data-symbol="Ni" x1="404.87" x2="404.87" y1="33.13" y2="63.84"/>
+                <line data-symbol="Pd" x1="97.93" x2="97.93" y1="340.07" y2="333.76"/>
+                <line data-symbol="Pd" x1="209.38" x2="209.38" y1="228.62" y2="212.60"/>
+                <line data-symbol="Pd" x1="147.38" x2="147.38" y1="290.62" y2="257.59"/>
+                <line data-symbol="Pd" x1="198.05" x2="198.05" y1="239.95" y2="249.28"/>
+                <line data-symbol="Pt" x1="72.03" x2="72.03" y1="365.97" y2="326.80"/>
+                <line data-symbol="Pt" x1="221.77" x2="221.77" y1="216.23" y2="136.85"/>
+                <line data-symbol="Pt" x1="137.40" x2="137.40" y1="300.60" y2="266.67"/>
+                <line data-symbol="Pt" x1="215.01" x2="215.01" y1="222.99" y2="181.89"/>
+                <line data-symbol="Sr" x1="159.98" x2="159.98" y1="278.02" y2="291.50"/>
+                <line data-symbol="Sr" x1="173.59" x2="173.59" y1="264.41" y2="277.40"/>
+                <line data-symbol="Sr" x1="172.15" x2="172.15" y1="265.85" y2="280.21"/>
+                <line data-symbol="Sr" x1="168.97" x2="168.97" y1="269.03" y2="275.62"/>
+              </g>
               <circle data-symbol="Cu" cx="98.91" cy="347.29" r="4"/>
               <circle data-symbol="Cu" cx="199.77" cy="242.31" r="4"/>
               <circle data-symbol="Cu" cx="187.57" cy="258.80" r="4"/>
@@ -182,12 +221,18 @@
               <circle data-symbol="Sr" cx="172.15" cy="280.21" r="4"/>
               <circle data-symbol="Sr" cx="168.97" cy="275.62" r="4"/>
             </svg>
-            <figcaption>Each dot is one model on one metal. The diagonal marks a perfect forecast. <span hidden>Four highlighted dots show the selected metal.</span></figcaption>
+            <figcaption>Each dot pairs one model with one metal. The diagonal marks a perfect forecast. <span hidden>The lines from the four highlighted dots to the diagonal show how far each forecast missed.</span></figcaption>
           </figure>
           <div class="readout">
-            <div class="sr-only" role="status"></div>
-          <table data-metal="Cu">
-            <caption>Copper (110) <span>Signed error · J/m²</span></caption>
+            <div class="sr-only" role="status" aria-atomic="true"></div>
+          <div class="case" id="copper" tabindex="-1">
+            <div class="case-title">
+              <h3>Copper (110)</h3>
+              <a class="permalink" href="#copper" aria-label="Link to the copper comparison">Permalink</a>
+            </div>
+            <p class="case-note">All four forecasts got the direction right. The largest miss was <a title="See the values in the published record" href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L146-L151">0.042 J/m² for <span>MACE-MP-0 medium</span></a>.</p>
+            <table data-metal="Cu">
+            <caption><span class="sr-only">Copper (110) · </span>Signed error · Model − DFT · J/m²</caption>
             <thead>
               <tr>
                 <th scope="col">Model</th>
@@ -217,9 +262,16 @@
                 <td>−0.047</td>
               </tr>
             </tbody>
-          </table>
-          <table data-metal="Ag">
-            <caption>Silver (110) <span>Signed error · J/m²</span></caption>
+            </table>
+          </div>
+          <div class="case" id="silver" tabindex="-1">
+            <div class="case-title">
+              <h3>Silver (110)</h3>
+              <a class="permalink" href="#silver" aria-label="Link to the silver comparison">Permalink</a>
+            </div>
+            <p class="case-note">Two forecasts landed on the wrong side of zero. The largest miss was <a title="See the values in the published record" href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L68-L73">0.081 J/m² for <span>MACE-MP-0 small</span></a>.</p>
+            <table data-metal="Ag">
+            <caption><span class="sr-only">Silver (110) · </span>Signed error · Model − DFT · J/m²</caption>
             <thead>
               <tr>
                 <th scope="col">Model</th>
@@ -249,9 +301,16 @@
                 <td>−0.020</td>
               </tr>
             </tbody>
-          </table>
-          <table data-metal="Al">
-            <caption>Aluminium (110) <span>Signed error · J/m²</span></caption>
+            </table>
+          </div>
+          <div class="case" id="aluminium" tabindex="-1">
+            <div class="case-title">
+              <h3>Aluminium (110)</h3>
+              <a class="permalink" href="#aluminium" aria-label="Link to the aluminium comparison">Permalink</a>
+            </div>
+            <p class="case-note">One forecast landed on the wrong side of zero. The largest miss was <a title="See the values in the published record" href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L182-L187">0.164 J/m² for <span>MACE-MPA-0</span></a>.</p>
+            <table data-metal="Al">
+            <caption><span class="sr-only">Aluminium (110) · </span>Signed error · Model − DFT · J/m²</caption>
             <thead>
               <tr>
                 <th scope="col">Model</th>
@@ -281,9 +340,16 @@
                 <td>−0.034</td>
               </tr>
             </tbody>
-          </table>
-          <table data-metal="Au">
-            <caption>Gold (110) <span>Signed error · J/m²</span></caption>
+            </table>
+          </div>
+          <div class="case" id="gold" tabindex="-1">
+            <div class="case-title">
+              <h3>Gold (110)</h3>
+              <a class="permalink" href="#gold" aria-label="Link to the gold comparison">Permalink</a>
+            </div>
+            <p class="case-note">All four forecasts got the direction right. The largest miss was <a title="See the values in the published record" href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L80-L85">0.035 J/m² for <span>MACE-MP-0 small</span></a>.</p>
+            <table data-metal="Au">
+            <caption><span class="sr-only">Gold (110) · </span>Signed error · Model − DFT · J/m²</caption>
             <thead>
               <tr>
                 <th scope="col">Model</th>
@@ -313,9 +379,16 @@
                 <td>+0.083</td>
               </tr>
             </tbody>
-          </table>
-          <table data-metal="Ca">
-            <caption>Calcium (110) <span>Signed error · J/m²</span></caption>
+            </table>
+          </div>
+          <div class="case" id="calcium" tabindex="-1">
+            <div class="case-title">
+              <h3>Calcium (110)</h3>
+              <a class="permalink" href="#calcium" aria-label="Link to the calcium comparison">Permalink</a>
+            </div>
+            <p class="case-note">Two forecasts landed on the wrong side of zero. The largest miss was <a title="See the values in the published record" href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L140-L145">0.089 J/m² for <span>MACE-MP-0 medium</span></a>.</p>
+            <table data-metal="Ca">
+            <caption><span class="sr-only">Calcium (110) · </span>Signed error · Model − DFT · J/m²</caption>
             <thead>
               <tr>
                 <th scope="col">Model</th>
@@ -345,9 +418,16 @@
                 <td>−0.071</td>
               </tr>
             </tbody>
-          </table>
-          <table data-metal="Ni">
-            <caption>Nickel (110) <span>Signed error · J/m²</span></caption>
+            </table>
+          </div>
+          <div class="case" id="nickel" tabindex="-1">
+            <div class="case-title">
+              <h3>Nickel (110)</h3>
+              <a class="permalink" href="#nickel" aria-label="Link to the nickel comparison">Permalink</a>
+            </div>
+            <p class="case-note">All four forecasts got the direction right. The largest miss was <a title="See the values in the published record" href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L98-L103">0.244 J/m² for <span>MACE-MP-0 small</span></a>.</p>
+            <table data-metal="Ni">
+            <caption><span class="sr-only">Nickel (110) · </span>Signed error · Model − DFT · J/m²</caption>
             <thead>
               <tr>
                 <th scope="col">Model</th>
@@ -377,9 +457,16 @@
                 <td>+0.981</td>
               </tr>
             </tbody>
-          </table>
-          <table data-metal="Pd">
-            <caption>Palladium (110) <span>Signed error · J/m²</span></caption>
+            </table>
+          </div>
+          <div class="case" id="palladium" tabindex="-1">
+            <div class="case-title">
+              <h3>Palladium (110)</h3>
+              <a class="permalink" href="#palladium" aria-label="Link to the palladium comparison">Permalink</a>
+            </div>
+            <p class="case-note">One forecast landed on the wrong side of zero. The largest miss was <a title="See the values in the published record" href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L158-L163">0.165 J/m² for <span>MACE-MP-0 medium</span></a>.</p>
+            <table data-metal="Pd">
+            <caption><span class="sr-only">Palladium (110) · </span>Signed error · Model − DFT · J/m²</caption>
             <thead>
               <tr>
                 <th scope="col">Model</th>
@@ -409,9 +496,16 @@
                 <td>+0.054</td>
               </tr>
             </tbody>
-          </table>
-          <table data-metal="Pt">
-            <caption>Platinum (110) <span>Signed error · J/m²</span></caption>
+            </table>
+          </div>
+          <div class="case" id="platinum" tabindex="-1">
+            <div class="case-title">
+              <h3>Platinum (110)</h3>
+              <a class="permalink" href="#platinum" aria-label="Link to the platinum comparison">Permalink</a>
+            </div>
+            <p class="case-note">All four forecasts got the direction right. The largest miss was <a title="See the values in the published record" href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L110-L115">0.397 J/m² for <span>MACE-MP-0 small</span></a>.</p>
+            <table data-metal="Pt">
+            <caption><span class="sr-only">Platinum (110) · </span>Signed error · Model − DFT · J/m²</caption>
             <thead>
               <tr>
                 <th scope="col">Model</th>
@@ -441,9 +535,16 @@
                 <td>+0.391</td>
               </tr>
             </tbody>
-          </table>
-          <table data-metal="Sr">
-            <caption>Strontium (110) <span>Signed error · J/m²</span></caption>
+            </table>
+          </div>
+          <div class="case" id="strontium" tabindex="-1">
+            <div class="case-title">
+              <h3>Strontium (110)</h3>
+              <a class="permalink" href="#strontium" aria-label="Link to the strontium comparison">Permalink</a>
+            </div>
+            <p class="case-note">All four forecasts got the direction right. The largest miss was <a title="See the values in the published record" href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L170-L175">0.072 J/m² for <span>MACE-MP-0 medium</span></a>.</p>
+            <table data-metal="Sr">
+            <caption><span class="sr-only">Strontium (110) · </span>Signed error · Model − DFT · J/m²</caption>
             <thead>
               <tr>
                 <th scope="col">Model</th>
@@ -473,7 +574,8 @@
                 <td>−0.078</td>
               </tr>
             </tbody>
-          </table>
+            </table>
+          </div>
           </div>
           <!-- /copper:table -->
         </div>
@@ -483,7 +585,7 @@
         </div>
       </section>
 
-      <section class="chapter" aria-labelledby="correction-title">
+      <section class="chapter" id="correction" aria-labelledby="correction-title">
         <div class="section-heading">
           <div>
             <p class="kicker">03 / A separate experiment</p>
@@ -515,7 +617,7 @@
       <section class="record" aria-labelledby="sources">
         <div>
           <h2 id="sources">Follow the evidence</h2>
-          <p>First-party data by Lupine Science, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We grouped the published pairs by metal and rounded them for display. Third-party references retain their own terms.</p>
+          <p>First-party data by Lupine Science, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We grouped the published pairs by metal and calculated the absolute gaps before rounding for display. Third-party references retain their own terms.</p>
         </div>
         <ul>
           <li><a href="/articles/a-smooth-environment-resolved-error-field/">Read the complete study</a></li>

@@ -96,14 +96,16 @@ details[open] > summary::after { content: "−"; }
   background: #eeece2;
 }
 .comparisons fieldset { padding: 0; margin: 2.5vw 2.5vw 0; border: none; min-width: 0; }
-.comparisons legend, .comparisons caption span, .correction .key { font: .78rem/1.5 var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+.comparisons legend, .case table caption, .correction .key { font: .78rem/1.5 var(--mono); letter-spacing: .04em; text-transform: uppercase; }
 .comparisons legend { padding: 0 0 .65rem; }
 .selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .selector label { position: relative; display: block; }
 .selector input { opacity: 0; position: absolute; margin: 0; width: 100%; height: 100%; cursor: pointer; }
 .selector span { display: flex; align-items: baseline; gap: .5rem; min-height: 50px; background: var(--paper); border: 1px solid var(--rule); font: 1.4rem/1 var(--display); padding: .8rem .7rem .4rem; }
 .selector small { font: .78rem/1.2 var(--sans); }
-.selector label:hover span { border-color: var(--copper); color: var(--copper); }
+@media (hover: hover) {
+  .selector label:hover span { border-color: var(--copper); color: var(--copper); }
+}
 .selector input:checked + span { background: var(--ink); color: white; border-color: var(--ink); box-shadow: inset 0 -4px 0 var(--apricot); }
 .selector input:focus-visible + span { outline: 3px solid #0d5cab; outline-offset: 1px; }
 .scatter { grid-row: 1 / 3; grid-column: 1; background: var(--ink); padding: 2vw; display: grid; align-content: center; justify-items: center; }
@@ -113,7 +115,9 @@ details[open] > summary::after { content: "−"; }
 .axes { stroke: #b4c8de9e; }
 .diagonal { stroke: #ffcea7; stroke-width: 1.5; stroke-dasharray: 5 6; }
 .scatter circle { fill: #bad7ed; stroke: var(--ink); }
-.scatter .selected { r: 6; stroke: #fff7e3; stroke-width: 1.8; fill: #eb6a2f; }
+.deviations line { display: none; }
+.deviations .selected { display: inline; stroke: #ffcea7; stroke-width: 2; }
+.scatter circle.selected { r: 6; stroke: #fff7e3; stroke-width: 1.8; fill: #eb6a2f; }
 .scatter figcaption { margin-top: 1.4rem; font-size: .9rem; max-width: 52ch; color: #dfebfa; }
 .scatter figcaption span { color: var(--apricot); }
 .readout { padding: 0 2.5vw 2vw; min-width: 0; }
@@ -122,8 +126,39 @@ details[open] > summary::after { content: "−"; }
 .study th, .study td { border-bottom: 1px solid var(--rule); padding-block: .8rem; }
 .study td { font: 1rem/1.4 var(--mono); }
 .study th:first-child { text-align: left; }
-.comparisons caption { padding-top: .7rem; font-size: 2.25rem; }
-.comparisons caption span { color: var(--muted); margin-left: .8rem; }
+.case { padding-top: 1.5rem; scroll-margin-top: 15rem; }
+.case-title { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.case-title h3 { font-size: clamp(2rem, 3vw, 3.4rem); letter-spacing: -.035em; }
+.case-title .permalink {
+  color: var(--blue);
+  background: none;
+  border: 0;
+  min-height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font: .875rem/1.3 var(--sans);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+button.permalink::before {
+  content: "";
+  width: .65rem;
+  height: .8rem;
+  border: 1.5px solid currentColor;
+  box-shadow: -3px 3px 0 -1px #eeece2, -3px 3px 0 currentColor;
+  margin: -.25rem 0 0 .25rem;
+}
+.case-note { color: var(--text); max-width: 58ch; margin-top: .5rem; font-size: .975rem; text-wrap: pretty; }
+.case-note a { color: var(--copper); }
+/* The target is a reading position. Keep its focus cue on the heading. */
+.case:focus-visible { outline: none; }
+.case:focus-visible h3 { text-decoration: underline 3px var(--copper); text-underline-offset: .14em; }
+.case-note a span { white-space: nowrap; }
+.comparisons caption { color: var(--muted); }
+.comparisons:has(fieldset[hidden]) .case { scroll-margin-top: 0; padding-block: 2rem; border-bottom: 1px solid var(--rule); }
+.comparisons:has(fieldset[hidden]) .case:target h3 { color: var(--copper); }
 .comparisons table { margin-bottom: 0; }
 .comparisons tr:last-child > * { border-bottom: none; }
 .comparisons td:nth-last-child(2) { color: var(--copper); }
@@ -179,9 +214,15 @@ details[open] > summary::after { content: "−"; }
   .method-body { display: flex; flex-direction: column; }
   .method-body div { width: 100%; }
   .study th, .study td { font-size: .83rem; padding-block: .9rem; }
-  .comparisons caption span { display: block; margin: .25rem 0 0; font-size: .7rem; }
-  .comparisons { display: block; }
+  .case table caption { font-size: .7rem; margin: 0; }
+  .comparisons { display: flex; flex-direction: column; }
+  .case { scroll-margin-top: 17.5rem; padding-top: .5rem; }
+  .case-title h3 { font-size: clamp(1.6rem, 7.65vw, 2.25rem); }
+  .case-note { font-size: .92rem; }
+  .comparisons .readout { order: 1; }
+  .comparisons .scatter { order: 2; }
   .comparisons fieldset { margin: 0; padding: 1rem; }
+  .comparisons legend { padding-block: 1.25rem 0; }
   .scatter { padding: 1rem; }
   .scatter figcaption { margin-top: .8rem; }
   .readout { padding: .1rem 1rem 1rem; }
@@ -197,6 +238,7 @@ details[open] > summary::after { content: "−"; }
 }
 @media print {
   .comparisons fieldset, .reveal summary { display: none; }
-  .comparisons table[hidden] { display: table; }
-  .comparisons table { break-inside: avoid; }
+  .comparisons, .comparisons .case[hidden] { display: block; }
+  .comparisons .case { break-inside: avoid; }
+  .case-title .permalink { display: none; }
 }

@@ -369,6 +369,7 @@ export function renderResultsMain(company, { asOf } = {}) {
       <p class="article-kicker">Results · updated <time datetime="${escapeHtml(asOf)}">${escapeHtml(formatLongDate(asOf))}</time></p>
       <h1>Results</h1>
       <p class="lead">${escapeHtml(RESULTS_LEDE)}</p>
+      <p class="results-note">${inlineMarkup(company.resultStudy)}</p>
 
       <h2 id="tested">Every result, failures included</h2>
       ${renderTestedTable(company)}
