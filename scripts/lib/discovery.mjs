@@ -21,7 +21,7 @@
 // in the inputs, never the wall clock, so CI rebuilds are byte-identical.
 import fs from 'node:fs';
 import path from 'node:path';
-import { renderElastic } from './elastic.mjs';
+import { renderElastic, renderShearGuide } from './elastic.mjs';
 
 export const SITE = 'https://lupine.science';
 
@@ -287,6 +287,7 @@ export function renderFoundRegion(company) {
         <p class="found-link"><a href="${escapeHtml(h.href)}">${escapeHtml(h.link)} <span class="ar">→</span></a></p>
       </article>`).join('');
   return `
+${renderShearGuide(company.elasticStudy, escapeHtml)}
   <section class="beneath found" id="found" aria-labelledby="found-title">
     <h2 class="b-label" id="found-title">What we found</h2>
     <p class="found-lede">Three results, each with its scope. Not yet peer-reviewed.</p>
@@ -379,7 +380,8 @@ ${renderElastic(company.elasticStudy, escapeHtml, inlineMarkup)}
         <section aria-labelledby="lab-question">
           <p class="rubric">From simulation to experiment</p>
           <h2 id="lab-question">What would you check in the lab?</h2>
-          <p>Suppose you measured shear stiffness in <a href="#elastic-nickel">nickel</a>. Read the predicted C₄₄ row for each cell size. The error above it averages three elastic constants against a 0 K calculation. A room-temperature measurement needs a comparison at the same temperature.</p>
+          <p>In <a href="#elastic-nickel">nickel</a>, the larger cell lowers the predicted shear stiffness C₄₄ while the mean error rises. That error combines three constants. For a shear experiment, compare your result with the two C₄₄ predictions.</p>
+          <p>Match crystal structure and temperature. Could you resolve the gap given the uncertainty of the measurement and the spread across repeat tests?</p>
           <a href="/articles/tms-2027-measuring-what-we-can-trust/">The question behind our TMS2027 poster →</a>
         </section>
         <aside aria-labelledby="study-question">

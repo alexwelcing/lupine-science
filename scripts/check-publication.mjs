@@ -158,6 +158,12 @@ try {
     await nickel.press('Enter');
     await guide.locator('#elastic-nickel:visible').waitFor();
     assert.equal(await guide.locator('#metal-choice option:checked').textContent(), 'Nickel');
+    const catalog = '.cell-sheet:visible .cell-lupi a';
+    assert.equal(await guide.locator(catalog).getAttribute('href'), 'https://lupi.live/library/potentials/?elements=Ni');
+    await guide.goto('/');
+    await guide.locator('.shear-links a[href="/results/#elastic-iron"]').press('Enter');
+    await guide.locator('#elastic-iron:visible').waitFor();
+    assert.equal(await guide.locator(catalog).getAttribute('href'), 'https://lupi.live/library/potentials/?elements=Fe');
     await guide.close();
     await page.close();
   }
@@ -165,7 +171,9 @@ try {
   await enlarged.goto('/');
   await enlarged.addStyleTag({ content: ':root { font-size: 200% !important }' });
   await enlarged.evaluate(() => document.fonts.ready);
-  for (const width of [1024, 768, 360]) {
+  assert.ok(await enlarged.evaluate(() => !performance.getEntriesByType('resource').some(entry =>
+    /newsreader-plate.*\.woff2/.test(entry.name))), 'the cover comparison keeps the small display fonts');
+  for (const width of [1024, 768, 360, 320]) {
     await enlarged.setViewportSize({ width, height: 900 });
     assert.ok(await enlarged.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       'cover reflows at twice the text size at ' + width + 'px');
@@ -175,7 +183,11 @@ try {
   await staticPage.goto('/results/');
   assert.ok(await staticPage.locator('.cell-picker').isHidden());
   assert.deepEqual(await staticPage.locator('.cell-sheet:visible dd').allTextContents(), ['14.55', '14.61']);
-  await staticPage.goto('/results/#elastic-nickel');
+  await staticPage.goto('/');
+  await staticPage.locator('.shear-links a[href="/results/#elastic-nickel"]').press('Enter');
+  await staticPage.locator('#elastic-nickel:visible').waitFor();
+  assert.equal(await staticPage.locator('.cell-sheet:visible .cell-lupi a').getAttribute('href'),
+    'https://lupi.live/library/potentials/?elements=Ni');
   assert.deepEqual(await staticPage.locator('.cell-sheet:visible dd').allTextContents(), ['9.16', '9.68']);
   await staticPage.locator('.cell-record summary').press('Space');
   assert.equal(await staticPage.locator('.cell-record td a:visible').count(), 51);

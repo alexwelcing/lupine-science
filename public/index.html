@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="/assets/copper/edition.css?v=289b583733882c54">
+  <link rel="stylesheet" href="/assets/copper/edition.css?v=f9afe11eba5b504a">
   <link rel="preload" href="/fonts/newsreader-cover.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/newsreader-emphasis.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" as="image" imagesrcset="/assets/copper/small.avif?v=b940836eab600ae1 740w, /assets/copper/facet.avif?v=8be6a04677f9b1e9 1300w" imagesizes="(max-width: 760px) 90vw, 43vw" fetchpriority="high">
@@ -87,6 +87,37 @@
        (scripts/lib/discovery.mjs); edit the data, not this region.
        Every other result is on /results/. ════ -->
   <!-- discovery:found -->
+  <section class="beneath shear-guide" aria-labelledby="shear-title">
+    <div>
+      <p class="folio">Elasticity · 1 cell to 27</p>
+      <h2 id="shear-title">Could you measure <em>the difference?</em></h2>
+      <p>In one TensorNet/PBE run, enlarging the cell shifted the predicted shear stiffness in opposite directions. Open a metal to see both calculations.</p>
+    </div>
+    <div class="shear-links">
+      <p>Change in predicted C₄₄ <span>3×3×3 minus 1×1×1</span></p>
+        <a href="/results/#elastic-nickel" aria-label="Nickel −0.32 GPa. Predicted C₄₄ decreases in the larger cell. Inspect both calculations.">
+          <span>Nickel</span>
+          <svg viewBox="0 0 400 48" preserveAspectRatio="none" aria-hidden="true">
+            <path class="ticks" d="M0 24H400 M1 15V33 M50 19V29 M100 15V33 M150 19V29 M250 19V29 M300 15V33 M350 19V29 M399 15V33"/>
+            <path class="change" d="M200 24H40 M40 11V37"/>
+            <path class="zero" d="M200 0V48"/>
+          </svg>
+          <strong>−0.32 <span>GPa</span></strong>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a href="/results/#elastic-iron" aria-label="Iron +0.11 GPa. Predicted C₄₄ increases in the larger cell. Inspect both calculations.">
+          <span>Iron</span>
+          <svg viewBox="0 0 400 48" preserveAspectRatio="none" aria-hidden="true">
+            <path class="ticks" d="M0 24H400 M1 15V33 M50 19V29 M100 15V33 M150 19V29 M250 19V29 M300 15V33 M350 19V29 M399 15V33"/>
+            <path class="change" d="M200 24H255 M255 11V37"/>
+            <path class="zero" d="M200 0V48"/>
+          </svg>
+          <strong>+0.11 <span>GPa</span></strong>
+          <span aria-hidden="true">→</span>
+        </a>
+      <div aria-hidden="true"><span>−0.40</span><span>0</span><span>+0.40</span></div>
+    </div>
+  </section>
   <section class="beneath found" id="found" aria-labelledby="found-title">
     <h2 class="b-label" id="found-title">What we found</h2>
     <p class="found-lede">Three results, each with its scope. Not yet peer-reviewed.</p>

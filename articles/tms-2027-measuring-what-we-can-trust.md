@@ -37,7 +37,9 @@ In a separate TensorNet/PBE benchmark, we repeated a single unit cell three time
   <a href="/results/#cell-size"><strong>All 16 metals</strong> <span>{{ELASTIC_MEAN}}</span></a>
 </div>
 
-Choose a row to inspect the calculations. If you measured shear stiffness, look for the model’s prediction of C₄₄. To compare it with your sample, match the crystal structure and the temperature.
+Choose a metal to inspect its predicted shear stiffness (C₄₄). Could you resolve the difference between the two cell sizes? Match the crystal structure and temperature, then consider measurement uncertainty and repeatability.
+
+Each comparison also opens the free Lupi catalog. Its demos illustrate other interatomic potentials in 3D, separate from the TensorNet calculations above.
 
 ## Learn from the pattern of mistakes
 
