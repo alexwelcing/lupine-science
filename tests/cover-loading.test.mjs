@@ -37,8 +37,21 @@ test('the two cover font hints stay small and the uppercase key keeps its own su
     assert.ok(hint.hasAttribute('crossorigin'));
     size += read(new URL(hint.href).pathname).length;
   }
-  assert.ok(size < 20 * 1024, 'regular and italic display faces exceed 20 KiB');
+  assert.ok(size < 15 * 1024, 'regular and italic display faces exceed 15 KiB');
   assert.ok(read('/fonts/plex-legend.woff2').length < 6 * 1024);
+});
+
+test('the cover discovers blocking CSS and two matching font subsets before the plate', () => {
+  const critical = [...home.querySelectorAll('link[rel=stylesheet], link[rel=preload]')];
+  const css = read('/assets/copper/edition.css').toString();
+  assert.deepEqual(critical.map(el => el.getAttribute('as') || el.rel), ['stylesheet', 'font', 'font', 'image']);
+  assert.deepEqual(critical.slice(1, 3).map(el => new URL(el.href).pathname),
+    ['/fonts/newsreader-cover.woff2', '/fonts/newsreader-emphasis.woff2']);
+  for (const hint of critical.slice(1, 3)) {
+    assert.ok(css.includes('url("' + new URL(hint.href).pathname + '")'));
+  }
+  assert.match(css, /--display: Cover, Newsreader, Georgia/);
+  assert.ok(css.includes('url("/fonts/newsreader-plate.woff2")'));
 });
 
 test('the cover and the study version the scripts, styles and responsive plates by content', () => {

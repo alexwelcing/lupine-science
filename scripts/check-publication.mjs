@@ -29,9 +29,13 @@ try {
       assert.equal(response?.status(), 200, route);
       await page.evaluate(() => document.fonts.ready);
       if (route === '/') {
-        const requested = await page.evaluate(() => performance.getEntriesByType('resource')
-          .map(entry => new URL(entry.name).pathname)
-          .filter(path => path.startsWith('/assets/copper/') && path.endsWith('.avif')));
+        const resources = await page.evaluate(() => performance.getEntriesByType('resource')
+          .map(entry => new URL(entry.name).pathname));
+        const requested = resources.filter(path => path.startsWith('/assets/copper/') && path.endsWith('.avif'));
+        // Catch a fallback fetch or a preload that does not match its CSS face.
+        assert.deepEqual(resources.filter(path => path.startsWith('/fonts/')).sort(), [
+          '/fonts/newsreader-cover.woff2', '/fonts/newsreader-emphasis.woff2', '/fonts/plex-legend.woff2'
+        ], 'one copy of each cover subset');
         const plate = width === 390 ? 'facet' : 'small';
         assert.deepEqual(requested, ['/assets/copper/' + plate + '.avif'], 'one responsive plate');
         assert.ok(await page.locator('.lattice').evaluate(img => img instanceof HTMLImageElement && img.naturalWidth > 0));
@@ -78,6 +82,16 @@ try {
     }
     await page.close();
   }
+  const enlarged = await browser.newPage({ baseURL, viewport: { width: 1024, height: 900 } });
+  await enlarged.goto('/');
+  await enlarged.addStyleTag({ content: ':root { font-size: 200% !important }' });
+  await enlarged.evaluate(() => document.fonts.ready);
+  for (const width of [1024, 768, 360]) {
+    await enlarged.setViewportSize({ width, height: 900 });
+    assert.ok(await enlarged.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      'cover reflows at twice the text size at ' + width + 'px');
+  }
+  await enlarged.close();
 } finally {
   await browser.close();
 }
