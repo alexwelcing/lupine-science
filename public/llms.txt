@@ -30,6 +30,10 @@ Lean 4 checks the arithmetic and stated inequalities behind published numbers; i
 - Company facts: https://lupine.science/about/
 - Corrections log (retired public claims, with dates and reasons): https://lupine.science/corrections/
 - Articles: https://lupine.science/articles/
+- Website release notes: https://lupine.science/articles/#release-notes
+- Public records and software: https://lupine.science/articles/#records
+- Surface forecasts and the separate correction test: https://lupine.science/studies/copper-110/
+- Elastic comparisons by metal: https://lupine.science/results/#elastic-record
 - Atom feed: https://lupine.science/feed.xml
 - Library (research corpus): https://library.lupine.science
 - LUPI (browser structure viewer): https://lupi.live

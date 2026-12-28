@@ -14,6 +14,16 @@ const arms = [
   { key: 'corrected', title: 'Corrected 1×1×1', mean: [23, 34], first: 237 }
 ];
 
+// Both the article guide and Results must open the same lines for a value.
+export function elasticSource(study, row, key) {
+  const arm = arms.find(a => a.key === key);
+  const index = study.metals.indexOf(row);
+  if (!arm || (row !== study.mean && index < 0)) throw new Error('Unknown elastic comparison');
+  const line = arm.first + index * 10;
+  const [start, end] = row === study.mean ? arm.mean : [line, line + 7];
+  return `${study.record}#L${start}-L${end}`;
+}
+
 // Use the two archived C44 values in hundredths of a GPa. Keep the signed
 // change distinct from the mean absolute error across three components.
 function shearShift(row) {
@@ -84,32 +94,30 @@ export function renderElastic(study, escape, inlineMarkup) {
   if (ids.size !== metals.length || ids.has('elastic-record') || metals.some(m => !/^elastic-[a-z]+$/.test(m.fragment))) {
     throw new Error('Each metal must have a distinct, stable fragment');
   }
-  const value = (row, arm, index, shear = false) => {
+  const value = (row, arm, shear = false) => {
     const n = shear ? row.c44?.[arm.key] : row[arm.key];
     if (!Number.isFinite(n) || n < 0) throw new Error('Missing or invalid elastic error');
-    const line = arm.first + index * 10;
-    const [start, end] = row === mean ? arm.mean : [line, line + 7];
     const name = row === mean ? 'Panel mean' : row.name;
     const quantity = shear ? 'predicted C₄₄' : 'mean absolute error';
-    return `<a href="${escape(record)}#L${start}-L${end}" aria-label="${escape(name)}, ${arm.title}, ${quantity} ${n.toFixed(2)} GPa. View source">${n.toFixed(2)}</a>`;
+    return `<a href="${escape(elasticSource(study, row, arm.key))}" aria-label="${escape(name)}, ${arm.title}, ${quantity} ${n.toFixed(2)} GPa. View source">${n.toFixed(2)}</a>`;
   };
-  const rows = [mean, ...metals].map((row, index) => {
+  const rows = [mean, ...metals].map(row => {
     const label = row === mean ? 'All 16 metals' : row.name;
-    const cells = arms.map(arm => `<td><span aria-hidden="true">${arm.title}</span>${value(row, arm, index - 1)}</td>`).join('');
+    const cells = arms.map(arm => `<td><span aria-hidden="true">${arm.title}</span>${value(row, arm)}</td>`).join('');
     return `            <tr><th scope="row"><a href="#${row.fragment || 'cell-size'}">${escape(label)}</a></th>${cells}</tr>`;
   }).join('\n');
   // Every deep link works as native HTML. With scripts disabled :target
   // reveals the requested sheet in place of the panel mean.
-  const sheets = [...metals, mean].map((row, index) => {
+  const sheets = [...metals, mean].map(row => {
     const name = row === mean ? 'All 16 metals' : row.name;
     const id = row.fragment || 'cell-size';
     const reference = row.symbol === 'Au' ? 'PW91-GGA fallback' : row === mean ? 'PBE, gold uses PW91-GGA' : 'PBE';
     const errors = arms.slice(0, 2).map(arm =>
-      `                  <div><dt>${arm.title}</dt><dd>${value(row, arm, index)}</dd></div>`).join('\n');
+      `                  <div><dt>${arm.title}</dt><dd>${value(row, arm)}</dd></div>`).join('\n');
     const shear = row === mean ? '' : `
                 <div class="shear">
                   <p>Predicted shear stiffness C₄₄ (GPa)</p>
-                  <div>${value(row, arms[0], index, true)}${value(row, arms[1], index, true)}</div>
+                  <div>${value(row, arms[0], true)}${value(row, arms[1], true)}</div>
                   <p class="cell-shift">Change from 1 to 27 cells <strong>${shearShift(row).label} GPa</strong></p>
                 </div>`;
     return `              <div class="cell-sheet"${row.fragment ? ` id="${id}"` : ''} tabindex="-1">
@@ -148,7 +156,7 @@ ${sheets}
           <p>${inlineMarkup(study.scope)}</p>
           <p class="cell-method"><a href="#lab-question">What does the error measure?</a> We average the absolute differences in C₁₁, C₁₂ and C₄₄. Each number links to the archived calculation.</p>
           <p>The archived aggregate timing for all 16 metals was <a href="${escape(record)}#L13-L22">${study.seconds.unit.toFixed(2)} s</a> for the small cells and <a href="${escape(record)}#L35-L44">${study.seconds.supercell.toFixed(2)} s</a> for the larger ones. These <a href="${escape(record)}#L880">cache-warm, single-relaxation</a> totals come from one run. The host and code revision are unknown.</p>
-          <p><strong>A separate correction failed.</strong> For each metal we fitted a global correction on the other 15. The panel’s mean error for the small cell rose from ${mean.unit.toFixed(2)} to ${value(mean, arms[2], 0)}&nbsp;GPa.</p>
+          <p><strong>A separate correction failed.</strong> For each metal we fitted a global correction on the other 15. The panel’s mean error for the small cell rose from ${mean.unit.toFixed(2)} to ${value(mean, arms[2])}&nbsp;GPa.</p>
           <a class="cell-paper" href="/articles/the-small-cell-held-mlip-elastic-benchmark/">Read the benchmark <span aria-hidden="true">→</span></a>
         </div>
       </section>
