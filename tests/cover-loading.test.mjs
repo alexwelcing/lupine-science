@@ -47,7 +47,30 @@ test('the cover and the study version the scripts, styles and responsive plates 
     const refs = [...html.matchAll(/(\/assets\/copper\/[a-z-]+\.(?:css|js|avif))(?:\?v=([a-f0-9]+))?/g)];
     assert.ok(refs.length >= 5);
     for (const [, file, v] of refs) {
-      assert.equal(v, createHash('sha256').update(read(file)).digest('hex').slice(0, 12), file);
+      assert.equal(v, createHash('sha256').update(read(file)).digest('hex').slice(0, 16), file);
     }
   }
+});
+
+test('the release check waits for all three HTML pages before requesting any assets', async () => {
+  const { checkEdition } = await import('../scripts/lib/check-edition.mjs');
+  const paths = [];
+  await assert.rejects(checkEdition(async path => {
+    paths.push(path);
+    return path === '/results/' ? Buffer.from('earlier build') : read(path + 'index.html');
+  }), /has not reached the built revision/);
+  assert.deepEqual(paths, ['/', '/studies/copper-110/', '/results/']);
+});
+
+test('the release check verifies both image sizes and detects a cached stylesheet', async () => {
+  const { checkEdition } = await import('../scripts/lib/check-edition.mjs');
+  const fromBuild = async path => read(path.endsWith('/') ? path + 'index.html' : path.split('?')[0]);
+  assert.equal(await checkEdition(fromBuild), 7);
+  const calls = [];
+  await assert.rejects(checkEdition(async path => {
+    calls.push(path.split('?')[0]);
+    return path.startsWith('/articles/styles.css?') ? Buffer.from('earlier stylesheet') : fromBuild(path);
+  }), /Unexpected bytes for \/articles\/styles\.css/);
+  assert.ok(calls.includes('/assets/copper/small.avif'));
+  assert.ok(calls.includes('/assets/copper/facet.avif'));
 });

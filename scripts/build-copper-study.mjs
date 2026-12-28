@@ -1,7 +1,7 @@
 // Publish the original pairs in HTML so all 36 comparisons survive without JS.
 // One scale across all metals. Negative signed errors are underestimates.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+import { assetVersion } from './lib/asset-version.mjs';
 
 const { metals, source: record } = JSON.parse(readFileSync(new URL('../data/copper-study.json', import.meta.url)));
 const file = new URL('../public/studies/copper-110/index.html', import.meta.url);
@@ -109,9 +109,7 @@ if (!marker.test(source)) throw new Error('Copper table placeholder missing');
 // homepage preload and both responsive images with the same content version.
 function stampAssets(markup) {
   return markup.replace(/(\/assets\/copper\/[a-z-]+\.(?:css|js|avif))(?:\?v=[a-f0-9]+)?/g, (_, path) => {
-    const content = readFileSync(new URL('../public' + path, import.meta.url));
-    const hash = createHash('sha256').update(content).digest('hex').slice(0, 12);
-    return path + '?v=' + hash;
+    return path + '?v=' + assetVersion(new URL('../public' + path, import.meta.url));
   });
 }
 const result = source.replace(marker, `<!-- copper:table -->\n${html}\n          <!-- /copper:table -->`);

@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { assetVersion } from './lib/asset-version.mjs';
 import { fileURLToPath } from 'node:url';
 import { renderArticleMarkdown } from './lib/article-markdown.mjs';
 import { readProofPackMetadata } from './lib/proof-pack-metadata.mjs';
@@ -37,14 +38,10 @@ const COMPANY_CONTACT = (() => {
   const { email, name } = loadCompany(ROOT);
   return { email, name };
 })();
+const ARTICLES_STYLES_HASH = assetVersion(path.join(ROOT, 'public', 'articles', 'styles.css'));
 // The share widget's 3 KB of CSS is inlined into every page head: as its own
 // <link> it was a second render-blocking request (~300 ms on a slow phone).
 // public/components/share/share.css stays the one source to edit.
-const ARTICLES_STYLES_HASH = crypto
-  .createHash('sha256')
-  .update(fs.readFileSync(path.join(ROOT, 'public', 'articles', 'styles.css')))
-  .digest('hex')
-  .slice(0, 8);
 const SHARE_CSS = fs.readFileSync(path.join(ROOT, 'public', 'components', 'share', 'share.css'), 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, '')
   .replace(/\s+/g, ' ')
