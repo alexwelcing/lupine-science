@@ -103,6 +103,30 @@ try {
       assert.deepEqual([...errors, ...problems], [], `${route} at ${width}px`);
       console.log(`PASS ${route} at ${width}px`);
     }
+    const conference = '/articles/tms-2027-measuring-what-we-can-trust/';
+    const motion = await browser.newPage({
+      baseURL, viewport: { width, height: width === 390 ? 844 : 960 },
+      isMobile: width === 390, reducedMotion: 'no-preference'
+    });
+    /** @type {string[]} */
+    const illustrations = [];
+    motion.on('request', request => {
+      const { pathname } = new URL(request.url());
+      if (pathname.startsWith(conference + 'hero')) illustrations.push(pathname.slice(conference.length));
+    });
+    await motion.goto(conference);
+    const play = motion.getByRole('button', { name: 'Play animation' });
+    await play.waitFor();
+    const image = motion.locator('[data-svg-hero] img');
+    await image.evaluate(el => /** @type {HTMLImageElement} */ (el).decode());
+    assert.deepEqual(illustrations, ['hero-still.svg'], 'load the animation only on demand');
+    await play.press('Enter');
+    await image.evaluate(el => /** @type {HTMLImageElement} */ (el).decode());
+    assert.deepEqual(illustrations, ['hero-still.svg', 'hero.svg']);
+    await motion.getByRole('button', { name: 'Pause animation' }).press('Space');
+    await play.waitFor();
+    assert.match(await image.getAttribute('src') ?? '', /hero-still\.svg/);
+    await motion.close();
     // Chromium can replay the previous article’s full fonts from memory.
     // Inspect a first visit independently so a cache hit cannot mask a fetch.
     const guide = await browser.newPage({
@@ -111,7 +135,8 @@ try {
       isMobile: width === 390,
       reducedMotion: 'reduce'
     });
-    await guide.goto('/articles/tms-2027-measuring-what-we-can-trust/');
+    await guide.goto(conference);
+    assert.equal(await guide.locator('[data-svg-hero] button').isVisible(), false);
     await guide.evaluate(() => document.fonts.ready);
     const faces = await guide.evaluate(() => performance.getEntriesByType('resource')
       .map(entry => new URL(entry.name).pathname)
