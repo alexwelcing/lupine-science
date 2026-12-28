@@ -1,6 +1,7 @@
 // Publish the original pairs in HTML so all 36 comparisons survive without JS.
 // One scale across all metals. Negative signed errors are underestimates.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 const { metals, source: record } = JSON.parse(readFileSync(new URL('../data/copper-study.json', import.meta.url)));
 const file = new URL('../public/studies/copper-110/index.html', import.meta.url);
@@ -104,4 +105,14 @@ ${panels.join('\n')}
 const marker = /<!-- copper:table -->[\s\S]*?<!-- \/copper:table -->/;
 const source = readFileSync(file, 'utf8');
 if (!marker.test(source)) throw new Error('Copper table placeholder missing');
-writeFileSync(file, source.replace(marker, `<!-- copper:table -->\n${html}\n          <!-- /copper:table -->`));
+// Returning readers can have the previous study script in their daily asset
+// cache. Keep these files in lockstep with the HTML that consumes them.
+function stampAssets(markup) {
+  return markup.replace(/(\/assets\/copper\/[a-z-]+\.(?:css|js))(?:\?v=[a-f0-9]+)?/g, (_, path) => {
+    const content = readFileSync(new URL('../public' + path, import.meta.url));
+    const hash = createHash('sha256').update(content).digest('hex').slice(0, 12);
+    return path + '?v=' + hash;
+  });
+}
+const result = source.replace(marker, `<!-- copper:table -->\n${html}\n          <!-- /copper:table -->`);
+writeFileSync(file, stampAssets(result));
