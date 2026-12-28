@@ -94,6 +94,7 @@ test('the release check verifies both image sizes and detects a cached styleshee
 test('the TMS article preloads its own roman face and keeps both full fallbacks', () => {
   const html = read('/articles/tms-2027-measuring-what-we-can-trust/index.html').toString();
   const doc = new JSDOM(html).window.document;
+  assert.match(doc.querySelector('style[media="screen"]').textContent, /font-family:Conference/);
   assert.ok(doc.querySelector('.guide-link[href="#cell-guide"]'));
   assert.equal(doc.querySelector('h2#cell-guide').textContent, 'Would you run the larger cell?');
   const keys = ['newsreader-tms', 'newsreader-tms-italic'].map(face => {

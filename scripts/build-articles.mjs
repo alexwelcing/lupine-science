@@ -488,10 +488,16 @@ function conferenceFace(file) {
 
 const TMS_ROMAN = conferenceFace('newsreader-tms.woff2');
 const TMS_ITALIC = conferenceFace('newsreader-tms-italic.woff2');
-const TMS_TYPE = `<style>
+const TMS_TYPE = `<style media="screen">
     @font-face{font-family:Conference;src:url("${TMS_ROMAN}") format("woff2"),url("/fonts/newsreader-var.woff2") format("woff2");font-weight:400 600;font-display:swap}
     @font-face{font-family:Conference;src:url("${TMS_ITALIC}") format("woff2"),url("/fonts/newsreader-italic-var.woff2") format("woff2");font-style:italic;font-weight:400;font-display:swap}
     ${fs.readFileSync(path.join(ROOT, 'public/assets/elastic/guide.css'), 'utf8').replace(/\s+/g, ' ').trim()}
+  </style>
+  <style media="print">
+    .article .article-byline{font-size:10pt}
+    .article-byline li{display:block}
+    .article .guide-link,.article-byline li[aria-hidden]{display:none}
+    .conference-cells{break-inside:avoid;background:none}
   </style>`;
 
 export function renderHead({ title, description, url, ogTitle = title, ogDescription = description, ogUrl = url, ogImage, ogType, jsonld, preloadImage, math, videoUrl, robots = 'index,follow' }) {

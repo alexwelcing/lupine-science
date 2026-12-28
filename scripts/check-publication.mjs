@@ -118,6 +118,11 @@ try {
       .filter(path => path.startsWith('/fonts/newsreader-')).sort());
     assert.deepEqual(faces, ['/fonts/newsreader-tms-italic.woff2', '/fonts/newsreader-tms.woff2'],
       'one request per conference face with no unused preload');
+    await guide.emulateMedia({ media: 'print' });
+    await guide.evaluate(() => document.fonts.ready);
+    assert.match(await guide.locator('h1').evaluate(el => getComputedStyle(el).fontFamily),
+      /^"?Proof Unicode/, 'printed guide retains the static proof face');
+    await guide.emulateMedia({ media: 'screen' });
     const shortcut = guide.locator('.guide-link');
     await shortcut.press('Enter');
     assert.equal(new URL(guide.url()).hash, '#cell-guide');
