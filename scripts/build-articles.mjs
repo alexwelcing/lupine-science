@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { readingGuide } from './lib/reading-guide.mjs';
 import { elasticAsset } from './lib/elastic.mjs';
 import { assetVersion } from './lib/asset-version.mjs';
 import { fileURLToPath } from 'node:url';
@@ -504,7 +505,11 @@ const TMS_TYPE = `<style media="screen">
 export function renderHead({ title, description, url, ogTitle = title, ogDescription = description, ogUrl = url, ogImage, ogType, jsonld, preloadImage, math, videoUrl, robots = 'index,follow' }) {
   const conference = url === SITE + '/articles/' + TMS_GUIDE + '/';
   const styles = `<link rel="stylesheet" href="/articles/styles.css?v=${ARTICLES_STYLES_HASH}">`;
-  const resources = url === SITE + '/results/' ? `${styles}
+  const resources = url === SITE + '/articles/' ? `<link rel="preload" href="/fonts/newsreader-plate.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+  ${styles}
+  <link rel="stylesheet" href="/assets/articles.css?v=${assetVersion(path.join(ROOT, 'public', 'assets', 'articles.css'))}">`
+    : url === SITE + '/results/' ? `${styles}
   <link rel="stylesheet" href="${elasticAsset('results.css')}">
   <link rel="preload" href="/fonts/newsreader-plate.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="${elasticAsset('cells.svg')}" as="image" fetchpriority="high">
@@ -852,7 +857,7 @@ ${featured.map((a) => `        <li><a href="/articles/${a.slug}/">${esc(a.title)
   const jsonld = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'Articles — Lupine Science',
+    name: 'Articles and releases — Lupine Science',
     url: `${SITE}/articles/`,
     isPartOf: { '@type': 'WebSite', name: 'Lupine Science', url: SITE },
   };
@@ -861,8 +866,8 @@ ${featured.map((a) => `        <li><a href="/articles/${a.slug}/">${esc(a.title)
 <html lang="en">
 <head>
   ${renderHead({
-    title: 'Articles — Lupine Science',
-    description: 'Research notes from Lupine Science: preregistered results, the failures among them, and the methods behind them.',
+    title: 'Articles and releases — Lupine Science',
+    description: 'Read Lupine Science research notes and releases. Compare metals, inspect the source records and explore structures in the free Lupi viewer.',
     url: `${SITE}/articles/`,
     ogImage: `${SITE}/og-lupine-science.jpg`,
     ogType: 'website',
@@ -871,11 +876,18 @@ ${featured.map((a) => `        <li><a href="/articles/${a.slug}/">${esc(a.title)
 </head>
 <body>
 ${chrome(`  <main id="content" class="article-index">
-    <p class="b-label">Articles</p>
-    <h1>Results, failures and methods</h1>
-    <p class="index-lede">Nothing here is peer-reviewed yet. Retired claims are in the <a href="/corrections/">corrections log</a>; every result is on one page at <a href="/results/">Results</a>.</p>${startHere}
+${readingGuide({
+    study: elasticStudy,
+    forecast: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/copper-study.json'), 'utf8')).source,
+    conference: TMS_GUIDE,
+    escape: esc,
+  })}${startHere}
     <section aria-labelledby="results-title">
-      <h2 class="b-label" id="results-title">All results and methods, newest first</h2>
+      <div class="issue-line">
+        <h2 id="results-title">All articles</h2>
+        <a href="/feed.xml">Article feed <span aria-hidden="true">→</span></a>
+      </div>
+      <p class="index-lede">Results and methods, newest first. <a href="#direction">Direction pieces</a> are listed separately.</p>
       <ul class="compact-list">
 ${results.map(compactItem).join('\n')}
       </ul>

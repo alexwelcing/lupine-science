@@ -580,6 +580,10 @@ export function renderLlmsTxt(company, articles, { asOf = asOfDate(company, arti
   lines.push(`- Company facts: ${SITE}/about/`);
   lines.push(`- Corrections log (retired public claims, with dates and reasons): ${SITE}/corrections/`);
   lines.push(`- Articles: ${SITE}/articles/`);
+  lines.push(`- Website release notes: ${SITE}/articles/#release-notes`);
+  lines.push(`- Public records and software: ${SITE}/articles/#records`);
+  lines.push(`- Surface forecasts and the separate correction test: ${SITE}/studies/copper-110/`);
+  lines.push(`- Elastic comparisons by metal: ${SITE}/results/#elastic-record`);
   // /videos/ is offered only while at least one film is listed
   if (filmsListed) lines.push(`- Films: ${SITE}/videos/`);
   lines.push(`- Atom feed: ${SITE}/feed.xml`);
