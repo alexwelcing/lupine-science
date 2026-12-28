@@ -1,0 +1,17 @@
+{
+  "schema": "lupine.public-economics-video-receipts.v1",
+  "sources": {
+    "media/brand-campaign-2026-07-27/render_campaign_videos.py": "767819293b8920360646b454a7ecb04084e25587cbbfb653f7ababe2ad3b7c8a",
+    "media/brand-campaign-2026-07-27/campaign-video-storyboards.json": "4392505da641292742a6e0e5c04ecbcdbc78e79c5c760a7cdb10b77ae7033a4b"
+  },
+  "promotions": [
+    {
+      "film_id": "02-savings-stack",
+      "public": "public/videos/the-savings-stack.mp4",
+      "sha256": "51ac0922192dd2cfeff447c10913233bd82fe101d3deeb53479bab9ba22f1c73",
+      "verified_frame_text": [
+        "72.4% fewer DFT evaluations"
+      ]
+    }
+  ]
+}
