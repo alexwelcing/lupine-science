@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
-import { elasticAsset, renderElastic } from '../scripts/lib/elastic.mjs';
+import { elasticAsset, renderElastic, renderShearGuide } from '../scripts/lib/elastic.mjs';
 import { escapeHtml, inlineMarkup } from '../scripts/lib/discovery.mjs';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
@@ -107,4 +107,39 @@ test('the conference reading guide links directly to both directions and the ful
     const sheet = doc.querySelector(link.hash === '#cell-size' ? '.cell-sheet:last-child' : link.hash);
     assert.equal(link.querySelector('span').textContent, [...sheet.querySelectorAll('dd')].map(n => n.textContent).join(' → '));
   }
+});
+
+test('both cover scales use the same zero and the signed change in predicted shear stiffness', () => {
+  const front = new JSDOM(read('public/index.html')).window.document;
+  const rows = [...front.querySelectorAll('.shear-links a')];
+  assert.equal(rows.length, 2);
+  for (const [i, [name, label, end]] of [['nickel', '−0.32', 40], ['iron', '+0.11', 255]].entries()) {
+    const link = rows[i];
+    assert.equal(link.getAttribute('href'), '/results/#elastic-' + name);
+    assert.equal(link.querySelector('strong').textContent, label + ' GPa');
+    assert.equal(link.querySelector('.change').getAttribute('d'), `M200 24H${end} M${end} 11V37`);
+    assert.equal(link.querySelector('svg').getAttribute('aria-hidden'), 'true');
+    assert.equal(link.querySelector('.zero').getAttribute('d'), 'M200 0V48');
+  }
+  const outside = study.metals.map(row => row.symbol === 'Fe' ? { ...row, c44: { unit: 1, supercell: 2 } } : row);
+  assert.throws(() => renderShearGuide({ ...study, metals: outside }, escapeHtml), /outside the shear scale/);
+});
+
+test('every sheet links to the matching Lupi catalog and distinguishes demos from this run', () => {
+  const catalog = 'https://lupi.live/library/potentials/';
+  for (const row of study.metals) {
+    const sheet = doc.getElementById(row.fragment);
+    const [one, many] = [...sheet.querySelectorAll('.shear a')].map(a => Number(a.textContent));
+    const delta = many - one;
+    const sign = delta < 0 ? '−' : delta > 0 ? '+' : '';
+    assert.equal(sheet.querySelector('.cell-shift strong').textContent, sign + Math.abs(delta).toFixed(2) + ' GPa');
+    const utility = sheet.querySelector('.cell-lupi');
+    assert.equal(utility.querySelector('a').href, catalog + (row.symbol === 'Sr' ? '' : '?elements=' + row.symbol));
+    assert.equal(utility.textContent.includes('No strontium entry'), row.symbol === 'Sr');
+    assert.match(utility.textContent, /separate from this TensorNet run/);
+  }
+  assert.equal(doc.querySelector('.cell-sheet:last-child .cell-lupi a').href, catalog);
+  assert.ok(doc.querySelector('.cell-interpretation').textContent.includes('archived aggregate timing'));
+  assert.match(doc.getElementById('elastic-record').textContent, /only calcium and copper/);
+  assert.match(doc.querySelector('.result-bridges').textContent, /uncertainty/);
 });
