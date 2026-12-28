@@ -48,6 +48,7 @@ async function main() {
     const result = await runSmokeSuite({
       baseUrl,
       expectations,
+      artifactOnly: process.env.SMOKE_ARTIFACT_ONLY === '1',
       attempts: ATTEMPTS,
       delayMs: DELAY_MS,
       timeoutMs: Math.max(1, parseInt(process.env.SMOKE_TIMEOUT_MS || '10000', 10))

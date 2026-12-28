@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["ES2022", "DOM", "DOM.Iterable"] },
+  "include": ["**/*.ts", "**/*.mts", "**/*.cts", "scripts/check-publication.mjs", "scripts/lib/chromium-executable.mjs"]
+}

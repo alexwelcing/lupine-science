@@ -50,9 +50,82 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
+  source:
+    name: ${{ matrix.gate }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        gate: [Lint, Type check, Unit tests]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - if: matrix.gate == 'Lint'
+        run: npm run lint
+      - if: matrix.gate == 'Type check'
+        run: npm run typecheck
+      - if: matrix.gate == 'Unit tests'
+        run: |
+          git fetch --depth=1 origin 4641d96269617a365346b4ff7feead54f026c6a9
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg poppler-utils
+          npx --yes playwright@1.61.1 install chromium
+          npm run build
+          npm test
+
+  publication:
+    name: ${{ matrix.gate }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - gate: Publication visual checks
+            script: visual
+          - gate: Publication route, media, PDF, and OG smoke checks
+            script: smoke
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: ${{ runner.temp }}/published
+      - if: matrix.script == 'visual'
+        run: npx --yes playwright@1.61.1 install chromium
+      - if: matrix.script == 'smoke'
+        run: sudo apt-get update && sudo apt-get install --yes poppler-utils
+      - name: Inspect the exact Pages artifact
+        env:
+          SMOKE_BASE_URL: http://127.0.0.1:4174
+          SMOKE_ATTEMPTS: '1'
+          SMOKE_ARTIFACT_ONLY: '1'
+        run: |
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory "$RUNNER_TEMP/published" >"$RUNNER_TEMP/site.log" 2>&1 &
+          trap 'kill "$!"' EXIT
+          curl --fail --retry 5 --retry-connrefused "$SMOKE_BASE_URL/health"
+          npm run ${{ matrix.script }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: publication-${{ matrix.script }}
+          path: artifacts/
+          retention-days: 7
+
   deploy:
     name: Deploy
-    needs: build
+    needs: [build, source, publication]
     # Deploy credentials never reach fork or bot pull requests, and this job
     # never runs repository code: it ships the artifact the build job made.
     if: >-
