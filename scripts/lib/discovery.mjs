@@ -373,13 +373,13 @@ export function renderResultsMain(company, { asOf } = {}) {
         <a href="#tested">All results <span aria-hidden="true">↓</span></a>
       </header>
 
-${renderElastic(company.elasticStudy, escapeHtml)}
+${renderElastic(company.elasticStudy, escapeHtml, inlineMarkup)}
 
       <div class="result-bridges">
         <section aria-labelledby="lab-question">
           <p class="rubric">From simulation to experiment</p>
           <h2 id="lab-question">What would you check in the lab?</h2>
-          <p>Suppose you measured nickel’s shear stiffness C₄₄ at room temperature. The table averages errors in C₁₁, C₁₂ and C₄₄ against a 0 K calculation. To check the model against your sample, compare C₄₄ itself at the same temperature.</p>
+          <p>Suppose you measured shear stiffness in <a href="#elastic-nickel">nickel</a>. Read the predicted C₄₄ row for each cell size. The error above it averages three elastic constants against a 0 K calculation. A room-temperature measurement needs a comparison at the same temperature.</p>
           <a href="/articles/tms-2027-measuring-what-we-can-trust/">The question behind our TMS2027 poster →</a>
         </section>
         <aside aria-labelledby="study-question">

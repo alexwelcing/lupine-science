@@ -56,11 +56,14 @@
 }
 
 /* Conference announcement: a generous illustration with a compact event record. */
+.conference-announcement { overflow-wrap: anywhere; }
+.conference-announcement .site-nav { flex-wrap: wrap; gap: .2rem clamp(.55rem, 3vw, 1.4rem); }
+.conference-announcement .mark .tld { white-space: normal; }
 .conference-announcement .article-shell { max-width: 940px; }
 .conference-announcement .article > p,
 .conference-announcement .article > h2,
 .conference-announcement .article > ul { max-width: 700px; margin-left: auto; margin-right: auto; }
-.conference-announcement .article h1 { max-width: 780px; font-size: clamp(2.6rem, 6vw, 4.4rem); }
+.conference-announcement .article h1 { text-wrap: balance; max-width: 780px; font-size: clamp(2.6rem, 6vw, 4.4rem); }
 .conference-announcement .article > .article-kicker,
 .conference-announcement .article > .article-deck,
 .conference-announcement .article > .article-byline { margin-left: 0; }
@@ -70,6 +73,33 @@
 .svg-motion-toolbar button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--indigo-line); border-radius: 4px; background: var(--paper); color: var(--indigo-deep); font: inherit; cursor: pointer; }
 .svg-motion-toolbar button:hover { background: var(--indigo-wash); }
 .svg-motion-toolbar button:focus-visible { outline: 2px solid var(--indigo); outline-offset: 4px; }
+.conference-cells { max-width: 700px; margin: 1.6rem auto 1.8rem; background: #17263d; }
+.conference-cells p, .article .conference-cells a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: .95rem 5%;
+  gap: .3rem 1rem;
+  margin: 0;
+}
+.article .conference-cells p { color: #ffcea7; font: .813rem/1.5 var(--mono); }
+.article .conference-cells a {
+  border-top: 1px solid #728299;
+  font-size: clamp(1.25rem, 4vw, 2.1rem);
+  color: #fffbf1;
+  line-height: 1.25;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+.conference-cells strong { font-weight: 400; text-decoration: underline 1px #ffcea7; text-underline-offset: .2em; }
+.conference-cells span { margin-left: auto; white-space: nowrap; }
+.article .conference-cells a:is(:hover, :focus-visible) { background: #304765; }
+.conference-announcement :focus-visible { outline: 3px solid #214f79; outline-offset: 3px; }
+.article .conference-cells a:focus-visible { outline-color: #ffcea7; outline-offset: -4px; }
+@media print {
+  .article .conference-cells :is(p, a) { color: var(--ink); background: white; }
+}
 .conference-facts { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 20px; padding: 20px 0; margin: 0 0 2.5rem; border-top: 1px solid var(--indigo-line); border-bottom: 1px solid var(--indigo-line); }
 .conference-facts p { margin: 0; }
 .conference-facts strong { font-size: 1.05rem; }

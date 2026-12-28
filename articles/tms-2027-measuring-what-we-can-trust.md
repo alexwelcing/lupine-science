@@ -2,7 +2,7 @@
 
 > **Type:** Conference announcement
 > **Date:** 2026-09-05
-> **Updated:** 2026-11-11
+> **Updated:** 2026-12-28
 > **Deck:** How measuring simulation error can help us choose the next experiment.
 > **Summary:** A poster abstract was accepted for TMS2027 (Orlando, 14–18 March 2027). It is a conference presentation, not a paper. The accepted abstract described a universal error "hyper-ribbon"; our record no longer supports that, and the proceedings manuscript replaces it with narrower measurement claims.
 > **Status:** Published
@@ -26,7 +26,18 @@ Every such model is an approximation. A model that reproduces one property well 
 
 Measuring error means comparing a prediction with a clearly specified reference. That reference might be an experiment or a calculation made at another level of approximation. Its physical conditions matter. So does the property being measured.
 
-[Compare two cell sizes for 16 cubic metals](/results/#cell-size) in a separate TensorNet/PBE benchmark. Try nickel and iron. How much does changing the cell help when the reference is a 0 K calculation? What else would you need to compare the same metal with a room-temperature measurement?
+## Would you run the larger cell?
+
+In a separate TensorNet/PBE benchmark, we repeated a single unit cell three times along each axis. Across 16 cubic metals, that barely changed the average error in three elastic constants against a 0 K calculation. Nickel and iron moved in opposite directions.
+
+<div class="conference-cells">
+  <p>Mean absolute error (GPa) <span>1×1×1 → 3×3×3</span></p>
+  <a href="/results/#elastic-nickel"><strong>Nickel</strong> <span>{{ELASTIC_NI}}</span></a>
+  <a href="/results/#elastic-iron"><strong>Iron</strong> <span>{{ELASTIC_FE}}</span></a>
+  <a href="/results/#cell-size"><strong>All 16 metals</strong> <span>{{ELASTIC_MEAN}}</span></a>
+</div>
+
+Choose a row to inspect the calculations. If you measured shear stiffness, look for the model’s prediction of C₄₄. To compare it with your sample, match the crystal structure and the temperature.
 
 ## Learn from the pattern of mistakes
 

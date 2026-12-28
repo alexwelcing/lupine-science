@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { elasticAsset, renderElastic } from '../scripts/lib/elastic.mjs';
-import { escapeHtml } from '../scripts/lib/discovery.mjs';
+import { escapeHtml, inlineMarkup } from '../scripts/lib/discovery.mjs';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const { elasticStudy: study, tested } = JSON.parse(read('data/company.json'));
@@ -38,9 +38,9 @@ test('the three elastic comparisons agree with the archived means and preserve t
 });
 
 test('the unenhanced page has real numbers, independent correction context and a path to every result', () => {
-  assert.ok(html.includes(renderElastic(study, escapeHtml)));
+  assert.ok(html.includes(renderElastic(study, escapeHtml, inlineMarkup)));
   assert.ok(doc.querySelector('.cell-picker').hidden);
-  assert.deepEqual([...doc.querySelectorAll('.cell-values dd')].map(el => el.textContent), ['14.55', '14.61']);
+  assert.deepEqual([...doc.querySelectorAll('.cell-sheet:last-child dd')].map(el => el.textContent), ['14.55', '14.61']);
   assert.equal(doc.querySelectorAll('#elastic-record td a').length, 51);
   const prose = doc.querySelector('.elastic').textContent;
   for (const qualifier of ['16 cubic metals', '0 K calculation', 'PW91-GGA fallback', 'cache-warm', 'separate correction failed', '63.40']) {
@@ -57,8 +57,54 @@ test('the unenhanced page has real numbers, independent correction context and a
 });
 
 test('incomplete, duplicate or invalid metal records stop publication', () => {
-  const render = metals => renderElastic({ ...study, metals }, escapeHtml);
+  const render = metals => renderElastic({ ...study, metals }, escapeHtml, inlineMarkup);
   assert.throws(() => render(study.metals.slice(1)), /16 distinct/);
   assert.throws(() => render([...study.metals.slice(1), study.metals[1]]), /16 distinct/);
   assert.throws(() => render(study.metals.map(m => ({ ...m, corrected: null }))), /invalid elastic error/);
+  const replace = changes => render([{ ...study.metals[0], ...changes }, ...study.metals.slice(1)]);
+  assert.throws(() => replace({ c44: { unit: 1 } }), /invalid elastic error/);
+  for (const fragment of [undefined, 'bad id', 'elastic-record', study.metals[1].fragment]) {
+    assert.throws(() => replace({ fragment }), /stable fragment/);
+  }
+});
+
+test('each shared comparison names its reference and links errors and C44 predictions to the same pinned records', () => {
+  const slugs = 'silver aluminium gold calcium chromium copper iron molybdenum niobium nickel palladium platinum strontium tantalum vanadium tungsten'.split(' ');
+  const c44 = [
+    [50.44, 50.4], [35.61, 35.62], [38.73, 38.7], [15.8, 15.77], [91.83, 91.86], [71.59, 71.6],
+    [95.3, 95.41], [110.31, 110.18], [16.96, 16.98], [130.27, 129.95], [76.6, 76.46], [77.6, 77.51],
+    [11.93, 11.92], [47.69, 47.68], [15.2, 15.23], [145.12, 145.02]
+  ];
+  assert.equal(doc.querySelectorAll('.cell-sheet').length, 17);
+  for (const [i, metal] of study.metals.entries()) {
+    const hash = '#elastic-' + slugs[i];
+    const sheets = doc.querySelectorAll(hash);
+    assert.equal(sheets.length, 1);
+    const sheet = sheets[0];
+    assert.equal(sheet.querySelector('h3').textContent, metal.name);
+    assert.equal(sheet.querySelector('.cell-link').hash, hash);
+    assert.equal(doc.querySelectorAll('.cell-record tbody th a')[i + 1].hash, hash);
+    assert.match(sheet.querySelector('.cell-reference').textContent, /TensorNet\/PBE · 0 K reference/);
+    assert.equal(sheet.textContent.includes('PW91-GGA fallback'), metal.symbol === 'Au');
+    for (const [j, key] of ['unit', 'supercell'].entries()) {
+      const error = sheet.querySelectorAll('dd a')[j];
+      const prediction = sheet.querySelectorAll('.shear a')[j];
+      const first = [77, 397][j] + 10 * i;
+      assert.equal(error.href, source + '#L' + first + '-L' + (first + 7));
+      assert.equal(prediction.href, error.href);
+      assert.equal(error.textContent, metal[key].toFixed(2));
+      assert.equal(prediction.textContent, c44[i][j].toFixed(2));
+      assert.match(prediction.getAttribute('aria-label'), /predicted C₄₄/);
+    }
+  }
+});
+
+test('the conference reading guide links directly to both directions and the full panel', () => {
+  const article = new JSDOM(read('public/articles/tms-2027-measuring-what-we-can-trust/index.html'), { url: 'https://lupine.science/' }).window.document;
+  const links = [...article.querySelectorAll('.conference-cells a')];
+  assert.deepEqual(links.map(a => a.getAttribute('href')), ['/results/#elastic-nickel', '/results/#elastic-iron', '/results/#cell-size']);
+  for (const link of links) {
+    const sheet = doc.querySelector(link.hash === '#cell-size' ? '.cell-sheet:last-child' : link.hash);
+    assert.equal(link.querySelector('span').textContent, [...sheet.querySelectorAll('dd')].map(n => n.textContent).join(' → '));
+  }
 });
