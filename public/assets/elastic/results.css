@@ -115,7 +115,7 @@ body { overflow-x: visible; }
   border-radius: 0;
 }
 .cell-picker select { flex: auto; min-width: 0; padding-inline: .6rem; }
-.cell-picker button { flex: none; width: 46px; font-size: 1.45rem; padding: 0; }
+.cell-picker button { flex: none; width: max(46px, 1.7em); font-size: 1.45rem; padding: 0; }
 .cell-picker button:is(:hover, :focus-visible) { background: #ffcea7; color: #172233; }
 .cell-picker label, .cell-plate .static-metal, .cell-plate .cell-label, .cell-plate dt {
   color: #ffcea7;
@@ -124,7 +124,7 @@ body { overflow-x: visible; }
   letter-spacing: .05em;
 }
 .cell-picker label { margin-right: .5rem; }
-.cell-plate .static-metal { margin: 0; padding: .7rem 0; }
+.cell-plate .static-metal { margin: 0; padding: .7rem 0; min-height: 46px; }
 .cell-plate .cell-label { text-transform: none; letter-spacing: 0; text-align: center; padding-top: 1.1rem; margin: 0; border-top: 1px solid #728299; }
 .cell-plate dl { margin: 1rem 0 0; display: grid; grid-template-columns: 1fr 1fr; text-align: center; }
 .cell-plate dt { font-size: .95rem; color: #e4e9f2; }
@@ -180,17 +180,18 @@ body { overflow-x: visible; }
   .site-nav { width: 100%; justify-content: space-between; gap: 0 .45rem; font-size: .84rem; }
   .mark b { font-size: 1.6rem; }
   .mark svg { height: 2rem; }
-  .results .results-intro { padding: 1rem 0; gap: .3rem; }
-  .results-intro .lead { font-size: .95rem; }
+  .results .results-intro { padding: .75rem 0; gap: 0; }
+  .results-intro .lead { font-size: .925rem; line-height: 1.35; }
   .results-intro a { font-size: .95rem; }
-  .elastic { padding: 1.55rem 0; gap: 1.25rem; }
-  .results .rubric { margin-bottom: .85rem; }
-  .results .cell-lead h2 { font-size: clamp(2.63rem, 11vw, 3.4rem); }
+  .elastic { padding: 1.25rem 0; gap: 1rem; }
+  .results .rubric { margin-bottom: .65rem; }
+  .results .cell-lead h2 { margin-bottom: .25em; font-size: clamp(2.63rem, 11vw, 3.4rem); }
   .cell-lead > p:last-child { font-size: 1rem; }
   .results .tested-table :is(th, td) { padding: .35rem 0; }
   .results .tested-table tbody th { background: none; }
   .cell-record table { table-layout: fixed; }
-  .cell-lead > p:last-child { margin: 0; }
+  .cell-record caption { font-size: 1rem; }
+  .results .cell-lead > p:last-child { margin: 0; line-height: 1.44; }
   .cell-plate .cell-label { text-wrap: balance; }
   .results .cell-record :is(th, td) { font-size: .88rem; padding: .15rem .1rem; }
   .cell-record :is(td, th):first-child { width: 33%; }
@@ -199,14 +200,32 @@ body { overflow-x: visible; }
 }
 @media (max-width: 560px), (min-width: 901px) and (max-width: 1090px) {
   .cell-picker { flex-wrap: wrap; }
-  .cell-picker label { flex-basis: 100%; }
+  .cell-picker label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .cell-plate .cell-label, .cell-picker label { font-size: .72rem; }
   .cell-plate .cell-label { padding-top: .7rem; }
-  .cell-plate dl { margin-top: .6rem; }
+  .cell-plate dl { margin-top: .5rem; }
+  .cell-plate dd { margin-top: .2rem; }
+  .cell-plate img { margin: 1.5% 0; }
 }
 @media (max-width: 370px) {
   .site-nav { font-size: .79rem; }
   .cell-plate { margin-inline: -2.5%; width: 105%; }
+}
+/* Text zoom changes the space a number needs without changing the viewport.
+   Stack values on the available measure and keep each decimal together. */
+.cell-values, .cell-data { container-type: inline-size; }
+.cell-record td span { display: none; }
+.cell-record td a, .cell-plate dd a { white-space: nowrap; }
+@container (max-width: 15rem) {
+  .cell-plate dl { grid-template-columns: 1fr; gap: .6rem; }
+  .cell-plate dl div + div { border-left: none; border-top: 1px solid #728299; padding-top: .6rem; }
+}
+@container (max-width: 17.5rem) {
+  .cell-record thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .cell-record :is(table, tbody, tr, caption) { display: block; }
+  .results .cell-record tbody th { display: block; width: 100%; font-size: 1rem; padding-block: .6rem; background: var(--paper-deep); }
+  .results .cell-record td { display: flex; flex-wrap: wrap; gap: 0 .4rem; align-items: center; justify-content: space-between; text-align: left; }
+  .cell-record td span { display: inline; }
 }
 @media (forced-colors: active) {
   .cell-plate { border: 1px solid; }

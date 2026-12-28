@@ -182,8 +182,12 @@
     "sha256": "3a3febabb0cc457685e736f9d35f779d9dd934a6461bae8a28dc5851eb454157",
     "question": "Is a larger cell",
     "emphasis": "worth the run?",
-    "intro": "In one TensorNet/PBE run against a 0 K computational reference, repeating the unit cell 27 times barely changed the average error.",
-    "scope": "Try nickel, then iron. The larger cell raised the error for nickel and lowered it for iron. Both results describe how closely the model reproduced the calculated response to small strains. Gold uses a PW91-GGA fallback.",
+    "intro": "In one TensorNet/PBE run, the mean error against a 0 K calculation barely changed from one cell to 27.",
+    "scope": "Try nickel, then iron. The larger cell raised the error for nickel and lowered it for iron. We used a PBE reference with a PW91-GGA fallback for gold.",
+    "seconds": {
+      "unit": 48.32,
+      "supercell": 186.32
+    },
     "mean": {
       "unit": 14.5466,
       "supercell": 14.6101,

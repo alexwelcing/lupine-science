@@ -29,7 +29,7 @@ export function renderElastic(study, escape) {
   };
   const rows = [mean, ...metals].map((row, index) => {
     const label = row === mean ? 'All 16 metals' : row.name;
-    const cells = arms.map(arm => `<td>${value(row, arm, index - 1)}</td>`).join('');
+    const cells = arms.map(arm => `<td><span aria-hidden="true">${arm.title}</span>${value(row, arm, index - 1)}</td>`).join('');
     return `            <tr><th scope="row">${escape(label)}</th>${cells}</tr>`;
   }).join('\n');
   const readings = arms.slice(0, 2).map(arm =>
@@ -58,20 +58,23 @@ ${readings}
         </div>
         <div class="cell-interpretation">
           <p>${escape(study.scope)}</p>
-          <p><strong>A separate correction failed.</strong> For each metal we fitted a global correction on the other 15. The panel’s mean error for the small cell rose from ${mean.unit.toFixed(2)} to ${value(mean, arms[2], 0)} GPa.</p>
+          <p>Across the panel, the small cell took <a href="${escape(record)}#L13-L22">${study.seconds.unit.toFixed(2)} s</a> and the larger one <a href="${escape(record)}#L35-L44">${study.seconds.supercell.toFixed(2)} s</a>. These are <a href="${escape(record)}#L880">cache-warm, single-relaxation timings</a> from this run. The archive does not identify the host.</p>
+          <p><strong>A separate correction failed.</strong> For each metal we fitted a global correction on the other 15. The panel’s mean error for the small cell rose from ${mean.unit.toFixed(2)} to ${value(mean, arms[2], 0)}&nbsp;GPa.</p>
           <a class="cell-paper" href="/articles/the-small-cell-held-mlip-elastic-benchmark/">Read the benchmark <span aria-hidden="true">→</span></a>
         </div>
       </section>
       <details class="cell-record" id="elastic-record">
         <summary>Inspect all 16 metals and sources</summary>
         <p>Each value links to the archived calculation. We averaged the absolute errors in C₁₁, C₁₂ and C₄₄ for each metal. The last column applies a leave-one-element-out correction to the small cell. The uncorrected columns isolate the change in cell size.</p>
-        <table>
+        <div class="cell-data">
+          <table>
           <caption>Mean absolute error in gigapascals (GPa)</caption>
           <thead><tr><th scope="col">Metal</th><th scope="col">1×1×1</th><th scope="col">3×3×3</th><th scope="col">Corrected 1×1×1</th></tr></thead>
           <tbody>
 ${rows}
           </tbody>
-        </table>
+          </table>
+        </div>
         <p>One recorded run against the 0 K PBE target with a PW91-GGA fallback for gold. The archive lacks the original host and code revision. <a href="${escape(record)}#L1-L11">Run record</a> · <a href="${escape(record)}#L877-L884">Caveats</a> · <a href="${escape(record.replace('/results/mlip_elastic_benchmark_results.json', '/MANIFEST.sha256'))}#L7">File checksum</a></p>
       </details>`;
 }

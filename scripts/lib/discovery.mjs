@@ -379,7 +379,7 @@ ${renderElastic(company.elasticStudy, escapeHtml)}
         <section aria-labelledby="lab-question">
           <p class="rubric">From simulation to experiment</p>
           <h2 id="lab-question">What would you check in the lab?</h2>
-          <p>Take nickel. Before comparing a measured stiffness with a 0 K prediction, check the temperature and which elastic constant the experiment reports. The mean here combines three constants. It cannot tell you the error in one of them at room temperature.</p>
+          <p>Suppose you measured nickel’s shear stiffness C₄₄ at room temperature. The table averages errors in C₁₁, C₁₂ and C₄₄ against a 0 K calculation. To check the model against your sample, compare C₄₄ itself at the same temperature.</p>
           <a href="/articles/tms-2027-measuring-what-we-can-trust/">The question behind our TMS2027 poster →</a>
         </section>
         <aside aria-labelledby="study-question">
