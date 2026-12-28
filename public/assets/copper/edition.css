@@ -15,6 +15,21 @@
   src: url("/fonts/plex-mono-400.woff2") format("woff2");
   font-display: swap;
 }
+/* Compact front-page faces for the italic headline and uppercase labels.
+   Full local faces remain available for new characters and for study tables. */
+@font-face {
+  font-family: Emphasis;
+  font-style: italic;
+  src: url("/fonts/newsreader-emphasis.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: Legend;
+  src: url("/fonts/plex-legend.woff2") format("woff2");
+  font-display: swap;
+}
+.front { --mono: Legend, Plex, ui-monospace, monospace; }
+.front h1 em, .front .creed { font-family: Emphasis, var(--display); }
 :root {
   --paper: #f9f7f0;
   --ink: #172233;
