@@ -45,12 +45,23 @@ try {
       if (route === '/results/') {
         assert.ok(await page.locator('.cell-plate img').evaluate(img =>
           img instanceof HTMLImageElement && img.naturalWidth === 600));
-        const readings = page.locator('.cell-values dd');
+        const readings = page.locator('.cell-sheet:visible dd');
         assert.deepEqual(await readings.allTextContents(), ['14.55', '14.61']);
         await page.locator('#metal-choice').selectOption({ label: 'Nickel' });
         assert.deepEqual(await readings.allTextContents(), ['9.16', '9.68']);
+        assert.equal(new URL(page.url()).hash, '#elastic-nickel');
+        assert.match(await page.title(), /^Nickel elastic constants/);
+        await page.reload();
+        assert.deepEqual(await readings.allTextContents(), ['9.16', '9.68']);
+        assert.deepEqual(await page.locator('.cell-sheet:visible .shear a').allTextContents(), ['130.27', '129.95']);
         await page.getByRole('button', { name: 'Previous comparison' }).press('Enter');
-        assert.equal(await page.locator('.cell-label span').textContent(), 'Niobium');
+        assert.equal(new URL(page.url()).hash, '#elastic-niobium');
+        assert.equal(await page.locator('.cell-sheet:visible h3').textContent(), 'Niobium');
+        await page.goBack();
+        await page.locator('#elastic-nickel').waitFor({ state: 'visible' });
+        assert.equal(await page.locator('#metal-choice option:checked').textContent(), 'Nickel');
+        await page.goForward();
+        await page.locator('#elastic-niobium').waitFor({ state: 'visible' });
         await page.locator('.cell-record summary').press('Space');
         assert.equal(await page.locator('.cell-record td a:visible').count(), 51);
       }
@@ -107,12 +118,15 @@ try {
   const staticPage = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 320, height: 720 } });
   await staticPage.goto('/results/');
   assert.ok(await staticPage.locator('.cell-picker').isHidden());
+  assert.deepEqual(await staticPage.locator('.cell-sheet:visible dd').allTextContents(), ['14.55', '14.61']);
+  await staticPage.goto('/results/#elastic-nickel');
+  assert.deepEqual(await staticPage.locator('.cell-sheet:visible dd').allTextContents(), ['9.16', '9.68']);
   await staticPage.locator('.cell-record summary').press('Space');
   assert.equal(await staticPage.locator('.cell-record td a:visible').count(), 51);
   assert.ok(await staticPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await staticPage.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
   assert.ok(await staticPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
-    [...document.querySelectorAll('.cell-record td a, .cell-plate dd a')].every(a => {
+    [...document.querySelectorAll('.cell-record td a, .cell-sheet:target dd a, .cell-sheet:target .shear a')].every(a => {
       const box = a.getBoundingClientRect();
       const cell = a.parentElement?.getBoundingClientRect();
       return cell && a.getClientRects().length === 1 && box.left >= cell.left - 1 && box.right <= cell.right + 1;

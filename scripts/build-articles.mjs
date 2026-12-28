@@ -93,7 +93,13 @@ for (const [slug, uris] of Object.entries(ARTICLE_ONTOLOGY.by_article)) {
   }
 }
 
+// The conference article and the interactive Results view share one record.
+const { elasticStudy } = loadCompany(ROOT);
+const errorPair = row => [row.unit, row.supercell].map(n => n.toFixed(2)).join(' → ');
 const GENERATED_FACTS = {
+  '{{ELASTIC_NI}}': errorPair(elasticStudy.metals.find(m => m.symbol === 'Ni')),
+  '{{ELASTIC_FE}}': errorPair(elasticStudy.metals.find(m => m.symbol === 'Fe')),
+  '{{ELASTIC_MEAN}}': errorPair(elasticStudy.mean),
   '{{LEAN_THEOREM_COUNT}}': String(LEAN_COUNT),
   '{{TA_MODULES}}': String(THEORY_ARTIFACTS.modules),
   '{{TA_THEOREMS}}': String(THEORY_ARTIFACTS.theorem),
@@ -615,7 +621,7 @@ async function buildArticle(raw, slug) {
   const kicker = (!meta.type || meta.type.toLowerCase() === 'article')
     ? 'Research note'
     : esc(meta.type);
-  body = body.replace('<h1>', `<p class="article-kicker" aria-label="Article type">${kicker}</p>\n<h1>`);
+  body = body.replace('<h1>', `<p class="article-kicker">${kicker}</p>\n<h1>`);
   const headerParts = [];
   if (deck) {
     headerParts.push(`<p class="article-deck">${esc(deck)}</p>`);
