@@ -49,6 +49,9 @@ export function readingGuide({ study, forecast, conference, escape }) {
     const value = nickel.c44[key].toFixed(2);
     return `<a href="${escape(elasticSource(study, nickel, key))}" aria-label="${value} GPa, nickel in ${cells}. View calculation">${value}&nbsp;GPa</a>`;
   };
+  const mean = key => `<a href="${escape(elasticSource(study, study.mean, key))}">${study.mean[key].toFixed(2)}</a>`;
+  const [predicted, computed] = forecast.metals.Pt['MACE-MP-0 small'];
+  const miss = Math.abs(predicted - computed).toFixed(3);
   const manifest = study.record.replace('results/mlip_elastic_benchmark_results.json', 'MANIFEST.sha256');
   return `    <div class="index-head">
       <h1>Articles <em>&amp; releases</em></h1>
@@ -71,29 +74,27 @@ export function readingGuide({ study, forecast, conference, escape }) {
       ${shearFigure()}
     </section>
     <section class="release-log" id="release-notes" aria-labelledby="notes-title">
-      <div class="issue-line">
-        <h2 id="notes-title">Website release notes</h2>
-        <time datetime="2026-12-28">28 December 2026</time>
-      </div>
+      <p class="folio">Release notes · <time datetime="2026-12-28">28 December 2026</time></p>
+      <h2 id="notes-title">The answer depends on <em>what you measure</em></h2>
       <p class="review-line">No Lupine paper has been peer-reviewed or accepted yet. See <a href="/results/">all results</a> and the <a href="/corrections/">corrections log</a>.</p>
       <div class="updates">
         <section id="elasticity">
           <p class="folio">01 &nbsp; Elasticity</p>
-          <h3>Share a comparison</h3>
-          <p>Each metal now has a permanent link. Compare <a href="${comparison('Ni')}">nickel</a> with <a href="${comparison('Fe')}">iron</a> in one TensorNet/PBE run. Select a value to see its source. The error uses a 0 K calculation as the reference.</p>
+          <h3>Look past the mean</h3>
+          <p>Across 16 metals in one TensorNet/PBE run, going from one cell to 27 barely shifted the mean absolute error against a 0 K calculation, from ${mean('unit')} to ${mean('supercell')}&nbsp;GPa. Error rose for <a href="${comparison('Ni')}">nickel</a> and fell for <a href="${comparison('Fe')}">iron</a>.</p>
           <a href="/results/#elastic-record">All metals and the failed correction <span aria-hidden="true">→</span></a>
         </section>
         <section id="surfaces">
           <p class="folio">02 &nbsp; Surface energy</p>
-          <h3>Check the forecast</h3>
-          <p>Open <a href="/studies/copper-110/#silver">silver</a> or <a href="/studies/copper-110/#platinum">platinum</a> in the copper study. Compare the forecast with the model’s error against a density functional theory (DFT) calculation for the (110) face. The <a href="/studies/copper-110/#correction">correction test</a> is separate.</p>
+          <h3>Right sign, wrong size</h3>
+          <p>All four <a href="/studies/copper-110/#platinum">platinum</a> forecasts got the sign of the (110) error against density functional theory (DFT) right. One missed by ${miss}&nbsp;J/m², the largest gap across 36 forecasts. Compare <a href="/studies/copper-110/#silver">silver</a> or see the separate <a href="/studies/copper-110/#correction">correction test</a>.</p>
           <a href="/studies/copper-110/">Explore the copper study <span aria-hidden="true">→</span></a>
         </section>
         <section id="lupi">
           <p class="folio">03 &nbsp; Lupi viewer</p>
-          <h3>Inspect a structure</h3>
-          <p>From the comparison, open <a href="https://lupi.live/library/">Lupi’s free library</a>. Rotate a structure or step through a trajectory without an account. These demos use other potentials from the NIST catalog and require JavaScript.</p>
-          <a href="https://lupi.live/library/potentials/?elements=Ni">Explore nickel in Lupi <span aria-hidden="true">→</span></a>
+          <h3>Reopen an angle</h3>
+          <p>Try a separate geometry exercise in <a href="https://lupi.live/library/">Lupi’s free library</a>. Inspect the H–O–H angle in one water structure, then choose “Download JSON” for the coordinates, units and source. No account needed. The viewer requires JavaScript.</p>
+          <a id="water" href="https://lupi.live/?sim=water&amp;measure=v1.2-1-3.4ca06463903e2d5c4c79814d11890a26e84102f31aa72b3393dff7f4db385d00">Measure water in Lupi <span aria-hidden="true">→</span></a>
         </section>
       </div>
     </section>
@@ -108,7 +109,7 @@ export function readingGuide({ study, forecast, conference, escape }) {
         <div>
           <dt><a href="/articles/a-smooth-environment-resolved-error-field/">Surface forecasts</a></dt>
           <dd>Four models on nine metals. The record pairs each forecast with the calculated model-minus-DFT error.</dd>
-          <dd><a href="${escape(forecast)}">Forecast data</a></dd>
+          <dd><a href="${escape(forecast.source)}">Forecast data</a></dd>
         </div>
         <div>
           <dt><a href="/articles/shared-dft-anchors/">Shared DFT anchors</a></dt>
@@ -117,8 +118,8 @@ export function readingGuide({ study, forecast, conference, escape }) {
         </div>
         <div>
           <dt><a href="https://lupi.live/">Lupi in the browser</a></dt>
-          <dd>Choose “Open a file” for a LAMMPS dump or XYZ file. You can browse examples without an account. Saving a view link requires sign-in.</dd>
-          <dd><a href="https://lupi.live/library/gallery/">Gallery</a><a href="/articles/why-lupi/">Why Lupi?</a></dd>
+          <dd>Open a LAMMPS dump or XYZ file, or rotate a demo. The nickel demos use other potentials from the NIST catalog. Saving a view requires sign-in.</dd>
+          <dd><a href="https://lupi.live/library/gallery/">Gallery</a><a href="https://lupi.live/library/potentials/?elements=Ni">Nickel demos</a><a href="/articles/why-lupi/">Why Lupi?</a></dd>
         </div>
         <div>
           <dt><a href="/articles/lupine-1-0-proof-carrying-atomistic-observatory/">Lupine Desktop</a></dt>

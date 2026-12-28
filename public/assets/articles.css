@@ -129,6 +129,7 @@ body::after { content: none; }
   padding-top: .92rem;
   color: #e4e9f2;
 }
+.release-log > h2 { margin-top: .32em; text-wrap: balance; }
 .review-line, .article-index .index-lede { margin: .8rem 0 1.5rem; max-width: none; color: var(--ink-soft); }
 .updates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5%; }
 .article-index .updates section { display: flex; flex-direction: column; border-top: 1px solid var(--rule); padding: 1.3rem 0 0; }

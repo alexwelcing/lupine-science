@@ -51,13 +51,13 @@ test('website release notes connect the public records, software and separate st
   const sources = hrefs('#records a');
   assert.ok(sources.includes(study.record) && sources.includes(copper.source));
   assert.ok(sources.includes(study.record.replace('results/mlip_elastic_benchmark_results.json', 'MANIFEST.sha256')));
-  assert.match(notes.textContent, /other potentials from the NIST catalog/);
+  assert.match(records.textContent, /other potentials from the NIST catalog/);
   assert.match(notes.textContent, /No Lupine paper has been peer-reviewed or accepted yet/);
   assert.match(records.textContent, /Host and code revision unknown/);
   assert.match(records.textContent, /pilot failed its original accuracy test/);
   assert.match(records.textContent, /no measured cost savings/);
   for (const id of ['silver', 'platinum', 'correction']) assert.ok(hrefs('#surfaces a').includes('/studies/copper-110/#' + id));
-  assert.ok(hrefs('#lupi a').includes('https://lupi.live/library/potentials/?elements=Ni'));
+  assert.ok(sources.includes('https://lupi.live/library/potentials/?elements=Ni'));
   const projected = '/data/savings-stack-v1/z1-union-anchor-economics.json';
   assert.ok(sources.includes(projected) && sources.includes(projected + '.sha256'));
   const digest = createHash('sha256').update(file('public' + projected)).digest('hex');
@@ -65,4 +65,32 @@ test('website release notes connect the public records, software and separate st
   for (const id of ['release-notes', 'records']) {
     assert.ok(text('public/llms.txt').includes('https://lupine.science/articles/#' + id));
   }
+});
+
+test('the release note separates the elastic errors, surface forecasts and a water geometry exercise', () => {
+  const nickel = study.metals.find(r => r.symbol === 'Ni');
+  const iron = study.metals.find(r => r.symbol === 'Fe');
+  assert.equal(study.metals.length, 16);
+  assert.ok(nickel.supercell > nickel.unit && iron.supercell < iron.unit);
+  const note = doc.getElementById('elasticity');
+  for (const key of ['unit', 'supercell']) {
+    const url = elasticSource(study, study.mean, key);
+    assert.equal(note.querySelector(`a[href="${url}"]`).textContent, study.mean[key].toFixed(2));
+  }
+  const pairs = Object.values(copper.metals).flatMap(Object.values);
+  const platinum = Object.values(copper.metals.Pt);
+  assert.equal(pairs.length, 36);
+  assert.equal(platinum.length, 4);
+  assert.ok(platinum.every(([x, y]) => Math.sign(x) === Math.sign(y)));
+  const gaps = pairs.map(([x, y]) => Math.abs(x - y));
+  const [x, y] = copper.metals.Pt['MACE-MP-0 small'];
+  assert.equal(Math.abs(x - y), Math.max(...gaps));
+  const surface = doc.getElementById('surfaces').textContent;
+  assert.ok(surface.includes(Math.max(...gaps).toFixed(3) + '\u00a0J/m²'));
+  assert.match(surface, /separate correction test/);
+  const water = new URL(doc.getElementById('water').href);
+  assert.equal(water.origin, 'https://lupi.live');
+  assert.equal(water.searchParams.get('sim'), 'water');
+  assert.match(water.searchParams.get('measure'), /^v1\.2-1-3\.[a-f0-9]{64}$/);
+  assert.match(doc.getElementById('lupi').textContent, /separate geometry exercise.*Download JSON/);
 });

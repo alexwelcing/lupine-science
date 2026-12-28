@@ -878,7 +878,7 @@ ${featured.map((a) => `        <li><a href="/articles/${a.slug}/">${esc(a.title)
 ${chrome(`  <main id="content" class="article-index">
 ${readingGuide({
     study: elasticStudy,
-    forecast: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/copper-study.json'), 'utf8')).source,
+    forecast: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/copper-study.json'), 'utf8')),
     conference: TMS_GUIDE,
     escape: esc,
   })}${startHere}
