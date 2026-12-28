@@ -14,7 +14,8 @@ const PUBLIC = path.join(ROOT, 'public');
 const BUDGETS = {
   // per-page cold transfer, videos excluded (they are preload=none / user-initiated)
   page: {
-    '/': 1200 * 1024,             // hero canvas + real benchmark data + fonts
+    '/': 180 * 1024,              // both responsive plates + display font subsets
+    '/studies/copper-110/': 180 * 1024,
     '/articles/': 2500 * 1024,
     '/brand-assets/': 45000 * 1024,
     default: 1024 * 1024,         // ample headroom for graphics-heavy static pages
