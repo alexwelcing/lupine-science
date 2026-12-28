@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="322" viewBox="0 0 600 322" fill="none">
+  <title>One cell and a three by three by three supercell</title>
+  <desc>The highlighted unit repeats three times along each axis of the larger cube. The lines show cell boundaries, not atomic positions.</desc>
+  <defs>
+    <linearGradient id="top" x2=".85" y2="1">
+      <stop stop-color="#b0def3"/><stop offset=".49" stop-color="#6088b5"/><stop offset="1" stop-color="#305379"/>
+    </linearGradient>
+    <linearGradient id="left" x2=".1" y2="1">
+      <stop stop-color="#4576a7"/><stop offset="1" stop-color="#20344e"/>
+    </linearGradient>
+    <linearGradient id="right" x2=".9" y2=".85">
+      <stop stop-color="#193051"/><stop offset="1" stop-color="#101e36"/>
+    </linearGradient>
+    <linearGradient id="light" x1="0" y1="0" x2=".75" y2="1">
+      <stop stop-color="#fff2c8"/><stop offset=".46" stop-color="#ffcc90"/><stop offset="1" stop-color="#fa9152"/>
+    </linearGradient>
+    <linearGradient id="cut" x2=".85" y2="1">
+      <stop stop-color="#ffbc75"/><stop offset=".57" stop-color="#d96a31"/><stop offset="1" stop-color="#863c23"/>
+    </linearGradient>
+    <linearGradient id="shade" x2=".4" y2="1">
+      <stop stop-color="#aa4821"/><stop offset="1" stop-color="#522b28"/>
+    </linearGradient>
+    <pattern id="hatch" width="5" height="5" patternTransform="rotate(32)" patternUnits="userSpaceOnUse">
+      <path d="M0 0V5" stroke="#fff1db" stroke-width="1" opacity=".46"/>
+    </pattern>
+    <pattern id="grid" width="43" height="48" patternUnits="userSpaceOnUse">
+      <path d="M0 0L43 24 0 48M43 0L0 24 43 48" stroke="#aecfee" stroke-width=".55" opacity=".38"/>
+    </pattern>
+    <path id="lid" d="M0 0 43 24 0 48-43 24Z"/>
+    <path id="west" d="M-43 24 0 48V98L-43 74Z"/>
+    <path id="east" d="M43 24 0 48V98L43 74Z"/>
+    <g id="unit" stroke="#ffddae" stroke-width="1.1" stroke-linejoin="round">
+      <use href="#west" fill="url(#cut)"/><use href="#east" fill="url(#shade)"/>
+      <use href="#east" fill="url(#hatch)" stroke="none"/>
+      <use href="#lid" fill="url(#light)"/>
+      <path d="M-43 24 0 48 43 24M0 48V98" stroke="#fff3ca" stroke-width="2"/>
+    </g>
+    <g id="row">
+      <use href="#lid"/><use href="#lid" x="43" y="24"/><use href="#lid" x="86" y="48"/>
+    </g>
+    <g id="wall">
+      <use href="#west"/><use href="#west" y="50"/><use href="#west" y="100"/>
+    </g>
+  </defs>
+  <path fill="url(#grid)" d="M0 0H600V322H0Z" opacity=".52"/>
+  <g stroke="#adc6e0" opacity=".72" stroke-width=".8">
+    <circle cx="145" cy="159" r="104" stroke-dasharray="1 5"/>
+    <path d="M145 41V279M31 159H259M431 0V322M277 159H583" stroke-dasharray="5 6"/>
+    <path d="M59 111 145 63 231 111V207L145 255 59 207ZM59 111 145 159 231 111M145 159V255" opacity=".6"/>
+    <path d="M137 55H153M137 263H153M41 151V167M249 151V167"/>
+  </g>
+  <g transform="translate(431 14)" stroke="#c3e6ff" stroke-width="1" stroke-linejoin="round">
+    <g opacity=".88" fill="url(#left)">
+      <use href="#wall" x="-86" y="48"/><use href="#wall" x="-43" y="72"/><use href="#wall" y="96"/>
+    </g>
+    <g transform="scale(-1 1)" opacity=".92" fill="url(#right)">
+      <use href="#wall" x="-86" y="48"/><use href="#wall" x="-43" y="72"/><use href="#wall" y="96"/>
+    </g>
+    <g fill="url(#top)">
+      <use href="#row"/><use href="#row" x="-43" y="24"/><use href="#row" x="-86" y="48"/>
+    </g>
+    <path d="M-129 72 0 144 129 72M0 144V294" stroke="#def3ff" stroke-width="2"/>
+    <path d="M-129 72V222L0 294 129 222V72L0 0Z" stroke-width="1.6"/>
+  </g>
+  <path d="M145 110H431M188 134H388M188 184H388M145 208H431" stroke="#ffd59e" stroke-width="1" stroke-dasharray="5 6"/>
+  <use href="#unit" x="145" y="110"/>
+  <use href="#unit" x="431" y="110"/>
+</svg>

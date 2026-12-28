@@ -42,6 +42,18 @@ try {
       }
       const file = route.split('/')[1] || 'home';
       await page.screenshot({ path: `${output}/${file}-${width}.png`, animations: 'disabled', scale: 'css' });
+      if (route === '/results/') {
+        assert.ok(await page.locator('.cell-plate img').evaluate(img =>
+          img instanceof HTMLImageElement && img.naturalWidth === 600));
+        const readings = page.locator('.cell-values dd');
+        assert.deepEqual(await readings.allTextContents(), ['14.55', '14.61']);
+        await page.locator('#metal-choice').selectOption({ label: 'Nickel' });
+        assert.deepEqual(await readings.allTextContents(), ['9.16', '9.68']);
+        await page.getByRole('button', { name: 'Previous comparison' }).press('Enter');
+        assert.equal(await page.locator('.cell-label span').textContent(), 'Niobium');
+        await page.locator('.cell-record summary').press('Space');
+        assert.equal(await page.locator('.cell-record td a:visible').count(), 51);
+      }
       if (route === '/studies/copper-110/') {
         await page.locator('.reveal summary').press('Space');
         assert.ok(await page.locator('.reading').isVisible(), 'keyboard reveal');
@@ -92,6 +104,21 @@ try {
       'cover reflows at twice the text size at ' + width + 'px');
   }
   await enlarged.close();
+  const staticPage = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 320, height: 720 } });
+  await staticPage.goto('/results/');
+  assert.ok(await staticPage.locator('.cell-picker').isHidden());
+  await staticPage.locator('.cell-record summary').press('Space');
+  assert.equal(await staticPage.locator('.cell-record td a:visible').count(), 51);
+  assert.ok(await staticPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await staticPage.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  assert.ok(await staticPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
+    [...document.querySelectorAll('.cell-record td a, .cell-plate dd a')].every(a => {
+      const box = a.getBoundingClientRect();
+      const cell = a.parentElement?.getBoundingClientRect();
+      return cell && a.getClientRects().length === 1 && box.left >= cell.left - 1 && box.right <= cell.right + 1;
+    })),
+    'elastic readings must fit on one line at twice the text size');
+  await staticPage.close();
 } finally {
   await browser.close();
 }

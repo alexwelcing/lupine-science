@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { elasticAsset } from './lib/elastic.mjs';
 import { assetVersion } from './lib/asset-version.mjs';
 import { fileURLToPath } from 'node:url';
 import { renderArticleMarkdown } from './lib/article-markdown.mjs';
@@ -472,6 +473,15 @@ initAllShareWidgets();
 </script>`;
 
 export function renderHead({ title, description, url, ogTitle = title, ogDescription = description, ogUrl = url, ogImage, ogType, jsonld, preloadImage, math, videoUrl, robots = 'index,follow' }) {
+  const styles = `<link rel="stylesheet" href="/articles/styles.css?v=${ARTICLES_STYLES_HASH}">`;
+  const resources = url === SITE + '/results/' ? `${styles}
+  <link rel="stylesheet" href="${elasticAsset('results.css')}">
+  <link rel="preload" href="/fonts/newsreader-plate.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="${elasticAsset('cells.svg')}" as="image" fetchpriority="high">
+  <script defer fetchpriority="low" src="${elasticAsset('compare.js')}"></script>`
+    : `<link rel="preload" href="/fonts/newsreader-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+${videoUrl ? `  <link rel="alternate" type="video/mp4" href="${esc(videoUrl)}">\n` : ''}${preloadImage ? `  <link rel="preload" href="${esc(preloadImage)}" as="image" fetchpriority="high">\n` : ''}${math ? '  <link rel="stylesheet" href="/katex/katex.min.css">\n' : ''}  ${styles}`;
   return `<meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(title)}</title>
@@ -494,9 +504,7 @@ export function renderHead({ title, description, url, ogTitle = title, ogDescrip
   <link rel="icon" type="image/png" href="/lupine-science-icon.png">
   <link rel="apple-touch-icon" href="/lupine-science-icon.png">
   <link rel="alternate" type="application/atom+xml" title="Lupine Science" href="/feed.xml">
-  <link rel="preload" href="/fonts/newsreader-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-${videoUrl ? `  <link rel="alternate" type="video/mp4" href="${esc(videoUrl)}">\n` : ''}${preloadImage ? `  <link rel="preload" href="${esc(preloadImage)}" as="image" fetchpriority="high">\n` : ''}${math ? '  <link rel="stylesheet" href="/katex/katex.min.css">\n' : ''}  <link rel="stylesheet" href="/articles/styles.css?v=${ARTICLES_STYLES_HASH}">
+  ${resources}
   <style>${SHARE_CSS}</style>
   <script type="application/ld+json">${JSON.stringify(jsonld)}</script>`;
 }
