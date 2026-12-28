@@ -74,10 +74,14 @@ const wrangler = read('wrangler.toml');
 // The marketing illustration must be labelled, and evidence stays one click away.
 const requiredIndexSnippets = [
   'Lupine Science studies why errors arise in atomic simulations and whether patterns carry across materials.',
-  'Conceptual discs',
-  'Starting error = model − approximate DFT-PBE reference',
-  'Neither is a physical measurement',
-  'Hypothetical arithmetic only',
+  'Conceptual spheres',
+  'Error = model − approximate DFT-PBE reference',
+  'Calculations, not physical measurements.',
+  'Residual = model error − forecast',
+  'No corrected simulation runs here.',
+  'The separate correction experiment',
+  'aria-controls="immersive"',
+  'aria-controls="guide"',
   'href="#arithmetic"',
   'href="/copper/#evidence"',
   'href="/articles/the-order-is-right-the-size-is-wrong/"',

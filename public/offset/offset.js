@@ -1,176 +1,198 @@
-// Replay arithmetic on two published pairs. No fitted parameters or simulation.
-const byId = id => document.getElementById(id);
-const amount = byId('scale');
-const action = byId('subtract');
-const toggle = byId('motion');
-const reduction = matchMedia('(prefers-reduced-motion: reduce)');
-const key = byId('key');
-const discs = [...document.querySelectorAll('[data-model]')].map(el => ({
-  el, label:el.querySelector('h2').textContent, value:el.querySelector('.value'),
-  forecast:Number(el.dataset.forecast), start:Number(el.dataset.error),
-}));
-const display = n => (n < 0 ? '−' : '+') + Math.abs(n).toFixed(5);
-const initial = key.textContent;
-let transition;
-let visible = true;
-let running = !reduction.matches && !navigator.connection?.saveData;
-let animation;
+// Figure 4b is embedded at full precision in the accessible table. A choice
+// indexes a real row. No fractional states or refitting in the browser.
+const get = id => document.getElementById(id);
+const picker = get('metal');
+const rows = new Map(Array.from(document.querySelectorAll('#values tbody tr'), row =>
+  [row.cells[0].textContent, row]));
+const signed = n => (n < 0 ? '−' : '+') + Math.abs(n).toFixed(5);
+const stage = get('instrument');
+const full = get('immersive');
+const guide = get('guide');
+const expand = get('expand');
+const motion = get('motion');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const models = Array.from(stage.querySelectorAll('.disc'), el => {
+  const id = el.dataset.model;
+  const readout = guide.querySelector('[data-reading="' + id + '"]');
+  return {
+    el, id, readout, elColor:el.classList.contains('iris') ? '#d6caff' : '#ffd3a3', name:el.querySelector('h2').textContent,
+    pen:el.querySelector('canvas').getContext('2d'),
+    orbits:Array.from(el.querySelectorAll('.tracks ellipse'), ring => {
+      // Same projection as the static SVG. Angle encodes error. Depth,
+      // phase and speed are graphical conventions, never atomic motion.
+      const angle = Number(ring.getAttribute('transform').slice(7, -1)) * Math.PI / 180;
+      return { metal:ring.dataset.metal, angle, u:Math.cos(angle), v:Math.sin(angle) };
+    }),
+  };
+});
 
-function project(percent, announce = false) {
-  const t = percent / 100;
+function choose(announce = true) {
+  const metal = picker.value;
+  const name = picker.selectedOptions[0].textContent;
+  const label = name + ' (110) · Figure 4b';
+  get('film').setAttribute('aria-label', label);
+  get('symbol').textContent = metal;
+  get('element-name').textContent = get('chosen').textContent = name;
   const reports = [];
-  for (const disc of discs) {
-    const gap = disc.start - t * disc.forecast;
-    disc.el.style.setProperty('--offset', gap * 100 + '%');
-    disc.value.textContent = display(gap);
-    reports.push(disc.label + ' ' + display(gap));
+  for (const {el, id, readout, name:model} of models) {
+    const cell = rows.get(metal).querySelector('[data-series="' + id + '"]');
+    const error = Number(cell.dataset.error);
+    const forecast = Number(cell.dataset.forecast);
+    el.querySelector('.axis').setAttribute('transform', 'rotate(' + -150 * error + ')');
+    el.querySelector('.estimate').setAttribute('transform', 'rotate(' + -150 * forecast + ')');
+    el.querySelector('img').style.transform = 'rotate(' + -150 * error + 'deg)';
+    el.querySelector('.value').textContent = signed(error);
+    el.querySelector('.forecast b').textContent = signed(forecast);
+    const text = 'Error ' + signed(error) + ' · Forecast ' + signed(forecast) +
+      ' · Residual ' + signed(error - forecast) + ' J/m²';
+    readout.querySelector('p').textContent = text;
+    reports.push(model + '. ' + text);
   }
-  amount.value = String(percent);
-  amount.style.setProperty('--progress', percent + '%');
-  byId('percent').textContent = percent + '%';
-  action.firstChild.textContent = percent === 100 ? 'Restore starting errors ' : 'Subtract both forecasts ';
-  action.querySelector('span').textContent = percent === 100 ? '←' : '→';
-  const message = percent === 0 ? initial :
-    percent === 100 ? 'CHGNet moved closer to zero. MACE-MP-0 medium overshot and moved farther away.' :
-    'Hypothetical gap = starting error minus ' + percent + '% of each forecast.';
-  key.textContent = message;
-  const spoken = 'Hypothetical subtraction, ' + percent + ' percent. ' + reports.join(', ') + ' joules per square meter.';
-  amount.setAttribute('aria-valuetext', spoken);
-  if (announce) byId('status').textContent = spoken + ' ' + message;
+  if (announce) get('status').textContent = label + '. ' + reports.join('. ');
+  draw();
+}
+picker.hidden = false;
+picker.addEventListener('change', () => choose());
+for (const [id, step] of [['prev', -1], ['next', 1]]) {
+  get(id).hidden = false;
+  get(id).addEventListener('click', () => {
+    picker.selectedIndex = (picker.selectedIndex + step + picker.length) % picker.length;
+    choose();
+  });
 }
 
-function finish() {
-  if (transition) {
-    cancelAnimationFrame(transition.frame);
-    project(transition.to, true);
-    transition = null;
+// Move the same instrument into the HTML top layer. No system fullscreen,
+// duplicate IDs, state resets or reloads. The guide can open above either view.
+function toggleView() {
+  if (full.open) {
+    full.close();
+    get('mount').append(stage);
+  } else {
+    full.append(stage);
+    full.showModal();
   }
+  expand.querySelector('span').textContent = full.open ? 'Exit view' : 'Full view';
+  expand.focus({preventScroll:true});
+  sizeCanvas();
 }
-function move() {
-  const from = amount.valueAsNumber;
-  const to = transition ? 100 - transition.to : from === 100 ? 0 : 100;
-  if (transition) cancelAnimationFrame(transition.frame);
-  transition = null;
-  if (!running || reduction.matches) return project(to, true);
-  const begin = performance.now();
-  transition = {to};
-  function advance(time) {
-    const part = Math.min(1, Math.max(0, (time - begin) / 1250));
-    if (part === 1) return finish();
-    const curve = part * part * (3 - 2 * part);
-    project(Math.round(from + (to - from) * curve));
-    transition.frame = requestAnimationFrame(advance);
+if (typeof full.showModal === 'function') {
+  get('explain').hidden = guide.hidden = expand.hidden = false;
+  expand.addEventListener('click', toggleView);
+  full.addEventListener('cancel', event => { event.preventDefault(); toggleView(); });
+  function explain(model) {
+    for (const m of models) m.readout.classList.toggle('picked', m === model);
+    guide.showModal();
+    guide.scrollTop = 0;
+    playback();
   }
-  transition.frame = requestAnimationFrame(advance);
-}
-function scrub(percent) {
-  if (transition) cancelAnimationFrame(transition.frame);
-  transition = null;
-  project(percent);
-}
-amount.addEventListener('input', () => scrub(amount.valueAsNumber));
-amount.addEventListener('change', () => project(amount.valueAsNumber, true));
-action.addEventListener('click', move);
-project(0);
-document.querySelector('.static').hidden = true;
-document.querySelector('.action').hidden = false;
-
-// The longer displacement can be moved by hand. The native slider and
-// single-tap button remain available for the same operation without dragging.
-const handle = discs[0].el.querySelector('.base');
-handle.classList.add('movable');
-handle.querySelector('img').draggable = false;
-let drag;
-handle.addEventListener('pointerdown', event => {
-  if (!event.isPrimary || event.button !== 0) return;
-  const travel = -discs[0].forecast * handle.getBoundingClientRect().width;
-  drag = {id:event.pointerId, x:event.clientX, start:amount.valueAsNumber, travel};
-  handle.setPointerCapture(event.pointerId);
-  scrub(drag.start);
-});
-handle.addEventListener('pointermove', event => {
-  if (drag?.id !== event.pointerId) return;
-  const percent = drag.start + (event.clientX - drag.x) * 100 / drag.travel;
-  scrub(Math.round(Math.min(100, Math.max(0, percent))));
-});
-handle.addEventListener('lostpointercapture', event => {
-  if (drag?.id !== event.pointerId) return;
-  drag = null;
-  project(amount.valueAsNumber, true);
-});
-
-// Optical engraving. Draw a moving family of inclined circles in the two
-// local coordinate frames. Light and depth are illustrative. The only
-// encoding of data is the lateral displacement of a complete lower half.
-const tau = 2 * Math.PI;
-const layers = discs.map(({el}) => {
-  const [upper,lower] = [...el.querySelectorAll('canvas')].map(c => c.getContext('2d'));
-  return {upper,lower};
-});
-let last = 0;
-let phase = 0;
-function render(t) {
-  const spin = .25 * Math.sin(t * .29);
-  for (let i = 0; i < layers.length; i++) {
-    const {upper,lower} = layers[i];
-    for (const pen of [upper, lower]) {
-      pen.clearRect(0, 0, 720, 360);
-      pen.globalCompositeOperation = 'lighter';
+  get('explain').addEventListener('click', () => explain());
+  for (const model of models) {
+    const glass = model.el.querySelector('.glass');
+    glass.disabled = false;
+    glass.addEventListener('click', () => explain(model));
+  }
+  get('close').addEventListener('click', () => guide.close());
+  guide.addEventListener('close', playback);
+  guide.addEventListener('click', event => {
+    if (event.target.closest('a')) {
+      guide.close();
+      if (full.open) toggleView();
+    } else if (event.target === guide && event.clientX < guide.getBoundingClientRect().left) {
+      guide.close();
     }
-    for (let j = 0; j < 35; j++) {
-      const u = j/34;
-      const az = (.23 + spin + .68*u) * (i === 0 ? 1 : -1);
-      const el = .18 + u * 1.16 + .13 * Math.cos(t * .43 + 2*u + i);
-      const r = 338 - 29*u*u;
-      for (const pen of [upper,lower]) {
-        pen.strokeStyle = i === 0 ? '#ffc694' : '#bcbcff';
-        pen.globalAlpha = .09 + .25 * Math.pow((1 + Math.sin(u*8 - .97*t))*.5, 12);
+  });
+  document.querySelector('.static').hidden = true;
+}
+
+let frame, last, phase = 0;
+let visible = true;
+const supported = models.every(m => m.pen);
+let playing = supported && !reduce.matches && !navigator.connection?.saveData;
+function sizeCanvas() {
+  if (!supported) return;
+  for (const {pen} of models) {
+    const size = Math.min(1536, Math.round(pen.canvas.clientWidth * devicePixelRatio));
+    if (size > 0 && pen.canvas.width !== size) {
+      pen.canvas.width = pen.canvas.height = size;
+    }
+  }
+  draw();
+}
+
+// Trace the nine projected great circles. An orthographic projection of
+// a tilted circle of radius 444 has semiaxes 444 and 138 in 1000 view units.
+// Draw only the moving points and arcs. The engraved ground and dials stay static.
+function draw() {
+  if (!supported) return;
+  for (const {pen, orbits, elColor} of models) {
+    const size = pen.canvas.width;
+    const k = size / 1000;
+    pen.setTransform(k, 0, 0, k, size/2, size/2);
+    pen.clearRect(-500, -500, 1000, 1000);
+    pen.fillStyle = '#fff4d8';
+    for (let i = 0; i < orbits.length; i++) {
+      const {u, v, metal, angle} = orbits[i];
+      const active = picker.value === metal;
+      const start = phase * (i % 2 ? -.27 : .27) + i * 2.4;
+      // The selected ellipse has two brighter arcs. Their ends follow
+      // the same projected angle as the points on that ellipse.
+      const direction = i % 2 ? -1 : 1;
+      pen.strokeStyle = elColor;
+      for (let head = 0; head < 2; head++) {
+        const t = start + head*Math.PI;
+        const brightness = (active ? .79 : .32) * (.76 + .24*Math.sin(t));
+        for (let n = 0; n < (active ? 3 : 1); n++) {
+          pen.globalAlpha = brightness / (n + 1);
+          pen.lineWidth = active ? 3 - n : 1.65;
+          pen.beginPath();
+          pen.ellipse(0, 0, 444, 138, angle, t - direction * (n+1) * .33, t, direction < 0);
+          pen.stroke();
+        }
+        const x = 444*Math.cos(t), y = 138*Math.sin(t);
+        pen.globalAlpha = Math.min(1, brightness * 1.7);
         pen.beginPath();
-        pen.ellipse(360,pen===upper ? 360 : 0,r,r*Math.sin(el),az,0,tau);
-        pen.stroke();
+        pen.arc(u*x - v*y, v*x + u*y, active ? 4.8 : 2.8, 0, 2*Math.PI);
+        pen.fill();
       }
-      for (let k=0;k<18;k++) {
-        const a = (t*.054 + k/18 + j*.3923) * tau;
-        const x = Math.cos(a) * r;
-        const y = Math.sin(a) * r * Math.sin(el);
-        const v = x * Math.sin(az) + y * Math.cos(az);
-        const z = Math.sin(a) * Math.cos(el);
-        const p = v<0 ? upper : lower;
-        p.globalAlpha = .18 + .42 * (1+z);
-        p.fillStyle = '#ffedd5';
-        const w = k%7===0 ? 2.6 : 1.2;
-        p.fillRect(360 + x * Math.cos(az) - y * Math.sin(az),v+(v<0?360:0),w,w);
+      for (let j = 0; j < 54; j++) {
+        const a = start + j * Math.PI / 27;
+        const depth = Math.sin(a);
+        const x = 444 * Math.cos(a), y = 138 * depth;
+        const w = (active ? 3 : 2) * (1 + .52*depth) * (j%9 ? .7 : 1.25);
+        pen.globalAlpha = (active ? .8 : .43) + .17 * depth;
+        pen.fillRect(u*x - v*y - w/2, v*x + u*y - w/2, w, w);
       }
     }
   }
 }
-function refresh(now) {
-  if (now-last >= 41) {
-    if (last) phase += Math.min(now-last,100)/1000;
-    last = now;
-    render(phase);
-  }
-  animation = requestAnimationFrame(refresh);
+function tick(now) {
+  if (last !== undefined) phase += Math.min(now - last, 64) / 1000;
+  last = now;
+  draw();
+  frame = requestAnimationFrame(tick);
 }
 function playback() {
-  cancelAnimationFrame(animation);
-  last = 0;
-  toggle.setAttribute('aria-label', running ? 'Pause motion' : 'Play motion');
-  if (running && visible && !document.hidden) animation = requestAnimationFrame(refresh);
-  else finish();
+  if (!supported) return;
+  cancelAnimationFrame(frame);
+  last = undefined;
+  motion.setAttribute('aria-label', playing ? 'Pause motion' : 'Play motion');
+  const active = playing && visible && !document.hidden && !guide.open;
+  stage.toggleAttribute('data-playing', active);
+  if (active) frame = requestAnimationFrame(tick);
 }
-if (layers.every(({upper,lower}) => upper && lower)) {
-  toggle.hidden = false;
-  toggle.addEventListener('click', () => { running = !running; playback(); });
-  reduction.addEventListener('change', () => { running = false; playback(); });
+choose(false);
+if (supported) {
+  motion.hidden = false;
+  motion.addEventListener('click', () => { playing = !playing; playback(); });
+  reduce.addEventListener('change', () => { playing = false; playback(); });
   document.addEventListener('visibilitychange', playback);
+  window.addEventListener('resize', sizeCanvas);
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(entries => {
-      visible = entries[0].isIntersecting;
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
       playback();
-    }).observe(document.querySelector('.pair'));
+    }).observe(get('film'));
   }
+  sizeCanvas();
   playback();
-} else {
-  running = false;
 }

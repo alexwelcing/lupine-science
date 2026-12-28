@@ -23,19 +23,23 @@ records the dated comparisons, independent guidance and reasoning.
 
 - **Mission** — "Find out why errors arise in atomic simulations and when they follow a pattern."
 - **One-liner** — "Lupine Science studies errors in atomic simulations. Can three errors measured against reference calculations predict the error for a new crystal face?"
-- **Homepage headline** — "One cut. Two models." The opening line asks why
-  errors arise in atomic simulations and whether patterns carry across
-  materials. The copper comparison explores one question about correction.
+- **Homepage headline** — "One cut. Two models." The opening asks whether an
+  atomic simulation’s error can be predicted. The guide connects the comparison
+  to why errors arise and whether patterns carry across materials.
 - **Descriptor:** "Research on errors in atomic simulations".
 - **Research principle:** "Evidence before claim."
 
-Start with the energy cost of splitting copper. In the two selected Figure 4b
-cases both forecasts have the right sign. Subtracting them in full moves only
-one model closer to its reference. The conceptual discs encode the signed gap
-through horizontal offset. The starting value is model minus approximate
-DFT-PBE in J/m². Every subtraction is hypothetical arithmetic, separate from
-the reported CHGNet correction experiment. Keep the three inputs, all 36 pairs,
-the permutation null, uncertainty and model exception available.
+Compare signed (110) surface-energy errors and forecasts from Figure 4b.
+The two conceptual spheres show CHGNet and MACE-MP-0 medium for the same
+metal. Copper is the initial view. Each choice is one of nine published
+metals. On the right rim, positive values tilt up from horizontal and negative
+values tilt down. A long tick spans 0.10 J/m². The texture and moving light
+are illustration. Each solid diameter encodes model minus approximate
+DFT-PBE, and the dashed radius encodes the forecast of that difference.
+A forecast residual is their difference. Keep it distinct from the separate
+CHGNet energy-only correction experiment and from physical measurements.
+Keep the three inputs, all 36 pairs, permutation null, uncertainty and model
+exception available.
 
 The illustrated essay at `/copper/` follows one atom from twelve neighbors in
 the interior to eight on an ideal (100) surface. Its geometry illustrates why
@@ -245,7 +249,7 @@ result, failure and correction in one click. Less text everywhere; nothing
 hidden.
 
 - **Homepage** leads with errors in atomic simulations. Distinguish the
-  conceptual discs and hypothetical arithmetic from the study data.
+  conceptual animation, source calculations and separate correction experiment.
   Give visitors a real study with its limits, the
   route to every outcome and a way to discuss a calculation. Describe AI
   operations as a supporting method. Keep the Library accessible without

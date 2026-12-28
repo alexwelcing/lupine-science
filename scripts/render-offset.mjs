@@ -1,5 +1,5 @@
 // Engraved light studies for the comparison at /offset/. These are illustrations.
-// No study inputs. The browser positions each lower half from Figure 4.
+// No study inputs. The page rotates each complete texture to the Figure 4 error angle.
 // node scripts/render-offset.mjs  (uses the repository's existing sharp)
 import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';

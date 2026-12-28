@@ -91,13 +91,14 @@ test(`every corrections entry stays within ${CORRECTION_WORD_BUDGET} words`, () 
   }
 });
 
-test('the two-disc homepage makes the company purpose and useful next actions explicit', () => {
+test('the two-sphere homepage makes the company purpose and useful next actions explicit', () => {
   assert.equal([...home.matchAll(/<h1\b/g)].length, 1, 'one main headline');
   const headline = home.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, ' ') || '';
   assert.match(headline, /One cut\.\s+Two models\./);
   assert.ok(wordCount(headline) >= 3 && wordCount(headline) <= 14);
-  assert.match(homeText('#opening .purpose'), /Lupine Science studies why errors arise in atomic simulations.*whether patterns carry across materials/i);
-  assert.match(homeText('#opening'), /Splitting (?:a )?copper(?: crystal)? takes energy.*two models’ errors.*energy per unit of new surface(?: area)?/);
+  assert.match(homeText('#guide .purpose'), /Lupine Science studies why errors arise in atomic simulations.*whether patterns carry across materials/i);
+  assert.match(homeText('#opening'), /predict an atomic simulation’s error/);
+  assert.match(homeText('#guide'), /Splitting a crystal takes energy.*cost per unit of new area.*surface energy.*forecast how far two models/);
   for (const field of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
     assert.ok(home.includes(`<meta ${field} content="${escapeHtml(company.oneLiner)}">`), field);
   }
@@ -114,15 +115,14 @@ test('the two-disc homepage makes the company purpose and useful next actions ex
 });
 
 test('the homepage distinguishes selected numerical examples from simulation and physical validation', () => {
-  assert.match(home, /Two selected copper \(110\) examples from Figure 4/);
-  assert.match(home, /Copper · \(110\) surface energy/);
-  assert.match(home, /Two (?:selected comparisons|cases) from Figure 4b/);
-  assert.match(home, /id="reference"[^>]*>[\s\S]*?Starting error = model − approximate DFT-PBE reference[\s\S]*?(?:Both are calculations\. )?Neither is a physical measurement/);
-  assert.match(home, /id="illustration"[^>]*>Conceptual discs · Same scale · Left is negative · Aligned halves mean zero/);
-  assert.match(home, /id="scope"[^>]*>Hypothetical arithmetic only/);
-  assert.match(home, /Hypothetical arithmetic · starting error − forecast/);
-  assert.match(home, /Choosing a fraction after seeing the answer cannot establish how to correct a new case\. No simulation runs here/);
-  assert.match(home, /CHGNet closer to zero[\s\S]*?MACE-MP-0 medium[\s\S]*?(?:past|crosses) zero[\s\S]*?farther away/);
+  assert.match(homeText('#guide'), /Figure 4b · Copper \(110\)/);
+  assert.match(homeText('#film'), /\(110\) surface energy/);
+  assert.match(homeText('#reference'), /Error = model − approximate DFT-PBE reference.*Calculations, not physical measurements/);
+  assert.match(homeText('#illustration'), /Conceptual spheres.*Model error.*Forecast/);
+  assert.match(homeText('#guide'), /right edge.*positive.*negative.*zero.*0\.10 J\/m²/);
+  assert.match(homeText('#scope'), /Residual = model error − forecast.*No corrected simulation runs here/);
+  assert.match(homeText('#arithmetic'), /CHGNet.*understates the shortfall.*MACE-MP-0 medium.*overstates the excess/);
+  assert.match(homeText('#arithmetic'), /unrounded Figure 4b values.*not the outcome of a correction experiment/);
   assert.match(home, /The separate correction experiment/);
   assert.match(home, /energy-only correction[\s\S]*?nickel \(9\.7% to 1\.5%\) and copper \(28\.0% to 13\.7%\)[\s\S]*?Force error against a proxy model on 20 nickel \(110\) slabs stayed unchanged/);
   assert.match(home, /No tested correction is ready to deploy/);
@@ -150,26 +150,27 @@ test('the homepage retains full study scope and a source route behind the select
   assert.ok(home.includes(`href="${data.source}"`), 'the original numerical source remains accessible');
 });
 
-test('the two-disc interaction has a static path, native controls and opt-out motion', () => {
+test('the sphere comparison has a static path, native controls and opt-out motion', () => {
   assert.match(home, /<a class="static" href="#arithmetic">/);
-  assert.match(home, /<div class="action" hidden>/);
-  assert.match(home, /<button id="subtract">Subtract both forecasts/);
-  assert.match(home, /<input[^>]*type="range"[^>]*min="0"[^>]*max="100"[^>]*value="0"[^>]*id="scale"[^>]*aria-label="Percentage of each forecast to subtract"[^>]*aria-describedby="scope reference illustration"/);
-  assert.match(home, /<button id="motion"[^>]*aria-controls="film"[^>]*hidden[^>]*aria-label="Pause motion"/);
+  for (const id of ['expand','motion','prev','next','explain']) {
+    assert.ok(homeDocument.querySelector('button#' + id + '[hidden]'), id);
+  }
+  for (const id of ['guide','immersive']) assert.ok(homeDocument.querySelector('dialog#' + id));
+  assert.equal(homeDocument.querySelectorAll('#metal option').length, 9);
+  assert.equal(homeDocument.querySelectorAll('input[type=range]').length, 0);
   assert.match(home, /id="status"[^>]*class="sr"[^>]*role="status"[^>]*aria-atomic="true"/);
-  assert.equal([...home.matchAll(/<canvas\b/g)].length, 4);
-  assert.equal([...home.matchAll(/<div class="glass" aria-hidden="true">/g)].length, 2, 'decorative light has a complete text equivalent');
+  assert.equal(homeDocument.querySelectorAll('canvas[aria-hidden="true"]').length, 2);
+  assert.equal(homeDocument.querySelectorAll('button.glass[aria-controls="guide"][aria-label]').length, 2);
   for (const asset of ['/offset/ember.webp', '/offset/iris.webp']) {
     assert.ok(home.includes(`src="${asset}"`));
     assert.ok(fs.statSync(path.join(PUBLIC, asset)).size > 0);
   }
   assert.deepEqual(home.match(/<script\b[^>]*\ssrc=[^>]*>/g), ['<script type="module" src="/offset/offset.js">']);
   const player = read('offset', 'offset.js');
-  for (const hook of ['prefers-reduced-motion: reduce', 'saveData', 'visibilitychange', 'IntersectionObserver', 'aria-valuetext', 'Play motion', 'lostpointercapture']) {
+  for (const hook of ['prefers-reduced-motion: reduce', 'saveData', 'visibilitychange', 'IntersectionObserver', 'showModal', 'Play motion', 'cancelAnimationFrame']) {
     assert.ok(player.includes(hook), hook);
   }
-  assert.match(player, /amount\.addEventListener\('input'/);
-  assert.match(player, /action\.addEventListener\('click'/);
+  assert.doesNotMatch(player, /requestFullscreen|webkitEnterFullscreen/);
   assert.doesNotMatch(home + player, /ribbon-gpu|navigator\.gpu|<video\b/);
 });
 

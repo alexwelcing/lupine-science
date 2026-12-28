@@ -20,22 +20,44 @@ function pair(model, metal) {
   return { forecast, observed };
 }
 const signed = n => (n < 0 ? '−' : '+') + Math.abs(n).toFixed(5);
-const offset = (n) => (n * 100).toFixed(7) + '%';
-function disc(id, ink) {
+const elements = { Ag:'Silver', Al:'Aluminium', Au:'Gold', Ca:'Calcium', Cu:'Copper', Ni:'Nickel', Pd:'Palladium', Pt:'Platinum', Sr:'Strontium' };
+const selected = ['chgnet', 'mace-mp-medium'];
+// The right tip of a diameter covers ±0.60 J/m² in a semicircle.
+// Positive errors turn counterclockwise in the SVG's downward y axis.
+const angle = n => -150 * n;
+function sphere(id, ink) {
   const {forecast, observed} = pair(id, 'Cu');
-  return `<figure class="disc ${ink}" data-model="${id}" data-forecast="${forecast}" data-error="${observed}" style="--offset:${offset(observed)}">
-          <div class="glass" aria-hidden="true">
-            <div class="optic">
-              <div class="top"><img src="/offset/${ink}.webp" alt="" width="800" height="800"><canvas width="720" height="360"></canvas></div>
-              <div class="base"><img src="/offset/${ink}.webp" alt="" width="800" height="800"><canvas width="720" height="360"></canvas></div>
-              <div class="register"><i></i></div>
-              <div class="register slide"><i></i></div>
-            </div>
-          </div>
+  const orbits = metals.map(metal => {
+    const {observed, forecast} = pair(id, metal);
+    if (!elements[metal] || Math.max(Math.abs(observed), Math.abs(forecast)) > .6) {
+      throw Error('Figure 4 row outside the sphere scale');
+    }
+    return `<ellipse data-metal="${metal}" rx="444" ry="138" transform="rotate(${angle(observed)})"/>`;
+  });
+  return `<figure class="disc ${ink}" data-model="${id}">
+          <button class="glass" type="button" aria-haspopup="dialog" aria-controls="guide" aria-label="Read the ${names[id]} comparison" disabled>
+            <img src="/offset/${ink}.webp" alt="" width="800" height="800" style="transform:rotate(${angle(observed)}deg)" draggable="false">
+            <canvas width="800" height="800" aria-hidden="true"></canvas>
+            <svg viewBox="-500 -500 1000 1000" fill="none" aria-hidden="true">
+              <g class="tracks">${orbits.join('')}</g>
+              <path class="ticks" pathLength="120" d="M0 -465A465 465 0 0 1 0 465"/>
+              <path class="ticks major" pathLength="12" d="M0 -472A472 472 0 0 1 0 472"/>
+              <path class="horizon" d="M-463 0H472"/>
+              <g class="axis" transform="rotate(${angle(observed)})">
+                <path d="M-444 0H466"/>
+                <circle cx="466" r="12"/>
+              </g>
+              <g class="estimate" transform="rotate(${angle(forecast)})">
+                <path d="M0 0H466" stroke-dasharray="12 10"/>
+                <path d="M466 -14L480 0L466 14L452 0Z" fill="var(--ink)"/>
+              </g>
+              <circle r="7" fill="#fff"/>
+            </svg>
+          </button>
           <figcaption>
             <h2>${names[id]}</h2>
-            <div class="number"><span class="sr">Signed gap </span><span class="value">${signed(observed)}</span> <small>J/m²</small></div>
-            <div class="forecast">Forecast <b>${signed(forecast)}</b> J/m²</div>
+            <span class="number"><span class="sr">Model error </span><span class="value">${signed(observed)}</span> <small>J/m²</small></span>
+            <span class="forecast">Forecast <b>${signed(forecast)}</b> J/m²</span>
           </figcaption>
         </figure>`;
 }
@@ -45,10 +67,10 @@ const ledger = metals.map(metal => `<tr>
                 <th scope="row">${escapeHtml(metal)}</th>
                 ${Object.keys(names).map(id => {
                   const {forecast, observed} = pair(id,metal);
-                  return `<td data-name="${names[id]}"><span>${signed(forecast)}</span> <b>${signed(observed)}</b></td>`;
+                  return `<td data-series="${id}" data-forecast="${forecast}" data-error="${observed}" data-name="${names[id]}"><span>${signed(forecast)}</span> <b>${signed(observed)}</b></td>`;
                 }).join('\n                ')}
               </tr>`).join('\n              ');
-const examples = ['chgnet','mace-mp-medium'].map(id => {
+const examples = selected.map(id => {
   const {forecast,observed} = pair(id,'Cu');
   return `<p><strong>${names[id]}</strong> ${signed(observed)} − (${signed(forecast)}) = ${signed(observed - forecast)} J/m²</p>`;
 }).join('\n          ');
@@ -101,52 +123,79 @@ export function renderHome(company, asOf) {
           <a href="#company">Company</a>
           <a href="#study">Evidence</a>
           <a href="/contact/">Contact <span aria-hidden="true">→</span></a>
-          <button id="motion" aria-controls="film" hidden aria-label="Pause motion">
-            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path class="play" d="M5 3L17 10 5 17Z"/><path class="pause" d="M5 3H8V17H5ZM12 3H15V17H12Z"/></svg>
-          </button>
         </nav>
       </header>
-
-      <div class="invitation" id="opening">
-        <p class="purpose">Lupine Science studies why errors arise in atomic simulations and whether patterns carry across materials.</p>
+      <div id="opening">
         <h1 id="hero-title">One cut. <em>Two models.</em></h1>
-        <p>Splitting a copper crystal takes energy. We forecast two models’ errors in the energy per unit of new surface area. Would subtracting those forecasts help both?</p>
+        <p>Can we predict an atomic simulation’s error?</p>
       </div>
-
-      <div class="pair" id="film" aria-label="Two selected copper (110) examples from Figure 4" role="group" aria-describedby="reference illustration scope">
-        ${disc('chgnet','ember')}
-        ${disc('mace-mp-medium','iris')}
+      <div id="mount">
+        <section id="instrument" aria-label="Compare (110) surface-energy errors">
+          <div class="tools">
+            <button id="motion" aria-controls="film" hidden aria-label="Pause motion">
+              <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path class="play" d="M5 3L17 10 5 17Z"/><path class="pause" d="M5 3H8V17H5ZM12 3H15V17H12Z"/></svg>
+            </button>
+            <button id="expand" aria-haspopup="dialog" aria-controls="immersive" hidden>
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path class="enter" d="M1 6V1H6 M12 1H17V6 M17 12V17H12 M6 17H1V12"/>
+                <path class="exit" d="M1 6H6V1 M12 1V6H17 M17 12H12V17 M6 17V12H1"/>
+              </svg><span>Full view</span>
+            </button>
+          </div>
+          <div class="pair" id="film" role="group" aria-label="Copper (110) · Figure 4b" aria-describedby="reference illustration">
+            ${sphere(selected[0],'ember')}
+            <div class="selector">
+              <div class="chooser">
+                <button id="prev" aria-label="Previous metal" hidden>‹</button>
+                <label class="element">
+                  <span id="symbol" aria-hidden="true">Cu</span>
+                  <span id="element-name">Copper</span>
+                  <select id="metal" aria-label="Choose a metal" hidden>
+                    ${metals.map(m => `<option value="${m}"${m === 'Cu' ? ' selected' : ''}>${elements[m]}</option>`).join('')}
+                  </select>
+                </label>
+                <button id="next" aria-label="Next metal" hidden>›</button>
+              </div>
+              <span class="facet">(110) surface energy</span>
+              <button id="explain" aria-controls="guide" aria-haspopup="dialog" hidden><span class="long">How to read</span><span class="short">Guide</span><span class="plus" aria-hidden="true">+</span></button>
+              <a class="static" href="#arithmetic">Compare errors ↓</a>
+            </div>
+            ${sphere(selected[1],'iris')}
+          </div>
+          <div class="definition">
+            <p id="illustration">Conceptual spheres <span class="solid">Model error</span> <span class="dashed">Forecast</span></p>
+            <p id="reference">Error = model − approximate DFT-PBE reference. Calculations, not physical measurements.</p>
+          </div>
+          <span id="status" class="sr" role="status" aria-atomic="true"></span>
+        </section>
       </div>
-
-      <div class="definition">
-        <p id="reference"><strong>Starting error = model − approximate DFT-PBE reference.</strong> Both are calculations. Neither is a physical measurement.</p>
-        <p id="illustration">Conceptual discs · Same scale · Left is negative · Aligned halves mean zero</p>
-      </div>
-      <div class="operation">
-        <p id="key">Both forecasts have the right sign. Is that enough?</p>
-        <a class="static" href="#arithmetic">Compare the two subtractions ↓</a>
-        <div class="action" hidden>
-          <button id="subtract">Subtract both forecasts <span aria-hidden="true">→</span></button>
-          <label class="amount" for="scale">
-            <span>Subtract <b id="percent">0%</b></span>
-            <input type="range" min="0" max="100" step="1" value="0" id="scale" aria-controls="film" aria-label="Percentage of each forecast to subtract" aria-describedby="scope reference illustration">
-          </label>
+      <dialog id="immersive" aria-label="Full view of the two models"></dialog>
+      <dialog id="guide" aria-labelledby="guide-title" hidden>
+        <div class="guide-bar">
+          <span>Figure 4b · <span id="chosen">Copper</span> (110)</span>
+          <button id="close" aria-label="Close explanation" autofocus>×</button>
         </div>
-        <p id="scope">Hypothetical arithmetic only. <a href="#experiment">Separate correction experiment ↓</a></p>
-        <span id="status" class="sr" role="status" aria-atomic="true"></span>
-      </div>
-
-      <nav class="basis" aria-label="Copper study">
-        <p><strong>Copper · (110) surface energy</strong> <a href="#arithmetic">Two cases from Figure 4b · See arithmetic</a></p>
-        <a href="#study">How we predicted the errors <span aria-hidden="true">↓</span></a>
-      </nav>
+        <h2 id="guide-title">Reading the spheres</h2>
+        <p class="purpose">Lupine Science studies why errors arise in atomic simulations and whether patterns carry across materials.</p>
+        <p>Splitting a crystal takes energy. The cost per unit of new area is its surface energy. We forecast how far two models would differ from an approximate reference calculation (DFT-PBE). Neither is a physical measurement.</p>
+        <p><strong>Read the right edge.</strong> The bright line shows model error, the dashed line its forecast. Up is positive, down is negative. Horizontal is zero. Each long tick is 0.10 J/m².</p>
+        <div id="readouts">${selected.map(id => `
+          <div data-reading="${id}"><h3>${names[id]}</h3><p></p></div>`).join('')}
+        </div>
+        <p id="scope">Residual = model error − forecast. It measures how far the forecast missed. No corrected simulation runs here.</p>
+        <h3>Where the forecast comes from</h3>
+        <p>We used three signed errors against DFT-PBE, for the (100) and (111) faces and for creating a vacancy. We withheld the (110) error. Across nine metals the result was significant for three of four models. MACE-MP-0 medium was the exception.</p>
+        <p>The nine thin orbits tilt with each metal’s error. The moving lights are illustrative, not atomic trajectories.</p>
+        <p>The <a href="#experiment">separate correction experiment</a> tested CHGNet on copper and nickel only. No tested correction is ready to deploy.</p>
+        <a class="more" href="#study">Study, limits and sources ↓</a>
+      </dialog>
     </div>
 
     <article id="study" tabindex="-1">
       <div class="paper" id="found">
         <nav class="folio" aria-label="Study record">
           <span>Study record · Figure 4</span>
-          <a href="#comparison">Back to copper ↑</a>
+          <a href="#comparison">Back to the models ↑</a>
         </nav>
         <h2 id="found-title">Can three errors<br>predict <em>a fourth?</em></h2>
         <div class="columns">
@@ -183,16 +232,16 @@ export function renderHome(company, asOf) {
           </table>
         </details>
         <details id="reading">
-          <summary>Why one subtraction overshoots</summary>
+          <summary>Compare the two copper forecasts</summary>
           <section class="interpret" id="arithmetic">
-          <h2>Right sign. <em>Wrong size.</em></h2>
-          <p>Both forecasts have the right sign. Subtracting each in full brings CHGNet closer to zero. MACE-MP-0 medium starts so close that it crosses zero and ends farther away.</p>
+          <h2>Different errors. <em>Similar misses.</em></h2>
+          <p>Both copper forecasts have the right sign. For CHGNet the forecast understates the shortfall. For MACE-MP-0 medium it overstates the excess. The two forecasts miss by almost the same amount.</p>
           <div class="equations">
-            <h3>Hypothetical arithmetic · starting error − forecast</h3>
-            <p>Starting error = model − approximate DFT-PBE reference. Neither is a physical measurement.</p>
+            <h3>Forecast residual · model error − forecast</h3>
+            <p>Model error = model − approximate DFT-PBE reference. Neither is a physical measurement.</p>
             ${examples}
           </div>
-          <p>The discs show two selected cases using unrounded values. Choosing a fraction after seeing the answer cannot establish how to correct a new case. No simulation runs here.</p>
+          <p>These residuals use unrounded Figure 4b values. They describe the accuracy of the forecasts, not the outcome of a correction experiment.</p>
           <a class="more" href="#comparison">Back to the comparison ↑</a>
           </section>
         </details>
