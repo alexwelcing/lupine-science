@@ -27,7 +27,7 @@
   <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/articles/styles.css?v=d5f4e93d6c2fca9e">
   <style>:root{--share-ink:var(--ink-soft,#4c4e58);--share-ink-hover:var(--indigo,#3d4db3);--share-border:var(--rule,#e2dfd4);--share-bg:var(--paper,#faf9f6);--share-bg-hover:var(--indigo-wash,rgba(61,77,179,0.08));--share-focus:var(--indigo,#3d4db3);--share-gap:8px;--share-icon-size:18px;}.share-root{display:flex;flex-wrap:wrap;align-items:center;gap:var(--share-gap);margin:2.4em 0 0;padding:16px 0 0;border-top:1px solid var(--share-border);font-family:var(--mono,'IBM Plex Mono',ui-monospace,monospace);font-size:13px;position:relative;}.share-label{color:var(--ink-faint,#6e707a);margin-right:4px;}.share-list{display:flex;flex-wrap:wrap;gap:var(--share-gap);list-style:none;margin:0;padding:0;}.share-list[hidden]{display:none;}.share-list li,.share-menu li{margin:0;padding:0;}.share-link,.share-toggle{display:inline-flex;align-items:center;gap:6px;min-width:44px;min-height:44px;padding:6px 12px;border-radius:4px;border:1px solid var(--share-border);background:var(--share-bg);color:var(--share-ink);text-decoration:none;font-family:inherit;font-size:inherit;cursor:pointer;transition:background 180ms,border-color 180ms,color 180ms;}.share-link svg,.share-toggle svg{width:var(--share-icon-size);height:var(--share-icon-size);flex-shrink:0;}.share-link:hover,.share-link:focus,.share-toggle:hover,.share-toggle:focus{background:var(--share-bg-hover);border-color:var(--share-focus);color:var(--share-ink-hover);}.share-link:focus-visible,.share-toggle:focus-visible{outline:2px solid var(--share-focus);outline-offset:2px;}.share-live{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}@media (max-width:600px){.share-root{flex-wrap:wrap;}.share-toggle{min-width:44px;min-height:44px;padding:8px 12px;justify-content:center;}.share-toggle-text{margin-left:4px;}.share-menu{position:static;flex-basis:100%;list-style:none;margin:6px 0 0;padding:6px;border:1px solid var(--share-border);border-radius:6px;background:var(--share-bg);box-shadow:0 8px 24px rgba(22,23,29,0.08);}.share-menu[hidden]{display:none;}.share-menu .share-link{width:100%;justify-content:flex-start;min-height:44px;border:none;border-radius:4px;background:transparent;}.share-menu .share-link:hover,.share-menu .share-link:focus{background:var(--share-bg-hover);}}@media print{.share-root{display:none;}}@media (prefers-reduced-motion:reduce){.share-link,.share-toggle,.share-menu,.article .share-link,.article .share-toggle{transition:none !important;animation:none !important;}}</style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://lupine.science/corrections/#page","url":"https://lupine.science/corrections/","name":"Corrections","description":"Public claims Lupine Science has retired, each with the date and the reason: what we said, what we say now, and why.","dateModified":"2026-11-12","isPartOf":{"@id":"https://lupine.science/#site"},"publisher":{"@id":"https://lupine.science/#org"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://lupine.science/corrections/#page","url":"https://lupine.science/corrections/","name":"Corrections","description":"Public claims Lupine Science has retired, each with the date and the reason: what we said, what we say now, and why.","dateModified":"2026-12-29","isPartOf":{"@id":"https://lupine.science/#site"},"publisher":{"@id":"https://lupine.science/#org"}}</script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -74,7 +74,7 @@
   </header>
   <main id="content" class="article-shell about corrections">
     <article class="article">
-      <p class="article-kicker">Corrections log · updated <time datetime="2026-11-12">November 12, 2026</time></p>
+      <p class="article-kicker">Corrections log · updated <time datetime="2026-12-29">December 29, 2026</time></p>
       <h1>Corrections</h1>
       <p class="lead">When we retire a public claim, we list it here with the date and the reason; what we claim now is on the <a href="/results/">results page</a>, and older wording stays in our public git history.</p>
 
@@ -188,6 +188,14 @@
         <div><dt>Now</dt><dd>No longer published. Research partners, model builders, press and investors can write to the address in <a href="/about/#contact">company facts</a>.</dd></div>
         <div><dt>Why</dt><dd>We no longer publish a funding status.</dd></div>
         <div><dt>Retired</dt><dd><time datetime="2026-11-11">November 11, 2026</time></dd></div>
+      </dl>
+
+      <h2 id="figure-4-forecast">Figure 4 surface forecast</h2>
+      <dl class="about-facts">
+        <div><dt>Was</dt><dd>The <a href="/articles/a-smooth-environment-resolved-error-field/">research article</a> described the (110) forecast as a cubic fit.</dd></div>
+        <div><dt>Now</dt><dd>The <a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/paper/figures/envfield/common.py#L354-L394">forecast</a> extends a line to seven neighbors and adds the eleven-neighbor layer.</dd></div>
+        <div><dt>Why</dt><dd>The <a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/python/lupine_distill/statics/envfield.py#L1-L12">cubic</a> belongs to the separate CHGNet correction in Figure 5. The plotted values are unchanged.</dd></div>
+        <div><dt>Retired</dt><dd><time datetime="2026-12-29">December 29, 2026</time></dd></div>
       </dl>
     </article>
   </main>
