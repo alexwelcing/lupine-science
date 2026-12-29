@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { historicalReports } from './lib/historical-reports.mjs';
 import { readingGuide } from './lib/reading-guide.mjs';
 import { elasticAsset } from './lib/elastic.mjs';
 import { assetVersion } from './lib/asset-version.mjs';
@@ -1197,13 +1198,13 @@ console.log(`built /videos/index.html (${videos.length} videos)`);
 // rendered from data/company.json, data/corrections.json and the articles
 // above (scripts/lib/discovery.mjs). The homepage is hand-authored, so only
 // the regions between its <!-- discovery:* --> markers are regenerated.
-function writePage(dir, { head, main, current }) {
+function writePage(dir, { head, main, current, pageStyles = '' }) {
   const target = path.join(PUBLIC_ROOT, dir);
   fs.mkdirSync(target, { recursive: true });
   writeAtomic(path.join(target, 'index.html'), `<!doctype html>
 <html lang="en">
 <head>
-  ${renderHead({ ogImage: `${SITE}/og-lupine-science.jpg`, ogType: 'website', ...head })}
+  ${renderHead({ ogImage: `${SITE}/og-lupine-science.jpg`, ogType: 'website', ...head })}${pageStyles ? `\n  <style>${pageStyles}</style>` : ''}
 </head>
 <body>
 ${chrome(main, { current })}
@@ -1243,6 +1244,9 @@ function buildDiscoverySurfaces(builtArticles) {
     main: renderAboutMain(company, list, { asOf }),
     current: '/about/',
   });
+
+  // Preserve the cited May reports outside the current article feed and sitemap.
+  for (const page of historicalReports(SITE)) writePage(page.route, page);
 
   writePage('corrections', {
     head: {
