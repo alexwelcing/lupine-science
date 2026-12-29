@@ -49,7 +49,13 @@ export function number(value, digits = 3) {
 }
 export const signed = value => (value < 0 ? '−' : '+') + number(Math.abs(value));
 
-export function renderAlloyPlate() {
+function choices(initial) {
+  return `<div class="alloy-choices">
+          ${refs.map(ref => `<label><input type="radio" name="alloy-reference" value="${ref}"${ref === initial ? ' checked' : ''}>${ref}</label>`).join('\n          ')}
+        </div>`;
+}
+
+export function renderAlloyPlate(initial = 'VASP') {
   const readings = refs.map(ref => {
     const { values, changes } = series(featured, ref);
     const label = values.map(row => row.alloy + ' ' + number(row.gap_mA) + ' mÅ').join(', ');
@@ -63,10 +69,7 @@ export function renderAlloyPlate() {
       <figcaption>${models[featured]} <span>Absolute lattice gap · mÅ</span></figcaption>
       <fieldset>
         <legend>DFT reference</legend>
-        <div class="alloy-choices">
-          <label><input type="radio" name="alloy-reference" value="VASP" checked>VASP</label>
-          <label><input type="radio" name="alloy-reference" value="OpenMX">OpenMX</label>
-        </div>
+        ${choices(initial)}
         <img src="${asset('/assets/alloy/series.svg')}" loading="lazy" fetchpriority="low" width="900" height="272" alt="Illustrated companion cells, each with 108 ideal sites. These show composition, not the relaxed model geometries.">
         <div class="gap-labels">${alloys.map(name => `<span>${name}</span>`).join('')}</div>
         <div class="gap-output" aria-live="polite" aria-atomic="true">
@@ -77,14 +80,19 @@ ${readings.join('\n')}
 }
 
 export function renderAlloyGuide() {
+  const compare = 'Compare all four models <span aria-hidden="true">→</span>';
   const counts = refs.map(ref => summary[ref].both_steps_increase.length);
   return `  <section class="beneath alloy-lead" id="alloys" aria-labelledby="alloy-title">
     <div class="alloy-intro">
       <p class="folio">Alloys</p>
       <h2 id="alloy-title">More elements, <em>larger gaps?</em></h2>
       <p>Across three alloys, lattice gaps grew at both steps for ${counts[0]} of 4 models against VASP, ${counts[1]} against OpenMX. None did both. Chemistry and cells differ.</p>
-      <a class="alloy-link" href="${study}">Compare all four models <span aria-hidden="true">→</span></a>
+      <a class="alloy-link" href="${study}">${compare}</a>
       <a class="alloy-link" href="${study}#sources">Sources</a>
+      <noscript>
+        <a class="alloy-link" href="${study}openmx/">${compare}</a>
+        <a class="alloy-link" href="${study}openmx/#sources">Sources</a>
+      </noscript>
     </div>
 ${renderAlloyPlate()}
   </section>`;

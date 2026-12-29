@@ -342,6 +342,11 @@ h1 em, h2 em { color: var(--copper); }
   color: var(--blue);
 }
 .alloy-link + .alloy-link { margin-left: 1rem; }
+/* With scripting off the OpenMX entry has its own radio default.
+   No selection depends on the fragment reserved for in-page links. */
+.alloy-intro noscript,
+.alloy-lead:has(input[value="OpenMX"]:checked) .alloy-intro:has(noscript a) > .alloy-link { display: none; }
+.alloy-lead:has(input[value="OpenMX"]:checked) .alloy-intro noscript { display: contents; }
 .alloy-link span { color: var(--copper); font-size: 1.4em; }
 .alloy-plate {
   --rim: #96aabe;
