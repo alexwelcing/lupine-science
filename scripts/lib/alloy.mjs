@@ -80,7 +80,7 @@ ${readings.join('\n')}
 }
 
 export function renderAlloyGuide() {
-  const compare = 'Compare all four models <span aria-hidden="true">→</span>';
+  const compare = 'Compare models';
   const counts = refs.map(ref => summary[ref].both_steps_increase.length);
   return `  <section class="beneath alloy-lead" id="alloys" aria-labelledby="alloy-title">
     <div class="alloy-intro">
@@ -93,6 +93,7 @@ export function renderAlloyGuide() {
         <a class="alloy-link" href="${study}openmx/">${compare}</a>
         <a class="alloy-link" href="${study}openmx/#sources">Sources</a>
       </noscript>
+      <a class="alloy-check" href="https://library.lupine.science/evidence/#fcc-alloy-01" aria-label="Verify counts in the Lupine Library">Verify counts</a>
     </div>
 ${renderAlloyPlate()}
   </section>`;

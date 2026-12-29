@@ -323,22 +323,29 @@ function draw() {
     }
   }
 }
-function resize() {
-  layout();
-  if (!supported) return;
+function sizeLight() {
+  if (!supported) return false;
   // Reserve at the largest scroll size. Don't reallocate on each frame.
   // Only the animated light is rasterized here. Keep the cuts and core vector-sharp.
   const s = Math.min(720,Math.ceil(Math.min(innerWidth,innerHeight*.86)*devicePixelRatio));
-  for (const m of models) {
-    if (s > 0 && m.pen.canvas.width !== s) m.pen.canvas.width = s;
-    fitLight(m);
-  }
+  if (s <= 0 || models.every(m => m.pen.canvas.width === s)) return false;
+  for (const m of models) m.pen.canvas.width = s;
+  return true;
+}
+function resize() {
+  layout();
+  // Fonts and the visual viewport can move the controls without changing
+  // a single pixel of the lighting layer.
+  if (!sizeLight()) return;
+  for (const m of models) fitLight(m);
   draw();
 }
 function tick(now) {
-  if (last !== undefined) phase += Math.min(now-last,64)/1000;
+  if (last !== undefined) {
+    phase += Math.min(now-last,64)/1000;
+    draw();
+  }
   last = now;
-  draw();
   frame = requestAnimationFrame(tick);
 }
 function playback() {
@@ -364,6 +371,8 @@ if (supported) {
     }).observe(get('film'));
   }
 }
+// The initial selection draws both lights. Size their canvases first.
+sizeLight();
 choose(0);
-resize();
+layout();
 playback();
