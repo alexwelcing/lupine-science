@@ -3,7 +3,8 @@ main { width: min(90%, 1300px); margin-inline: auto; overflow-wrap: anywhere; }
 .alloy-lead, .chapter { padding-block: clamp(2.2rem, 5.5vw, 5.7rem); }
 .alloy-lead { row-gap: .8rem; }
 .alloy-intro h1 { font-size: clamp(3.1rem, 4.9vw, 5.4rem); }
-.alloy-intro a { margin-right: 1rem; }
+.alloy-intro nav { display: flex; flex-wrap: wrap; column-gap: clamp(.75rem, 4vw, 1.65rem); margin-top: .65rem; }
+.alloy-intro nav .alloy-link { margin: 0; }
 .plate-note { grid-column: 2; font-size: .9rem; color: var(--muted); max-width: 70ch; }
 .chapter { border-top: 1px solid var(--ink); }
 .chapter :is(a, summary) { color: var(--blue); text-decoration-color: var(--copper); }
@@ -77,6 +78,23 @@ summary { display: list-item; padding: .8rem 0; text-decoration: underline; text
 .order figcaption { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); text-align: center; margin-top: 1rem; gap: .5rem; }
 .order figcaption strong { display: block; color: var(--apricot); font: 400 clamp(1.32rem, 2vw, 2.3rem)/1.1 var(--display); margin: .45rem 0; }
 .order figcaption span { font-size: .9rem; }
+.order figcaption a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .5em;
+  min-height: 44px;
+  margin-top: .45rem;
+  border-top: 1px solid #7187a2;
+  color: #fffaf3;
+  text-decoration-color: var(--apricot);
+}
+.order .inspect-cells { grid-column: 1 / -1; }
+.order .inspect-cells span { font-size: 1.25rem; color: var(--apricot); }
+.order figcaption a:focus-visible { outline-color: white; outline-offset: 2px; }
+/* The viewer needs scripts. With scripts off offer the same two files directly. */
+.order noscript:has(a) { display: contents; }
+.order figcaption:has(noscript a) .inspect-cells { display: none; }
 .columns h3 { margin-bottom: .6rem; }
 .sources ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .4rem 1.4rem; padding: 0; list-style: none; margin-block: 2rem; }
 .sources li { border-top: 1px solid var(--rule); }
@@ -84,6 +102,8 @@ summary { display: list-item; padding: .8rem 0; text-decoration: underline; text
   .alloy-intro h1 { font-size: clamp(2.5rem, 10vw, 4.6rem); }
   .plate-note { grid-column: 1; }
   .bridge, .order, .columns, .pair { grid-template-columns: minmax(0, 1fr); }
+  .order { row-gap: .9rem; padding-top: 1.3rem; }
+  .order .alloy-link { margin-top: .25rem; }
   .trace, .change-list, .order figure { width: min(100%, 36rem); margin-inline: auto; }
   .steps span { font-size: .87rem; }
 }
@@ -108,7 +128,7 @@ summary { display: list-item; padding: .8rem 0; text-decoration: underline; text
   .trace :is(polyline, path) { stroke: CanvasText; }
 }
 @media print {
-  .mast, .foot, .model-menu, .skip, .alloy-link { display: none; }
+  .mast, .foot, .model-menu, .skip, .alloy-link, .order figcaption a { display: none; }
   main { width: 100%; font-size: 10pt; }
   .alloy-lead, .chapter, .model-pair { padding-block: 1rem; }
   .model-pair, .order, .bridge, .columns > div { break-inside: avoid; }

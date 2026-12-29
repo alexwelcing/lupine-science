@@ -114,6 +114,22 @@ test('the companion illustration separates composition and local order from pred
   }
 });
 
+test('both study entries offer matched geometry beside the illustration, separate from the replay', () => {
+  for (const doc of [page, new JSDOM(read(study + 'openmx/index.html')).window.document]) {
+    assert.ok(doc.querySelector('.alloy-intro nav a[href="#order"]'));
+    const order = doc.getElementById('order');
+    assert.ok(order.querySelector('a[href="/' + kit + 'motifs.csv"]'));
+    assert.match(order.textContent, /108 ideal sites/);
+    assert.match(order.textContent, /cannot establish the original coordinates or force errors/);
+    const viewer = order.querySelector('figcaption > a');
+    assert.equal(viewer.href, 'https://lupi.live/?sample=fcc-alloy-01');
+    assert.match(viewer.textContent, /Inspect both cells in Lupi/);
+    assert.deepEqual([...order.querySelectorAll('figcaption noscript a')].map(link => link.href),
+      ['random', 'layered'].map(name => 'https://lupi.live/gallery/research/fcc-alloy-01/fcc_alloy_01_' + name + '.xyz'));
+    assert.equal(doc.querySelectorAll(':is(#models, #sources) a[href^="https://lupi.live/"]').length, 0);
+  }
+});
+
 test('the static OpenMX entry differs only in its native default and indexing policy', () => {
   const route = '/' + study + 'openmx/';
   const alternate = read(study + 'openmx/index.html');

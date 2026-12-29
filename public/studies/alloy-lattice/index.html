@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#f9f7f0">
   <link rel="icon" type="image/svg+xml" href="/lupine-science-mark.svg">
   <link rel="stylesheet" href="/assets/copper/edition.css?v=3a4ddf820d302182">
-  <link rel="stylesheet" href="/assets/alloy/study.css?v=44d55c696d865c62">
+  <link rel="stylesheet" href="/assets/alloy/study.css?v=ba8c48bf161e9d12">
   <script defer src="/assets/copper/edition.js?v=3bd60de888269a78"></script>
 </head>
 <body class="alloy-study">
@@ -39,8 +39,11 @@
       <p class="folio">FCC-ALLOY-01 · 29 December 2026</p>
       <h1 id="alloy-title">Does adding elements make an alloy <em>harder to predict?</em></h1>
       <p>We checked one property in one alloy family. How close did each model come to the edge length of a repeating cube of atoms? Switch between two published calculations of that length.</p>
-      <a class="alloy-link" href="#models">All four models ↓</a>
-      <a class="alloy-link" href="#sources">Data and sources ↓</a>
+      <nav aria-label="Study sections">
+        <a class="alloy-link" href="#models">Four models ↓</a>
+        <a class="alloy-link" href="#order">CoNi cells ↓</a>
+        <a class="alloy-link" href="#sources">Sources ↓</a>
+      </nav>
     </div>
     <figure class="alloy-plate">
       <figcaption>MACE-MPA-0 medium <span>Absolute lattice gap · mÅ</span></figcaption>
@@ -549,13 +552,20 @@
     <div>
       <p class="folio">Geometry only · 50% cobalt, 50% nickel</p>
       <h2>Same recipe, <em>different neighbors.</em></h2>
-      <p>Keep 54 cobalt and 54 nickel atoms. Rearrange them in alternating layers. To count a pattern, take the central element and count each species among its twelve closest neighbors. Ignore orientation.</p>
-      <p>The layered cell has more unlike bonds and fewer distinct patterns. This is a constructed geometry. We have no model or DFT prediction for it.</p>
+      <p>Keep 54 cobalt and 54 nickel atoms on 108 ideal sites. A pattern records the central element and the counts of Co and Ni among its twelve nearest periodic neighbors.</p>
+      <p>Layering gives more Co–Ni pairs but fewer patterns. These examples cannot establish the original coordinates or force errors. We have no model or DFT prediction for the layered cell.</p>
       <a class="alloy-link" href="/data/alloy-lattice-v1/motifs.csv">Inspect the geometry counts (CSV) →</a>
     </div>
     <figure>
       <img src="/assets/alloy/order.svg?v=62618185649912af" width="600" height="272" loading="lazy" alt="Blue cobalt and silver nickel sites scattered in one companion structure, then aligned in alternating planes.">
-      <figcaption><div>Random fixture<strong>13 patterns</strong><span>332/648 unlike bonds</span></div><div>Layered control<strong>2 patterns</strong><span>432/648 unlike bonds</span></div></figcaption>
+      <figcaption>
+        <div>Random fixture<strong>13 patterns</strong><span>332/648 unlike pairs</span></div><div>Layered control<strong>2 patterns</strong><span>432/648 unlike pairs</span></div>
+        <a class="inspect-cells" href="https://lupi.live/?sample=fcc-alloy-01">Inspect both cells in Lupi <span aria-hidden="true">→</span></a>
+        <noscript>
+          <a href="https://lupi.live/gallery/research/fcc-alloy-01/fcc_alloy_01_random.xyz">Random XYZ</a>
+          <a href="https://lupi.live/gallery/research/fcc-alloy-01/fcc_alloy_01_layered.xyz">Layered XYZ</a>
+        </noscript>
+      </figcaption>
     </figure>
   </section>
   <section class="chapter method" id="methods">

@@ -132,8 +132,11 @@ const article = initial => `<!doctype html>
       <p class="folio">FCC-ALLOY-01 · 29 December 2026</p>
       <h1 id="alloy-title">Does adding elements make an alloy <em>harder to predict?</em></h1>
       <p>We checked one property in one alloy family. How close did each model come to the edge length of a repeating cube of atoms? Switch between two published calculations of that length.</p>
-      <a class="alloy-link" href="#models">All four models ↓</a>
-      <a class="alloy-link" href="#sources">Data and sources ↓</a>
+      <nav aria-label="Study sections">
+        <a class="alloy-link" href="#models">Four models ↓</a>
+        <a class="alloy-link" href="#order">CoNi cells ↓</a>
+        <a class="alloy-link" href="#sources">Sources ↓</a>
+      </nav>
     </div>
 ${renderAlloyPlate(initial)}
     <p class="plate-note">Companion structures on ideal sites, drawn at equal scale. Cobalt is blue, nickel silver, chromium orange and iron violet. The structures illustrate composition. The original relaxed positions are unknown.</p>
@@ -171,13 +174,20 @@ ${all.map(modelPanel).join('\n')}
     <div>
       <p class="folio">Geometry only · 50% cobalt, 50% nickel</p>
       <h2>Same recipe, <em>different neighbors.</em></h2>
-      <p>Keep 54 cobalt and 54 nickel atoms. Rearrange them in alternating layers. To count a pattern, take the central element and count each species among its twelve closest neighbors. Ignore orientation.</p>
-      <p>The layered cell has more unlike bonds and fewer distinct patterns. This is a constructed geometry. We have no model or DFT prediction for it.</p>
+      <p>Keep 54 cobalt and 54 nickel atoms on 108 ideal sites. A pattern records the central element and the counts of Co and Ni among its twelve nearest periodic neighbors.</p>
+      <p>Layering gives more Co–Ni pairs but fewer patterns. These examples cannot establish the original coordinates or force errors. We have no model or DFT prediction for the layered cell.</p>
       <a class="alloy-link" href="${records}motifs.csv">Inspect the geometry counts (CSV) →</a>
     </div>
     <figure>
       <img src="${asset('/assets/alloy/order.svg')}" width="600" height="272" loading="lazy" alt="Blue cobalt and silver nickel sites scattered in one companion structure, then aligned in alternating planes.">
-      <figcaption>${binary.map((row, i) => `<div>${i ? 'Layered control' : 'Random fixture'}<strong>${row.motifs} patterns</strong><span>${row.unlike}/${row.bonds} unlike bonds</span></div>`).join('')}</figcaption>
+      <figcaption>
+        ${binary.map((row, i) => `<div>${i ? 'Layered control' : 'Random fixture'}<strong>${row.motifs} patterns</strong><span>${row.unlike}/${row.bonds} unlike pairs</span></div>`).join('')}
+        <a class="inspect-cells" href="https://lupi.live/?sample=fcc-alloy-01">Inspect both cells in Lupi <span aria-hidden="true">→</span></a>
+        <noscript>
+          <a href="https://lupi.live/gallery/research/fcc-alloy-01/fcc_alloy_01_random.xyz">Random XYZ</a>
+          <a href="https://lupi.live/gallery/research/fcc-alloy-01/fcc_alloy_01_layered.xyz">Layered XYZ</a>
+        </noscript>
+      </figcaption>
     </figure>
   </section>
   <section class="chapter method" id="methods">
