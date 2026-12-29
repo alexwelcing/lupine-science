@@ -13,8 +13,8 @@ const line = (file, n) => files + file + '#L' + n;
 const title = 'Does adding elements make an alloy harder to predict?';
 const description = 'Compare how four archived models predict the size of a repeating cell in three alloys. Two density functional theory references give different answers.';
 const page = new URL('../public/studies/alloy-lattice/index.html', import.meta.url);
-const home = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
-const mast = home.match(/<header class="mast">[\s\S]*?<\/header>/)[0];
+const copperStudy = readFileSync(new URL('../public/studies/copper-110/index.html', import.meta.url), 'utf8');
+const mast = copperStudy.match(/<header class="mast">[\s\S]*?<\/header>/)[0];
 const pointLines = readFileSync(new URL('../public' + records + 'points.csv', import.meta.url), 'utf8').split('\n');
 const linkPoint = row => {
   const start = [row.reference, row.model, row.alloy, ''].join(',');

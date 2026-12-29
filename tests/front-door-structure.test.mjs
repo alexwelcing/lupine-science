@@ -67,7 +67,10 @@ test(`every corrections entry stays within ${CORRECTION_WORD_BUDGET} words`, () 
 });
 
 test('homepage hero: the H1, the one-liner and the mission verbatim, and two buttons', () => {
-  assert.match(home, /<h1>Before a lab spends a year on a material, <em>know whether to trust the prediction\.<\/em><\/h1>/);
+  const doc = new JSDOM(home).window.document;
+  assert.deepEqual([...doc.querySelectorAll('h1')].map(n => n.textContent), ['One cut. Two models.']);
+  assert.equal(doc.querySelector('#evidence .intro h2').textContent, 'Can we trust the prediction?');
+  assert.equal(doc.querySelector('.room header a[href="#alloys"]').textContent, 'Alloys');
   assert.ok(home.includes(`<p>${company.oneLiner}</p>`), 'one-liner verbatim');
   assert.ok(home.includes(`Our mission: ${company.mission}`), 'mission verbatim');
   const routes = home.match(/<div class="routes">([\s\S]*?)<\/div>/)?.[1] || '';

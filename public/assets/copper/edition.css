@@ -41,7 +41,7 @@
   --mono: Legend, Plex, ui-monospace, monospace;
   --display: Cover, Newsreader, Georgia, "Times New Roman", serif;
 }
-.front h1 em, .front .creed { font-family: Emphasis, var(--display); }
+.front .intro h2 em, .front .creed { font-family: Emphasis, var(--display); }
 :root {
   --paper: #f9f7f0;
   --ink: #172233;
@@ -108,7 +108,7 @@ button, summary { cursor: pointer; font: inherit; color: inherit; }
 }
 .kicker { display: flex; align-items: center; color: var(--copper); gap: 12px; }
 .kicker::before { content: ""; width: 38px; height: 1px; background: currentColor; }
-.intro h1 {
+.intro h2 {
   max-width: 16ch;
   margin-block: .48em .34em;
   font-size: clamp(3.15rem, 4.9vw, 5.4rem);
@@ -282,7 +282,7 @@ h1 em, h2 em { color: var(--copper); }
 }
 @media (max-width: 980px) {
   .mast nav { gap: 18px; }
-  .intro h1 { font-size: clamp(2.68rem, 5.2vw, 3.4rem); }
+  .intro h2 { font-size: clamp(2.68rem, 5.2vw, 3.4rem); }
   .found-grid { grid-template-columns: 1fr; }
   .found-card { padding: 24px 0; border: 0; border-top: 1px solid var(--rule); }
   .found-card h3 + p { max-width: 65ch; }
@@ -301,7 +301,7 @@ h1 em, h2 em { color: var(--copper); }
   .opening .plate { grid-area: auto; }
   .context { padding-block: 24px 0; }
   .intro { padding: 0; }
-  .intro h1 { font-size: clamp(2.32rem, 10.4vw, 3.8rem); max-width: 21ch; margin-block: .6em .46em; }
+  .intro h2 { font-size: clamp(2.32rem, 10.4vw, 3.8rem); max-width: 21ch; margin-block: .6em .46em; }
   .context > p:first-child { font-size: 1rem; line-height: 1.48; }
   .routes { gap: 1.2rem; margin-top: 1.4rem; }
   .routes a { gap: 8px; font-size: .9rem; }

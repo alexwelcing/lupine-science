@@ -1,8 +1,9 @@
 // Keep the plain contact link and readable address when scripts are off.
 for (const link of document.querySelectorAll('a.mail[data-u][data-d]')) {
   const address = link.dataset.u + '@' + link.dataset.d;
-  link.href = 'mailto:' + address;
-  link.textContent = address;
+  const subject = link.dataset.subject;
+  link.href = 'mailto:' + address + (subject ? '?subject=' + encodeURIComponent(subject) : '');
+  if (!link.hasAttribute('data-keep-text')) link.textContent = address;
 }
 
 // Native radios and CSS work without this enhancement. Carry the selected

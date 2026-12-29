@@ -8,15 +8,35 @@ import sharp from 'sharp';
 const read = path => readFileSync(new URL('../public' + path, import.meta.url));
 const home = new JSDOM(read('/index.html'), { url: 'https://lupine.science/' }).window.document;
 
-test('the first image hint and visible plate select one identical high-priority request', async () => {
-  const hint = home.querySelector('link[rel=preload][as=image]');
+test('the first image hints match the two responsive textures and share their priority', async () => {
+  const hints = [...home.querySelectorAll('link[rel=preload][as=image]')];
+  const scenes = [...home.querySelectorAll('#comparison picture')];
+  assert.equal(scenes.length, 2);
+  assert.equal(hints.length, scenes.length);
+  for (const [index, picture] of scenes.entries()) {
+    const hint = hints[index], source = picture.querySelector('source');
+    assert.equal(hint.getAttribute('imagesrcset'), source.srcset);
+    assert.equal(hint.getAttribute('imagesizes'), source.sizes);
+    assert.equal(hint.getAttribute('fetchpriority'), 'high');
+    assert.equal(picture.querySelector('img').getAttribute('fetchpriority'), 'high');
+    const choices = source.srcset.split(',').map(s => s.trim().split(/\s+/));
+    assert.deepEqual(choices.map(([, size]) => size), ['432w', '640w']);
+    for (const [src, descriptor] of choices) {
+      const width = parseInt(descriptor, 10);
+      const file = read(new URL(src, home.URL).pathname);
+      const image = await sharp(file).metadata();
+      assert.equal(image.width, width);
+      assert.equal(image.height, width);
+      assert.ok(file.length <= (width === 432 ? 10 : 16) * 1024, src);
+    }
+  }
+});
+
+test('the copper cutaway remains responsive below the comparison, off the critical path', async () => {
   const crystal = home.querySelector('img.lattice');
-  assert.equal(hint.getAttribute('imagesrcset'), crystal.srcset);
-  assert.equal(hint.getAttribute('imagesizes'), crystal.sizes);
-  assert.equal(hint.getAttribute('fetchpriority'), 'high');
-  assert.equal(crystal.getAttribute('fetchpriority'), 'high');
-  assert.notEqual(crystal.getAttribute('loading'), 'lazy');
-  const candidates = crystal.srcset.split(',').map(item => item.trim().split(/\s+/));
+  assert.equal(crystal.getAttribute('fetchpriority'), 'low');
+  assert.equal(crystal.getAttribute('loading'), 'lazy');
+  const candidates = crystal.closest('picture').querySelector('source').srcset.split(',').map(item => item.trim().split(/\s+/));
   assert.deepEqual(candidates.map(([, descriptor]) => descriptor), ['740w', '1300w']);
   for (const [src, descriptor] of candidates) {
     const width = parseInt(descriptor, 10);
@@ -41,13 +61,13 @@ test('the two cover font hints stay small and the uppercase key keeps its own su
   assert.ok(read('/fonts/plex-legend.woff2').length < 6 * 1024);
 });
 
-test('the cover discovers blocking CSS and two matching font subsets before the plate', () => {
+test('the cover discovers blocking CSS and two matching font subsets before the spheres', () => {
   const critical = [...home.querySelectorAll('link[rel=stylesheet], link[rel=preload]')];
   const css = read('/assets/copper/edition.css').toString();
-  assert.deepEqual(critical.map(el => el.getAttribute('as') || el.rel), ['stylesheet', 'font', 'font', 'image']);
-  assert.deepEqual(critical.slice(1, 3).map(el => new URL(el.href).pathname),
+  assert.deepEqual(critical.map(el => el.getAttribute('as') || el.rel), ['stylesheet', 'stylesheet', 'font', 'font', 'image', 'image']);
+  assert.deepEqual(critical.slice(2, 4).map(el => new URL(el.href).pathname),
     ['/fonts/newsreader-cover.woff2', '/fonts/newsreader-emphasis.woff2']);
-  for (const hint of critical.slice(1, 3)) {
+  for (const hint of critical.slice(2, 4)) {
     assert.ok(css.includes('url("' + new URL(hint.href).pathname + '")'));
   }
   assert.match(css, /--display: Cover, Newsreader, Georgia/);
@@ -65,7 +85,7 @@ test('the cover and the study version the scripts, styles and responsive plates 
   }
 });
 
-test('the release check waits for all four HTML pages before requesting any assets', async () => {
+test('the release check aborts on stale study HTML before requesting assets', async () => {
   const { checkEdition } = await import('../scripts/lib/check-edition.mjs');
   const paths = [];
   await assert.rejects(checkEdition(async path => {
@@ -78,13 +98,16 @@ test('the release check waits for all four HTML pages before requesting any asse
 test('the release check verifies both image sizes and detects a cached stylesheet', async () => {
   const { checkEdition } = await import('../scripts/lib/check-edition.mjs');
   const fromBuild = async path => read(path.endsWith('/') ? path + 'index.html' : path.split('?')[0]);
-  assert.equal(await checkEdition(fromBuild), 13);
+  assert.equal(await checkEdition(fromBuild), 30);
   const calls = [];
   await assert.rejects(checkEdition(async path => {
     calls.push(path.split('?')[0]);
     return path.startsWith('/articles/styles.css?') ? Buffer.from('earlier stylesheet') : fromBuild(path);
   }), /Unexpected bytes for \/articles\/styles\.css/);
   assert.ok(calls.includes('/assets/copper/small.avif'));
+  for (const key of ['/offset/ember.avif', '/offset/iris-compact.avif', '/offset/geometry.js',
+    '/offset/offset.js', '/offset/offset.css', '/media/copper-split.webp', '/media/copper-cut.mp4',
+    '/marketing.css', '/cut.css', '/marketing-motion.js', '/crystal.mjs']) assert.ok(calls.includes(key), key);
   assert.ok(calls.includes('/assets/alloy/series.svg'));
   assert.ok(calls.includes('/assets/alloy/order.svg'));
   assert.ok(calls.includes('/assets/alloy/study.css'));

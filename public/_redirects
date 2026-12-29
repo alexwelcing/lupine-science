@@ -42,3 +42,7 @@
 /videos/why-lupi/                                                       /articles/why-lupi/  301
 /videos/why-lupine-science/                                             /articles/why-lupine-science/  301
 /videos/z1-union-debrief/                                               /articles/z1-union-debrief/  301
+
+# The comparison now opens directly on the homepage.
+/offset                                     /  302
+/offset/                                    /  302

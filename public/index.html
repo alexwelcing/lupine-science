@@ -3,10 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="/assets/copper/edition.css?v=5d2bc065eb051bea">
+  <link rel="stylesheet" href="/assets/copper/edition.css?v=ce3ef2af1711b3eb">
+  <link rel="stylesheet" href="/offset/offset.css?v=f08b2360f2f49421">
   <link rel="preload" href="/fonts/newsreader-cover.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/newsreader-emphasis.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" as="image" imagesrcset="/assets/copper/small.avif?v=b940836eab600ae1 740w, /assets/copper/facet.avif?v=8be6a04677f9b1e9 1300w" imagesizes="(max-width: 760px) 90vw, 43vw" fetchpriority="high">
+  <!-- comparison:hints -->
+  <link rel="preload" as="image" imagesrcset="/offset/ember-compact.avif?v=3d47ead9eb945e62 432w, /offset/ember.avif?v=49bbe27962f3066d 640w" imagesizes="(max-width: 812px) min(97vw, max(150px, 50svh - 190px)), 40vw" fetchpriority="high">
+  <link rel="preload" as="image" imagesrcset="/offset/iris-compact.avif?v=1768fb27a66d9eb0 432w, /offset/iris.avif?v=1b62ea3bc8d0a064 640w" imagesizes="(max-width: 812px) min(97vw, max(150px, 50svh - 190px)), 40vw" fetchpriority="high">
+  <!-- /comparison:hints -->
+  <link rel="modulepreload" href="/offset/geometry.js?v=e6defa4cff3f8859">
+  <script type="module" src="/offset/offset.js?v=a94bf7539d907546"></script>
   <title>Lupine Science — measuring where AI models of materials go wrong</title>
   <meta name="description" content="Lupine Science measures where machine-learned models of atoms go wrong, against published references and pass/fail gates set in advance, and publishes every verdict, failures included.">
   <meta name="robots" content="index,follow">
@@ -21,7 +27,7 @@
   <meta name="twitter:title" content="Lupine Science — measuring where AI models of materials go wrong">
   <meta name="twitter:description" content="Lupine Science measures where machine-learned models of atoms go wrong, against published references and pass/fail gates set in advance, and publishes every verdict, failures included.">
   <meta name="twitter:image" content="https://lupine.science/og-lupine-science.jpg">
-  <meta name="theme-color" content="#faf9f6">
+  <meta name="theme-color" content="#0c0d15">
   <link rel="canonical" href="https://lupine.science/">
   <!-- discovery:jsonld --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://lupine.science/#org","name":"Lupine Science","url":"https://lupine.science/","logo":{"@type":"ImageObject","url":"https://lupine.science/lupine-science-icon.png"},"image":"https://lupine.science/og-lupine-science.jpg","slogan":"Evidence before claim.","description":"Lupine Science is an early-stage, founder-led research company. We independently measure the errors of machine-learned interatomic potentials (MLIPs), test corrections against preregistered gates, record any amendment made after results are seen, and publish the verdict: pass, fail or abstain. Correction is a research question here, not a product: it has held only in narrow, stated cases. Nothing we have published is peer-reviewed yet.","email":"alex@lupinesci.com","telephone":"+19404000727","founder":{"@id":"https://lupine.science/about/#founder"},"knowsAbout":["Machine-learned interatomic potentials (MLIPs)","Benchmarking foundation models for atomistic simulation","Error analysis for atomistic simulation","Preregistered evaluation","Elastic and surface properties of metals","Density functional theory (DFT) reference data","Checking arithmetic with Lean 4","Browser-based molecular visualization"],"sameAs":["https://github.com/alexwelcing/lupine","https://github.com/alexwelcing/lupine-rhizo","https://library.lupine.science","https://lupi.live"],"contactPoint":{"@type":"ContactPoint","contactType":"Research partners, model builders, press and investors","email":"alex@lupinesci.com","telephone":"+19404000727","url":"https://lupine.science/about/#contact"}},{"@type":"Person","@id":"https://lupine.science/about/#founder","name":"Alex Welcing","jobTitle":"Founder","worksFor":{"@id":"https://lupine.science/#org"},"url":"https://lupine.science/about/","sameAs":["https://github.com/alexwelcing"]},{"@type":"WebSite","@id":"https://lupine.science/#site","url":"https://lupine.science/","name":"Lupine Science","description":"Lupine Science measures where machine-learned models of atoms go wrong, against published references and pass/fail gates set in advance, and publishes every verdict, failures included.","publisher":{"@id":"https://lupine.science/#org"}},{"@type":"Event","name":"Lupine Science at TMS2027 Annual Meeting & Exhibition: poster presentation","description":"Poster presentation by Alex Welcing in Accelerating Innovation in Materials and Manufacturing: From Transferability to Prediction: The Error Geometry of Interatomic Potentials.","startDate":"2027-03-14","endDate":"2027-03-18","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","location":{"@type":"Place","name":"Orlando World Center Marriott","address":{"@type":"PostalAddress","addressLocality":"Orlando","addressRegion":"FL","addressCountry":"US"}},"organizer":{"@type":"Organization","name":"The Minerals, Metals & Materials Society (TMS)","url":"https://www.tms.org/"},"performer":{"@id":"https://lupine.science/about/#founder"},"url":"https://lupine.science/articles/tms-2027-measuring-what-we-can-trust/","sameAs":"https://www.tms.org/TMS2027"}]}</script><!-- /discovery:jsonld -->
   <link rel="alternate" type="application/atom+xml" title="Lupine Science" href="/feed.xml">
@@ -29,29 +35,195 @@
   <link rel="icon" type="image/png" href="/lupine-science-icon.png">
   <link rel="apple-touch-icon" href="/lupine-science-icon.png">
 
-  <script defer fetchpriority="low" src="/assets/copper/edition.js?v=e18a15732b89ac42"></script>
+  <script defer fetchpriority="low" src="/assets/copper/edition.js?v=3bd60de888269a78"></script>
 </head>
 <body class="front">
   <a class="skip" href="#found">Skip to what we found</a>
-  <header class="mast">
-    <a class="mark" href="/" aria-label="Lupine Science home">
-      <img src="/lupine-science-mark.svg" width="42" height="50" alt="">
-      <span>Lupine Science</span>
-    </a>
-    <nav aria-label="Primary">
-      <a href="/results/">Results</a>
-      <a href="/articles/">Articles</a>
-      <a href="/about/">About</a>
-      <a href="/corrections/">Corrections</a>
-    </nav>
-    <a class="contact-us" href="/contact/">Contact <span aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 19 19 5M6 5h13v13"/></svg></span></a>
-  </header>
-
   <main>
+  <!-- comparison:stage -->
+    <div class="room" id="comparison">
+      <header>
+        <a class="wordmark" href="/"><img src="/lupine-science-mark.svg" alt="" width="44" height="44">Lupine Science</a>
+        <nav aria-label="Lupine Science">
+          <a href="/research/">Research</a>
+          <a href="#alloys">Alloys</a>
+          <a href="/contact/">Contact <span aria-hidden="true">→</span></a>
+        </nav>
+      </header>
+      <div id="opening">
+        <h1 id="hero-title">One cut. <em>Two models.</em></h1>
+        <p>Can we predict an atomic simulation’s error?</p>
+      </div>
+      <div id="mount">
+        <section id="instrument" aria-label="Compare (110) surface-energy errors">
+          <div class="rail">
+            <div class="chooser">
+              <button id="prev" aria-label="Previous metal" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5L8 12 15 19"/></svg></button>
+              <span class="metal" data-records='{"Ag":{"CHGNet":[-0.19936490478730542,-0.2406642761018033],"MACE-MP-0 medium":[0.040792923591316546,-0.02185479918763411]},"Al":{"CHGNet":[-0.41513950067796274,-0.46012353033723696],"MACE-MP-0 medium":[-0.04237031517194151,-0.12675874802530196]},"Au":{"CHGNet":[-0.3921447783736003,-0.3810440692886802],"MACE-MP-0 medium":[0.04430406218521142,0.04988857439584782]},"Ca":{"CHGNet":[-0.05978118096424321,-0.1401981109112318],"MACE-MP-0 medium":[0.01798035842155005,-0.07109424228160505]},"Cu":{"CHGNet":[-0.3954381403990754,-0.436450452508496],"MACE-MP-0 medium":[0.04787210206267813,0.006024016195862236]},"Ni":{"CHGNet":[-0.26240209861998653,-0.22127530227248737],"MACE-MP-0 medium":[-0.3718729128122141,-0.1448217056195582]},"Pd":{"CHGNet":[-0.40032918671875034,-0.3688249532643737],"MACE-MP-0 medium":[-0.15309107787327222,0.012070641717989883]},"Pt":{"CHGNet":[-0.5298418512343925,-0.33398408352261466],"MACE-MP-0 medium":[-0.20299211587384822,-0.033329108127089224]},"Sr":{"CHGNet":[-0.09008437317100348,-0.15747987359463753],"MACE-MP-0 medium":[-0.029240132846654058,-0.1010654133526348]}}' data-elements='{"Cu":"Copper","Ag":"Silver","Al":"Aluminium","Au":"Gold","Ca":"Calcium","Ni":"Nickel","Pd":"Palladium","Pt":"Platinum","Sr":"Strontium"}'><em id="symbol">Cu</em><span id="element-name">Copper</span></span>
+              <button id="next" aria-label="Next metal" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5L16 12 9 19"/></svg></button>
+            </div>
+            <template>
+            <div id="camera" role="group" aria-label="Explore both spheres" hidden>
+              <button id="turn-left" aria-label="Turn left" title="Turn left"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M19 16A8 8 0 1 0 5 8M5 3V8H10"/></svg></button>
+              <button id="turn-right" aria-label="Turn right" title="Turn right"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16A8 8 0 1 1 19 8M19 3V8H14"/></svg></button>
+              <span class="divider"></span>
+              <button id="tilt-right" aria-label="Tilt up" title="Tilt up"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15Q12 21 20 15M8 9L12 5 16 9M12 5V14"/></svg></button>
+              <button id="tilt-left" aria-label="Tilt down" title="Tilt down"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9Q12 3 20 9M8 15L12 19 16 15M12 19V10"/></svg></button>
+              <span class="divider"></span>
+              <button id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19"/></svg></button>
+              <span id="zoom">1×</span>
+              <button id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19M12 5V19"/></svg></button>
+              <span class="divider"></span>
+              <button id="reset" aria-label="Reset view">Reset</button>
+            </div>
+            <div id="guide" role="group" aria-label="Explain this comparison" hidden>
+              <button data-topic="values" aria-pressed="false">Values</button><button data-topic="shape" aria-pressed="false">Shape</button><button data-topic="study" aria-pressed="false">Study</button><button data-topic="limits" aria-pressed="false">Limits</button>
+            </div>
+            <div class="tools">
+              <button id="explain" aria-controls="guide" aria-expanded="false" hidden>Read</button>
+              <button id="motion" aria-controls="film" hidden aria-label="Pause motion">
+                <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path class="play" d="M5 3L17 10 5 17Z"/><path class="pause" d="M5 3H8V17H5ZM12 3H15V17H12Z"/></svg>
+              </button>
+              <button id="expand" aria-controls="film" hidden>
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path class="enter" d="M1 6V1H6 M12 1H17V6 M17 12V17H12 M6 17H1V12"/>
+                  <path class="exit" d="M1 6H6V1 M12 1V6H17 M17 12H12V17 M6 17V12H1"/>
+                </svg><span>Full view</span>
+              </button>
+            </div>
+            </template>
+            <a class="static" href="/copper/">Follow one atom →</a>
+          </div>
+          <div class="pair" id="film" role="group" aria-label="Copper (110) · Figure 4b" aria-describedby="reference illustration">
+            <figure class="disc ember" data-model="CHGNet">
+            <div class="optic">
+              <button class="glass" type="button" aria-label="Explore CHGNet" disabled>
+                <span class="lens">
+                  <picture>
+                    <source type="image/avif" srcset="/offset/ember-compact.avif?v=3d47ead9eb945e62 432w, /offset/ember.avif?v=49bbe27962f3066d 640w" sizes="(max-width: 812px) min(97vw, max(150px, 50svh - 190px)), 40vw">
+                    <img src="/offset/ember.avif?v=49bbe27962f3066d" fetchpriority="high" alt="" width="640" height="640" draggable="false">
+                  </picture>
+                  <svg viewBox="-500 -500 1000 1000" class="geometry" aria-hidden="true">
+                    <defs>
+                      <radialGradient id="ember-core">
+                        <stop stop-color="currentColor" stop-opacity=".54"/>
+                        <stop offset=".64" stop-color="currentColor" stop-opacity=".24"/>
+                        <stop offset=".93" stop-color="currentColor" stop-opacity=".52"/>
+                        <stop offset="1" stop-color="currentColor" stop-opacity=".88"/>
+                      </radialGradient>
+                    </defs>
+                    <circle class="core" fill="url(#ember-core)" r="157.46387560646963"/>
+                    <g class="profile" style="display:none">
+                      <line class="edge-horizon"/><line class="edge-axis"/><line class="edge-estimate"/>
+                    </g>
+                    <path class="zone"/>
+                    <g class="halo"><ellipse stroke-width="42" opacity="0.0380952380952381"/><ellipse stroke-width="24" opacity="0.06666666666666667"/><ellipse stroke-width="12" opacity="0.13333333333333333"/><ellipse stroke-width="6" opacity="0.26666666666666666"/></g>
+                    <ellipse class="horizon" cy="0" rx="460" ry="142.1478174124758"/>
+                    <ellipse class="axis" cy="318.23493595526645" rx="315.64980652829183" ry="97.54115448840639"/>
+                    <ellipse class="estimate" cy="288.3310821672701" rx="345.9601296798271" ry="106.9075594472272"/>
+                  </svg>
+                  <canvas width="800" height="800" aria-hidden="true"></canvas>
+                </span>
+                <span class="poles" aria-hidden="true"><b>+</b><b>−</b></span>
+              </button>
+              <template><div class="notes" hidden>
+              <div data-text="values">
+                <p class="note-name">Forecast residual</p>
+                <p class="residual">−0.04101 <small>J/m²</small></p>
+                <p>Residual = model error − forecast. It measures how far the forecast missed.</p>
+              </div>
+              <div data-text="shape" hidden><p class="note-name">Two cuts</p><p>Read ring centers along the ± axis. The dotted equator is zero and the poles mark ±0.60 J/m².</p>
+              </div>
+              <div data-text="study" hidden><p class="note-name">Surface energy</p><p>Splitting a crystal takes energy. The cost per unit of new area is its surface energy. We forecast each model’s difference from an approximate DFT-PBE calculation.</p>
+              </div>
+              <div data-text="limits" hidden><p class="note-name">Nine metals</p><p>The forecast correlation was significant for three of four models. MACE-MP-0 medium was the exception.</p><a href="/studies/copper-110/#sources">Sources →</a>
+              </div>
+            </div></template>
+            </div>
+            <figcaption>
+              <h2>CHGNet</h2>
+              <span class="number"><span class="sr">Model error </span><span class="value">−0.43645</span> <small>J/m²</small></span>
+              <span class="forecast">Forecast <b>−0.39544</b> J/m²</span>
+            </figcaption>
+          </figure>
+            <figure class="disc iris" data-model="MACE-MP-0 medium">
+            <div class="optic">
+              <button class="glass" type="button" aria-label="Explore MACE-MP-0 medium" disabled>
+                <span class="lens">
+                  <picture>
+                    <source type="image/avif" srcset="/offset/iris-compact.avif?v=1768fb27a66d9eb0 432w, /offset/iris.avif?v=1b62ea3bc8d0a064 640w" sizes="(max-width: 812px) min(97vw, max(150px, 50svh - 190px)), 40vw">
+                    <img src="/offset/iris.avif?v=1b62ea3bc8d0a064" fetchpriority="high" alt="" width="640" height="640" draggable="false">
+                  </picture>
+                  <svg viewBox="-500 -500 1000 1000" class="geometry" aria-hidden="true">
+                    <defs>
+                      <radialGradient id="iris-core">
+                        <stop stop-color="currentColor" stop-opacity=".54"/>
+                        <stop offset=".64" stop-color="currentColor" stop-opacity=".24"/>
+                        <stop offset=".93" stop-color="currentColor" stop-opacity=".52"/>
+                        <stop offset="1" stop-color="currentColor" stop-opacity=".88"/>
+                      </radialGradient>
+                    </defs>
+                    <circle class="core" fill="url(#iris-core)" r="159.06023090477612"/>
+                    <g class="profile" style="display:none">
+                      <line class="edge-horizon"/><line class="edge-axis"/><line class="edge-estimate"/>
+                    </g>
+                    <path class="zone"/>
+                    <g class="halo"><ellipse stroke-width="42" opacity="0.0380952380952381"/><ellipse stroke-width="24" opacity="0.06666666666666667"/><ellipse stroke-width="12" opacity="0.13333333333333333"/><ellipse stroke-width="6" opacity="0.26666666666666666"/></g>
+                    <ellipse class="horizon" cy="0" rx="460" ry="142.1478174124758"/>
+                    <ellipse class="axis" cy="-4.392371223962447" rx="459.9768149230438" ry="142.14065282968045"/>
+                    <ellipse class="estimate" cy="-34.90562387185014" rx="458.53349631131294" ry="141.69464285035795"/>
+                  </svg>
+                  <canvas width="800" height="800" aria-hidden="true"></canvas>
+                </span>
+                <span class="poles" aria-hidden="true"><b>+</b><b>−</b></span>
+              </button>
+              <template><div class="notes" hidden>
+              <div data-text="values">
+                <p class="note-name">Forecast residual</p>
+                <p class="residual">−0.04185 <small>J/m²</small></p>
+                <p>The forecast predicts the model’s error against DFT-PBE. A positive error means the model estimated too high.</p>
+              </div>
+              <div data-text="shape" hidden><p class="note-name">One core</p><p>At 1×, core area divided by disk area equals the absolute residual divided by 0.35 J/m². Light traces the gap.</p>
+              </div>
+              <div data-text="study" hidden><p class="note-name">The forecast</p><p>We used three signed errors against DFT-PBE, for the (100) and (111) faces and for creating a vacancy. We withheld the (110) error.</p>
+              </div>
+              <div data-text="limits" hidden><p class="note-name">A separate test</p><p>The energy-only correction was tested with CHGNet on copper and nickel only. No tested correction is ready to deploy.</p><a href="/studies/copper-110/#correction">Correction test →</a>
+              </div>
+            </div></template>
+            </div>
+            <figcaption>
+              <h2>MACE-MP-0 medium</h2>
+              <span class="number"><span class="sr">Model error </span><span class="value">+0.00602</span> <small>J/m²</small></span>
+              <span class="forecast">Forecast <b>+0.04787</b> J/m²</span>
+            </figcaption>
+          </figure>
+          </div>
+          <div class="definition">
+            <p class="camera-state" hidden></p>
+            <p class="hint" hidden>Drag to turn <span>·</span> Tap to read</p>
+            <p class="purpose" hidden><a href="/copper/">Follow one atom →</a></p>
+            <p id="illustration"><span class="facet">(110) surface energy</span> <span class="solid">Model error</span> <span class="dashed">Forecast</span> <span class="dot">Size of miss</span></p>
+            <p id="reference">Illustration. Error = model − DFT-PBE estimate. <a id="study-data" href="/studies/copper-110/#copper">Study data →</a></p>
+          </div>
+          <template><p id="directions" class="sr">Activate to read or close. Left and right arrows turn the pole axis. Up and down tilt it. Plus and minus zoom, Home resets the view. The spheres are symmetric around their own axes.</p></template>
+          <span id="status" class="sr" role="status" aria-atomic="true"></span>
+        </section>
+      </div>
+    </div>
+  <!-- /comparison:stage -->
+  <nav class="journeys" aria-label="Explore Lupine Science">
+    <a href="/copper/">Follow one atom <span aria-hidden="true">→</span></a>
+    <a href="/approach/">Approach</a>
+    <a href="/software/">Software</a>
+    <a href="/articles/">Articles</a>
+    <a href="https://library.lupine.science/#/read/research-index">Research index</a>
+    <a href="https://lupi.live/?sim=water&amp;measure=v1.2-1-3.4ca06463903e2d5c4c79814d11890a26e84102f31aa72b3393dff7f4db385d00">Measure water in Lupi <span aria-hidden="true">↗</span></a>
+  </nav>
+
     <section class="opening" id="evidence" aria-label="What Lupine Science does">
       <div class="intro">
         <p class="kicker">Evidence before claim</p>
-        <h1>Before a lab spends a year on a material, <em>know whether to trust the prediction.</em></h1>
+        <h2>Can we trust <em>the prediction?</em></h2>
       </div>
       <a class="plate" href="/studies/copper-110/">
         <div class="specimen">
@@ -65,10 +237,13 @@
               <path d="M353 8h14m-7-7v14M353 557h14m-7-7v14M78 283h14m-7-7v14M627 283h14m-7-7v14"/>
             </g>
           </svg>
-          <img class="lattice" fetchpriority="high" width="1300" height="1040" src="/assets/copper/facet.avif?v=8be6a04677f9b1e9" srcset="/assets/copper/small.avif?v=b940836eab600ae1 740w, /assets/copper/facet.avif?v=8be6a04677f9b1e9 1300w" sizes="(max-width: 760px) 90vw, 43vw" alt="Illustration of copper with the (110) surface lifted above the crystal.">
+          <picture>
+            <source type="image/avif" srcset="/assets/copper/small.avif?v=b940836eab600ae1 740w, /assets/copper/facet.avif?v=8be6a04677f9b1e9 1300w" sizes="(max-width: 760px) 90vw, 43vw">
+            <img class="lattice" loading="lazy" fetchpriority="low" width="1300" height="1040" src="/assets/copper/facet.avif?v=8be6a04677f9b1e9" alt="Illustration of copper with the (110) surface lifted above the crystal.">
+          </picture>
         </div>
         <div class="caption">
-          <span><span class="folio">Interactive study · Copper</span>Can we predict the error?</span>
+          <span><span class="folio">Interactive study</span>All four models</span>
           <span class="go" aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
         </div>
       </a>
@@ -181,7 +356,7 @@
   <!-- /discovery:found -->
 
   <!-- ════ WHERE THIS IS AIMED — Direction pieces, one line per lane ════ -->
-  <section class="beneath lanes" id="aimed" aria-labelledby="aimed-title">
+  <nav class="beneath lanes" id="aimed" aria-labelledby="aimed-title">
     <h2 class="b-label" id="aimed-title">Where this is aimed</h2>
     <p class="lanes-lede"><span class="doc-status">Direction</span> Future work.</p>
     <ul class="lane-row">
@@ -192,7 +367,7 @@
       <li><b>Alloys</b> <a href="/articles/the-correction-that-hurt-and-the-theorem-that-stopped-it/">The Correction That Hurt</a></li>
     </ul>
     <p class="b-all"><a href="/articles/#direction">All Direction pieces <span class="ar">→</span></a></p>
-  </section>
+  </nav>
 
   <!-- ════ NEXT — generated from data/company.json "upcoming" ════ -->
   <!-- discovery:next -->
