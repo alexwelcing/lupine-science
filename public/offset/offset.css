@@ -38,21 +38,28 @@
     radial-gradient(ellipse at 76% 57%,#322b594d,transparent 52%),#0c0d15;
   text-align:center;color:#f7f3ef;overflow:clip;
   --type:var(--serif);--soft:#ccc8d6;--line:#ffffff35;
+  --nav-height:clamp(58px,7.2svh,85px);
+  --headline:clamp(45px,min(5vw,7.35svh),110px);
+  --question:clamp(16px,1.23vw,21px);
+  --opening-gap:clamp(10px,1.7vh,28px);
 }
-.room header{display:flex;justify-content:space-between;align-items:center;min-height:clamp(58px,7.2svh,85px);padding-inline:var(--pad)}
+.room header{display:flex;justify-content:space-between;align-items:center;min-height:var(--nav-height);padding-inline:var(--pad)}
 .wordmark{display:inline-flex;align-items:center;min-height:44px;letter-spacing:-.045em;text-decoration:none;font:400 clamp(22px,1.95vw,32px)/1 var(--type)}
 .wordmark img{filter:brightness(2.1) grayscale(1);margin:-7px 4px 0 -7px}
 .room header nav{display:flex;gap:clamp(20px,2.1vw,38px);font-size:15px}
 .room header nav a{display:inline-flex;justify-content:center;min-width:44px;align-items:center;min-height:44px;text-decoration:none;gap:7px}
 .room header nav a span{transform:rotate(-45deg);font-size:18px}
 .room header nav a span{color:#ffce9a}
-#opening{padding:0 16px clamp(10px,1.7vh,28px)}
-.room h1{font-size:clamp(45px,min(5vw,7.35svh),110px);text-wrap:balance}
+#opening{padding:0 16px var(--opening-gap)}
+.room h1{font-size:var(--headline);text-wrap:balance}
 .room h1 em{font-family:Emphasis,Georgia,serif;color:inherit;font-weight:340}
-#opening p{font-size:clamp(16px,1.23vw,21px);line-height:1.32;color:#ddd9e3;text-wrap:balance}
+#opening p{font-size:var(--question);line-height:1.32;color:#ddd9e3;text-wrap:balance}
 #mount{min-height:100svh;overflow-anchor:none}
 #instrument{
-  --intro:150px;--progress:0;--available:calc(100svh - var(--intro));
+  /* Reserve the single-line desktop heading before the controls are ready.
+     The live measurement handles wrapping, font changes and scrolling. */
+  --intro:calc(var(--nav-height) + 1.04 * var(--headline) + 1.32 * var(--question) + var(--opening-gap));
+  --progress:0;--available:calc(100svh - var(--intro));
   --disc:min(calc(40vw + var(--progress)*9vw),max(290px,var(--available) - 171px));
   position:sticky;top:0;min-height:var(--available);
   display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;
@@ -179,7 +186,7 @@
   .static{grid-column:2}
   .metal{font-size:21px}
   .chooser{margin-left:-7px}
-  #instrument{--disc:min(97vw,max(150px,(var(--available) - 255px)/2))}
+  #instrument{--intro:150px;--disc:min(97vw,max(150px,(var(--available) - 255px)/2))}
   #instrument[data-zoom]:not([data-reading]) .forecast{display:none}
   #instrument:not([data-reading]) figcaption{min-height:25px}
   .definition{display:block}

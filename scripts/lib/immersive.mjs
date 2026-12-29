@@ -81,7 +81,7 @@ function comparison(metals, elements) {
                     ${latitude('axis', observed)}
                     ${latitude('estimate', forecast)}
                   </svg>
-                  <canvas width="800" height="800" aria-hidden="true"></canvas>
+                  <template><canvas width="720" height="0" aria-hidden="true"></canvas></template>
                 </span>
                 <span class="poles" aria-hidden="true"><b>+</b><b>−</b></span>
               </button>

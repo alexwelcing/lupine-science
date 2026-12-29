@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="/assets/copper/edition.css?v=938aa3f1bfff04c0">
-  <link rel="stylesheet" href="/offset/offset.css?v=f08b2360f2f49421">
+  <link rel="stylesheet" href="/assets/copper/edition.css?v=3a4ddf820d302182">
+  <link rel="stylesheet" href="/offset/offset.css?v=1a4e6667824720b6">
   <link rel="preload" href="/fonts/newsreader-cover.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/newsreader-emphasis.woff2" as="font" type="font/woff2" crossorigin>
   <!-- comparison:hints -->
@@ -12,7 +12,7 @@
   <link rel="preload" as="image" imagesrcset="/offset/iris-compact.avif?v=1768fb27a66d9eb0 432w, /offset/iris.avif?v=1b62ea3bc8d0a064 640w" imagesizes="(max-width: 812px) min(97vw, max(150px, 50svh - 190px)), 40vw" fetchpriority="high">
   <!-- /comparison:hints -->
   <link rel="modulepreload" href="/offset/geometry.js?v=e6defa4cff3f8859">
-  <script type="module" src="/offset/offset.js?v=a94bf7539d907546"></script>
+  <script type="module" src="/offset/offset.js?v=c29812efffc8805a"></script>
   <title>Lupine Science — measuring where AI models of materials go wrong</title>
   <meta name="description" content="Lupine Science measures where machine-learned models of atoms go wrong, against published references and pass/fail gates set in advance, and publishes every verdict, failures included.">
   <meta name="robots" content="index,follow">
@@ -122,7 +122,7 @@
                     <ellipse class="axis" cy="318.23493595526645" rx="315.64980652829183" ry="97.54115448840639"/>
                     <ellipse class="estimate" cy="288.3310821672701" rx="345.9601296798271" ry="106.9075594472272"/>
                   </svg>
-                  <canvas width="800" height="800" aria-hidden="true"></canvas>
+                  <template><canvas width="720" height="0" aria-hidden="true"></canvas></template>
                 </span>
                 <span class="poles" aria-hidden="true"><b>+</b><b>−</b></span>
               </button>
@@ -173,7 +173,7 @@
                     <ellipse class="axis" cy="-4.392371223962447" rx="459.9768149230438" ry="142.14065282968045"/>
                     <ellipse class="estimate" cy="-34.90562387185014" rx="458.53349631131294" ry="141.69464285035795"/>
                   </svg>
-                  <canvas width="800" height="800" aria-hidden="true"></canvas>
+                  <template><canvas width="720" height="0" aria-hidden="true"></canvas></template>
                 </span>
                 <span class="poles" aria-hidden="true"><b>+</b><b>−</b></span>
               </button>
@@ -267,12 +267,13 @@
       <p class="folio">Alloys</p>
       <h2 id="alloy-title">More elements, <em>larger gaps?</em></h2>
       <p>Across three alloys, lattice gaps grew at both steps for 1 of 4 models against VASP, 3 against OpenMX. None did both. Chemistry and cells differ.</p>
-      <a class="alloy-link" href="/studies/alloy-lattice/">Compare all four models <span aria-hidden="true">→</span></a>
+      <a class="alloy-link" href="/studies/alloy-lattice/">Compare models</a>
       <a class="alloy-link" href="/studies/alloy-lattice/#sources">Sources</a>
       <noscript>
-        <a class="alloy-link" href="/studies/alloy-lattice/openmx/">Compare all four models <span aria-hidden="true">→</span></a>
+        <a class="alloy-link" href="/studies/alloy-lattice/openmx/">Compare models</a>
         <a class="alloy-link" href="/studies/alloy-lattice/openmx/#sources">Sources</a>
       </noscript>
+      <a class="alloy-check" href="https://library.lupine.science/evidence/#fcc-alloy-01" aria-label="Verify counts in the Lupine Library">Verify counts</a>
     </div>
     <figure class="alloy-plate">
       <figcaption>MACE-MPA-0 medium <span>Absolute lattice gap · mÅ</span></figcaption>

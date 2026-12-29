@@ -7,6 +7,7 @@ import { chromiumExecutablePath } from './lib/chromium-executable.mjs';
 
 const baseURL = process.env.SMOKE_BASE_URL || 'http://127.0.0.1:4174';
 const output = 'artifacts/publication';
+const alloyGuide = 'https://library.lupine.science/evidence/#fcc-alloy-01';
 mkdirSync(output, { recursive: true });
 const browser = await chromium.launch({ executablePath: chromiumExecutablePath() });
 try {
@@ -20,6 +21,17 @@ try {
     });
     /** @type {string[]} */
     const errors = [];
+    // With reduced motion each lighting canvas should draw exactly once,
+    // even when fonts settle or the viewport reports the same size again.
+    await page.addInitScript(() => {
+      if (location.pathname !== '/') return;
+      const clear = CanvasRenderingContext2D.prototype.clearRect;
+      CanvasRenderingContext2D.prototype.clearRect = function (...args) {
+        const data = this.canvas.dataset;
+        data.passes = String(Number(data.passes || 0) + 1);
+        clear.apply(this, args);
+      };
+    });
     page.on('pageerror', error => errors.push(error.message));
     page.on('response', response => {
       if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
@@ -40,6 +52,10 @@ try {
         assert.equal(resources.filter(path => path.startsWith('/offset/') && path.endsWith('.avif')).length, 2);
         assert.equal(await page.locator('#film img').count(), 2);
         assert.equal(await page.locator('#instrument').getAttribute('data-playing'), null);
+        await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+        const lights = page.locator('#film canvas');
+        assert.deepEqual(await lights.evaluateAll(nodes => nodes.map(n =>
+          n instanceof HTMLCanvasElement && n.height > 0 && n.dataset.passes)), ['1', '1']);
         const plate = width === 390 ? 'facet' : 'small';
         assert.deepEqual(requested, ['/assets/copper/' + plate + '.avif'], 'one responsive plate');
         assert.ok(await page.locator('.lattice').evaluate(img => img instanceof HTMLImageElement && img.naturalWidth > 0));
@@ -122,6 +138,8 @@ try {
       if (route === '/') {
         await page.locator('#next').press('Enter');
         assert.equal(await page.locator('#symbol').textContent(), 'Ni');
+        assert.deepEqual(await page.locator('#film canvas').evaluateAll(nodes =>
+          nodes.map(n => n.getAttribute('data-passes'))), ['2', '2']);
         assert.equal(await page.locator('#study-data').getAttribute('href'), '/studies/copper-110/#nickel');
         const sphere = page.locator('.glass').first();
         await sphere.press('ArrowLeft');
@@ -140,7 +158,8 @@ try {
         // The HTML parser keeps noscript contents as raw text with scripting on.
         const intro = page.locator('#alloys .alloy-intro');
         assert.doesNotMatch(await intro.innerText(), /<a\b|<\/a>/i);
-        assert.equal(await intro.locator('a:visible').count(), 2);
+        assert.equal(await intro.locator('a:visible').count(), 3);
+        assert.equal(await intro.locator('.alloy-check:visible').getAttribute('href'), alloyGuide);
         assert.equal(await page.locator('#alloys .alloy-link').last().getAttribute('href'),
           '/studies/alloy-lattice/?reference=OpenMX#sources');
         await page.locator('#alloys').screenshot({ path: `${output}/switch-${width}.png`, scale: 'css' });
@@ -162,6 +181,7 @@ try {
     await checked.press('ArrowRight');
     assert.equal(await reading.textContent(), '−7.115 mÅ');
     assert.equal(await fallback.locator('#alloys .alloy-link:visible').count(), 2);
+    assert.equal(await fallback.locator('#alloys .alloy-check:visible').getAttribute('href'), alloyGuide);
     assert.equal(await fallback.locator('#alloys .alloy-link:visible').last().getAttribute('href'),
       '/studies/alloy-lattice/openmx/#sources');
     await compare.press('Enter');
@@ -282,6 +302,13 @@ try {
   await staticPage.goto('/');
   await staticPage.locator('input[value="VASP"]').press('ArrowRight');
   assert.equal(await staticPage.locator('.gap-reading:visible strong').textContent(), '−7.115 mÅ');
+  await staticPage.evaluate(() => document.fonts.ready);
+  const routes = staticPage.locator('#alloys .alloy-intro a:visible');
+  assert.equal(await routes.count(), 3);
+  assert.ok(await routes.evaluateAll(links => links.every(link => {
+    const rect = link.getBoundingClientRect();
+    return rect.width >= 44 && rect.height >= 44 && rect.left >= 0 && rect.right <= innerWidth;
+  })), 'all three alloy routes fit at 320px and retain full touch targets without scripts');
   await staticPage.locator('#alloys .alloy-link:visible').first().press('Enter');
   await staticPage.waitForURL('**/studies/alloy-lattice/openmx/');
   assert.equal(await staticPage.locator('.gap-reading:visible strong').textContent(), '−7.115 mÅ');
