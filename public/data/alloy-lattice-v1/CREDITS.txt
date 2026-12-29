@@ -1,0 +1,42 @@
+FCC-ALLOY-01 | 29 December 2026 | Retrospective alloy lattice comparison
+
+Lupine Science, Does adding elements make an alloy harder to predict? (2026).
+The CSV, JSON and comparison.svg are unchanged public records from
+https://github.com/alexwelcing/lupine-rhizo/tree/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice
+The interactive readout, charts, text and projected companion cells are
+Lupine Science adaptations. First-party data and content are CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/LICENSE-DATA.md
+https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/LICENSE-CONTENT.md
+
+The drawings use idealized sites from the companion fixture
+https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/data/candidates/round1_cloud/manifest.json
+and a geometric control with alternating (001) layers. The fixture cannot
+establish the coordinates of the earlier model runs.
+
+Original reference extracts and credits
+https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/PROTOCOL.md#reference-extracts-and-attribution
+Reference values were transcribed from the following CC BY 4.0 sources.
+Lupine Science calculated the unit conversions, gaps, ranges and visualizations.
+No endorsement by the original authors is implied.
+
+DFT means and variances
+© 2022 Y. Shiihara, Y. Itai, I. Lobzenko and T. Tsuru.
+Atomic Stress State Inside fcc and bcc Random Alloys.
+Frontiers in Materials 9, 895626, Table 2.
+https://doi.org/10.3389/fmats.2022.895626
+
+Separate room-temperature X-ray diffraction values
+© 2018 G. Laplanche, P. Gadaud, C. Bärsch, K. Demtröder, C. Reinhart,
+J. Schreuer and E. P. George. Elastic moduli and thermal expansion
+coefficients of medium-entropy subsystems of the CrMnFeCoNi high-entropy alloy.
+Journal of Alloys and Compounds 746, 244–255, Tables 1–2.
+https://doi.org/10.1016/j.jallcom.2018.02.251
+
+Separate ordered baseline in references.json
+© 2023 Z. Ding, W. Long, Y. Jiu, T. Yang, S. Zhong, J. Yang, W. Fu and J. Qiao.
+Using First-Principles Calculations to Investigate the Interfacial Properties
+of Ni(100)/Ni₃Al(100) Eutectic Structures. Crystals 13, 199, Table 1, bulk PBE rows.
+https://doi.org/10.3390/cryst13020199
+
+All upstream model and software licenses remain with their respective owners.

@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Does adding elements make an alloy harder to predict? — Lupine Science</title>
+  <meta name="description" content="Compare how four archived models predict the size of a repeating cell in three alloys. Two density functional theory references give different answers.">
+  <link rel="canonical" href="https://lupine.science/studies/alloy-lattice/">
+  <meta property="og:title" content="Does adding elements make an alloy harder to predict? — Lupine Science">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://lupine.science/studies/alloy-lattice/">
+  <meta property="og:description" content="Compare how four archived models predict the size of a repeating cell in three alloys. Two density functional theory references give different answers.">
+  <meta property="og:image" content="https://lupine.science/og-lupine-science.jpg">
+  <meta name="theme-color" content="#f9f7f0">
+  <link rel="icon" type="image/svg+xml" href="/lupine-science-mark.svg">
+  <link rel="stylesheet" href="/assets/copper/edition.css?v=d2ee56bf97dddc09">
+  <link rel="stylesheet" href="/assets/alloy/study.css?v=9feafcf913eaad2c">
+  <script defer src="/assets/copper/edition.js?v=fa50f7b77aabd8cf"></script>
+</head>
+<body class="alloy-study">
+  <a class="skip" href="#models">Skip to all four models</a>
+  <header class="mast">
+    <a class="mark" href="/" aria-label="Lupine Science home">
+      <img src="/lupine-science-mark.svg" width="42" height="50" alt="">
+      <span>Lupine Science</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="/results/">Results</a>
+      <a href="/articles/">Articles</a>
+      <a href="/about/">About</a>
+      <a href="/corrections/">Corrections</a>
+    </nav>
+    <a class="contact-us" href="/contact/">Contact <span aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 19 19 5M6 5h13v13"/></svg></span></a>
+  </header>
+  <main>
+  <article>
+  <section class="alloy-lead" id="alloys" aria-labelledby="alloy-title">
+    <div class="alloy-intro">
+      <p class="folio">FCC-ALLOY-01 · 29 December 2026</p>
+      <h1 id="alloy-title">Does adding elements make an alloy <em>harder to predict?</em></h1>
+      <p>We checked one property in one alloy family. How close did each model come to the edge length of a repeating cube of atoms? Switch between two published calculations of that length.</p>
+      <a class="alloy-link" href="#models">All four models ↓</a>
+      <a class="alloy-link" href="#sources">Data and sources ↓</a>
+    </div>
+    <figure class="alloy-plate">
+      <figcaption>MACE-MPA-0 medium <span>Absolute lattice gap · mÅ</span></figcaption>
+      <fieldset>
+        <legend>DFT reference</legend>
+        <div class="alloy-choices">
+          <label><input type="radio" name="alloy-reference" value="VASP" checked>VASP</label>
+          <label><input type="radio" name="alloy-reference" value="OpenMX">OpenMX</label>
+        </div>
+        <img src="/assets/alloy/series.svg?v=86b60051297beff3" loading="lazy" fetchpriority="low" width="900" height="272" alt="Illustrated companion cells, each with 108 ideal sites. These show composition, not the relaxed model geometries.">
+        <div class="gap-labels"><span>CoNi</span><span>CrCoNi</span><span>CrFeCoNi</span></div>
+        <div class="gap-output" aria-live="polite" aria-atomic="true">
+          <div class="gap-reading vasp">
+            <div class="gap-values" role="img" aria-label="VASP absolute gaps. CoNi 11.370 mÅ, CrCoNi 12.897 mÅ, CrFeCoNi 20.012 mÅ."><span data-alloy="CoNi">11.370</span><span data-alloy="CrCoNi">12.897</span><span data-alloy="CrFeCoNi">20.012</span></div>
+            <p class="gap-delta">CrCoNi → CrFeCoNi <strong>+7.115 mÅ</strong></p>
+          </div>
+          <div class="gap-reading openmx">
+            <div class="gap-values" role="img" aria-label="OpenMX absolute gaps. CoNi 9.630 mÅ, CrCoNi 23.103 mÅ, CrFeCoNi 15.988 mÅ."><span data-alloy="CoNi">9.630</span><span data-alloy="CrCoNi">23.103</span><span data-alloy="CrFeCoNi">15.988</span></div>
+            <p class="gap-delta">CrCoNi → CrFeCoNi <strong>−7.115 mÅ</strong></p>
+          </div>
+        </div>
+      </fieldset>
+    </figure>
+    <p class="plate-note">Companion structures on ideal sites, drawn at equal scale. Cobalt is blue, nickel silver, chromium orange and iron violet. The structures illustrate composition. The original relaxed positions are unknown.</p>
+  </section>
+  <section class="chapter bridge" id="reversal">
+    <div>
+      <p class="folio">A change of reference</p>
+      <h2>Same predictions, <em>opposite trends.</em></h2>
+      <p>VASP and OpenMX are two ways to calculate the lattice parameter using density functional theory (DFT). We take the absolute difference between a model prediction and each published mean. One milliångström (mÅ) is 0.001 Å.</p>
+      <p>For CrCoNi and CrFeCoNi, OpenMX sits 36 mÅ above VASP. Both MACE-MPA-0 medium predictions lie in between. From the third element to the fourth, the gap grows against VASP and shrinks against OpenMX.</p>
+    </div>
+    <div class="change-list">
+      <p>CrCoNi → CrFeCoNi · MACE-MPA-0 medium</p>
+      <div><h3>VASP</h3><strong>+7.115 mÅ</strong>
+        <p>Gap · 12.897 → 20.012 mÅ</p>
+        <p>Change range · +1.471 to +12.758 mÅ</p></div>
+      <div><h3>OpenMX</h3><strong>−7.115 mÅ</strong>
+        <p>Gap · 23.103 → 15.988 mÅ</p>
+        <p>Change range · −8.844 to −5.385 mÅ</p></div>
+      <p>Both directions survive the reference sensitivity check. The exact symmetry depends on the rounded means. <a href="#methods">What the ranges cover</a></p>
+    </div>
+  </section>
+  <section class="chapter" id="models" aria-labelledby="panel-title">
+    <p class="folio">All four archived model labels</p>
+    <h2 id="panel-title">Which gaps grow <em>at both steps?</em></h2>
+    <div class="counts">
+      <div><strong>1/4</strong> Against VASP</div>
+      <div><strong>3/4</strong> Against OpenMX</div>
+      <div><strong>0/4</strong> Against both</div>
+    </div>
+    <p>At the published means, MACE-MPA-0 medium moves farther from VASP twice. The other three move farther from OpenMX twice. Only CHGNet against OpenMX keeps two positive steps when we vary the means.</p>
+    <p>Read each trace from CoNi to CrCoNi to CrFeCoNi. Lines connect distinct compositions. Whiskers show <a href="#methods">reference sensitivity</a>. Chemistry, fractions and cell sizes differ. Counting elements alone cannot explain these changes.</p>
+    <nav class="model-menu" aria-label="Jump to a model"><a href="#mace-mpa-0-medium">MACE-MPA-0 medium</a><a href="#chgnet">CHGNet</a><a href="#mace-mp-small">MACE-MP small</a><a href="#mace-mp-medium">MACE-MP medium</a></nav>
+    <section id="mace-mpa-0-medium" class="model-pair" aria-labelledby="mace-mpa-0-medium-label" tabindex="-1">
+      <div class="model-heading">
+        <h3 id="mace-mpa-0-medium-label"><a href="#mace-mpa-0-medium" aria-label="Permanent link to MACE-MPA-0 medium">MACE-MPA-0 medium</a></h3>
+        <p>Two increases against VASP only</p>
+      </div>
+      <div class="pair">
+        <figure class="trace vasp">
+          <figcaption>VASP <span>Absolute gap · mÅ</span></figcaption>
+          <svg viewBox="0 0 430 246" role="img" aria-label="MACE-MPA-0 medium against VASP. CoNi 11.370 mÅ, CrCoNi 12.897 mÅ, CrFeCoNi 20.012 mÅ.">
+            <g class="axis">
+              <path d="M43 32H410M43 117H410M43 202H410"/>
+              <text x="16" y="38">50</text><text x="16" y="123">25</text><text x="16" y="208">0</text>
+            </g>
+            <polyline points="86,163.34 222,158.15 358,133.96"/>
+            <g transform="translate(86 0)">
+              <path class="whisker" d="M-7 158.92h14M0 158.92V167.76M-7 167.76h14"/>
+              <circle cy="163.34" r="5"/>
+              <text y="146.92">11.4</text>
+              <text class="formula" y="232">CoNi</text>
+            </g>
+            <g transform="translate(222 0)">
+              <path class="whisker" d="M-7 148.88h14M0 148.88V167.42M-7 167.42h14"/>
+              <circle cy="158.15" r="5"/>
+              <text y="136.88">12.9</text>
+              <text class="formula" y="232">CrCoNi</text>
+            </g>
+            <g transform="translate(358 0)">
+              <path class="whisker" d="M-7 124.04h14M0 124.04V143.88M-7 143.88h14"/>
+              <circle cy="133.96" r="5"/>
+              <text y="112.04">20.0</text>
+              <text class="formula" y="232">CrFeCoNi</text>
+            </g>
+          </svg>
+          <div class="steps"><div><span>CoNi → CrCoNi</span><strong>+1.527 mÅ</strong></div><div><span>CrCoNi → CrFeCoNi</span><strong>+7.115 mÅ</strong></div></div>
+        </figure>
+        <figure class="trace openmx">
+          <figcaption>OpenMX <span>Absolute gap · mÅ</span></figcaption>
+          <svg viewBox="0 0 430 246" role="img" aria-label="MACE-MPA-0 medium against OpenMX. CoNi 9.630 mÅ, CrCoNi 23.103 mÅ, CrFeCoNi 15.988 mÅ.">
+            <g class="axis">
+              <path d="M43 32H410M43 117H410M43 202H410"/>
+              <text x="16" y="38">50</text><text x="16" y="123">25</text><text x="16" y="208">0</text>
+            </g>
+            <polyline points="86,169.26 222,123.45 358,147.64"/>
+            <g transform="translate(86 0)">
+              <path class="whisker" d="M-7 156.86h14M0 156.86V181.65M-7 181.65h14"/>
+              <circle cy="169.26" r="5"/>
+              <text y="144.86">9.6</text>
+              <text class="formula" y="232">CoNi</text>
+            </g>
+            <g transform="translate(222 0)">
+              <path class="whisker" d="M-7 120.49h14M0 120.49V126.41M-7 126.41h14"/>
+              <circle cy="123.45" r="5"/>
+              <text y="108.49">23.1</text>
+              <text class="formula" y="232">CrCoNi</text>
+            </g>
+            <g transform="translate(358 0)">
+              <path class="whisker" d="M-7 144.72h14M0 144.72V150.56M-7 150.56h14"/>
+              <circle cy="147.64" r="5"/>
+              <text y="132.72">16.0</text>
+              <text class="formula" y="232">CrFeCoNi</text>
+            </g>
+          </svg>
+          <div class="steps"><div><span>CoNi → CrCoNi</span><strong>+13.473 mÅ</strong></div><div><span>CrCoNi → CrFeCoNi</span><strong>−7.115 mÅ</strong></div></div>
+        </figure>
+      </div>
+      <details>
+        <summary>Inputs and sensitivity ranges<span class="sr-only"> for MACE-MPA-0 medium</span></summary>
+        <div class="pair data-pair">
+        <section aria-label="MACE-MPA-0 medium VASP inputs">
+          <h4>VASP</h4>
+          <table>
+            <caption>Cell edge in Å · absolute gap in mÅ</caption>
+            <thead><tr><th scope="col">Alloy</th><th scope="col">Model</th><th scope="col">Mean</th><th scope="col">Gap</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L5" aria-label="CoNi, VASP source for MACE-MPA-0 medium">CoNi</a></th><td data-field="Model">3.525370</td><td data-field="Mean">3.514</td><td data-field="Gap">11.370</td></tr>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L15" aria-label="CrCoNi, VASP source for MACE-MPA-0 medium">CrCoNi</a></th><td data-field="Model">3.533897</td><td data-field="Mean">3.521</td><td data-field="Gap">12.897</td></tr>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L20" aria-label="CrFeCoNi, VASP source for MACE-MPA-0 medium">CrFeCoNi</a></th><td data-field="Model">3.555012</td><td data-field="Mean">3.535</td><td data-field="Gap">20.012</td></tr>
+            </tbody>
+          </table>
+          <p>Reference sensitivity · mÅ</p>
+          <dl>
+            <div><dt>CoNi</dt><dd>10.070 to 12.670</dd></div>
+            <div><dt>CrCoNi</dt><dd>10.170 to 15.624</dd></div>
+            <div><dt>CrFeCoNi</dt><dd>17.095 to 22.928</dd></div>
+            <div><dt>CoNi → CrCoNi</dt><dd>−2.500 to +5.555</dd></div>
+            <div><dt>CrCoNi → CrFeCoNi</dt><dd>+1.471 to +12.758</dd></div>
+          </dl>
+        </section>
+        <section aria-label="MACE-MPA-0 medium OpenMX inputs">
+          <h4>OpenMX</h4>
+          <table>
+            <caption>Cell edge in Å · absolute gap in mÅ</caption>
+            <thead><tr><th scope="col">Alloy</th><th scope="col">Model</th><th scope="col">Mean</th><th scope="col">Gap</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L25" aria-label="CoNi, OpenMX source for MACE-MPA-0 medium">CoNi</a></th><td data-field="Model">3.525370</td><td data-field="Mean">3.535</td><td data-field="Gap">9.630</td></tr>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L35" aria-label="CrCoNi, OpenMX source for MACE-MPA-0 medium">CrCoNi</a></th><td data-field="Model">3.533897</td><td data-field="Mean">3.557</td><td data-field="Gap">23.103</td></tr>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L40" aria-label="CrFeCoNi, OpenMX source for MACE-MPA-0 medium">CrFeCoNi</a></th><td data-field="Model">3.555012</td><td data-field="Mean">3.571</td><td data-field="Gap">15.988</td></tr>
+            </tbody>
+          </table>
+          <p>Reference sensitivity · mÅ</p>
+          <dl>
+            <div><dt>CoNi</dt><dd>5.986 to 13.275</dd></div>
+            <div><dt>CrCoNi</dt><dd>22.233 to 23.973</dd></div>
+            <div><dt>CrFeCoNi</dt><dd>15.129 to 16.847</dd></div>
+            <div><dt>CoNi → CrCoNi</dt><dd>+8.958 to +17.987</dd></div>
+            <div><dt>CrCoNi → CrFeCoNi</dt><dd>−8.844 to −5.385</dd></div>
+          </dl>
+        </section>
+        </div>
+        <p>Use the alloy links to inspect the original rows. Rounding affects the displayed differences. <a href="#methods">How we varied the references</a></p>
+      </details>
+    </section>
+    <section id="chgnet" class="model-pair" aria-labelledby="chgnet-label" tabindex="-1">
+      <div class="model-heading">
+        <h3 id="chgnet-label"><a href="#chgnet" aria-label="Permanent link to CHGNet">CHGNet</a></h3>
+        <p>Two increases against OpenMX only</p>
+      </div>
+      <div class="pair">
+        <figure class="trace vasp">
+          <figcaption>VASP <span>Absolute gap · mÅ</span></figcaption>
+          <svg viewBox="0 0 430 246" role="img" aria-label="CHGNet against VASP. CoNi 4.907 mÅ, CrCoNi 0.295 mÅ, CrFeCoNi 10.126 mÅ.">
+            <g class="axis">
+              <path d="M43 32H410M43 117H410M43 202H410"/>
+              <text x="16" y="38">50</text><text x="16" y="123">25</text><text x="16" y="208">0</text>
+            </g>
+            <polyline points="86,185.32 222,201.00 358,167.57"/>
+            <g transform="translate(86 0)">
+              <path class="whisker" d="M-7 180.90h14M0 180.90V189.74M-7 189.74h14"/>
+              <circle cy="185.32" r="5"/>
+              <text y="168.9">4.9</text>
+              <text class="formula" y="232">CoNi</text>
+            </g>
+            <g transform="translate(222 0)">
+              <path class="whisker" d="M-7 191.73h14M0 191.73V202.00M-7 202.00h14"/>
+              <circle cy="201.00" r="5"/>
+              <text y="179.73">0.3</text>
+              <text class="formula" y="232">CrCoNi</text>
+            </g>
+            <g transform="translate(358 0)">
+              <path class="whisker" d="M-7 157.66h14M0 157.66V177.49M-7 177.49h14"/>
+              <circle cy="167.57" r="5"/>
+              <text y="145.66">10.1</text>
+              <text class="formula" y="232">CrFeCoNi</text>
+            </g>
+          </svg>
+          <div class="steps"><div><span>CoNi → CrCoNi</span><strong>−4.612 mÅ</strong></div><div><span>CrCoNi → CrFeCoNi</span><strong>+9.831 mÅ</strong></div></div>
+        </figure>
+        <figure class="trace openmx">
+          <figcaption>OpenMX <span>Absolute gap · mÅ</span></figcaption>
+          <svg viewBox="0 0 430 246" role="img" aria-label="CHGNet against OpenMX. CoNi 25.907 mÅ, CrCoNi 36.295 mÅ, CrFeCoNi 46.126 mÅ.">
+            <g class="axis">
+              <path d="M43 32H410M43 117H410M43 202H410"/>
+              <text x="16" y="38">50</text><text x="16" y="123">25</text><text x="16" y="208">0</text>
+            </g>
+            <polyline points="86,113.92 222,78.60 358,45.17"/>
+            <g transform="translate(86 0)">
+              <path class="whisker" d="M-7 101.52h14M0 101.52V126.31M-7 126.31h14"/>
+              <circle cy="113.92" r="5"/>
+              <text y="89.52">25.9</text>
+              <text class="formula" y="232">CoNi</text>
+            </g>
+            <g transform="translate(222 0)">
+              <path class="whisker" d="M-7 75.64h14M0 75.64V81.56M-7 81.56h14"/>
+              <circle cy="78.60" r="5"/>
+              <text y="63.64">36.3</text>
+              <text class="formula" y="232">CrCoNi</text>
+            </g>
+            <g transform="translate(358 0)">
+              <path class="whisker" d="M-7 42.25h14M0 42.25V48.09M-7 48.09h14"/>
+              <circle cy="45.17" r="5"/>
+              <text y="30.25">46.1</text>
+              <text class="formula" y="232">CrFeCoNi</text>
+            </g>
+          </svg>
+          <div class="steps"><div><span>CoNi → CrCoNi</span><strong>+10.388 mÅ</strong></div><div><span>CrCoNi → CrFeCoNi</span><strong>+9.831 mÅ</strong></div></div>
+        </figure>
+      </div>
+      <details>
+        <summary>Inputs and sensitivity ranges<span class="sr-only"> for CHGNet</span></summary>
+        <div class="pair data-pair">
+        <section aria-label="CHGNet VASP inputs">
+          <h4>VASP</h4>
+          <table>
+            <caption>Cell edge in Å · absolute gap in mÅ</caption>
+            <thead><tr><th scope="col">Alloy</th><th scope="col">Model</th><th scope="col">Mean</th><th scope="col">Gap</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L2" aria-label="CoNi, VASP source for CHGNet">CoNi</a></th><td data-field="Model">3.509093</td><td data-field="Mean">3.514</td><td data-field="Gap">4.907</td></tr>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L12" aria-label="CrCoNi, VASP source for CHGNet">CrCoNi</a></th><td data-field="Model">3.520705</td><td data-field="Mean">3.521</td><td data-field="Gap">0.295</td></tr>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L17" aria-label="CrFeCoNi, VASP source for CHGNet">CrFeCoNi</a></th><td data-field="Model">3.524874</td><td data-field="Mean">3.535</td><td data-field="Gap">10.126</td></tr>
+            </tbody>
+          </table>
+          <p>Reference sensitivity · mÅ</p>
+          <dl>
+            <div><dt>CoNi</dt><dd>3.607 to 6.207</dd></div>
+            <div><dt>CrCoNi</dt><dd>0.000 to 3.022</dd></div>
+            <div><dt>CrFeCoNi</dt><dd>7.209 to 13.042</dd></div>
+            <div><dt>CoNi → CrCoNi</dt><dd>−6.207 to −0.585</dd></div>
+            <div><dt>CrCoNi → CrFeCoNi</dt><dd>+4.187 to +13.042</dd></div>
+          </dl>
+        </section>
+        <section aria-label="CHGNet OpenMX inputs">
+          <h4>OpenMX</h4>
+          <table>
+            <caption>Cell edge in Å · absolute gap in mÅ</caption>
+            <thead><tr><th scope="col">Alloy</th><th scope="col">Model</th><th scope="col">Mean</th><th scope="col">Gap</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L22" aria-label="CoNi, OpenMX source for CHGNet">CoNi</a></th><td data-field="Model">3.509093</td><td data-field="Mean">3.535</td><td data-field="Gap">25.907</td></tr>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L32" aria-label="CrCoNi, OpenMX source for CHGNet">CrCoNi</a></th><td data-field="Model">3.520705</td><td data-field="Mean">3.557</td><td data-field="Gap">36.295</td></tr>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L37" aria-label="CrFeCoNi, OpenMX source for CHGNet">CrFeCoNi</a></th><td data-field="Model">3.524874</td><td data-field="Mean">3.571</td><td data-field="Gap">46.126</td></tr>
+            </tbody>
+          </table>
+          <p>Reference sensitivity · mÅ</p>
+          <dl>
+            <div><dt>CoNi</dt><dd>22.262 to 29.552</dd></div>
+            <div><dt>CrCoNi</dt><dd>35.425 to 37.165</dd></div>
+            <div><dt>CrFeCoNi</dt><dd>45.267 to 46.985</dd></div>
+            <div><dt>CoNi → CrCoNi</dt><dd>+5.873 to +14.903</dd></div>
+            <div><dt>CrCoNi → CrFeCoNi</dt><dd>+8.102 to +11.560</dd></div>
+          </dl>
+        </section>
+        </div>
+        <p>Use the alloy links to inspect the original rows. Rounding affects the displayed differences. <a href="#methods">How we varied the references</a></p>
+      </details>
+    </section>
+    <section id="mace-mp-small" class="model-pair" aria-labelledby="mace-mp-small-label" tabindex="-1">
+      <div class="model-heading">
+        <h3 id="mace-mp-small-label"><a href="#mace-mp-small" aria-label="Permanent link to MACE-MP small">MACE-MP small</a></h3>
+        <p>Two increases against OpenMX only</p>
+      </div>
+      <div class="pair">
+        <figure class="trace vasp">
+          <figcaption>VASP <span>Absolute gap · mÅ</span></figcaption>
+          <svg viewBox="0 0 430 246" role="img" aria-label="MACE-MP small against VASP. CoNi 3.757 mÅ, CrCoNi 4.753 mÅ, CrFeCoNi 3.586 mÅ.">
+            <g class="axis">
+              <path d="M43 32H410M43 117H410M43 202H410"/>
+              <text x="16" y="38">50</text><text x="16" y="123">25</text><text x="16" y="208">0</text>
+            </g>
+            <polyline points="86,189.22 222,185.84 358,189.81"/>
+            <g transform="translate(86 0)">
+              <path class="whisker" d="M-7 184.80h14M0 184.80V193.64M-7 193.64h14"/>
+              <circle cy="189.22" r="5"/>
+              <text y="172.8">3.8</text>
+              <text class="formula" y="232">CoNi</text>
+            </g>
+            <g transform="translate(222 0)">
+              <path class="whisker" d="M-7 176.57h14M0 176.57V195.11M-7 195.11h14"/>
+              <circle cy="185.84" r="5"/>
+              <text y="164.57">4.8</text>
+              <text class="formula" y="232">CrCoNi</text>
+            </g>
+            <g transform="translate(358 0)">
+              <path class="whisker" d="M-7 179.89h14M0 179.89V199.72M-7 199.72h14"/>
+              <circle cy="189.81" r="5"/>
+              <text y="167.89">3.6</text>
+              <text class="formula" y="232">CrFeCoNi</text>
+            </g>
+          </svg>
+          <div class="steps"><div><span>CoNi → CrCoNi</span><strong>+0.996 mÅ</strong></div><div><span>CrCoNi → CrFeCoNi</span><strong>−1.167 mÅ</strong></div></div>
+        </figure>
+        <figure class="trace openmx">
+          <figcaption>OpenMX <span>Absolute gap · mÅ</span></figcaption>
+          <svg viewBox="0 0 430 246" role="img" aria-label="MACE-MP small against OpenMX. CoNi 24.757 mÅ, CrCoNi 31.247 mÅ, CrFeCoNi 32.414 mÅ.">
+            <g class="axis">
+              <path d="M43 32H410M43 117H410M43 202H410"/>
+              <text x="16" y="38">50</text><text x="16" y="123">25</text><text x="16" y="208">0</text>
+            </g>
+            <polyline points="86,117.82 222,95.76 358,91.79"/>
+            <g transform="translate(86 0)">
+              <path class="whisker" d="M-7 105.43h14M0 105.43V130.22M-7 130.22h14"/>
+              <circle cy="117.82" r="5"/>
+              <text y="93.43">24.8</text>
+              <text class="formula" y="232">CoNi</text>
+            </g>
+            <g transform="translate(222 0)">
+              <path class="whisker" d="M-7 92.80h14M0 92.80V98.72M-7 98.72h14"/>
+              <circle cy="95.76" r="5"/>
+              <text y="80.8">31.2</text>
+              <text class="formula" y="232">CrCoNi</text>
+            </g>
+            <g transform="translate(358 0)">
+              <path class="whisker" d="M-7 88.87h14M0 88.87V94.71M-7 94.71h14"/>
+              <circle cy="91.79" r="5"/>
+              <text y="76.87">32.4</text>
+              <text class="formula" y="232">CrFeCoNi</text>
+            </g>
+          </svg>
+          <div class="steps"><div><span>CoNi → CrCoNi</span><strong>+6.489 mÅ</strong></div><div><span>CrCoNi → CrFeCoNi</span><strong>+1.167 mÅ</strong></div></div>
+        </figure>
+      </div>
+      <details>
+        <summary>Inputs and sensitivity ranges<span class="sr-only"> for MACE-MP small</span></summary>
+        <div class="pair data-pair">
+        <section aria-label="MACE-MP small VASP inputs">
+          <h4>VASP</h4>
+          <table>
+            <caption>Cell edge in Å · absolute gap in mÅ</caption>
+            <thead><tr><th scope="col">Alloy</th><th scope="col">Model</th><th scope="col">Mean</th><th scope="col">Gap</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L3" aria-label="CoNi, VASP source for MACE-MP small">CoNi</a></th><td data-field="Model">3.510243</td><td data-field="Mean">3.514</td><td data-field="Gap">3.757</td></tr>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L13" aria-label="CrCoNi, VASP source for MACE-MP small">CrCoNi</a></th><td data-field="Model">3.525753</td><td data-field="Mean">3.521</td><td data-field="Gap">4.753</td></tr>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L18" aria-label="CrFeCoNi, VASP source for MACE-MP small">CrFeCoNi</a></th><td data-field="Model">3.538586</td><td data-field="Mean">3.535</td><td data-field="Gap">3.586</td></tr>
+            </tbody>
+          </table>
+          <p>Reference sensitivity · mÅ</p>
+          <dl>
+            <div><dt>CoNi</dt><dd>2.457 to 5.057</dd></div>
+            <div><dt>CrCoNi</dt><dd>2.026 to 7.480</dd></div>
+            <div><dt>CrFeCoNi</dt><dd>0.670 to 6.503</dd></div>
+            <div><dt>CoNi → CrCoNi</dt><dd>−3.031 to +5.023</dd></div>
+            <div><dt>CrCoNi → CrFeCoNi</dt><dd>−6.811 to +4.477</dd></div>
+          </dl>
+        </section>
+        <section aria-label="MACE-MP small OpenMX inputs">
+          <h4>OpenMX</h4>
+          <table>
+            <caption>Cell edge in Å · absolute gap in mÅ</caption>
+            <thead><tr><th scope="col">Alloy</th><th scope="col">Model</th><th scope="col">Mean</th><th scope="col">Gap</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L23" aria-label="CoNi, OpenMX source for MACE-MP small">CoNi</a></th><td data-field="Model">3.510243</td><td data-field="Mean">3.535</td><td data-field="Gap">24.757</td></tr>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L33" aria-label="CrCoNi, OpenMX source for MACE-MP small">CrCoNi</a></th><td data-field="Model">3.525753</td><td data-field="Mean">3.557</td><td data-field="Gap">31.247</td></tr>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L38" aria-label="CrFeCoNi, OpenMX source for MACE-MP small">CrFeCoNi</a></th><td data-field="Model">3.538586</td><td data-field="Mean">3.571</td><td data-field="Gap">32.414</td></tr>
+            </tbody>
+          </table>
+          <p>Reference sensitivity · mÅ</p>
+          <dl>
+            <div><dt>CoNi</dt><dd>21.113 to 28.402</dd></div>
+            <div><dt>CrCoNi</dt><dd>30.377 to 32.117</dd></div>
+            <div><dt>CrFeCoNi</dt><dd>31.555 to 33.273</dd></div>
+            <div><dt>CoNi → CrCoNi</dt><dd>+1.974 to +11.004</dd></div>
+            <div><dt>CrCoNi → CrFeCoNi</dt><dd>−0.562 to +2.896</dd></div>
+          </dl>
+        </section>
+        </div>
+        <p>Use the alloy links to inspect the original rows. Rounding affects the displayed differences. <a href="#methods">How we varied the references</a></p>
+      </details>
+    </section>
+    <section id="mace-mp-medium" class="model-pair" aria-labelledby="mace-mp-medium-label" tabindex="-1">
+      <div class="model-heading">
+        <h3 id="mace-mp-medium-label"><a href="#mace-mp-medium" aria-label="Permanent link to MACE-MP medium">MACE-MP medium</a></h3>
+        <p>Two increases against OpenMX only</p>
+      </div>
+      <div class="pair">
+        <figure class="trace vasp">
+          <figcaption>VASP <span>Absolute gap · mÅ</span></figcaption>
+          <svg viewBox="0 0 430 246" role="img" aria-label="MACE-MP medium against VASP. CoNi 4.455 mÅ, CrCoNi 2.703 mÅ, CrFeCoNi 2.232 mÅ.">
+            <g class="axis">
+              <path d="M43 32H410M43 117H410M43 202H410"/>
+              <text x="16" y="38">50</text><text x="16" y="123">25</text><text x="16" y="208">0</text>
+            </g>
+            <polyline points="86,186.85 222,192.81 358,194.41"/>
+            <g transform="translate(86 0)">
+              <path class="whisker" d="M-7 182.43h14M0 182.43V191.27M-7 191.27h14"/>
+              <circle cy="186.85" r="5"/>
+              <text y="170.43">4.5</text>
+              <text class="formula" y="232">CoNi</text>
+            </g>
+            <g transform="translate(222 0)">
+              <path class="whisker" d="M-7 183.54h14M0 183.54V202.00M-7 202.00h14"/>
+              <circle cy="192.81" r="5"/>
+              <text y="171.54">2.7</text>
+              <text class="formula" y="232">CrCoNi</text>
+            </g>
+            <g transform="translate(358 0)">
+              <path class="whisker" d="M-7 184.49h14M0 184.49V202.00M-7 202.00h14"/>
+              <circle cy="194.41" r="5"/>
+              <text y="172.49">2.2</text>
+              <text class="formula" y="232">CrFeCoNi</text>
+            </g>
+          </svg>
+          <div class="steps"><div><span>CoNi → CrCoNi</span><strong>−1.752 mÅ</strong></div><div><span>CrCoNi → CrFeCoNi</span><strong>−0.471 mÅ</strong></div></div>
+        </figure>
+        <figure class="trace openmx">
+          <figcaption>OpenMX <span>Absolute gap · mÅ</span></figcaption>
+          <svg viewBox="0 0 430 246" role="img" aria-label="MACE-MP medium against OpenMX. CoNi 25.455 mÅ, CrCoNi 33.297 mÅ, CrFeCoNi 33.768 mÅ.">
+            <g class="axis">
+              <path d="M43 32H410M43 117H410M43 202H410"/>
+              <text x="16" y="38">50</text><text x="16" y="123">25</text><text x="16" y="208">0</text>
+            </g>
+            <polyline points="86,115.45 222,88.79 358,87.19"/>
+            <g transform="translate(86 0)">
+              <path class="whisker" d="M-7 103.06h14M0 103.06V127.85M-7 127.85h14"/>
+              <circle cy="115.45" r="5"/>
+              <text y="91.06">25.5</text>
+              <text class="formula" y="232">CoNi</text>
+            </g>
+            <g transform="translate(222 0)">
+              <path class="whisker" d="M-7 85.83h14M0 85.83V91.75M-7 91.75h14"/>
+              <circle cy="88.79" r="5"/>
+              <text y="73.83">33.3</text>
+              <text class="formula" y="232">CrCoNi</text>
+            </g>
+            <g transform="translate(358 0)">
+              <path class="whisker" d="M-7 84.27h14M0 84.27V90.11M-7 90.11h14"/>
+              <circle cy="87.19" r="5"/>
+              <text y="72.27">33.8</text>
+              <text class="formula" y="232">CrFeCoNi</text>
+            </g>
+          </svg>
+          <div class="steps"><div><span>CoNi → CrCoNi</span><strong>+7.843 mÅ</strong></div><div><span>CrCoNi → CrFeCoNi</span><strong>+0.471 mÅ</strong></div></div>
+        </figure>
+      </div>
+      <details>
+        <summary>Inputs and sensitivity ranges<span class="sr-only"> for MACE-MP medium</span></summary>
+        <div class="pair data-pair">
+        <section aria-label="MACE-MP medium VASP inputs">
+          <h4>VASP</h4>
+          <table>
+            <caption>Cell edge in Å · absolute gap in mÅ</caption>
+            <thead><tr><th scope="col">Alloy</th><th scope="col">Model</th><th scope="col">Mean</th><th scope="col">Gap</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L4" aria-label="CoNi, VASP source for MACE-MP medium">CoNi</a></th><td data-field="Model">3.509545</td><td data-field="Mean">3.514</td><td data-field="Gap">4.455</td></tr>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L14" aria-label="CrCoNi, VASP source for MACE-MP medium">CrCoNi</a></th><td data-field="Model">3.523703</td><td data-field="Mean">3.521</td><td data-field="Gap">2.703</td></tr>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L19" aria-label="CrFeCoNi, VASP source for MACE-MP medium">CrFeCoNi</a></th><td data-field="Model">3.537232</td><td data-field="Mean">3.535</td><td data-field="Gap">2.232</td></tr>
+            </tbody>
+          </table>
+          <p>Reference sensitivity · mÅ</p>
+          <dl>
+            <div><dt>CoNi</dt><dd>3.155 to 5.755</dd></div>
+            <div><dt>CrCoNi</dt><dd>0.000 to 5.430</dd></div>
+            <div><dt>CrFeCoNi</dt><dd>0.000 to 5.149</dd></div>
+            <div><dt>CoNi → CrCoNi</dt><dd>−5.755 to +2.275</dd></div>
+            <div><dt>CrCoNi → CrFeCoNi</dt><dd>−5.430 to +5.149</dd></div>
+          </dl>
+        </section>
+        <section aria-label="MACE-MP medium OpenMX inputs">
+          <h4>OpenMX</h4>
+          <table>
+            <caption>Cell edge in Å · absolute gap in mÅ</caption>
+            <thead><tr><th scope="col">Alloy</th><th scope="col">Model</th><th scope="col">Mean</th><th scope="col">Gap</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L24" aria-label="CoNi, OpenMX source for MACE-MP medium">CoNi</a></th><td data-field="Model">3.509545</td><td data-field="Mean">3.535</td><td data-field="Gap">25.455</td></tr>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L34" aria-label="CrCoNi, OpenMX source for MACE-MP medium">CrCoNi</a></th><td data-field="Model">3.523703</td><td data-field="Mean">3.557</td><td data-field="Gap">33.297</td></tr>
+              <tr><th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/points.csv#L39" aria-label="CrFeCoNi, OpenMX source for MACE-MP medium">CrFeCoNi</a></th><td data-field="Model">3.537232</td><td data-field="Mean">3.571</td><td data-field="Gap">33.768</td></tr>
+            </tbody>
+          </table>
+          <p>Reference sensitivity · mÅ</p>
+          <dl>
+            <div><dt>CoNi</dt><dd>21.810 to 29.099</dd></div>
+            <div><dt>CrCoNi</dt><dd>32.427 to 34.168</dd></div>
+            <div><dt>CrFeCoNi</dt><dd>32.909 to 34.627</dd></div>
+            <div><dt>CoNi → CrCoNi</dt><dd>+3.328 to +12.358</dd></div>
+            <div><dt>CrCoNi → CrFeCoNi</dt><dd>−1.259 to +2.200</dd></div>
+          </dl>
+        </section>
+        </div>
+        <p>Use the alloy links to inspect the original rows. Rounding affects the displayed differences. <a href="#methods">How we varied the references</a></p>
+      </details>
+    </section>
+    <p class="credit">Charts adapted by Lupine Science from <a href="https://doi.org/10.3389/fmats.2022.895626">Shiihara et al. (2022), Table 2</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="/data/alloy-lattice-v1/comparison.svg">Original panel</a> · <a href="/data/alloy-lattice-v1/points.csv">Values (CSV)</a> · <a href="#sources">All sources</a></p>
+  </section>
+  <section class="chapter order" id="order">
+    <div>
+      <p class="folio">Geometry only · 50% cobalt, 50% nickel</p>
+      <h2>Same recipe, <em>different neighbors.</em></h2>
+      <p>Keep 54 cobalt and 54 nickel atoms. Rearrange them in alternating layers. To count a pattern, take the central element and count each species among its twelve closest neighbors. Ignore orientation.</p>
+      <p>The layered cell has more unlike bonds and fewer distinct patterns. This is a constructed geometry. We have no model or DFT prediction for it.</p>
+      <a class="alloy-link" href="/data/alloy-lattice-v1/motifs.csv">Inspect the geometry counts (CSV) →</a>
+    </div>
+    <figure>
+      <img src="/assets/alloy/order.svg?v=62618185649912af" width="600" height="272" loading="lazy" alt="Blue cobalt and silver nickel sites scattered in one companion structure, then aligned in alternating planes.">
+      <figcaption><div>Random fixture<strong>13 patterns</strong><span>332/648 unlike bonds</span></div><div>Layered control<strong>2 patterns</strong><span>432/648 unlike bonds</span></div></figcaption>
+    </figure>
+  </section>
+  <section class="chapter method" id="methods">
+    <p class="folio">Methods and limits</p>
+    <h2>What did we <em>actually compare?</em></h2>
+    <div class="columns">
+      <div><h3>One alloy family</h3>
+      <p>CoNi, CrCoNi and CrFeCoNi are face-centered cubic solid solutions. Each model used one seeded 108-site cell per composition with equal fractions. The DFT means cover five 60-site special quasirandom structures per alloy per code. We matched formula labels. Table 2 omits exact fractions, so we assumed equal fractions on the DFT side.</p>
+      <p>The models scanned volumes at fixed fractional coordinates after initial relaxation. The DFT calculations relaxed both cell size and atomic positions. These gaps cannot measure force or energy errors at identical positions, isolate the effect of adding an element, or establish simulation cost or stability.</p></div>
+      <div><h3>How far can a mean move?</h3>
+      <p>Vary each DFT mean by one reported structural standard deviation plus 0.0005 Å for rounding. Clip the lower absolute gap at zero. Subtract opposite bounds to find the range of each change. A rise requires a positive change. A tie fails.</p>
+      <p>These sensitivity ranges are distinct from confidence intervals. They omit model sampling, covariance and systematic bias. The four model labels share training sources. The archive lacks exact weight hashes and cannot confirm matching magnetic states.</p></div>
+      <div><h3>Experiment stays separate</h3>
+      <p>Against room-temperature X-ray diffraction (XRD), all four point gaps first rise then fall. All four endpoint change ranges include zero. We kept XRD separate from DFT. Temperature, processing and composition differ. The nominal CrCoNi sample includes 0.95 at.% iron and CrFeCoNi includes 1.04 at.% manganese.</p>
+      <p><a href="https://doi.org/10.1016/j.jallcom.2018.02.251">Laplanche et al. (2018), Tables 1–2</a> · CC BY 4.0. The comparison supplies no experimental validation.</p></div>
+      <div><h3>Archived predictions</h3>
+      <p>We froze the <a href="https://github.com/alexwelcing/lupine-rhizo/commit/3b2aa1495d22436215725d2b1c520ef24deae60f">analysis plan</a> after the original studies and before calculating these contrasts. No new models or simulations ran. This AI-assisted retrospective analysis has no independent replication or peer review.</p>
+      <p>The downloads also include a separate FeNi comparison and starting guesses. Only raw predictions from CHGNet 0.4.2 and three MACE labels (mace-torch 0.3.16) enter the counts above.</p></div>
+    </div>
+  </section>
+  <section class="chapter sources" id="sources">
+    <p class="folio">Inspect the evidence</p>
+    <h2>From the table <em>to the source.</em></h2>
+    <p>© 2026 Lupine Science · <a href="https://github.com/alexwelcing/lupine-rhizo/tree/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice">FCC-ALLOY-01 replay</a>. We calculated the gaps, sensitivity ranges and charts using the archived model outputs and published table extracts. DFT means and variances © 2022 Y. Shiihara, Y. Itai, I. Lobzenko and T. Tsuru, <a href="https://www.frontiersin.org/journals/materials/articles/10.3389/fmats.2022.895626/full#T2">Frontiers in Materials 9, Table 2</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+    <ul>
+      <li><a href="/data/alloy-lattice-v1/points.csv">Predictions and gaps · CSV</a></li>
+      <li><a href="/data/alloy-lattice-v1/steps.csv">Changes and bounds · CSV</a></li>
+      <li><a href="/data/alloy-lattice-v1/references.json">Reference tables · JSON</a></li>
+      <li><a href="/data/alloy-lattice-v1/summary.json">Analysis summary · JSON</a></li>
+      <li><a href="/data/alloy-lattice-v1/motifs.csv">Local patterns · CSV</a></li>
+      <li><a href="/data/alloy-lattice-v1/comparison.svg">Published figure · SVG</a></li>
+      <li><a href="/data/alloy-lattice-v1/CREDITS.txt">Credits and licenses</a></li>
+      <li><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/PROTOCOL.md">Frozen protocol</a></li>
+      <li><a href="https://github.com/alexwelcing/lupine-rhizo/blob/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice/FIGURE.md">Figure guide</a></li>
+      <li><a href="https://github.com/alexwelcing/lupine-rhizo/blob/6a77bb8d30d7bb72013cf95526544780df4a260d/data/candidates/round1/report.json">Original model archive</a></li>
+    </ul>
+    <p><a href="/#alloys">Back to the homepage</a> · <a href="/results/#alloy-correction">Separate bulk-modulus correction</a></p>
+  </section>
+  </article>
+  </main>
+  <footer class="foot">
+    <span class="creed">Evidence before claim.</span>
+    <nav class="foot-nav" aria-label="Footer"><a href="/">Home</a> · <a href="/results/">Results</a> · <a href="/articles/">Articles</a> · <a href="/about/">About</a> · <a href="/corrections/">Corrections</a> · <a href="https://library.lupine.science">Library</a> · <a href="https://lupi.live">LUPI</a> · <a href="https://github.com/alexwelcing/lupine">GitHub</a></nav>
+    <span class="contact">Lupine Science · <a class="mail" href="/about/#contact" data-u="alex" data-d="lupinesci.com">alex [at] lupinesci.com</a></span>
+    <span class="licence">Code MIT · our text and data CC BY 4.0 unless noted · third-party material keeps its own licence</span>
+  </footer>
+</body>
+</html>
