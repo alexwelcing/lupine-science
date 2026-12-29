@@ -1,6 +1,6 @@
 // Assemble the retrospective study entirely from the pinned public records.
 // All models and both references are readable with scripting disabled.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { renderSiteFooter } from './lib/brand-header.mjs';
 import {
   origin, edition, study, records, asset, alloys, refs, models, featured,
@@ -101,13 +101,15 @@ ${refs.map(ref => ledger(id, ref)).join('\n')}
 }
 
 const binary = motifs.filter(row => row.alloy === 'CoNi');
-const article = `<!doctype html>
+// The alternate entry is the same article with one different radio default.
+// It survives static hosting and keeps fragment navigation independent.
+const article = initial => `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${title} — Lupine Science</title>
-  <meta name="description" content="${description}">
+  <meta name="description" content="${description}">${initial === 'OpenMX' ? '\n  <meta name="robots" content="noindex,follow">' : ''}
   <link rel="canonical" href="https://lupine.science${study}">
   <meta property="og:title" content="${title} — Lupine Science">
   <meta property="og:type" content="article">
@@ -120,7 +122,7 @@ const article = `<!doctype html>
   <link rel="stylesheet" href="${asset('/assets/alloy/study.css')}">
   <script defer src="${asset('/assets/copper/edition.js')}"></script>
 </head>
-<body class="alloy-study" id="openmx">
+<body class="alloy-study">
   <a class="skip" href="#models">Skip to all four models</a>
   ${mast}
   <main>
@@ -133,7 +135,7 @@ const article = `<!doctype html>
       <a class="alloy-link" href="#models">All four models ↓</a>
       <a class="alloy-link" href="#sources">Data and sources ↓</a>
     </div>
-${renderAlloyPlate({ standalone: true })}
+${renderAlloyPlate(initial)}
     <p class="plate-note">Companion structures on ideal sites, drawn at equal scale. Cobalt is blue, nickel silver, chromium orange and iron violet. The structures illustrate composition. The original relaxed positions are unknown.</p>
   </section>
   <section class="chapter bridge" id="reversal">
@@ -214,4 +216,6 @@ ${Object.entries({'points.csv':'Predictions and gaps · CSV','steps.csv':'Change
 </body>
 </html>
 `;
-writeFileSync(page, article);
+writeFileSync(page, article('VASP'));
+mkdirSync(new URL('openmx/', page), { recursive: true });
+writeFileSync(new URL('openmx/index.html', page), article('OpenMX'));

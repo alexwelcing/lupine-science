@@ -105,3 +105,14 @@ test('the companion illustration separates composition and local order from pred
     assert.ok(methods.includes(text), text);
   }
 });
+
+test('the static OpenMX entry differs only in its native default and indexing policy', () => {
+  const route = '/' + study + 'openmx/';
+  const alternate = read(study + 'openmx/index.html');
+  assert.ok(home.querySelector(`noscript a[href="${route}"]`));
+  assert.ok(home.querySelector(`noscript a[href="${route}#sources"]`));
+  assert.ok(!read('sitemap.xml').includes(route));
+  assert.equal(alternate.replace('  <meta name="robots" content="noindex,follow">\n', '')
+    .replace('value="VASP">', 'value="VASP" checked>')
+    .replace('value="OpenMX" checked>', 'value="OpenMX">'), read(study + 'index.html'));
+});

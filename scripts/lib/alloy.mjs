@@ -49,13 +49,13 @@ export function number(value, digits = 3) {
 }
 export const signed = value => (value < 0 ? '−' : '+') + number(Math.abs(value));
 
-function choices(name, initial) {
+function choices(initial) {
   return `<div class="alloy-choices">
-          ${refs.map(ref => `<label><input type="radio" name="${name}" value="${ref}"${ref === initial ? ' checked' : ''}>${ref}</label>`).join('\n          ')}
+          ${refs.map(ref => `<label><input type="radio" name="alloy-reference" value="${ref}"${ref === initial ? ' checked' : ''}>${ref}</label>`).join('\n          ')}
         </div>`;
 }
 
-export function renderAlloyPlate({ standalone = false } = {}) {
+export function renderAlloyPlate(initial = 'VASP') {
   const readings = refs.map(ref => {
     const { values, changes } = series(featured, ref);
     const label = values.map(row => row.alloy + ' ' + number(row.gap_mA) + ' mÅ').join(', ');
@@ -69,8 +69,7 @@ export function renderAlloyPlate({ standalone = false } = {}) {
       <figcaption>${models[featured]} <span>Absolute lattice gap · mÅ</span></figcaption>
       <fieldset>
         <legend>DFT reference</legend>
-        ${choices('alloy-reference', 'VASP')}${standalone ? `
-        <noscript>${choices('openmx-entry', 'OpenMX')}</noscript>` : ''}
+        ${choices(initial)}
         <img src="${asset('/assets/alloy/series.svg')}" loading="lazy" fetchpriority="low" width="900" height="272" alt="Illustrated companion cells, each with 108 ideal sites. These show composition, not the relaxed model geometries.">
         <div class="gap-labels">${alloys.map(name => `<span>${name}</span>`).join('')}</div>
         <div class="gap-output" aria-live="polite" aria-atomic="true">
@@ -89,8 +88,11 @@ export function renderAlloyGuide() {
       <h2 id="alloy-title">More elements, <em>larger gaps?</em></h2>
       <p>Across three alloys, lattice gaps grew at both steps for ${counts[0]} of 4 models against VASP, ${counts[1]} against OpenMX. None did both. Chemistry and cells differ.</p>
       <a class="alloy-link" href="${study}">${compare}</a>
-      <noscript><a class="alloy-link" href="${study}?reference=OpenMX#openmx">${compare}</a></noscript>
       <a class="alloy-link" href="${study}#sources">Sources</a>
+      <noscript>
+        <a class="alloy-link" href="${study}openmx/">${compare}</a>
+        <a class="alloy-link" href="${study}openmx/#sources">Sources</a>
+      </noscript>
     </div>
 ${renderAlloyPlate()}
   </section>`;

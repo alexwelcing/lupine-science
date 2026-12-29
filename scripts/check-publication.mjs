@@ -133,9 +133,17 @@ try {
     await checked.press('ArrowRight');
     assert.equal(await reading.textContent(), '−7.115 mÅ');
     await compare.press('Enter');
-    await fallback.waitForURL('**/studies/alloy-lattice/?reference=OpenMX#openmx');
+    await fallback.waitForURL('**/studies/alloy-lattice/openmx/');
     assert.equal(await checked.getAttribute('value'), 'OpenMX');
     assert.equal(await reading.textContent(), '−7.115 mÅ');
+    for (const anchor of ['models', 'sources']) {
+      await fallback.locator('.alloy-intro a[href="#' + anchor + '"]').press('Enter');
+      await fallback.waitForURL('**/openmx/#' + anchor);
+      assert.equal(await checked.getAttribute('value'), 'OpenMX');
+      assert.equal(await reading.textContent(), '−7.115 mÅ');
+    }
+    await fallback.goBack();
+    await fallback.goBack();
     await checked.press('ArrowLeft');
     assert.equal(await reading.textContent(), '+7.115 mÅ');
     await fallback.goBack();
@@ -243,7 +251,7 @@ try {
   await staticPage.locator('input[value="VASP"]').press('ArrowRight');
   assert.equal(await staticPage.locator('.gap-reading:visible strong').textContent(), '−7.115 mÅ');
   await staticPage.locator('#alloys .alloy-link:visible').first().press('Enter');
-  await staticPage.waitForURL('**/studies/alloy-lattice/?reference=OpenMX#openmx');
+  await staticPage.waitForURL('**/studies/alloy-lattice/openmx/');
   assert.equal(await staticPage.locator('.gap-reading:visible strong').textContent(), '−7.115 mÅ');
   await staticPage.locator('#chgnet summary').press('Space');
   assert.equal(await staticPage.locator('#chgnet tbody a:visible').count(), 6);

@@ -17,13 +17,16 @@ if (plate) {
       const url = new URL(target.href);
       if (openMX.checked) url.searchParams.set('reference', 'OpenMX');
       else url.searchParams.delete('reference');
-      if (target === location) history.replaceState(history.state, '', url);
-      else target.setAttribute('href', url.pathname + url.search + url.hash);
+      if (target === location) {
+        url.pathname = url.pathname.replace(/\/openmx\/$/, '/');
+        history.replaceState(history.state, '', url);
+      } else target.setAttribute('href', url.pathname + url.search + url.hash);
     }
   };
   if (!links.length && new URL(location.href).searchParams.get('reference') === 'OpenMX') {
     openMX.checked = true;
   }
+  if (!links.length && openMX.defaultChecked) syncReference();
   if (links.length) {
     syncReference();
     window.addEventListener('pageshow', syncReference);
