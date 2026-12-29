@@ -137,6 +137,10 @@ try {
         assert.equal(await delta.textContent(), '+7.115 mÅ');
         await page.locator('input[value="VASP"]').press('ArrowRight');
         assert.equal(await delta.textContent(), '−7.115 mÅ');
+        // The HTML parser keeps noscript contents as raw text with scripting on.
+        const intro = page.locator('#alloys .alloy-intro');
+        assert.doesNotMatch(await intro.innerText(), /<a\b|<\/a>/i);
+        assert.equal(await intro.locator('a:visible').count(), 2);
         assert.equal(await page.locator('#alloys .alloy-link').last().getAttribute('href'),
           '/studies/alloy-lattice/?reference=OpenMX#sources');
         await page.locator('#alloys').screenshot({ path: `${output}/switch-${width}.png`, scale: 'css' });
@@ -157,6 +161,9 @@ try {
     const compare = fallback.locator('#alloys .alloy-link:visible').first();
     await checked.press('ArrowRight');
     assert.equal(await reading.textContent(), '−7.115 mÅ');
+    assert.equal(await fallback.locator('#alloys .alloy-link:visible').count(), 2);
+    assert.equal(await fallback.locator('#alloys .alloy-link:visible').last().getAttribute('href'),
+      '/studies/alloy-lattice/openmx/#sources');
     await compare.press('Enter');
     await fallback.waitForURL('**/studies/alloy-lattice/openmx/');
     assert.equal(await checked.getAttribute('value'), 'OpenMX');

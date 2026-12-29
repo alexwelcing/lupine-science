@@ -137,7 +137,8 @@ summary { display: list-item; padding: .8rem 0; text-decoration: underline; text
   .method, .sources { line-height: 1.34; padding-block: .7rem; }
   .method p + p { margin-top: .55rem; }
   .order figcaption strong { font-size: 14pt; }
-  .sources ul { grid-template-columns: 1fr 1fr; }
-  .sources li a { padding: .25rem 0; }
+  /* Keep the evidence links and return address on the same sheet on US Letter. */
+  .sources ul { grid-template-columns: 1fr 1fr; row-gap: .3rem; }
+  .sources li a { padding: .1rem 0; }
   .sources::after { content: "lupine.science/studies/alloy-lattice/"; }
 }
