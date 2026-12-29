@@ -41,6 +41,14 @@ test('alloy study links the unmodified records from the cited Rhizo edition', ()
   }
 });
 
+test('both paths to the offline checks retain the original pinned replay', () => {
+  const research = new JSDOM(read('research/index.html')).window.document;
+  for (const section of [page.querySelector('#sources'), research.querySelector('#alloys')]) {
+    assert.ok(section.querySelector('a[href="https://library.lupine.science/evidence/#fcc-alloy-01"]'));
+    assert.ok(section.querySelector(`a[href="https://github.com/alexwelcing/lupine-rhizo/tree/${frozen}/replication/alloy-lattice"]`));
+  }
+});
+
 test('all model pairs plot the same units, scale, whiskers, deltas and inspectable source rows', () => {
   const reference = JSON.parse(read(kit + 'references.json')).shiihara.rows;
   const rising = [[], []];

@@ -207,6 +207,7 @@ ${Object.entries({'points.csv':'Predictions and gaps · CSV','steps.csv':'Change
       <li><a href="${files}PROTOCOL.md">Frozen protocol</a></li>
       <li><a href="${files}FIGURE.md">Figure guide</a></li>
       <li><a href="${origin}blob/${summary.archive}/data/candidates/round1/report.json">Original model archive</a></li>
+      <li><a href="https://library.lupine.science/evidence/#fcc-alloy-01">How to verify the counts offline</a></li>
     </ul>
     <p><a href="/#alloys">Back to the homepage</a> · <a href="/results/#alloy-correction">Separate bulk-modulus correction</a></p>
   </section>
