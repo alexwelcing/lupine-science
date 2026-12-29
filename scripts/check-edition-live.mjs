@@ -8,4 +8,4 @@ const count = await checkEdition(async path => {
   if (!response.ok) throw new Error(path + ' returned HTTP ' + response.status);
   return Buffer.from(await response.arrayBuffer());
 });
-console.log('Public homepage, study, Results and ' + count + ' versioned assets match this build.');
+console.log('Public homepage, studies, Results and ' + count + ' versioned assets match this build.');

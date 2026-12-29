@@ -24,7 +24,7 @@ try {
     page.on('response', response => {
       if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
     });
-    for (const route of ['/', '/studies/copper-110/', '/results/', '/corrections/', '/about/', '/contact/']) {
+    for (const route of ['/', '/studies/copper-110/', '/studies/alloy-lattice/', '/results/', '/corrections/', '/about/', '/contact/']) {
       const response = await page.goto(route);
       assert.equal(response?.status(), 200, route);
       await page.evaluate(() => document.fonts.ready);
@@ -40,8 +40,14 @@ try {
         assert.deepEqual(requested, ['/assets/copper/' + plate + '.avif'], 'one responsive plate');
         assert.ok(await page.locator('.lattice').evaluate(img => img instanceof HTMLImageElement && img.naturalWidth > 0));
       }
-      const file = route.split('/')[1] || 'home';
+      const file = route === '/studies/alloy-lattice/' ? 'alloy' : route.split('/')[1] || 'home';
       await page.screenshot({ path: `${output}/${file}-${width}.png`, animations: 'disabled', scale: 'css' });
+      if (route === '/studies/alloy-lattice/') {
+        assert.equal(await page.locator('.model-pair .trace').count(), 8);
+        await page.locator('.model-menu a[href="#chgnet"]').press('Enter');
+        await page.locator('#chgnet summary').press('Space');
+        assert.equal(await page.locator('#chgnet tbody a:visible').count(), 6);
+      }
       if (route === '/results/') {
         assert.ok(await page.locator('.cell-plate img').evaluate(img =>
           img instanceof HTMLImageElement && img.naturalWidth === 600));
@@ -101,6 +107,16 @@ try {
         return issues;
       });
       assert.deepEqual([...errors, ...problems], [], `${route} at ${width}px`);
+      if (route === '/') {
+        const delta = page.locator('.gap-reading:visible strong');
+        assert.equal(await delta.textContent(), '+7.115 mÅ');
+        await page.locator('input[value="VASP"]').press('ArrowRight');
+        assert.equal(await delta.textContent(), '−7.115 mÅ');
+        await page.locator('#alloys').screenshot({ path: `${output}/switch-${width}.png`, scale: 'css' });
+        await page.locator('#alloys .alloy-link').first().press('Enter');
+        await page.waitForURL('**/studies/alloy-lattice/?reference=OpenMX');
+        assert.equal(await delta.textContent(), '−7.115 mÅ');
+      }
       console.log(`PASS ${route} at ${width}px`);
     }
     const conference = '/articles/tms-2027-measuring-what-we-can-trust/';
@@ -178,11 +194,27 @@ try {
     assert.ok(await enlarged.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       'cover reflows at twice the text size at ' + width + 'px');
   }
+  await enlarged.goto('/studies/alloy-lattice/');
+  await enlarged.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  await enlarged.locator('#mace-mpa-0-medium summary').press('Enter');
+  await enlarged.evaluate(() => document.fonts.ready);
+  assert.ok(await enlarged.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
+    [...document.querySelectorAll('.gap-reading.vasp .gap-values span, #mace-mpa-0-medium td')].every(cell => {
+      const range = document.createRange();
+      range.selectNodeContents(cell);
+      return range.getClientRects().length === 1;
+    })), 'at 320px with doubled text, each lattice value stays on one line');
   await enlarged.close();
   const staticPage = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 320, height: 720 } });
   await staticPage.goto('/results/');
   assert.ok(await staticPage.locator('.cell-picker').isHidden());
   assert.deepEqual(await staticPage.locator('.cell-sheet:visible dd').allTextContents(), ['14.55', '14.61']);
+  await staticPage.goto('/');
+  await staticPage.locator('input[value="VASP"]').press('ArrowRight');
+  assert.equal(await staticPage.locator('.gap-reading:visible strong').textContent(), '−7.115 mÅ');
+  await staticPage.locator('#alloys .alloy-link').first().press('Enter');
+  await staticPage.locator('#chgnet summary').press('Space');
+  assert.equal(await staticPage.locator('#chgnet tbody a:visible').count(), 6);
   await staticPage.goto('/');
   await staticPage.locator('.shear-links a[href="/results/#elastic-nickel"]').press('Enter');
   await staticPage.locator('#elastic-nickel:visible').waitFor();

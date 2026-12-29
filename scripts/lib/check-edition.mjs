@@ -7,11 +7,11 @@ const read = path => readFileSync(new URL('.' + path, root));
 
 export async function checkEdition(request) {
   const files = new Set();
-  for (const page of ['/', '/studies/copper-110/', '/results/']) {
+  for (const page of ['/', '/studies/copper-110/', '/results/', '/studies/alloy-lattice/']) {
     const local = read(page + 'index.html');
     const publicCopy = await request(page);
     if (!local.equals(publicCopy)) throw new Error(page + ' has not reached the built revision. Wait before checking assets.');
-    for (const [, path] of local.toString().matchAll(/(\/(?:articles\/styles\.css|assets\/(?:copper|elastic)\/[a-z-]+\.(?:avif|js|css|svg))\?v=[a-f0-9]+)/g)) {
+    for (const [, path] of local.toString().matchAll(/(\/(?:articles\/styles\.css|assets\/(?:copper|elastic|alloy)\/[a-z-]+\.(?:avif|js|css|svg))\?v=[a-f0-9]+)/g)) {
       files.add(path);
     }
   }

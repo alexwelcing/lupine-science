@@ -21,6 +21,7 @@
 // in the inputs, never the wall clock, so CI rebuilds are byte-identical.
 import fs from 'node:fs';
 import path from 'node:path';
+import { renderAlloyGuide } from './alloy.mjs';
 import { renderElastic, renderShearGuide } from './elastic.mjs';
 
 export const SITE = 'https://lupine.science';
@@ -287,10 +288,11 @@ export function renderFoundRegion(company) {
         <p class="found-link"><a href="${escapeHtml(h.href)}">${escapeHtml(h.link)} <span class="ar">→</span></a></p>
       </article>`).join('');
   return `
+${renderAlloyGuide()}
 ${renderShearGuide(company.elasticStudy, escapeHtml)}
   <section class="beneath found" id="found" aria-labelledby="found-title">
     <h2 class="b-label" id="found-title">What we found</h2>
-    <p class="found-lede">Three results, each with its scope. Not yet peer-reviewed.</p>
+    <p class="found-lede">Not yet peer-reviewed.</p>
     <div class="found-grid">${cards}
     </div>
     <p class="b-all"><a href="/results/">Every result, failures included <span class="ar">→</span></a></p>
@@ -582,6 +584,7 @@ export function renderLlmsTxt(company, articles, { asOf = asOfDate(company, arti
   lines.push(`- Articles: ${SITE}/articles/`);
   lines.push(`- Website release notes: ${SITE}/articles/#release-notes`);
   lines.push(`- Public records and software: ${SITE}/articles/#records`);
+  lines.push(`- Alloy lattice comparison (retrospective, two DFT references): ${SITE}/studies/alloy-lattice/`);
   lines.push(`- Surface forecasts and the separate correction test: ${SITE}/studies/copper-110/`);
   lines.push(`- Elastic comparisons by metal: ${SITE}/results/#elastic-record`);
   // /videos/ is offered only while at least one film is listed

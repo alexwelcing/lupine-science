@@ -60,7 +60,7 @@ export function renderShearGuide(study, escape) {
     <div>
       <p class="folio">Elasticity · 1 cell to 27</p>
       <h2 id="shear-title">Could you measure <em>the difference?</em></h2>
-      <p>In one TensorNet/PBE run, enlarging the cell shifted the predicted shear stiffness in opposite directions. Open a metal to see both calculations.</p>
+      <p>One TensorNet/PBE run. Select a metal for both shear predictions.</p>
     </div>
     <div class="shear-links">
       <p>Change in predicted C₄₄ <span>3×3×3 minus 1×1×1</span></p>

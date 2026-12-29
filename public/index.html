@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="/assets/copper/edition.css?v=f9afe11eba5b504a">
+  <link rel="stylesheet" href="/assets/copper/edition.css?v=d2ee56bf97dddc09">
   <link rel="preload" href="/fonts/newsreader-cover.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/newsreader-emphasis.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" as="image" imagesrcset="/assets/copper/small.avif?v=b940836eab600ae1 740w, /assets/copper/facet.avif?v=8be6a04677f9b1e9 1300w" imagesizes="(max-width: 760px) 90vw, 43vw" fetchpriority="high">
@@ -29,7 +29,7 @@
   <link rel="icon" type="image/png" href="/lupine-science-icon.png">
   <link rel="apple-touch-icon" href="/lupine-science-icon.png">
 
-  <script defer fetchpriority="low" src="/assets/copper/edition.js?v=d112e8580bc4d726"></script>
+  <script defer fetchpriority="low" src="/assets/copper/edition.js?v=fa50f7b77aabd8cf"></script>
 </head>
 <body class="front">
   <a class="skip" href="#found">Skip to what we found</a>
@@ -87,11 +87,42 @@
        (scripts/lib/discovery.mjs); edit the data, not this region.
        Every other result is on /results/. ════ -->
   <!-- discovery:found -->
+  <section class="beneath alloy-lead" id="alloys" aria-labelledby="alloy-title">
+    <div class="alloy-intro">
+      <p class="folio">Alloys</p>
+      <h2 id="alloy-title">More elements, <em>larger gaps?</em></h2>
+      <p>Across three alloys, lattice gaps grew at both steps for 1 of 4 models against VASP, 3 against OpenMX. None did both. Chemistry and cells differ.</p>
+      <a class="alloy-link" href="/studies/alloy-lattice/">Compare all four models <span aria-hidden="true">→</span></a>
+      <a class="alloy-link" href="/studies/alloy-lattice/#sources">Sources</a>
+    </div>
+    <figure class="alloy-plate">
+      <figcaption>MACE-MPA-0 medium <span>Absolute lattice gap · mÅ</span></figcaption>
+      <fieldset>
+        <legend>DFT reference</legend>
+        <div class="alloy-choices">
+          <label><input type="radio" name="alloy-reference" value="VASP" checked>VASP</label>
+          <label><input type="radio" name="alloy-reference" value="OpenMX">OpenMX</label>
+        </div>
+        <img src="/assets/alloy/series.svg?v=86b60051297beff3" loading="lazy" fetchpriority="low" width="900" height="272" alt="Illustrated companion cells, each with 108 ideal sites. These show composition, not the relaxed model geometries.">
+        <div class="gap-labels"><span>CoNi</span><span>CrCoNi</span><span>CrFeCoNi</span></div>
+        <div class="gap-output" aria-live="polite" aria-atomic="true">
+          <div class="gap-reading vasp">
+            <div class="gap-values" role="img" aria-label="VASP absolute gaps. CoNi 11.370 mÅ, CrCoNi 12.897 mÅ, CrFeCoNi 20.012 mÅ."><span data-alloy="CoNi">11.370</span><span data-alloy="CrCoNi">12.897</span><span data-alloy="CrFeCoNi">20.012</span></div>
+            <p class="gap-delta">CrCoNi → CrFeCoNi <strong>+7.115 mÅ</strong></p>
+          </div>
+          <div class="gap-reading openmx">
+            <div class="gap-values" role="img" aria-label="OpenMX absolute gaps. CoNi 9.630 mÅ, CrCoNi 23.103 mÅ, CrFeCoNi 15.988 mÅ."><span data-alloy="CoNi">9.630</span><span data-alloy="CrCoNi">23.103</span><span data-alloy="CrFeCoNi">15.988</span></div>
+            <p class="gap-delta">CrCoNi → CrFeCoNi <strong>−7.115 mÅ</strong></p>
+          </div>
+        </div>
+      </fieldset>
+    </figure>
+  </section>
   <section class="beneath shear-guide" aria-labelledby="shear-title">
     <div>
       <p class="folio">Elasticity · 1 cell to 27</p>
       <h2 id="shear-title">Could you measure <em>the difference?</em></h2>
-      <p>In one TensorNet/PBE run, enlarging the cell shifted the predicted shear stiffness in opposite directions. Open a metal to see both calculations.</p>
+      <p>One TensorNet/PBE run. Select a metal for both shear predictions.</p>
     </div>
     <div class="shear-links">
       <p>Change in predicted C₄₄ <span>3×3×3 minus 1×1×1</span></p>
@@ -120,7 +151,7 @@
   </section>
   <section class="beneath found" id="found" aria-labelledby="found-title">
     <h2 class="b-label" id="found-title">What we found</h2>
-    <p class="found-lede">Three results, each with its scope. Not yet peer-reviewed.</p>
+    <p class="found-lede">Not yet peer-reviewed.</p>
     <div class="found-grid">
       <article class="found-card">
         <p class="found-status"><span class="result result-supported">Supported</span><span class="found-note"> · narrow scope</span></p>
@@ -148,13 +179,13 @@
   <!-- ════ WHERE THIS IS AIMED — Direction pieces, one line per lane ════ -->
   <section class="beneath lanes" id="aimed" aria-labelledby="aimed-title">
     <h2 class="b-label" id="aimed-title">Where this is aimed</h2>
-    <p class="lanes-lede"><span class="doc-status">Direction</span>Where the work is aimed, not results.</p>
+    <p class="lanes-lede"><span class="doc-status">Direction</span> Future work.</p>
     <ul class="lane-row">
       <li><b>Solid electrolytes and batteries</b> <a href="/articles/from-predicted-crystal-to-commercial-cell/">From Predicted Crystal to Commercial Cell</a></li>
       <li><b>Catalysts</b> <a href="/articles/five-materials-for-5-to-12-gtco2-year/">Five candidate materials</a></li>
       <li><b>Frameworks and MOFs</b> <a href="/articles/from-fantasy-frameworks-to-makeable-materials/">From Fantasy Frameworks to Makeable Materials</a></li>
       <li><b>Environmental and climate materials</b> <a href="/articles/beyond-carbon-the-error-geometry-of-environmental-materials/">Beyond Carbon</a></li>
-      <li><b>Alloys</b> <a href="/articles/the-correction-that-hurt-and-the-theorem-that-stopped-it/">What we tested: The Correction That Hurt</a></li>
+      <li><b>Alloys</b> <a href="/articles/the-correction-that-hurt-and-the-theorem-that-stopped-it/">The Correction That Hurt</a></li>
     </ul>
     <p class="b-all"><a href="/articles/#direction">All Direction pieces <span class="ar">→</span></a></p>
   </section>

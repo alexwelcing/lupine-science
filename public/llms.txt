@@ -32,6 +32,7 @@ Lean 4 checks the arithmetic and stated inequalities behind published numbers; i
 - Articles: https://lupine.science/articles/
 - Website release notes: https://lupine.science/articles/#release-notes
 - Public records and software: https://lupine.science/articles/#records
+- Alloy lattice comparison (retrospective, two DFT references): https://lupine.science/studies/alloy-lattice/
 - Surface forecasts and the separate correction test: https://lupine.science/studies/copper-110/
 - Elastic comparisons by metal: https://lupine.science/results/#elastic-record
 - Atom feed: https://lupine.science/feed.xml
