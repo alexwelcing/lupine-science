@@ -112,6 +112,8 @@ try {
         assert.equal(await delta.textContent(), '+7.115 mÅ');
         await page.locator('input[value="VASP"]').press('ArrowRight');
         assert.equal(await delta.textContent(), '−7.115 mÅ');
+        assert.equal(await page.locator('#alloys .alloy-link').last().getAttribute('href'),
+          '/studies/alloy-lattice/?reference=OpenMX#sources');
         await page.locator('#alloys').screenshot({ path: `${output}/switch-${width}.png`, scale: 'css' });
         await page.locator('#alloys .alloy-link').first().press('Enter');
         await page.waitForURL('**/studies/alloy-lattice/?reference=OpenMX');
@@ -119,6 +121,34 @@ try {
       }
       console.log(`PASS ${route} at ${width}px`);
     }
+    // No scripting. Cross the document boundary in both directions with
+    // the keyboard and verify the displayed sign, not just the URL.
+    const fallback = await browser.newPage({
+      baseURL, javaScriptEnabled: false, viewport: { width, height: width === 390 ? 844 : 960 }
+    });
+    await fallback.goto('/');
+    const checked = fallback.locator('.alloy-choices:visible input:checked');
+    const reading = fallback.locator('.gap-reading:visible strong');
+    const compare = fallback.locator('#alloys .alloy-link:visible').first();
+    await checked.press('ArrowRight');
+    assert.equal(await reading.textContent(), '−7.115 mÅ');
+    await compare.press('Enter');
+    await fallback.waitForURL('**/studies/alloy-lattice/?reference=OpenMX#openmx');
+    assert.equal(await checked.getAttribute('value'), 'OpenMX');
+    assert.equal(await reading.textContent(), '−7.115 mÅ');
+    await checked.press('ArrowLeft');
+    assert.equal(await reading.textContent(), '+7.115 mÅ');
+    await fallback.goBack();
+    assert.equal(await reading.textContent(), '−7.115 mÅ');
+    await checked.press('ArrowLeft');
+    await compare.press('Enter');
+    await fallback.waitForURL('**/studies/alloy-lattice/');
+    assert.equal(await reading.textContent(), '+7.115 mÅ');
+    await fallback.locator('details summary').first().press('Space');
+    const row = fallback.locator('a[aria-label="CrFeCoNi, OpenMX source for MACE-MPA-0 medium"]');
+    const box = await row.boundingBox();
+    assert.ok(box && box.width >= 44 && box.height >= 44);
+    await fallback.close();
     const conference = '/articles/tms-2027-measuring-what-we-can-trust/';
     const motion = await browser.newPage({
       baseURL, viewport: { width, height: width === 390 ? 844 : 960 },
@@ -212,7 +242,9 @@ try {
   await staticPage.goto('/');
   await staticPage.locator('input[value="VASP"]').press('ArrowRight');
   assert.equal(await staticPage.locator('.gap-reading:visible strong').textContent(), '−7.115 mÅ');
-  await staticPage.locator('#alloys .alloy-link').first().press('Enter');
+  await staticPage.locator('#alloys .alloy-link:visible').first().press('Enter');
+  await staticPage.waitForURL('**/studies/alloy-lattice/?reference=OpenMX#openmx');
+  assert.equal(await staticPage.locator('.gap-reading:visible strong').textContent(), '−7.115 mÅ');
   await staticPage.locator('#chgnet summary').press('Space');
   assert.equal(await staticPage.locator('#chgnet tbody a:visible').count(), 6);
   await staticPage.goto('/');

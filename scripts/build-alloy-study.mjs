@@ -120,7 +120,7 @@ const article = `<!doctype html>
   <link rel="stylesheet" href="${asset('/assets/alloy/study.css')}">
   <script defer src="${asset('/assets/copper/edition.js')}"></script>
 </head>
-<body class="alloy-study">
+<body class="alloy-study" id="openmx">
   <a class="skip" href="#models">Skip to all four models</a>
   ${mast}
   <main>
@@ -133,7 +133,7 @@ const article = `<!doctype html>
       <a class="alloy-link" href="#models">All four models ↓</a>
       <a class="alloy-link" href="#sources">Data and sources ↓</a>
     </div>
-${renderAlloyPlate()}
+${renderAlloyPlate({ standalone: true })}
     <p class="plate-note">Companion structures on ideal sites, drawn at equal scale. Cobalt is blue, nickel silver, chromium orange and iron violet. The structures illustrate composition. The original relaxed positions are unknown.</p>
   </section>
   <section class="chapter bridge" id="reversal">

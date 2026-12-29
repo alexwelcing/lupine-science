@@ -58,7 +58,8 @@ summary { display: list-item; padding: .8rem 0; text-decoration: underline; text
 .data-pair th, .data-pair td { padding: .5rem 0; border-bottom: 1px solid var(--rule); }
 .data-pair th:first-child, .data-pair caption { text-align: left; }
 .data-pair th { font-weight: 500; }
-.data-pair a { display: inline-block; padding-block: .25rem; }
+.data-pair a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+.data-pair tbody th { padding-block: 0; }
 .data-pair p, .columns { margin-top: 2rem; }
 .data-pair dl { margin: .5rem 0; }
 .data-pair dl div { padding: .48rem 0; border-bottom: 1px solid var(--rule); }

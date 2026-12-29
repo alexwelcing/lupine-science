@@ -9,23 +9,22 @@ for (const link of document.querySelectorAll('a.mail[data-u][data-d]')) {
 // reference from the homepage to a shareable study URL and retain anchors.
 const plate = document.querySelector('.alloy-plate');
 if (plate) {
-  const compare = document.querySelector('.front .alloy-link');
-  const studyPath = compare?.getAttribute('href');
+  const links = [...document.querySelectorAll('.front .alloy-link')];
   const openMX = plate.querySelector('input[value="OpenMX"]');
   const syncReference = () => {
-    if (compare) {
-      compare.href = studyPath + (openMX.checked ? '?reference=OpenMX' : '');
-    } else {
-      const url = new URL(location.href);
+    const targets = links.length ? links : [location];
+    for (const target of targets) {
+      const url = new URL(target.href);
       if (openMX.checked) url.searchParams.set('reference', 'OpenMX');
       else url.searchParams.delete('reference');
-      history.replaceState(history.state, '', url);
+      if (target === location) history.replaceState(history.state, '', url);
+      else target.setAttribute('href', url.pathname + url.search + url.hash);
     }
   };
-  if (!compare && new URL(location.href).searchParams.get('reference') === 'OpenMX') {
+  if (!links.length && new URL(location.href).searchParams.get('reference') === 'OpenMX') {
     openMX.checked = true;
   }
-  if (compare) {
+  if (links.length) {
     syncReference();
     window.addEventListener('pageshow', syncReference);
   }

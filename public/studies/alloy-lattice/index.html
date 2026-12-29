@@ -13,11 +13,11 @@
   <meta property="og:image" content="https://lupine.science/og-lupine-science.jpg">
   <meta name="theme-color" content="#f9f7f0">
   <link rel="icon" type="image/svg+xml" href="/lupine-science-mark.svg">
-  <link rel="stylesheet" href="/assets/copper/edition.css?v=d2ee56bf97dddc09">
-  <link rel="stylesheet" href="/assets/alloy/study.css?v=9feafcf913eaad2c">
-  <script defer src="/assets/copper/edition.js?v=fa50f7b77aabd8cf"></script>
+  <link rel="stylesheet" href="/assets/copper/edition.css?v=711a57013c018097">
+  <link rel="stylesheet" href="/assets/alloy/study.css?v=069c485542ed413f">
+  <script defer src="/assets/copper/edition.js?v=638bd3b53f60afa7"></script>
 </head>
-<body class="alloy-study">
+<body class="alloy-study" id="openmx">
   <a class="skip" href="#models">Skip to all four models</a>
   <header class="mast">
     <a class="mark" href="/" aria-label="Lupine Science home">
@@ -50,6 +50,10 @@
           <label><input type="radio" name="alloy-reference" value="VASP" checked>VASP</label>
           <label><input type="radio" name="alloy-reference" value="OpenMX">OpenMX</label>
         </div>
+        <noscript><div class="alloy-choices">
+          <label><input type="radio" name="openmx-entry" value="VASP">VASP</label>
+          <label><input type="radio" name="openmx-entry" value="OpenMX" checked>OpenMX</label>
+        </div></noscript>
         <img src="/assets/alloy/series.svg?v=86b60051297beff3" loading="lazy" fetchpriority="low" width="900" height="272" alt="Illustrated companion cells, each with 108 ideal sites. These show composition, not the relaxed model geometries.">
         <div class="gap-labels"><span>CoNi</span><span>CrCoNi</span><span>CrFeCoNi</span></div>
         <div class="gap-output" aria-live="polite" aria-atomic="true">

@@ -341,7 +341,14 @@ h1 em, h2 em { color: var(--copper); }
   margin-top: .9em;
   color: var(--blue);
 }
-.alloy-link + .alloy-link { margin-left: 1rem; }
+.front .alloy-intro .alloy-link[href$="#sources"] { margin-left: 1rem; }
+/* Static pages cannot inspect a query string. Only without scripting, use
+   a fragment as well and expose the matching native radio group on entry. */
+.alloy-intro noscript, .alloy-plate noscript { display: none; }
+.alloy-lead:has(input[value="OpenMX"]:checked) .alloy-intro:has(noscript a) > .alloy-link:first-of-type,
+#openmx:target fieldset:has(noscript input) > .alloy-choices { display: none; }
+.alloy-lead:has(input[value="OpenMX"]:checked) .alloy-intro noscript,
+#openmx:target .alloy-plate noscript { display: contents; }
 .alloy-link span { color: var(--copper); font-size: 1.4em; }
 .alloy-plate {
   --rim: #96aabe;
@@ -384,8 +391,12 @@ h1 em, h2 em { color: var(--copper); }
 .gap-delta strong { font: 400 clamp(1.6rem, 6cqi, 2.85rem)/1.15 var(--display); color: var(--apricot); letter-spacing: -.03em; }
 .front .gap-delta strong { font-family: Cover, var(--sans); }
 .gap-reading.openmx { display: none; }
-.alloy-plate:has(input[value="OpenMX"]:checked) .vasp { display: none; }
-.alloy-plate:has(input[value="OpenMX"]:checked) .openmx { display: block; }
+.alloy-plate:has(fieldset > .alloy-choices input[value="OpenMX"]:checked) .vasp { display: none; }
+.alloy-plate:has(fieldset > .alloy-choices input[value="OpenMX"]:checked) .openmx { display: block; }
+#openmx:target fieldset:has(noscript input[value="VASP"]:checked) .vasp { display: block; }
+#openmx:target fieldset:has(noscript input[value="VASP"]:checked) .openmx { display: none; }
+#openmx:target fieldset:has(noscript input[value="OpenMX"]:checked) .vasp { display: none; }
+#openmx:target fieldset:has(noscript input[value="OpenMX"]:checked) .openmx { display: block; }
 .gap-reading.openmx :is(.gap-values, strong) { color: #a4e1ff; }
 .alloy-choices label:has(input[value="OpenMX"]:checked) { background: #a4e1ff; border-color: #a4e1ff; }
 @media (prefers-reduced-motion: no-preference) {
