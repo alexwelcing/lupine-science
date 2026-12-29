@@ -29,8 +29,10 @@ should be rewritten.
   verdict: pass, fail or abstain. Correction is a research question here, not
   a product: it has held only in narrow, stated cases. Nothing we have
   published is peer-reviewed yet."
-- **Homepage headline:** "Before a lab spends a year on a material, know
-  whether to trust the prediction."
+- **Homepage headline** “One cut. Two models.” Place the question “Can we
+  predict an atomic simulation’s error?” beside the comparison. Give the
+  DFT-PBE reference and link to all four models. Keep the one-liner and
+  mission beside the cutaway immediately below.
 - **Tagline:** "Evidence before claim."
 - **Descriptor beside the name:** "measuring where AI models of materials go
   wrong".

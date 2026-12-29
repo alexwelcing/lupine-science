@@ -58,7 +58,8 @@ const urls = [
   { loc: `${SITE}/`, lastmod: siteAsOf || null },
   { loc: `${SITE}/results/`, lastmod: siteAsOf || null },
   { loc: `${SITE}/about/`, lastmod: siteAsOf || null },
-  // hand-written phone/contact page (owner-published, 2026-11-13)
+  ...['copper', 'research', 'approach', 'software'].map(slug => ({ loc: `${SITE}/${slug}/`, lastmod: null })),
+  // Owner-published contact page
   ...(fs.existsSync(path.join(PUBLIC, 'contact', 'index.html'))
     ? [{ loc: `${SITE}/contact/`, lastmod: null }]
     : []),

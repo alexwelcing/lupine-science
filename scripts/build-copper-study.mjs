@@ -1,6 +1,7 @@
 // Publish the original pairs in HTML so all 36 comparisons survive without JS.
 // One scale across all metals. Negative signed errors are underestimates.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { publishInstruments } from './lib/immersive.mjs';
 import { assetVersion } from './lib/asset-version.mjs';
 
 const { metals, source: record } = JSON.parse(readFileSync(new URL('../data/copper-study.json', import.meta.url)));
@@ -106,7 +107,7 @@ const marker = /<!-- copper:table -->[\s\S]*?<!-- \/copper:table -->/;
 const source = readFileSync(file, 'utf8');
 if (!marker.test(source)) throw new Error('Copper table placeholder missing');
 // Scripts, styles and illustrations may be cached for up to a week. Stamp the
-// homepage preload and both responsive images with the same content version.
+// responsive cutaway and both study pages with the same content version.
 function stampAssets(markup) {
   return markup.replace(/(\/assets\/copper\/[a-z-]+\.(?:css|js|avif))(?:\?v=[a-f0-9]+)?/g, (_, path) => {
     return path + '?v=' + assetVersion(new URL('../public' + path, import.meta.url));
@@ -116,3 +117,4 @@ const result = source.replace(marker, `<!-- copper:table -->\n${html}\n         
 writeFileSync(file, stampAssets(result));
 const home = new URL('../public/index.html', import.meta.url);
 writeFileSync(home, stampAssets(readFileSync(home, 'utf8')));
+publishInstruments(metals, names, models, record);

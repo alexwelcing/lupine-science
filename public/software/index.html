@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Software — Lupine Science</title>
+  <meta name="description" content="Follow atoms, compare stiffness estimates and monitor simulations. See what Lupine Desktop, the WebAssembly workbench and lupinectl each do and what we tested.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://lupine.science/software/">
+  <meta property="og:title" content="Software — Lupine Science">
+  <meta property="og:description" content="Follow atoms, compare stiffness estimates and monitor simulations. See what Lupine Desktop, the WebAssembly workbench and lupinectl each do and what we tested.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://lupine.science/software/">
+  <meta property="og:image" content="https://lupine.science/og-lupine-science.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Software — Lupine Science">
+  <meta name="twitter:description" content="Follow atoms, compare stiffness estimates and monitor simulations. See what Lupine Desktop, the WebAssembly workbench and lupinectl each do and what we tested.">
+  <meta name="twitter:image" content="https://lupine.science/og-lupine-science.jpg">
+  <meta name="theme-color" content="#faf9f6">
+  <link rel="icon" type="image/svg+xml" href="/lupine-science-mark.svg">
+  <link rel="icon" type="image/png" href="/lupine-science-icon.png">
+  <link rel="apple-touch-icon" href="/lupine-science-icon.png">
+  <link rel="alternate" type="application/atom+xml" title="Lupine Science" href="/feed.xml">
+  <link rel="preload" href="/fonts/newsreader-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/articles/styles.css?v=d5f4e93d6c2fca9e">
+  <link rel="stylesheet" href="/marketing.css?v=f5468c06f971668a">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://lupine.science/software/#page","url":"https://lupine.science/software/","name":"Software — Lupine Science","description":"Follow atoms, compare stiffness estimates and monitor simulations. See what Lupine Desktop, the WebAssembly workbench and lupinectl each do and what we tested.","isPartOf":{"@id":"https://lupine.science/#site"},"publisher":{"@id":"https://lupine.science/#org"}}</script>
+  <script defer src="/assets/copper/edition.js?v=3bd60de888269a78"></script>
+</head>
+<body class="marketing-page">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <a class="mark" href="/" aria-label="Lupine Science home"><img src="/lupine-science-mark.svg" width="42" height="42" alt=""><b>Lupine Science</b></a>
+    <a class="write" href="/contact/">Contact <span aria-hidden="true">→</span></a>
+    <button class="index-toggle" popovertarget="site-index">Index <i aria-hidden="true"></i></button>
+    <div popover id="site-index">
+      <button popovertarget="site-index" popovertargetaction="hide" aria-label="Close index">×</button>
+      <a class="index-home" href="/">Lupine Science</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/approach/">Approach</a>
+        <a href="/research/">Research</a>
+        <a href="/software/" aria-current="page">Software</a>
+        <a href="/about/">About</a>
+        <a href="/contact/">Contact</a>
+      </nav>
+      <nav class="record-nav" aria-label="Evidence and resources">
+        <a href="/results/">Results</a>
+        <a href="/articles/">Articles</a>
+        <a href="/corrections/">Corrections</a>
+        <a href="https://library.lupine.science">Library</a>
+        <a href="https://lupi.live">LUPI</a>
+        <a href="https://github.com/alexwelcing/lupine-rhizo">GitHub</a>
+      </nav>
+      <nav class="record-nav" aria-label="Sources of error">
+        <a href="/studies/alloy-lattice/#reversal">Reference choices</a>
+        <a href="/studies/copper-110/#compare">Model errors</a>
+        <a href="/studies/alloy-lattice/">Alloys</a>
+        <a href="/copper/">Copper</a>
+      </nav>
+    </div>
+  </header>
+  <main id="content" class="marketing-content software-page">
+    <header class="page-intro">
+      <p class="page-label">Software</p>
+      <h1>Inside an atomic simulation.</h1>
+      <p class="page-lead">Follow the motion of atoms, compare estimates of a metal’s stiffness or monitor a simulation as it runs. Our open research software supports each task.</p>
+      <figure class="page-figure concept"><img src="/media/trajectories.svg?v=64ea209be5c3af49" width="360" height="172" alt="Illustrated paths with individual positions marked."><figcaption>Conceptual illustration of trajectories.</figcaption></figure>
+    </header>
+    <section class="page-callout" aria-labelledby="try-lupi">
+      <p class="page-label">Lupi · Free in the browser</p>
+      <h2 id="try-lupi">Start with three atoms.</h2>
+      <p>Open a saved water molecule, inspect the H–O–H angle and export the measurement as JSON. This example shows how to record a geometric measurement. The metal studies use separate calculations.</p>
+      <p><a href="https://lupi.live/?sim=water&amp;measure=v1.2-1-3.4ca06463903e2d5c4c79814d11890a26e84102f31aa72b3393dff7f4db385d00">Inspect the water angle →</a> · <a href="/articles/#release-notes">Release notes →</a></p>
+    </section>
+    <section class="software-tools" aria-labelledby="tool-roles">
+      <h2 id="tool-roles">What each tool does</h2>
+      <article class="tool-card">
+        <p class="page-label">Desktop / WebAssembly workbench</p>
+        <h3>Follow the atoms</h3>
+        <p>A trajectory records where atoms are at each step of a simulation. In Lupine Desktop and the WebAssembly workbench, you can inspect a trajectory, take cross-sections through a crystal, view defects and measure local structure. Raw atomic coordinates stay in the local workflow.</p>
+      </article>
+      <article class="tool-card">
+        <p class="page-label">Error geometry workbench</p>
+        <h3>Compare stiffness estimates</h3>
+        <p>How does the gap change when you compare a prediction with different reference values? Switch among four reference tiers in the workbench. One uses room-temperature ultrasound measurements. The others use calculations at absolute zero (0 K) with GPAW PAW-PBE, GPAW PAW-r²SCAN and Elk all-electron methods. Inspect elastic tensors and mechanical-stability comparisons.</p>
+        <p class="scope-note">These comparisons leave experimental accuracy open.</p>
+      </article>
+      <article class="tool-card">
+        <p class="page-label">lupinectl / Command line</p>
+        <h3>Supervise simulation runs</h3>
+        <p>Check whether atoms get too close during a run. The i-PI proxy sits between the code that moves the atoms and the engines that calculate forces. It checks configured minimum-separation and CALM diagnostics before returning a step, and can route to another engine. Process-group supervision supports MPI/SLURM launches.</p>
+        <p class="scope-note">These CLI functions are distinct from the workbench's trajectory and reference views.</p>
+      </article>
+    </section>
+    <aside class="page-callout" aria-labelledby="integration-scope">
+      <h2 id="integration-scope">Integration scope</h2>
+      <p>The i-PI proxy routing is CI-tested with stock LAMMPS <code>fix ipi</code>. CP2K, Quantum ESPRESSO and VASP/ASE downstream snippets are documented but not yet CI-tested.</p>
+      <p class="scope-note">The software release is not evidence of a deployable general correction or independently validated physical reliability. Release notes include distribution and setup limitations.</p>
+    </aside>
+    <section class="page-callout" aria-labelledby="inspect-release">
+      <h2 id="inspect-release">Inspect the release and the code</h2>
+      <p><a href="/articles/lupine-1-0-proof-carrying-atomistic-observatory/">Read the v1.0 release and setup notes →</a></p>
+      <p><a href="https://github.com/alexwelcing/lupine-rhizo/tree/main/desktop">Desktop source →</a> · <a href="https://github.com/alexwelcing/lupine-rhizo">Active research repository →</a></p>
+      <p class="scope-note">Project-owned code is MIT. First-party prose, figures and structured data are CC BY 4.0. Third-party dependencies, datasets, potentials and sources retain their upstream licenses. <a href="https://github.com/alexwelcing/lupine-rhizo/blob/main/NOTICE.md">Licensing notice →</a></p>
+      <p><a href="/contact/#simulation">Discuss a simulation workflow →</a></p>
+    </section>
+  </main>
+  <footer class="foot">
+    <span class="creed">Evidence before claim.</span>
+    <nav class="foot-nav" aria-label="Footer"><a href="/">Home</a> · <a href="/results/">Results</a> · <a href="/articles/">Articles</a> · <a href="/about/">About</a> · <a href="/corrections/">Corrections</a> · <a href="https://library.lupine.science">Library</a> · <a href="https://lupi.live">LUPI</a> · <a href="https://github.com/alexwelcing/lupine-rhizo">GitHub</a></nav>
+    <span class="contact">Lupine Science · <a class="mail" href="/about/#contact" data-u="alex" data-d="lupinesci.com">alex [at] lupinesci.com</a></span>
+    <span class="licence">Code MIT · our text and data CC BY 4.0 unless noted · third-party material keeps its own licence</span>
+  </footer>
+
+</body>
+</html>

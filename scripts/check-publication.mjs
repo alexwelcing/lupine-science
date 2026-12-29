@@ -24,11 +24,12 @@ try {
     page.on('response', response => {
       if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
     });
-    for (const route of ['/', '/studies/copper-110/', '/studies/alloy-lattice/', '/results/', '/corrections/', '/about/', '/contact/']) {
+    for (const route of ['/', '/copper/', '/approach/', '/research/', '/software/', '/studies/copper-110/', '/studies/alloy-lattice/', '/results/', '/corrections/', '/about/', '/contact/']) {
       const response = await page.goto(route);
       assert.equal(response?.status(), 200, route);
       await page.evaluate(() => document.fonts.ready);
       if (route === '/') {
+        await page.locator('.lattice').evaluate(img => /** @type {HTMLImageElement} */ (img).decode());
         const resources = await page.evaluate(() => performance.getEntriesByType('resource')
           .map(entry => new URL(entry.name).pathname));
         const requested = resources.filter(path => path.startsWith('/assets/copper/') && path.endsWith('.avif'));
@@ -36,6 +37,9 @@ try {
         assert.deepEqual(resources.filter(path => path.startsWith('/fonts/')).sort(), [
           '/fonts/newsreader-cover.woff2', '/fonts/newsreader-emphasis.woff2', '/fonts/plex-legend.woff2'
         ], 'one copy of each cover subset');
+        assert.equal(resources.filter(path => path.startsWith('/offset/') && path.endsWith('.avif')).length, 2);
+        assert.equal(await page.locator('#film img').count(), 2);
+        assert.equal(await page.locator('#instrument').getAttribute('data-playing'), null);
         const plate = width === 390 ? 'facet' : 'small';
         assert.deepEqual(requested, ['/assets/copper/' + plate + '.avif'], 'one responsive plate');
         assert.ok(await page.locator('.lattice').evaluate(img => img instanceof HTMLImageElement && img.naturalWidth > 0));
@@ -107,7 +111,28 @@ try {
         return issues;
       });
       assert.deepEqual([...errors, ...problems], [], `${route} at ${width}px`);
+      if (route === '/copper/') {
+        await page.locator('#forward').press('Enter');
+        await page.waitForFunction(() => document.querySelector('#film .datum')?.textContent === '12 neighbors');
+        await page.locator('#forward').press('Enter');
+        await page.waitForFunction(() => document.querySelector('#film .datum')?.textContent === '8 neighbors');
+        await page.locator('button[data-delta="1"]').press('Enter');
+        assert.match(await page.locator('#reading').innerText(), /Ni · CHGNet/);
+      }
       if (route === '/') {
+        await page.locator('#next').press('Enter');
+        assert.equal(await page.locator('#symbol').textContent(), 'Ni');
+        assert.equal(await page.locator('#study-data').getAttribute('href'), '/studies/copper-110/#nickel');
+        const sphere = page.locator('.glass').first();
+        await sphere.press('ArrowLeft');
+        assert.equal(await page.locator('#instrument').getAttribute('data-turn'), '-15');
+        await sphere.press('Home');
+        await sphere.press('Enter');
+        await page.locator('[data-topic="limits"]').press('Enter');
+        assert.equal(await page.locator('.notes:visible').count(), 2);
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('.notes:visible').count(), 0);
+        await page.locator('.room header a[href="#alloys"]').press('Enter');
         const delta = page.locator('.gap-reading:visible strong');
         assert.equal(await delta.textContent(), '+7.115 mÅ');
         await page.locator('input[value="VASP"]').press('ArrowRight');

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research — Lupine Science</title>
+  <meta name="description" content="Why can a simulation rank metals well and still miss the numbers? Explore Lupine’s studies of errors in atomic simulations, including failed tests.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://lupine.science/research/">
+  <meta property="og:title" content="Research — Lupine Science">
+  <meta property="og:description" content="Why can a simulation rank metals well and still miss the numbers? Explore Lupine’s studies of errors in atomic simulations, including failed tests.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://lupine.science/research/">
+  <meta property="og:image" content="https://lupine.science/og-lupine-science.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Research — Lupine Science">
+  <meta name="twitter:description" content="Why can a simulation rank metals well and still miss the numbers? Explore Lupine’s studies of errors in atomic simulations, including failed tests.">
+  <meta name="twitter:image" content="https://lupine.science/og-lupine-science.jpg">
+  <meta name="theme-color" content="#faf9f6">
+  <link rel="icon" type="image/svg+xml" href="/lupine-science-mark.svg">
+  <link rel="icon" type="image/png" href="/lupine-science-icon.png">
+  <link rel="apple-touch-icon" href="/lupine-science-icon.png">
+  <link rel="alternate" type="application/atom+xml" title="Lupine Science" href="/feed.xml">
+  <link rel="preload" href="/fonts/newsreader-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/articles/styles.css?v=d5f4e93d6c2fca9e">
+  <link rel="stylesheet" href="/marketing.css?v=f5468c06f971668a">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://lupine.science/research/#page","url":"https://lupine.science/research/","name":"Research — Lupine Science","description":"Why can a simulation rank metals well and still miss the numbers? Explore Lupine’s studies of errors in atomic simulations, including failed tests.","isPartOf":{"@id":"https://lupine.science/#site"},"publisher":{"@id":"https://lupine.science/#org"}}</script>
+  <script defer src="/assets/copper/edition.js?v=3bd60de888269a78"></script>
+</head>
+<body class="marketing-page">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <a class="mark" href="/" aria-label="Lupine Science home"><img src="/lupine-science-mark.svg" width="42" height="42" alt=""><b>Lupine Science</b></a>
+    <a class="write" href="/contact/">Contact <span aria-hidden="true">→</span></a>
+    <button class="index-toggle" popovertarget="site-index">Index <i aria-hidden="true"></i></button>
+    <div popover id="site-index">
+      <button popovertarget="site-index" popovertargetaction="hide" aria-label="Close index">×</button>
+      <a class="index-home" href="/">Lupine Science</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/approach/">Approach</a>
+        <a href="/research/" aria-current="page">Research</a>
+        <a href="/software/">Software</a>
+        <a href="/about/">About</a>
+        <a href="/contact/">Contact</a>
+      </nav>
+      <nav class="record-nav" aria-label="Evidence and resources">
+        <a href="/results/">Results</a>
+        <a href="/articles/">Articles</a>
+        <a href="/corrections/">Corrections</a>
+        <a href="https://library.lupine.science">Library</a>
+        <a href="https://lupi.live">LUPI</a>
+        <a href="https://github.com/alexwelcing/lupine-rhizo">GitHub</a>
+      </nav>
+      <nav class="record-nav" aria-label="Sources of error">
+        <a href="/studies/alloy-lattice/#reversal">Reference choices</a>
+        <a href="/studies/copper-110/#compare">Model errors</a>
+        <a href="/studies/alloy-lattice/">Alloys</a>
+        <a href="/copper/">Copper</a>
+      </nav>
+    </div>
+  </header>
+  <main id="content" class="marketing-content research-page">
+    <header class="page-intro">
+      <p class="page-label">Research</p>
+      <h1>Errors in atomic simulations.</h1>
+      <div>
+        <p class="page-lead">Picture an atom deep inside a copper crystal. It has neighbors on every side. Cut the crystal and some atoms lose neighbors. How much energy does creating that surface take?</p>
+        <p>We simulate how atoms interact to estimate the energy per unit area, called <strong>surface energy</strong>. Four models <a href="/articles/the-order-is-right-the-size-is-wrong/">ranked metals in nearly the same order</a> as published reference values, yet individual estimates could differ by tens of percent.</p>
+        <p>We call the gap between a prediction and its reference an <strong>error</strong>. That reference can be a measurement or another calculation. Both have limits.</p>
+        <a href="#fcc-110-blind">Can one error help predict another? →</a> · <a href="/copper/">Follow one atom →</a>
+      </div>
+      <figure class="page-figure">
+        <a href="/articles/a-smooth-environment-resolved-error-field/"><img src="/articles/a-smooth-environment-resolved-error-field/fig1.png" alt="Signed-error heatmaps for four foundation models, with a lower chart comparing median bulk- and defect-property errors." width="2100" height="1620" loading="eager" decoding="async"></a>
+        <figcaption>Figure 1. Colors show where estimates fall above or below published values. The full study covers 21 materials, four models, up to nine properties and 228 published reference values. Not peer-reviewed. <a href="/articles/a-smooth-environment-resolved-error-field/">Study and scope →</a></figcaption>
+      </figure>
+    </header>
+    <section class="programme-list" aria-labelledby="programme">
+      <h2 id="programme">Where could the difference come from?</h2>
+      <article class="programme-item">
+        <h3>Are we comparing like with like?</h3>
+        <p>Stiffness can change with temperature. Compare a calculation at absolute zero with a room-temperature measurement and that change can look like a model error.</p>
+        <p><a href="/studies/alloy-lattice/#reversal">Compare two DFT references →</a></p>
+      </article>
+      <article class="programme-item">
+        <h3>Do the neighbors matter?</h3>
+        <p>A model can do well inside a crystal and struggle at its surface. We test whether errors change with the number of nearby atoms.</p>
+        <p><a href="/studies/copper-110/#compare">Inspect the surface errors →</a></p>
+      </article>
+      <article class="programme-item">
+        <h3 id="execution">What can rounding hide?</h3>
+        <p>Round 10.04 and 10.03 to one decimal place. Both become 10.0. Subtract them now and the difference disappears. We study this loss of precision in energy calculations.</p>
+        <p><a href="/articles/lupine-1-0-proof-carrying-atomistic-observatory/">Where numerical precision matters →</a></p>
+      </article>
+    </section>
+    <section class="programme-list" aria-labelledby="selected-studies">
+      <h2 id="selected-studies">Selected studies and their limits</h2>
+      <article class="programme-item" id="fcc-110-blind">
+        <p class="page-label"><span class="result result-supported">Supported</span></p>
+        <h3>Can we predict the error on another face?</h3>
+        <p>The metals share an atomic arrangement called face-centered cubic (fcc). The models (MLIPs) learn how atoms interact from data. We subtracted reference calculations from three predictions. Two differences were surface energy errors on faces (100) and (111). The third was the error in the energy needed to remove one atom.</p>
+        <p>For each metal and model, we fitted a pattern based on neighbor counts, leaving face (110) out. Here r measures how closely predicted errors track the differences we found. Shuffling the metals preserves differences between models, so even shuffled errors correlate. The reference calculations (DFT-PBE) are themselves estimates. Agreement alone cannot tell us what a lab would measure.</p>
+        <p><strong>Blind fcc (110) surface-energy error</strong></p>
+        <p>Across 36 pairs of nine fcc metals and four models, the linear forecast tracked the withheld (110) error at r = 0.906. The metal-clustered 95% confidence interval was 0.82–0.96 and the shuffled baseline was about 0.44. Three models reached significance. MACE-MP-0 medium did not.</p>
+        <p><a href="/articles/a-smooth-environment-resolved-error-field/">Read the source →</a> · <a href="/studies/copper-110/#platinum">Inspect platinum →</a></p>
+      </article>
+      <article class="programme-item" id="small-cell-elastic">
+        <p class="page-label"><span class="result result-supported">Supported</span></p>
+        <h3>Does simulating more atoms help?</h3>
+        <p>Crystals repeat a small block of atoms. On 16 elemental cubic metals, a larger block barely changed average stiffness errors. Individual changes went in both directions.</p>
+        <p><strong>Small cells for elastic benchmarks</strong></p>
+        <p>Against the same computational reference, TensorNet/PBE gave a mean absolute error of 14.55 GPa for 1×1×1 cells and 14.61 GPa for 3×3×3. Compare <a href="/results/#elastic-nickel">nickel</a> and <a href="/results/#elastic-iron">iron</a>.</p>
+        <p><a href="/articles/the-small-cell-held-mlip-elastic-benchmark/">Read the source →</a> · <a href="/results/#small-cell-elastic">Scope and verdict →</a></p>
+      </article>
+      <article class="programme-item" id="alloys">
+        <p class="page-label">Retrospective comparison</p>
+        <h3>Does adding elements widen the gap?</h3>
+        <p>For three alloys from CoNi to CrFeCoNi, one of four models showed a growing absolute lattice gap at both steps against VASP and three did against OpenMX. None did both. The reference calculations, compositions and cell sizes limit what we can infer.</p>
+        <p><a href="/studies/alloy-lattice/">Compare the models →</a> · <a href="https://github.com/alexwelcing/lupine-rhizo/tree/7bb1684d64dd654eb5e7996e0189f956217203ab/replication/alloy-lattice">Pinned replay →</a></p>
+      </article>
+      <article class="programme-item">
+        <p class="page-label">Failed / Abstained</p>
+        <h3>What happened beyond metal surfaces?</h3>
+        <p>Round 4, July 2026. Three failed, one abstained. Predictions for lithium ion motion and corrections for crystal size, stiffness and binding on catalysts missed preset targets. Available models lacked the spin physics needed to test magnetism.</p>
+        <p><a href="/articles/four-gates-three-honest-failures-one-live-experiment/">Read the campaign record →</a> · <a href="/results/#round-4-barriers">Every campaign outcome →</a></p>
+      </article>
+    </section>
+    <aside class="page-callout">
+      <p>No Lupine paper has been peer-reviewed or accepted yet. No correction we have tested is ready to deploy as a general fix.</p>
+      <p><a href="/results/">Every result, failure and limitation →</a> · <a href="/corrections/">Corrections →</a> · <a href="/articles/">Articles and methods →</a> · <a href="https://library.lupine.science/#/read/research-index">Research index →</a></p>
+    </aside>
+    <p class="page-callout"><a href="/approach/">How we carry out the research →</a> · <a href="/contact/#research">Discuss a research question →</a></p>
+  </main>
+  <footer class="foot">
+    <span class="creed">Evidence before claim.</span>
+    <nav class="foot-nav" aria-label="Footer"><a href="/">Home</a> · <a href="/results/">Results</a> · <a href="/articles/">Articles</a> · <a href="/about/">About</a> · <a href="/corrections/">Corrections</a> · <a href="https://library.lupine.science">Library</a> · <a href="https://lupi.live">LUPI</a> · <a href="https://github.com/alexwelcing/lupine-rhizo">GitHub</a></nav>
+    <span class="contact">Lupine Science · <a class="mail" href="/about/#contact" data-u="alex" data-d="lupinesci.com">alex [at] lupinesci.com</a></span>
+    <span class="licence">Code MIT · our text and data CC BY 4.0 unless noted · third-party material keeps its own licence</span>
+  </footer>
+
+</body>
+</html>
