@@ -128,9 +128,11 @@ jobs:
     needs: [build, source, publication]
     # Deploy credentials never reach fork or bot pull requests, and this job
     # never runs repository code: it ships the artifact the build job made.
+    # A PR can have main as its head when it targets another branch.
     if: >-
       (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
       (github.event_name == 'pull_request' &&
+       github.head_ref != '' && github.head_ref != 'main' &&
        github.event.pull_request.head.repo.full_name == github.repository &&
        github.event.pull_request.user.type != 'Bot')
     runs-on: ubuntu-latest
@@ -146,6 +148,7 @@ jobs:
 
       - name: Deploy to Cloudflare Pages
         id: deploy
+        shell: bash
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -156,7 +159,7 @@ jobs:
           npx --yes wrangler@latest pages deploy public \
             --project-name "$CF_PAGES_PROJECT" --branch "$BRANCH" \
             --commit-hash "$SHA" --commit-dirty=true | tee "$log"
-          url="$(grep -Eo 'https://[^[:space:]]+\.pages\.dev' "$log" | tail -n 1)"
+          url="$(grep -Eo 'https://[^[:space:]]+\.pages\.dev' "$log" | tail -n 1)" || url=''
           [ -n "$url" ] || { echo "::error::no Pages URL in wrangler output"; exit 1; }
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "### Deployed: $url" >> "$GITHUB_STEP_SUMMARY"
