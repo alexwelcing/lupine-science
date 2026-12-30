@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadCompany, asOfDate, documentStatus } from './lib/discovery.mjs';
+import { loadCompany, asOfDate, resultsAsOf, documentStatus } from './lib/discovery.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = path.join(ROOT, 'public');
@@ -40,7 +40,7 @@ function correctionsUpdated() {
   return fs.readFileSync(page, 'utf8').match(/Corrections log · updated <time datetime="(\d{4}-\d{2}-\d{2})"/)?.[1] || null;
 }
 
-// The homepage, /results/ and /about/ carry the newest dated fact on the site (the same
+// The homepage and /about/ carry the newest dated fact on the site (the same
 // "as of" scripts/lib/discovery.mjs stamps on them): deterministic, and it
 // tells crawlers the front door moves whenever anything ships.
 const company = loadCompany(ROOT);
@@ -56,7 +56,7 @@ const filmPages = fs.readdirSync(path.join(PUBLIC, 'videos'), { withFileTypes: t
 
 const urls = [
   { loc: `${SITE}/`, lastmod: siteAsOf || null },
-  { loc: `${SITE}/results/`, lastmod: siteAsOf || null },
+  { loc: `${SITE}/results/`, lastmod: resultsAsOf(company, siteAsOf) || null },
   { loc: `${SITE}/about/`, lastmod: siteAsOf || null },
   ...['copper', 'research', 'approach', 'software'].map(slug => ({ loc: `${SITE}/${slug}/`, lastmod: null })),
   // Owner-published contact page

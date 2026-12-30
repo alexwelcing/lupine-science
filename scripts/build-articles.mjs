@@ -10,13 +10,14 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { historicalReports } from './lib/historical-reports.mjs';
 import { readingGuide } from './lib/reading-guide.mjs';
+import { renderDirections } from './lib/elastic-directions.mjs';
 import { elasticAsset } from './lib/elastic.mjs';
 import { assetVersion } from './lib/asset-version.mjs';
 import { fileURLToPath } from 'node:url';
 import { renderArticleMarkdown } from './lib/article-markdown.mjs';
 import { readProofPackMetadata } from './lib/proof-pack-metadata.mjs';
 import {
-  loadCompany, normalizeArticles, asOfDate, aboutJsonLd, renderAboutMain,
+  loadCompany, normalizeArticles, asOfDate, resultsAsOf, aboutJsonLd, renderAboutMain,
   renderLlmsTxt, renderAtomFeed, renderFoundRegion, renderNextRegion, organizationGraph, jsonLdScript, injectBetween,
   renderResultsMain, resultsJsonLd, RESULTS_LEDE, loadCorrections, renderCorrectionsMain, correctionsJsonLd,
   documentStatus, DOCUMENT_STATUS_MEANING,
@@ -1223,14 +1224,23 @@ function buildDiscoverySurfaces(builtArticles) {
   const leanPath = path.join(PUBLIC_ROOT, 'data', 'lean_count.json');
   const leanCount = fs.existsSync(leanPath) ? JSON.parse(fs.readFileSync(leanPath, 'utf8')) : null;
 
+  const researchPath = path.join(PUBLIC_ROOT, 'research', 'index.html');
+  if (fs.existsSync(researchPath)) {
+    const directions = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'elastic-directions.json'), 'utf8'));
+    const style = `<link rel="stylesheet" href="${elasticAsset('directions.css')}">`;
+    const research = injectBetween(fs.readFileSync(researchPath, 'utf8'), 'directions-style', style);
+    writeAtomic(researchPath, injectBetween(research, 'directions', renderDirections(directions)));
+  }
+
+  const resultsDate = resultsAsOf(company, asOf);
   writePage('results', {
     head: {
       title: `Results — ${company.name}`,
       description: `${RESULTS_LEDE} Every test ${company.name} has published, failures included.`,
       url: `${SITE}/results/`,
-      jsonld: resultsJsonLd(company, asOf),
+      jsonld: resultsJsonLd(company, resultsDate),
     },
-    main: renderResultsMain(company, { asOf }),
+    main: renderResultsMain(company, { asOf: resultsDate }),
     current: '/results/',
   });
 

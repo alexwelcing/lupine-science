@@ -1,0 +1,56 @@
+{
+  "archive": "https://github.com/alexwelcing/lupine-rhizo/blob/067609a577c7006252486d2a8ac24d178a835b8e/archive/2026-07-01/mlip_immi/cross_mlip_alignment_ingest.json",
+  "sha256": "8b587008da8d66696fb55dd3a317debe9f02e1b6448ca1cdf64190ddd10656f0",
+  "article": "https://github.com/alexwelcing/lupine-rhizo/blob/d674c96b4c94a4a8ac15c46c8a535bfe97ead740/docs/conjectures/cross-mlip-orthogonal-errors.md",
+  "replay": "https://github.com/alexwelcing/lupine-rhizo/blob/b043c50b8a2b50a7244752d7b0edcfac9b107aa5/docs/science/elastic-cohorts.md",
+  "rows": [
+    {
+      "symbol": "Ag",
+      "name": "Silver",
+      "lines": "L36-L56",
+      "mace": [
+        -0.17989900547275062,
+        -0.2219479701622572,
+        -0.29578122387393013
+      ],
+      "chgnet": [
+        -0.28484916700683605,
+        -0.3066145263031802,
+        -0.4128730091374879
+      ],
+      "cosine": 0.9985836834223655
+    },
+    {
+      "symbol": "Nb",
+      "name": "Niobium",
+      "lines": "L246-L266",
+      "mace": [
+        -0.13972742746235933,
+        0.13710361145380823,
+        0.13469803018110182
+      ],
+      "chgnet": [
+        -0.3428243918924907,
+        -0.12529225021640333,
+        -0.9277079771943711
+      ],
+      "cosine": -0.39780111194874646
+    },
+    {
+      "symbol": "Pd",
+      "name": "Palladium",
+      "lines": "L336-L356",
+      "mace": [
+        -0.24474624771532083,
+        -0.2553045097688843,
+        -0.0868345118648356
+      ],
+      "chgnet": [
+        -0.24560130211740716,
+        -0.16714041705160765,
+        -0.367699830836698
+      ],
+      "cosine": 0.782521851220615
+    }
+  ]
+}

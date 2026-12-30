@@ -98,7 +98,7 @@ test('the release check aborts on stale study HTML before requesting assets', as
 test('the release check verifies both image sizes and detects a cached stylesheet', async () => {
   const { checkEdition } = await import('../scripts/lib/check-edition.mjs');
   const fromBuild = async path => read(path.endsWith('/') ? path + 'index.html' : path.split('?')[0]);
-  assert.equal(await checkEdition(fromBuild), 30);
+  assert.equal(await checkEdition(fromBuild), 31);
   const calls = [];
   await assert.rejects(checkEdition(async path => {
     calls.push(path.split('?')[0]);
@@ -113,6 +113,8 @@ test('the release check verifies both image sizes and detects a cached styleshee
   assert.ok(calls.includes('/assets/alloy/study.css'));
   assert.ok(calls.includes('/assets/elastic/cells.svg'));
   assert.ok(calls.includes('/assets/elastic/results.css'));
+  assert.ok(calls.includes('/assets/elastic/directions.css'));
+  assert.ok(calls.includes('/corrections/'));
   assert.ok(calls.includes('/assets/elastic/compare.js'));
   assert.ok(calls.includes('/assets/copper/facet.avif'));
 });

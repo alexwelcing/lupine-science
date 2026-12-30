@@ -1,8 +1,8 @@
 {
   "_comment": "Source of /corrections/ (scripts/lib/discovery.mjs renderCorrectionsMain). Every retired public claim stays listed: add entries, never drop them. Each entry is Was / Now / Why, one line each, within the word budget in docs/messaging-canon.md, with the date retired. Strings may carry [text](href) links and nothing else.",
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "description": "Public claims Lupine Science has retired, each with the date and the reason: what we said, what we say now, and why.",
-  "intro": "When we retire a public claim, we list it here with the date and the reason; what we claim now is on the [results page](/results/), and older wording stays in our public git history.",
+  "intro": "We keep retired claims and their sources here, including the [three-metal correction](#elastic-directions), and list current findings on the [results page](/results/).",
   "entries": [
     {
       "id": "verified-ai-predictions",
@@ -122,6 +122,14 @@
       "was": "The [research article](/articles/a-smooth-environment-resolved-error-field/) described the (110) forecast as a cubic fit.",
       "now": "The [forecast](https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/paper/figures/envfield/common.py#L354-L394) extends a line to seven neighbors and adds the eleven-neighbor layer.",
       "why": "The [cubic](https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/python/lupine_distill/statics/envfield.py#L1-L12) belongs to the separate CHGNet correction in Figure 5. The plotted values are unchanged.",
+      "retired": "2026-12-29"
+    },
+    {
+      "id": "elastic-directions",
+      "title": "Elastic error directions on three metals",
+      "was": "Our [earlier article](https://github.com/alexwelcing/lupine-rhizo/blob/067609a577c7006252486d2a8ac24d178a835b8e/docs/conjectures/cross-mlip-orthogonal-errors.md) called the MACE-MP-0 and CHGNet errors perpendicular.",
+      "now": "We [withdrew that interpretation](https://github.com/alexwelcing/lupine-rhizo/blob/d674c96b4c94a4a8ac15c46c8a535bfe97ead740/docs/conjectures/cross-mlip-orthogonal-errors.md). The [archived cosines](/research/#elastic-directions) are +0.998584 for silver, −0.397801 for niobium and +0.782522 for palladium.",
+      "why": "Perpendicular vectors have zero cosine. A ranking across metals cannot establish individual angles.",
       "retired": "2026-12-29"
     }
   ]
