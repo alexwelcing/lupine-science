@@ -28,9 +28,67 @@ test('the nine-metal panel pins the public forecast record and includes all 36 p
       assert.equal(dots[i].getAttribute('cx'), (178 + 200 * x).toFixed(2));
       assert.equal(dots[i].getAttribute('cy'), (260 - 200 * y).toFixed(2));
       assert.deepEqual([...row.querySelectorAll('td')].map(td => Number(td.textContent.replace('−', '-'))),
-        [x, y].map(v => Number(v.toFixed(3))));
+        [x, y, Math.abs(y - x)].map(v => Number(v.toFixed(3))));
     });
   }
+});
+
+test('each model leads to its own source row and exposes the archived precision without scripts', () => {
+  // First line for each ordered block in part1_blind_gamma110.cells at the pinned revision.
+  const firstLines = { Ag: 14, Al: 20, Au: 26, Ca: 32, Cu: 38, Ni: 44, Pd: 50, Pt: 56, Sr: 62 };
+  const models = [
+    ['CHGNet', 'chgnet'], ['MACE-MP-0 small', 'mace-mp-small'],
+    ['MACE-MP-0 medium', 'mace-mp-medium'], ['MACE-MPA-0', 'mace-mpa-0-medium']
+  ];
+  const seen = new Set();
+  const [repo, revision, file] = text('.record small').split(' · ');
+  assert.ok(revision.length >= 7 && source.startsWith('https://github.com/' + repo + '/blob/' + revision));
+  assert.ok(source.endsWith('/' + file));
+  for (const [symbol, start] of Object.entries(firstLines)) {
+    const table = document.querySelector('table[data-metal="' + symbol + '"]');
+    const records = table.closest('.case').querySelectorAll('details.precision dl > div');
+    assert.equal(records.length, 4);
+    assert.deepEqual([...table.tHead.rows[0].cells].map(th => th.textContent),
+      ['Model', 'Forecast', 'Computed', 'Miss']);
+    for (const [i, [model, id]] of models.entries()) {
+      const line = start + i * 54;
+      const row = table.tBodies[0].rows[i];
+      const link = row.querySelector('th[scope="row"] a');
+      assert.equal(link.textContent, model);
+      assert.equal(link.href, source + '#L' + line + '-L' + (line + 5));
+      assert.equal(link.dataset.lines, line + '–' + (line + 5));
+      assert.equal(link.dataset.lines, line + '–' + (line + 5));
+      assert.ok(link.getAttribute('aria-label').startsWith(model + ', '));
+      seen.add(link.href);
+      assert.equal(records[i].querySelector('dt').textContent, id + ' · lines ' + line + '–' + (line + 5));
+      const values = [...records[i].querySelectorAll('data')];
+      assert.deepEqual(values.map(node => node.textContent), metals[symbol][model].map(String));
+      assert.deepEqual(values.map(node => Number(node.value)), metals[symbol][model]);
+      assert.deepEqual([...row.querySelectorAll('td')].map(cell => cell.dataset.label),
+        ['Forecast', 'Computed', 'Miss']);
+    }
+  }
+  assert.equal(seen.size, 36);
+});
+
+test('absolute misses use the unrounded pairs on one scale, including when the last digit changes', () => {
+  let affected = 0;
+  for (const table of document.querySelectorAll('table[data-metal]')) {
+    for (const row of table.tBodies[0].rows) {
+      const [forecast, computed] = metals[table.dataset.metal][row.cells[0].textContent];
+      const gap = Math.abs(forecast - computed);
+      const mark = row.querySelector('.miss');
+      assert.equal(mark.textContent, gap.toFixed(3));
+      assert.ok(gap <= 0.4);
+      assert.ok(Math.abs(parseFloat(mark.style.getPropertyValue('--gap')) / 100 * 0.4 - gap) < 0.0000021);
+      if (Math.abs(Number(forecast.toFixed(3)) - Number(computed.toFixed(3))).toFixed(3) !== mark.textContent) affected++;
+    }
+  }
+  assert.equal(affected, 9);
+  assert.equal(text('#silver tbody tr:nth-child(2) .miss'), '0.081');
+  assert.equal(text('#platinum tbody tr:nth-child(2) .miss'), '0.397');
+  assert.doesNotMatch(text('.study article'), /measured error|\bMeasured\b|three measurements/);
+  assert.match(text('.credit'), /No lab measurement/);
 });
 
 test('the held-out forecast and the energy-only correction stay separate', () => {

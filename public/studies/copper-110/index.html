@@ -23,7 +23,7 @@
   <link rel="preload" href="/fonts/newsreader-plate.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/newsreader-plate-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/copper/edition.css?v=3a4ddf820d302182">
-  <link rel="stylesheet" href="/assets/copper/study.css?v=1a9202780709b79d">
+  <link rel="stylesheet" href="/assets/copper/study.css?v=01f53bd8540c2120">
   <script defer src="/assets/copper/edition.js?v=3bd60de888269a78"></script>
   <script defer src="/assets/copper/compare.js?v=9d8100a63f79361d"></script>
 </head>
@@ -74,19 +74,19 @@
             <span class="ticks"><span>−0.5</span><span>−0.4</span><span>−0.3</span><span>−0.2</span><span>−0.1</span><span>0</span></span>
           </div>
           <details class="reveal">
-            <summary><span>Reveal the measured error</span><span>Hide the measured error</span></summary>
+            <summary><span>Reveal the computed error</span><span>Hide the computed error</span></summary>
             <div class="reading">
-              <h3>Measured <strong>−0.436</strong></h3>
+              <h3>Computed <strong>−0.436</strong></h3>
               <p>The forecast got the direction right. It missed the size of the error by <b>0.041 J/m²</b>.</p>
               <p>CHGNet gave 1.125 J/m². The reference calculation gave 1.561 J/m². Subtract the reference from the model to get the signed error.</p>
             </div>
           </details>
         </div>
       </section>
-      <p class="credit">Surface energy is in joules per square meter. Here we measure error against <a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/bound/Cu_fcc_chgnet.evidence.json#L60-L65">Tran et al.’s density functional theory calculations</a> (PBE). No lab measurement enters this comparison.</p>
+      <p class="credit">Surface energy is in joules per square meter. Here we compare the model with <a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/bound/Cu_fcc_chgnet.evidence.json#L60-L65">Tran et al.’s density functional theory calculations</a> (PBE). No lab measurement enters this comparison.</p>
 
       <details class="method" id="inputs">
-        <summary>How three measurements become a forecast</summary>
+        <summary>How three errors become a forecast</summary>
         <div class="method-body">
           <figure>
             <img loading="lazy" src="/assets/copper/facet.avif?v=8be6a04677f9b1e9" srcset="/assets/copper/small.avif?v=b940836eab600ae1 740w, /assets/copper/facet.avif?v=8be6a04677f9b1e9 1300w" sizes="(max-width: 760px) 90vw, 43vw" width="1300" height="1040" alt="The top rows of copper atoms sit above three deeper layers.">
@@ -115,7 +115,7 @@
             <p class="kicker">02 / Nine metals, four models</p>
             <h2 id="compare-title">Right sign, <em>wrong size?</em></h2>
           </div>
-          <p>On <a href="#silver">silver</a>, two forecasts miss even the sign. On <a href="#platinum">platinum</a>, all four get the sign right. Look at how far one still misses. We measure each error against a density functional theory (DFT) calculation.</p>
+          <p>On <a href="#silver">silver</a>, two forecasts miss even the sign. On <a href="#platinum">platinum</a>, all four get the sign right. Look at how far one still misses. Each error is a model estimate minus a density functional theory (DFT) calculation.</p>
         </div>
         <div class="comparisons">
           <!-- copper:table -->
@@ -134,7 +134,7 @@
             </div>
           </fieldset>
           <figure class="scatter">
-            <svg viewBox="0 0 448 445" role="img" aria-label="Measured error versus forecast for all 36 cases. Dots cluster near the diagonal with exceptions including platinum and nickel.">
+            <svg viewBox="0 -16 448 461" role="img" aria-label="Computed model minus DFT error versus forecast for all 36 cases. Dots cluster near the diagonal with exceptions including platinum and nickel.">
               <path class="grid" d="M58 20H418V380H58Z M58 140H418 M298 20V380"/>
               <path class="axes" d="M58 260H418 M178 20V380"/>
               <path class="diagonal" d="M58 380L418 20"/>
@@ -145,7 +145,7 @@
               <g text-anchor="end">
                 <text x="49" y="385">−0.6</text><text x="49" y="265">0</text><text x="49" y="145">+0.6</text><text x="49" y="25">+1.2</text>
               </g>
-              <text x="70" y="44">Measured · J/m²</text>
+              <text x="58" y="4">Computed · J/m²</text>
               <g class="deviations">
                 <line data-symbol="Cu" x1="98.91" x2="98.91" y1="339.09" y2="347.29"/>
                 <line data-symbol="Cu" x1="199.77" x2="199.77" y1="238.23" y2="242.31"/>
@@ -237,32 +237,64 @@
               <tr>
                 <th scope="col">Model</th>
                 <th scope="col">Forecast</th>
-                <th scope="col">Measured</th>
+                <th scope="col">Computed</th>
+                <th scope="col">Miss</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <th scope="row">CHGNet</th>
-                <td>−0.395</td>
-                <td>−0.436</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L38-L43" data-lines="38–43" aria-label="CHGNet, Copper source lines 38–43">CHGNet</a></th>
+                <td data-label="Forecast">−0.395</td>
+                <td data-label="Computed">−0.436</td>
+                <td data-label="Miss"><span class="miss" style="--gap:10.253%">0.041</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MP-0 small</th>
-                <td>+0.109</td>
-                <td>+0.088</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L92-L97" data-lines="92–97" aria-label="MACE-MP-0 small, Copper source lines 92–97">MACE-MP-0 small</a></th>
+                <td data-label="Forecast">+0.109</td>
+                <td data-label="Computed">+0.088</td>
+                <td data-label="Miss"><span class="miss" style="--gap:5.092%">0.020</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MP-0 medium</th>
-                <td>+0.048</td>
-                <td>+0.006</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L146-L151" data-lines="146–151" aria-label="MACE-MP-0 medium, Copper source lines 146–151">MACE-MP-0 medium</a></th>
+                <td data-label="Forecast">+0.048</td>
+                <td data-label="Computed">+0.006</td>
+                <td data-label="Miss"><span class="miss" style="--gap:10.462%">0.042</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MPA-0</th>
-                <td>−0.019</td>
-                <td>−0.047</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L200-L205" data-lines="200–205" aria-label="MACE-MPA-0, Copper source lines 200–205">MACE-MPA-0</a></th>
+                <td data-label="Forecast">−0.019</td>
+                <td data-label="Computed">−0.047</td>
+                <td data-label="Miss"><span class="miss" style="--gap:6.960%">0.028</span></td>
               </tr>
             </tbody>
             </table>
+            <p class="miss-key">Miss is the absolute gap before rounding. The bars share a 0–0.400 J/m² scale.</p>
+            <details class="precision">
+              <summary>Full precision and sources</summary>
+              <p>Each model links to its archived row. These are errors against a DFT calculation in J/m². Subtract the forecast from the computed error, then take the absolute value. Rounding first can change the last digit.</p>
+              <dl>
+                <div>
+                  <dt>chgnet · lines 38–43</dt>
+                  <dd>Forecast <data value="-0.3954381403990754">-0.3954381403990754</data></dd>
+                  <dd>Computed <data value="-0.436450452508496">-0.436450452508496</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mp-small · lines 92–97</dt>
+                  <dd>Forecast <data value="0.10884222673910565">0.10884222673910565</data></dd>
+                  <dd>Computed <data value="0.08847322539067726">0.08847322539067726</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mp-medium · lines 146–151</dt>
+                  <dd>Forecast <data value="0.04787210206267813">0.04787210206267813</data></dd>
+                  <dd>Computed <data value="0.006024016195862236">0.006024016195862236</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mpa-0-medium · lines 200–205</dt>
+                  <dd>Forecast <data value="-0.01929496682442725">-0.01929496682442725</data></dd>
+                  <dd>Computed <data value="-0.047136850336048974">-0.047136850336048974</data></dd>
+                </div>
+              </dl>
+            </details>
           </div>
           <div class="case" id="silver" tabindex="-1">
             <div class="case-title">
@@ -276,32 +308,64 @@
               <tr>
                 <th scope="col">Model</th>
                 <th scope="col">Forecast</th>
-                <th scope="col">Measured</th>
+                <th scope="col">Computed</th>
+                <th scope="col">Miss</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <th scope="row">CHGNet</th>
-                <td>−0.199</td>
-                <td>−0.241</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L14-L19" data-lines="14–19" aria-label="CHGNet, Silver source lines 14–19">CHGNet</a></th>
+                <td data-label="Forecast">−0.199</td>
+                <td data-label="Computed">−0.241</td>
+                <td data-label="Miss"><span class="miss" style="--gap:10.325%">0.041</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MP-0 small</th>
-                <td>+0.163</td>
-                <td>+0.081</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L68-L73" data-lines="68–73" aria-label="MACE-MP-0 small, Silver source lines 68–73">MACE-MP-0 small</a></th>
+                <td data-label="Forecast">+0.163</td>
+                <td data-label="Computed">+0.081</td>
+                <td data-label="Miss"><span class="miss" style="--gap:20.333%">0.081</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MP-0 medium</th>
-                <td>+0.041</td>
-                <td>−0.022</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L122-L127" data-lines="122–127" aria-label="MACE-MP-0 medium, Silver source lines 122–127">MACE-MP-0 medium</a></th>
+                <td data-label="Forecast">+0.041</td>
+                <td data-label="Computed">−0.022</td>
+                <td data-label="Miss"><span class="miss" style="--gap:15.662%">0.063</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MPA-0</th>
-                <td>+0.060</td>
-                <td>−0.020</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L176-L181" data-lines="176–181" aria-label="MACE-MPA-0, Silver source lines 176–181">MACE-MPA-0</a></th>
+                <td data-label="Forecast">+0.060</td>
+                <td data-label="Computed">−0.020</td>
+                <td data-label="Miss"><span class="miss" style="--gap:19.993%">0.080</span></td>
               </tr>
             </tbody>
             </table>
+            <p class="miss-key">Miss is the absolute gap before rounding. The bars share a 0–0.400 J/m² scale.</p>
+            <details class="precision">
+              <summary>Full precision and sources</summary>
+              <p>Each model links to its archived row. These are errors against a DFT calculation in J/m². Subtract the forecast from the computed error, then take the absolute value. Rounding first can change the last digit.</p>
+              <dl>
+                <div>
+                  <dt>chgnet · lines 14–19</dt>
+                  <dd>Forecast <data value="-0.19936490478730542">-0.19936490478730542</data></dd>
+                  <dd>Computed <data value="-0.2406642761018033">-0.2406642761018033</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mp-small · lines 68–73</dt>
+                  <dd>Forecast <data value="0.16266611699732514">0.16266611699732514</data></dd>
+                  <dd>Computed <data value="0.08133567613246473">0.08133567613246473</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mp-medium · lines 122–127</dt>
+                  <dd>Forecast <data value="0.040792923591316546">0.040792923591316546</data></dd>
+                  <dd>Computed <data value="-0.02185479918763411">-0.02185479918763411</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mpa-0-medium · lines 176–181</dt>
+                  <dd>Forecast <data value="0.05964934013287456">0.05964934013287456</data></dd>
+                  <dd>Computed <data value="-0.02032242139058238">-0.02032242139058238</data></dd>
+                </div>
+              </dl>
+            </details>
           </div>
           <div class="case" id="aluminium" tabindex="-1">
             <div class="case-title">
@@ -315,32 +379,64 @@
               <tr>
                 <th scope="col">Model</th>
                 <th scope="col">Forecast</th>
-                <th scope="col">Measured</th>
+                <th scope="col">Computed</th>
+                <th scope="col">Miss</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <th scope="row">CHGNet</th>
-                <td>−0.415</td>
-                <td>−0.460</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L20-L25" data-lines="20–25" aria-label="CHGNet, Aluminium source lines 20–25">CHGNet</a></th>
+                <td data-label="Forecast">−0.415</td>
+                <td data-label="Computed">−0.460</td>
+                <td data-label="Miss"><span class="miss" style="--gap:11.246%">0.045</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MP-0 small</th>
-                <td>−0.048</td>
-                <td>−0.107</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L74-L79" data-lines="74–79" aria-label="MACE-MP-0 small, Aluminium source lines 74–79">MACE-MP-0 small</a></th>
+                <td data-label="Forecast">−0.048</td>
+                <td data-label="Computed">−0.107</td>
+                <td data-label="Miss"><span class="miss" style="--gap:14.836%">0.059</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MP-0 medium</th>
-                <td>−0.042</td>
-                <td>−0.127</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L128-L133" data-lines="128–133" aria-label="MACE-MP-0 medium, Aluminium source lines 128–133">MACE-MP-0 medium</a></th>
+                <td data-label="Forecast">−0.042</td>
+                <td data-label="Computed">−0.127</td>
+                <td data-label="Miss"><span class="miss" style="--gap:21.097%">0.084</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MPA-0</th>
-                <td>+0.130</td>
-                <td>−0.034</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L182-L187" data-lines="182–187" aria-label="MACE-MPA-0, Aluminium source lines 182–187">MACE-MPA-0</a></th>
+                <td data-label="Forecast">+0.130</td>
+                <td data-label="Computed">−0.034</td>
+                <td data-label="Miss"><span class="miss" style="--gap:41.098%">0.164</span></td>
               </tr>
             </tbody>
             </table>
+            <p class="miss-key">Miss is the absolute gap before rounding. The bars share a 0–0.400 J/m² scale.</p>
+            <details class="precision">
+              <summary>Full precision and sources</summary>
+              <p>Each model links to its archived row. These are errors against a DFT calculation in J/m². Subtract the forecast from the computed error, then take the absolute value. Rounding first can change the last digit.</p>
+              <dl>
+                <div>
+                  <dt>chgnet · lines 20–25</dt>
+                  <dd>Forecast <data value="-0.41513950067796274">-0.41513950067796274</data></dd>
+                  <dd>Computed <data value="-0.46012353033723696">-0.46012353033723696</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mp-small · lines 74–79</dt>
+                  <dd>Forecast <data value="-0.04761797107731405">-0.04761797107731405</data></dd>
+                  <dd>Computed <data value="-0.10696197499554894">-0.10696197499554894</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mp-medium · lines 128–133</dt>
+                  <dd>Forecast <data value="-0.04237031517194151">-0.04237031517194151</data></dd>
+                  <dd>Computed <data value="-0.12675874802530196">-0.12675874802530196</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mpa-0-medium · lines 182–187</dt>
+                  <dd>Forecast <data value="0.13033019580818264">0.13033019580818264</data></dd>
+                  <dd>Computed <data value="-0.03406138209153409">-0.03406138209153409</data></dd>
+                </div>
+              </dl>
+            </details>
           </div>
           <div class="case" id="gold" tabindex="-1">
             <div class="case-title">
@@ -354,32 +450,64 @@
               <tr>
                 <th scope="col">Model</th>
                 <th scope="col">Forecast</th>
-                <th scope="col">Measured</th>
+                <th scope="col">Computed</th>
+                <th scope="col">Miss</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <th scope="row">CHGNet</th>
-                <td>−0.392</td>
-                <td>−0.381</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L26-L31" data-lines="26–31" aria-label="CHGNet, Gold source lines 26–31">CHGNet</a></th>
+                <td data-label="Forecast">−0.392</td>
+                <td data-label="Computed">−0.381</td>
+                <td data-label="Miss"><span class="miss" style="--gap:2.775%">0.011</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MP-0 small</th>
-                <td>+0.145</td>
-                <td>+0.180</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L80-L85" data-lines="80–85" aria-label="MACE-MP-0 small, Gold source lines 80–85">MACE-MP-0 small</a></th>
+                <td data-label="Forecast">+0.145</td>
+                <td data-label="Computed">+0.180</td>
+                <td data-label="Miss"><span class="miss" style="--gap:8.656%">0.035</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MP-0 medium</th>
-                <td>+0.044</td>
-                <td>+0.050</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L134-L139" data-lines="134–139" aria-label="MACE-MP-0 medium, Gold source lines 134–139">MACE-MP-0 medium</a></th>
+                <td data-label="Forecast">+0.044</td>
+                <td data-label="Computed">+0.050</td>
+                <td data-label="Miss"><span class="miss" style="--gap:1.396%">0.006</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MPA-0</th>
-                <td>+0.068</td>
-                <td>+0.083</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L188-L193" data-lines="188–193" aria-label="MACE-MPA-0, Gold source lines 188–193">MACE-MPA-0</a></th>
+                <td data-label="Forecast">+0.068</td>
+                <td data-label="Computed">+0.083</td>
+                <td data-label="Miss"><span class="miss" style="--gap:3.866%">0.015</span></td>
               </tr>
             </tbody>
             </table>
+            <p class="miss-key">Miss is the absolute gap before rounding. The bars share a 0–0.400 J/m² scale.</p>
+            <details class="precision">
+              <summary>Full precision and sources</summary>
+              <p>Each model links to its archived row. These are errors against a DFT calculation in J/m². Subtract the forecast from the computed error, then take the absolute value. Rounding first can change the last digit.</p>
+              <dl>
+                <div>
+                  <dt>chgnet · lines 26–31</dt>
+                  <dd>Forecast <data value="-0.3921447783736003">-0.3921447783736003</data></dd>
+                  <dd>Computed <data value="-0.3810440692886802">-0.3810440692886802</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mp-small · lines 80–85</dt>
+                  <dd>Forecast <data value="0.14530285155874428">0.14530285155874428</data></dd>
+                  <dd>Computed <data value="0.1799273061852511">0.1799273061852511</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mp-medium · lines 134–139</dt>
+                  <dd>Forecast <data value="0.04430406218521142">0.04430406218521142</data></dd>
+                  <dd>Computed <data value="0.04988857439584782">0.04988857439584782</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mpa-0-medium · lines 188–193</dt>
+                  <dd>Forecast <data value="0.06754880942816904">0.06754880942816904</data></dd>
+                  <dd>Computed <data value="0.0830111354080375">0.0830111354080375</data></dd>
+                </div>
+              </dl>
+            </details>
           </div>
           <div class="case" id="calcium" tabindex="-1">
             <div class="case-title">
@@ -393,32 +521,64 @@
               <tr>
                 <th scope="col">Model</th>
                 <th scope="col">Forecast</th>
-                <th scope="col">Measured</th>
+                <th scope="col">Computed</th>
+                <th scope="col">Miss</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <th scope="row">CHGNet</th>
-                <td>−0.060</td>
-                <td>−0.140</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L32-L37" data-lines="32–37" aria-label="CHGNet, Calcium source lines 32–37">CHGNet</a></th>
+                <td data-label="Forecast">−0.060</td>
+                <td data-label="Computed">−0.140</td>
+                <td data-label="Miss"><span class="miss" style="--gap:20.104%">0.080</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MP-0 small</th>
-                <td>+0.063</td>
-                <td>−0.022</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L86-L91" data-lines="86–91" aria-label="MACE-MP-0 small, Calcium source lines 86–91">MACE-MP-0 small</a></th>
+                <td data-label="Forecast">+0.063</td>
+                <td data-label="Computed">−0.022</td>
+                <td data-label="Miss"><span class="miss" style="--gap:21.379%">0.086</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MP-0 medium</th>
-                <td>+0.018</td>
-                <td>−0.071</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L140-L145" data-lines="140–145" aria-label="MACE-MP-0 medium, Calcium source lines 140–145">MACE-MP-0 medium</a></th>
+                <td data-label="Forecast">+0.018</td>
+                <td data-label="Computed">−0.071</td>
+                <td data-label="Miss"><span class="miss" style="--gap:22.269%">0.089</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MPA-0</th>
-                <td>−0.008</td>
-                <td>−0.071</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L194-L199" data-lines="194–199" aria-label="MACE-MPA-0, Calcium source lines 194–199">MACE-MPA-0</a></th>
+                <td data-label="Forecast">−0.008</td>
+                <td data-label="Computed">−0.071</td>
+                <td data-label="Miss"><span class="miss" style="--gap:15.809%">0.063</span></td>
               </tr>
             </tbody>
             </table>
+            <p class="miss-key">Miss is the absolute gap before rounding. The bars share a 0–0.400 J/m² scale.</p>
+            <details class="precision">
+              <summary>Full precision and sources</summary>
+              <p>Each model links to its archived row. These are errors against a DFT calculation in J/m². Subtract the forecast from the computed error, then take the absolute value. Rounding first can change the last digit.</p>
+              <dl>
+                <div>
+                  <dt>chgnet · lines 32–37</dt>
+                  <dd>Forecast <data value="-0.05978118096424321">-0.05978118096424321</data></dd>
+                  <dd>Computed <data value="-0.1401981109112318">-0.1401981109112318</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mp-small · lines 86–91</dt>
+                  <dd>Forecast <data value="0.06331962910196991">0.06331962910196991</data></dd>
+                  <dd>Computed <data value="-0.022198361099496355">-0.022198361099496355</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mp-medium · lines 140–145</dt>
+                  <dd>Forecast <data value="0.01798035842155005">0.01798035842155005</data></dd>
+                  <dd>Computed <data value="-0.07109424228160505">-0.07109424228160505</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mpa-0-medium · lines 194–199</dt>
+                  <dd>Forecast <data value="-0.007693097949959496">-0.007693097949959496</data></dd>
+                  <dd>Computed <data value="-0.070927859330222">-0.070927859330222</data></dd>
+                </div>
+              </dl>
+            </details>
           </div>
           <div class="case" id="nickel" tabindex="-1">
             <div class="case-title">
@@ -432,32 +592,64 @@
               <tr>
                 <th scope="col">Model</th>
                 <th scope="col">Forecast</th>
-                <th scope="col">Measured</th>
+                <th scope="col">Computed</th>
+                <th scope="col">Miss</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <th scope="row">CHGNet</th>
-                <td>−0.262</td>
-                <td>−0.221</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L44-L49" data-lines="44–49" aria-label="CHGNet, Nickel source lines 44–49">CHGNet</a></th>
+                <td data-label="Forecast">−0.262</td>
+                <td data-label="Computed">−0.221</td>
+                <td data-label="Miss"><span class="miss" style="--gap:10.282%">0.041</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MP-0 small</th>
-                <td>+0.313</td>
-                <td>+0.557</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L98-L103" data-lines="98–103" aria-label="MACE-MP-0 small, Nickel source lines 98–103">MACE-MP-0 small</a></th>
+                <td data-label="Forecast">+0.313</td>
+                <td data-label="Computed">+0.557</td>
+                <td data-label="Miss"><span class="miss" style="--gap:61.018%">0.244</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MP-0 medium</th>
-                <td>−0.372</td>
-                <td>−0.145</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L152-L157" data-lines="152–157" aria-label="MACE-MP-0 medium, Nickel source lines 152–157">MACE-MP-0 medium</a></th>
+                <td data-label="Forecast">−0.372</td>
+                <td data-label="Computed">−0.145</td>
+                <td data-label="Miss"><span class="miss" style="--gap:56.763%">0.227</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MPA-0</th>
-                <td>+1.134</td>
-                <td>+0.981</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L206-L211" data-lines="206–211" aria-label="MACE-MPA-0, Nickel source lines 206–211">MACE-MPA-0</a></th>
+                <td data-label="Forecast">+1.134</td>
+                <td data-label="Computed">+0.981</td>
+                <td data-label="Miss"><span class="miss" style="--gap:38.390%">0.154</span></td>
               </tr>
             </tbody>
             </table>
+            <p class="miss-key">Miss is the absolute gap before rounding. The bars share a 0–0.400 J/m² scale.</p>
+            <details class="precision">
+              <summary>Full precision and sources</summary>
+              <p>Each model links to its archived row. These are errors against a DFT calculation in J/m². Subtract the forecast from the computed error, then take the absolute value. Rounding first can change the last digit.</p>
+              <dl>
+                <div>
+                  <dt>chgnet · lines 44–49</dt>
+                  <dd>Forecast <data value="-0.26240209861998653">-0.26240209861998653</data></dd>
+                  <dd>Computed <data value="-0.22127530227248737">-0.22127530227248737</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mp-small · lines 98–103</dt>
+                  <dd>Forecast <data value="0.31260058974388805">0.31260058974388805</data></dd>
+                  <dd>Computed <data value="0.5566709893866961">0.5566709893866961</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mp-medium · lines 152–157</dt>
+                  <dd>Forecast <data value="-0.3718729128122141">-0.3718729128122141</data></dd>
+                  <dd>Computed <data value="-0.1448217056195582">-0.1448217056195582</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mpa-0-medium · lines 206–211</dt>
+                  <dd>Forecast <data value="1.134357458837602">1.134357458837602</data></dd>
+                  <dd>Computed <data value="0.9807986908004778">0.9807986908004778</data></dd>
+                </div>
+              </dl>
+            </details>
           </div>
           <div class="case" id="palladium" tabindex="-1">
             <div class="case-title">
@@ -471,32 +663,64 @@
               <tr>
                 <th scope="col">Model</th>
                 <th scope="col">Forecast</th>
-                <th scope="col">Measured</th>
+                <th scope="col">Computed</th>
+                <th scope="col">Miss</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <th scope="row">CHGNet</th>
-                <td>−0.400</td>
-                <td>−0.369</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L50-L55" data-lines="50–55" aria-label="CHGNet, Palladium source lines 50–55">CHGNet</a></th>
+                <td data-label="Forecast">−0.400</td>
+                <td data-label="Computed">−0.369</td>
+                <td data-label="Miss"><span class="miss" style="--gap:7.876%">0.032</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MP-0 small</th>
-                <td>+0.157</td>
-                <td>+0.237</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L104-L109" data-lines="104–109" aria-label="MACE-MP-0 small, Palladium source lines 104–109">MACE-MP-0 small</a></th>
+                <td data-label="Forecast">+0.157</td>
+                <td data-label="Computed">+0.237</td>
+                <td data-label="Miss"><span class="miss" style="--gap:20.026%">0.080</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MP-0 medium</th>
-                <td>−0.153</td>
-                <td>+0.012</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L158-L163" data-lines="158–163" aria-label="MACE-MP-0 medium, Palladium source lines 158–163">MACE-MP-0 medium</a></th>
+                <td data-label="Forecast">−0.153</td>
+                <td data-label="Computed">+0.012</td>
+                <td data-label="Miss"><span class="miss" style="--gap:41.290%">0.165</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MPA-0</th>
-                <td>+0.100</td>
-                <td>+0.054</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L212-L217" data-lines="212–217" aria-label="MACE-MPA-0, Palladium source lines 212–217">MACE-MPA-0</a></th>
+                <td data-label="Forecast">+0.100</td>
+                <td data-label="Computed">+0.054</td>
+                <td data-label="Miss"><span class="miss" style="--gap:11.655%">0.047</span></td>
               </tr>
             </tbody>
             </table>
+            <p class="miss-key">Miss is the absolute gap before rounding. The bars share a 0–0.400 J/m² scale.</p>
+            <details class="precision">
+              <summary>Full precision and sources</summary>
+              <p>Each model links to its archived row. These are errors against a DFT calculation in J/m². Subtract the forecast from the computed error, then take the absolute value. Rounding first can change the last digit.</p>
+              <dl>
+                <div>
+                  <dt>chgnet · lines 50–55</dt>
+                  <dd>Forecast <data value="-0.40032918671875034">-0.40032918671875034</data></dd>
+                  <dd>Computed <data value="-0.3688249532643737">-0.3688249532643737</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mp-small · lines 104–109</dt>
+                  <dd>Forecast <data value="0.15688014258757416">0.15688014258757416</data></dd>
+                  <dd>Computed <data value="0.2369823424504438">0.2369823424504438</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mp-medium · lines 158–163</dt>
+                  <dd>Forecast <data value="-0.15309107787327222">-0.15309107787327222</data></dd>
+                  <dd>Computed <data value="0.012070641717989883">0.012070641717989883</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mpa-0-medium · lines 212–217</dt>
+                  <dd>Forecast <data value="0.10022639090569167">0.10022639090569167</data></dd>
+                  <dd>Computed <data value="0.05360533885234253">0.05360533885234253</data></dd>
+                </div>
+              </dl>
+            </details>
           </div>
           <div class="case" id="platinum" tabindex="-1">
             <div class="case-title">
@@ -510,32 +734,64 @@
               <tr>
                 <th scope="col">Model</th>
                 <th scope="col">Forecast</th>
-                <th scope="col">Measured</th>
+                <th scope="col">Computed</th>
+                <th scope="col">Miss</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <th scope="row">CHGNet</th>
-                <td>−0.530</td>
-                <td>−0.334</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L56-L61" data-lines="56–61" aria-label="CHGNet, Platinum source lines 56–61">CHGNet</a></th>
+                <td data-label="Forecast">−0.530</td>
+                <td data-label="Computed">−0.334</td>
+                <td data-label="Miss"><span class="miss" style="--gap:48.964%">0.196</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MP-0 small</th>
-                <td>+0.219</td>
-                <td>+0.616</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L110-L115" data-lines="110–115" aria-label="MACE-MP-0 small, Platinum source lines 110–115">MACE-MP-0 small</a></th>
+                <td data-label="Forecast">+0.219</td>
+                <td data-label="Computed">+0.616</td>
+                <td data-label="Miss"><span class="miss" style="--gap:99.226%">0.397</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MP-0 medium</th>
-                <td>−0.203</td>
-                <td>−0.033</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L164-L169" data-lines="164–169" aria-label="MACE-MP-0 medium, Platinum source lines 164–169">MACE-MP-0 medium</a></th>
+                <td data-label="Forecast">−0.203</td>
+                <td data-label="Computed">−0.033</td>
+                <td data-label="Miss"><span class="miss" style="--gap:42.416%">0.170</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MPA-0</th>
-                <td>+0.185</td>
-                <td>+0.391</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L218-L223" data-lines="218–223" aria-label="MACE-MPA-0, Platinum source lines 218–223">MACE-MPA-0</a></th>
+                <td data-label="Forecast">+0.185</td>
+                <td data-label="Computed">+0.391</td>
+                <td data-label="Miss"><span class="miss" style="--gap:51.374%">0.205</span></td>
               </tr>
             </tbody>
             </table>
+            <p class="miss-key">Miss is the absolute gap before rounding. The bars share a 0–0.400 J/m² scale.</p>
+            <details class="precision">
+              <summary>Full precision and sources</summary>
+              <p>Each model links to its archived row. These are errors against a DFT calculation in J/m². Subtract the forecast from the computed error, then take the absolute value. Rounding first can change the last digit.</p>
+              <dl>
+                <div>
+                  <dt>chgnet · lines 56–61</dt>
+                  <dd>Forecast <data value="-0.5298418512343925">-0.5298418512343925</data></dd>
+                  <dd>Computed <data value="-0.33398408352261466">-0.33398408352261466</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mp-small · lines 110–115</dt>
+                  <dd>Forecast <data value="0.21884267025760312">0.21884267025760312</data></dd>
+                  <dd>Computed <data value="0.6157456393640977">0.6157456393640977</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mp-medium · lines 164–169</dt>
+                  <dd>Forecast <data value="-0.20299211587384822">-0.20299211587384822</data></dd>
+                  <dd>Computed <data value="-0.033329108127089224">-0.033329108127089224</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mpa-0-medium · lines 218–223</dt>
+                  <dd>Forecast <data value="0.18506853164544743">0.18506853164544743</data></dd>
+                  <dd>Computed <data value="0.3905650882789753">0.3905650882789753</data></dd>
+                </div>
+              </dl>
+            </details>
           </div>
           <div class="case" id="strontium" tabindex="-1">
             <div class="case-title">
@@ -549,38 +805,70 @@
               <tr>
                 <th scope="col">Model</th>
                 <th scope="col">Forecast</th>
-                <th scope="col">Measured</th>
+                <th scope="col">Computed</th>
+                <th scope="col">Miss</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <th scope="row">CHGNet</th>
-                <td>−0.090</td>
-                <td>−0.157</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L62-L67" data-lines="62–67" aria-label="CHGNet, Strontium source lines 62–67">CHGNet</a></th>
+                <td data-label="Forecast">−0.090</td>
+                <td data-label="Computed">−0.157</td>
+                <td data-label="Miss"><span class="miss" style="--gap:16.849%">0.067</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MP-0 small</th>
-                <td>−0.022</td>
-                <td>−0.087</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L116-L121" data-lines="116–121" aria-label="MACE-MP-0 small, Strontium source lines 116–121">MACE-MP-0 small</a></th>
+                <td data-label="Forecast">−0.022</td>
+                <td data-label="Computed">−0.087</td>
+                <td data-label="Miss"><span class="miss" style="--gap:16.246%">0.065</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MP-0 medium</th>
-                <td>−0.029</td>
-                <td>−0.101</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L170-L175" data-lines="170–175" aria-label="MACE-MP-0 medium, Strontium source lines 170–175">MACE-MP-0 medium</a></th>
+                <td data-label="Forecast">−0.029</td>
+                <td data-label="Computed">−0.101</td>
+                <td data-label="Miss"><span class="miss" style="--gap:17.956%">0.072</span></td>
               </tr>
               <tr>
-                <th scope="row">MACE-MPA-0</th>
-                <td>−0.045</td>
-                <td>−0.078</td>
+                <th scope="row"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L224-L229" data-lines="224–229" aria-label="MACE-MPA-0, Strontium source lines 224–229">MACE-MPA-0</a></th>
+                <td data-label="Forecast">−0.045</td>
+                <td data-label="Computed">−0.078</td>
+                <td data-label="Miss"><span class="miss" style="--gap:8.246%">0.033</span></td>
               </tr>
             </tbody>
             </table>
+            <p class="miss-key">Miss is the absolute gap before rounding. The bars share a 0–0.400 J/m² scale.</p>
+            <details class="precision">
+              <summary>Full precision and sources</summary>
+              <p>Each model links to its archived row. These are errors against a DFT calculation in J/m². Subtract the forecast from the computed error, then take the absolute value. Rounding first can change the last digit.</p>
+              <dl>
+                <div>
+                  <dt>chgnet · lines 62–67</dt>
+                  <dd>Forecast <data value="-0.09008437317100348">-0.09008437317100348</data></dd>
+                  <dd>Computed <data value="-0.15747987359463753">-0.15747987359463753</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mp-small · lines 116–121</dt>
+                  <dd>Forecast <data value="-0.022041306741885064">-0.022041306741885064</data></dd>
+                  <dd>Computed <data value="-0.0870239622442403">-0.0870239622442403</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mp-medium · lines 170–175</dt>
+                  <dd>Forecast <data value="-0.029240132846654058">-0.029240132846654058</data></dd>
+                  <dd>Computed <data value="-0.1010654133526348">-0.1010654133526348</data></dd>
+                </div>
+                <div>
+                  <dt>mace-mpa-0-medium · lines 224–229</dt>
+                  <dd>Forecast <data value="-0.04512516929796441">-0.04512516929796441</data></dd>
+                  <dd>Computed <data value="-0.07810802206758338">-0.07810802206758338</data></dd>
+                </div>
+              </dl>
+            </details>
           </div>
           </div>
           <!-- /copper:table -->
         </div>
         <div class="interpretation">
-          <p>Across 36 cases, forecast and measured errors tracked each other <b>(r = 0.906, material-clustered 95% interval 0.82–0.96, permutation average 0.44, significant for three of the four models)</b>.</p>
+          <p>Across 36 cases, forecast and computed errors tracked each other <b>(r = 0.906, material-clustered 95% interval 0.82–0.96, permutation average 0.44, significant for three of the four models)</b>.</p>
           <p>Shuffling the metals within each model still gives a positive correlation because models differ in scale. MACE-MP-0 medium alone fell short of significance (r = 0.47, p = 0.10, nine metals). <a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L231-L296">Check the statistics</a>.</p>
         </div>
       </section>
@@ -621,7 +909,7 @@
         </div>
         <ul>
           <li><a href="/articles/a-smooth-environment-resolved-error-field/">Read the complete study</a></li>
-          <li><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L12-L230">All 36 signed errors and forecasts</a></li>
+          <li><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json#L12-L230">All 36 signed errors and forecasts</a><small>alexwelcing/lupine-rhizo · f8a8445 · statistical_hardening.json</small></li>
           <li><a href="https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/envfield_experiment/report.json">Separate CHGNet correction record</a></li>
           <li><a href="/results/">Every result, including failures</a></li>
         </ul>

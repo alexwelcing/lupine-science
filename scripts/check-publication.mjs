@@ -104,7 +104,27 @@ try {
         await page.locator('.section-heading a[href="#platinum"]').click();
         await page.locator('#platinum table').waitFor({ state: 'visible' });
         assert.equal(await page.locator('input:checked').getAttribute('value'), 'Pt');
+        assert.ok(await page.locator('.scatter svg').evaluate(svg => {
+          const title = svg.querySelector(':scope > text')?.getBoundingClientRect();
+          const axes = svg.querySelector('.axes')?.getBoundingClientRect();
+          return title && axes && title.top >= svg.getBoundingClientRect().top && title.bottom < axes.top;
+        }), 'the computed axis title stays above the plot and clear of its grid');
         await page.locator('.comparisons').screenshot({ path: `${output}/comparison-${width}.png` });
+        const platinum = page.locator('#platinum');
+        const small = platinum.locator('tbody tr').nth(1);
+        assert.equal(await small.locator('.miss').innerText(), '0.397');
+        assert.match(await small.locator('a').getAttribute('href') ?? '', /#L110-L115$/);
+        await platinum.locator('.precision summary').press('Space');
+        assert.deepEqual(await platinum.locator('dl > div').nth(1).locator('data:visible').allTextContents(),
+          ['0.21884267025760312', '0.6157456393640977']);
+        await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+        assert.ok(await page.locator('.selector label, #platinum tbody a').evaluateAll(nodes =>
+          nodes.every(node => {
+            const box = node.getBoundingClientRect();
+            return box.left >= 0 && box.right <= innerWidth && box.height >= 44;
+          })));
+        await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
       }
       const problems = await page.evaluate(() => {
         const issues = [];
@@ -208,6 +228,15 @@ try {
     const row = fallback.locator('a[aria-label="CrFeCoNi, OpenMX source for MACE-MPA-0 medium"]');
     const box = await row.boundingBox();
     assert.ok(box && box.width >= 44 && box.height >= 44);
+    await fallback.goto('/studies/copper-110/#silver');
+    assert.equal(await fallback.locator('table[data-metal] tbody a:visible').count(), 36);
+    await fallback.locator('#silver .precision summary').press('Enter');
+    assert.equal(await fallback.locator('#silver .precision data:visible').count(), 8);
+    assert.equal(await fallback.locator('#silver .miss').nth(1).innerText(), '0.081');
+    await fallback.emulateMedia({ media: 'print' });
+    assert.equal(await fallback.locator('#inputs tbody tr:visible').count(), 3);
+    assert.equal(await fallback.locator('.reading strong:visible').count(), 1);
+    assert.equal(await fallback.locator('table[data-metal] tbody a[data-lines]:visible').count(), 36);
     await fallback.close();
     const conference = '/articles/tms-2027-measuring-what-we-can-trust/';
     const motion = await browser.newPage({

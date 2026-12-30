@@ -15,16 +15,21 @@ function display(value) {
   return (value < 0 ? '−' : '+') + Math.abs(value).toFixed(3);
 }
 // Equal scales, from −0.6 to +1.2 in both directions, 200px per J/m².
-const models = ['CHGNet', 'MACE-MP-0 small', 'MACE-MP-0 medium', 'MACE-MPA-0'];
+const modelIds = {
+  CHGNet: 'chgnet', 'MACE-MP-0 small': 'mace-mp-small',
+  'MACE-MP-0 medium': 'mace-mp-medium', 'MACE-MPA-0': 'mace-mpa-0-medium'
+};
+const models = Object.keys(modelIds);
 const points = [];
 const inputs = [];
 const panels = [];
 // Each row in the pinned JSON spans six lines, ordered by model, then symbol.
-const symbols = Object.keys(metals).sort();
+const symbols = Object.keys(names).sort();
 function recordFor(symbol, model) {
   const start = 14 + 6 * (models.indexOf(model) * symbols.length + symbols.indexOf(symbol));
-  return record + '#L' + start + '-L' + (start + 5);
+  return { href: record + '#L' + start + '-L' + (start + 5), lines: start + '–' + (start + 5) };
 }
+const missScale = 0.4; // Same upper bound in J/m² for every metal.
 const deviations = [];
 for (const [symbol, name] of Object.entries(names)) {
   const slug = name.toLowerCase();
@@ -40,17 +45,27 @@ for (const [symbol, name] of Object.entries(names)) {
   const [largestModel, gap] = pairs.map(([key, [x, y]]) => [key, Math.abs(y - x)])
     .sort((a, b) => b[1] - a[1])[0];
   inputs.push(`              <label><input type="radio" name="metal" value="${symbol}" aria-label="${symbol} ${name}"${symbol === 'Cu' ? ' checked' : ''}><span>${symbol}<small>${name}</small></span></label>`);
+  const values = [];
   const rows = models.map(model => {
-    const [forecast, measured] = metals[symbol][model];
+    const [forecast, computed] = metals[symbol][model];
+    const miss = Math.abs(computed - forecast);
+    if (miss > missScale) throw new RangeError('Miss outside comparison scale');
+    const { href, lines } = recordFor(symbol, model);
     const x = (178 + forecast * 200).toFixed(2);
-    const y = (260 - measured * 200).toFixed(2);
+    const y = (260 - computed * 200).toFixed(2);
     deviations.push(`                <line data-symbol="${symbol}" x1="${x}" x2="${x}" y1="${(260 - forecast * 200).toFixed(2)}" y2="${y}"/>`);
     points.push(`              <circle data-symbol="${symbol}" cx="${x}" cy="${y}" r="4"/>`);
+    values.push(`                <div>
+                  <dt>${modelIds[model]} · lines ${lines}</dt>
+                  <dd>Forecast <data value="${forecast}">${forecast}</data></dd>
+                  <dd>Computed <data value="${computed}">${computed}</data></dd>
+                </div>`);
     return `
               <tr>
-                <th scope="row">${model}</th>
-                <td>${display(forecast)}</td>
-                <td>${display(measured)}</td>
+                <th scope="row"><a href="${href}" data-lines="${lines}" aria-label="${model}, ${name} source lines ${lines}">${model}</a></th>
+                <td data-label="Forecast">${display(forecast)}</td>
+                <td data-label="Computed">${display(computed)}</td>
+                <td data-label="Miss"><span class="miss" style="--gap:${(miss / missScale * 100).toFixed(3)}%">${miss.toFixed(3)}</span></td>
               </tr>`;
   }).join('');
   panels.push(`          <div class="case" id="${slug}" tabindex="-1">
@@ -58,19 +73,28 @@ for (const [symbol, name] of Object.entries(names)) {
               <h3>${name} (110)</h3>
               <a class="permalink" href="#${slug}" aria-label="Link to the ${slug} comparison">Permalink</a>
             </div>
-            <p class="case-note">${direction} The largest miss was <a title="See the values in the published record" href="${recordFor(symbol, largestModel)}">${gap.toFixed(3)} J/m² for <span>${largestModel}</span></a>.</p>
+            <p class="case-note">${direction} The largest miss was <a title="See the values in the published record" href="${recordFor(symbol, largestModel).href}">${gap.toFixed(3)} J/m² for <span>${largestModel}</span></a>.</p>
             <table data-metal="${symbol}">
             <caption><span class="sr-only">${name} (110) · </span>Signed error · Model − DFT · J/m²</caption>
             <thead>
               <tr>
                 <th scope="col">Model</th>
                 <th scope="col">Forecast</th>
-                <th scope="col">Measured</th>
+                <th scope="col">Computed</th>
+                <th scope="col">Miss</th>
               </tr>
             </thead>
             <tbody>${rows}
             </tbody>
             </table>
+            <p class="miss-key">Miss is the absolute gap before rounding. The bars share a 0–${missScale.toFixed(3)} J/m² scale.</p>
+            <details class="precision">
+              <summary>Full precision and sources</summary>
+              <p>Each model links to its archived row. These are errors against a DFT calculation in J/m². Subtract the forecast from the computed error, then take the absolute value. Rounding first can change the last digit.</p>
+              <dl>
+${values.join('\n')}
+              </dl>
+            </details>
           </div>`);
 }
 const html = `          <fieldset hidden>
@@ -80,7 +104,7 @@ ${inputs.join('\n')}
             </div>
           </fieldset>
           <figure class="scatter">
-            <svg viewBox="0 0 448 445" role="img" aria-label="Measured error versus forecast for all 36 cases. Dots cluster near the diagonal with exceptions including platinum and nickel.">
+            <svg viewBox="0 -16 448 461" role="img" aria-label="Computed model minus DFT error versus forecast for all 36 cases. Dots cluster near the diagonal with exceptions including platinum and nickel.">
               <path class="grid" d="M58 20H418V380H58Z M58 140H418 M298 20V380"/>
               <path class="axes" d="M58 260H418 M178 20V380"/>
               <path class="diagonal" d="M58 380L418 20"/>
@@ -91,7 +115,7 @@ ${inputs.join('\n')}
               <g text-anchor="end">
                 <text x="49" y="385">−0.6</text><text x="49" y="265">0</text><text x="49" y="145">+0.6</text><text x="49" y="25">+1.2</text>
               </g>
-              <text x="70" y="44">Measured · J/m²</text>
+              <text x="58" y="4">Computed · J/m²</text>
               <g class="deviations">
 ${deviations.join('\n')}
               </g>
