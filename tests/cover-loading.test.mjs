@@ -110,6 +110,7 @@ test('the release check verifies both image sizes and detects a cached styleshee
     '/marketing.css', '/cut.css', '/marketing-motion.js', '/crystal.mjs']) assert.ok(calls.includes(key), key);
   assert.ok(calls.includes('/assets/alloy/series.svg'));
   assert.ok(calls.includes('/assets/alloy/order.svg'));
+  assert.ok(calls.some(path => /^\/assets\/copper\/study-[a-f0-9]{16}\.css$/.test(path)));
   assert.ok(calls.includes('/assets/alloy/study.css'));
   assert.ok(calls.includes('/assets/elastic/cells.svg'));
   assert.ok(calls.includes('/assets/elastic/results.css'));

@@ -12,7 +12,7 @@ export async function checkEdition(request) {
     const local = read(page + 'index.html');
     const publicCopy = await request(page);
     if (!local.equals(publicCopy)) throw new Error(page + ' has not reached the built revision. Wait before checking assets.');
-    for (const [, path] of local.toString().matchAll(/(\/(?:articles\/styles\.css|offset\/[a-z-]+\.(?:avif|css|js)|marketing(?:\.css|-motion\.js)|cut\.css|crystal\.mjs|media\/[a-z-]+\.(?:svg|webp|mp4)|assets\/(?:copper|elastic|alloy)\/[a-z-]+\.(?:avif|js|css|svg))\?v=[a-f0-9]+)/g)) {
+    for (const [, path] of local.toString().matchAll(/(\/(?:articles\/styles\.css|offset\/[a-z-]+\.(?:avif|css|js)|marketing(?:\.css|-motion\.js)|cut\.css|crystal\.mjs|media\/[a-z-]+\.(?:svg|webp|mp4)|assets\/(?:copper|elastic|alloy)\/[a-z0-9-]+\.(?:avif|js|css|svg))\?v=[a-f0-9]+)/g)) {
       files.add(path);
     }
   }
