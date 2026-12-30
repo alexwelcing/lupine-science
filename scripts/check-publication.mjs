@@ -228,15 +228,33 @@ try {
     const row = fallback.locator('a[aria-label="CrFeCoNi, OpenMX source for MACE-MPA-0 medium"]');
     const box = await row.boundingBox();
     assert.ok(box && box.width >= 44 && box.height >= 44);
+    // A failed screen image must not remove the cutaway from the printed method.
+    await fallback.route('**/assets/copper/*.avif*', route => route.abort());
     await fallback.goto('/studies/copper-110/#silver');
     assert.equal(await fallback.locator('table[data-metal] tbody a:visible').count(), 36);
     await fallback.locator('#silver .precision summary').press('Enter');
     assert.equal(await fallback.locator('#silver .precision data:visible').count(), 8);
     assert.equal(await fallback.locator('#silver .miss').nth(1).innerText(), '0.081');
     await fallback.emulateMedia({ media: 'print' });
+    assert.equal(await fallback.locator('#inputs img:visible').count(), 0);
+    assert.equal(await fallback.locator('#inputs .print-facet:visible').count(), 1);
+    assert.ok(await fallback.locator('.print-facet use[href="#cu-plane"]').evaluateAll(planes =>
+      planes.length === 4 && planes.every(plane => plane.getBoundingClientRect().width > 0)));
     assert.equal(await fallback.locator('#inputs tbody tr:visible').count(), 3);
     assert.equal(await fallback.locator('.reading strong:visible').count(), 1);
     assert.equal(await fallback.locator('table[data-metal] tbody a[data-lines]:visible').count(), 36);
+    await fallback.emulateMedia({ media: 'screen' });
+    const methodSummary = fallback.locator('#inputs > summary');
+    const focusOutline = () => methodSummary.evaluate(el => getComputedStyle(el).outlineStyle);
+    await methodSummary.press('Enter');
+    assert.equal(await fallback.locator('#inputs .print-facet:visible').count(), 0);
+    assert.equal(await fallback.locator('#inputs img:visible').count(), 1);
+    assert.notEqual(await focusOutline(), 'none');
+    await fallback.emulateMedia({ media: 'print' });
+    assert.equal(await focusOutline(), 'none');
+    assert.equal(await fallback.locator('#inputs .print-facet:visible').count(), 1);
+    await fallback.emulateMedia({ media: 'screen' });
+    assert.notEqual(await focusOutline(), 'none');
     await fallback.close();
     const conference = '/articles/tms-2027-measuring-what-we-can-trust/';
     const motion = await browser.newPage({

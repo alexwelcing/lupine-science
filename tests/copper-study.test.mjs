@@ -10,6 +10,22 @@ const { document } = new JSDOM(read('public/studies/copper-110/index.html')).win
 const text = selector => document.querySelector(selector).textContent;
 const path = '/studies/copper-110/';
 
+test('the printable cutaway uses embedded geometry independent of the lazy screen image', () => {
+  const image = document.querySelector('#inputs figure img');
+  const plate = document.querySelector('#inputs figure svg.print-facet[role="img"]');
+  assert.equal(image.getAttribute('loading'), 'lazy');
+  assert.equal(plate.getAttribute('display'), 'none');
+  assert.equal(plate.getAttribute('aria-label'), image.alt);
+  assert.equal(plate.querySelector('text').textContent, 'Cu (110)');
+  assert.equal(plate.querySelectorAll('use[href="#cu-plane"]').length, 4);
+  assert.equal(plate.querySelectorAll('image, foreignObject, script').length, 0);
+  for (const use of plate.querySelectorAll('use')) {
+    const id = use.getAttribute('href');
+    assert.match(id, /^#cu-[a-z]+$/);
+    assert.ok(plate.querySelector('defs ' + id));
+  }
+});
+
 test('the nine-metal panel pins the public forecast record and includes all 36 pairs without JS', () => {
   assert.equal(source, 'https://github.com/alexwelcing/lupine-rhizo/blob/f8a8445aced9b43439cf0b135b6a23dcb5cd9b5e/data/y_matrix_runs/analysis/statistical_hardening.json');
   // Compare against part1_blind_gamma110.cells before updating the digest.

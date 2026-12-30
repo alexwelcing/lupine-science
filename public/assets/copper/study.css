@@ -286,6 +286,9 @@ button.permalink::before {
   .actual-mark::before, .forecast-mark::before, .bars i { border: 2px solid ButtonText; }
 }
 @media print {
+  .method summary:focus-visible { outline: none; }
+  .method img { display: none; }
+  .print-facet { display: block; width: 100%; height: auto; }
   .skip, .comparisons fieldset, .reveal summary, .scale, .scatter .deviations, .scatter figcaption span { display: none; }
   .forecast, .forecast * { color: black !important; background: white; }
   .reveal::details-content, .method::details-content { content-visibility: visible; }

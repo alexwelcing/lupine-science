@@ -23,7 +23,7 @@
   <link rel="preload" href="/fonts/newsreader-plate.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/newsreader-plate-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/copper/edition.css?v=3a4ddf820d302182">
-  <link rel="stylesheet" href="/assets/copper/study.css?v=01f53bd8540c2120">
+  <link rel="stylesheet" href="/assets/copper/study.css?v=d8eb274352e4513c">
   <script defer src="/assets/copper/edition.js?v=3bd60de888269a78"></script>
   <script defer src="/assets/copper/compare.js?v=9d8100a63f79361d"></script>
 </head>
@@ -90,6 +90,36 @@
         <div class="method-body">
           <figure>
             <img loading="lazy" src="/assets/copper/facet.avif?v=8be6a04677f9b1e9" srcset="/assets/copper/small.avif?v=b940836eab600ae1 740w, /assets/copper/facet.avif?v=8be6a04677f9b1e9 1300w" sizes="(max-width: 760px) 90vw, 43vw" width="1300" height="1040" alt="The top rows of copper atoms sit above three deeper layers.">
+            <!-- Print can start before the lazy cutaway decodes. Use a local vector plate with the same lifted face. -->
+            <svg class="print-facet" display="none" viewBox="0 0 304 276" role="img" aria-label="The top rows of copper atoms sit above three deeper layers.">
+              <defs>
+                <radialGradient id="cu-face" cx=".32" cy=".28" r=".74">
+                  <stop stop-color="#fff5d9"/><stop offset=".55" stop-color="#ec9a55"/><stop offset="1" stop-color="#a14220"/>
+                </radialGradient>
+                <radialGradient id="cu-base" cx=".32" cy=".28" r=".74">
+                  <stop stop-color="#adb8bf"/><stop offset=".55" stop-color="#44566a"/><stop offset="1" stop-color="#172233"/>
+                </radialGradient>
+                <circle id="cu-site" r="14"/>
+                <g id="cu-row">
+                  <use href="#cu-site"/><use href="#cu-site" x="28" y="6"/><use href="#cu-site" x="56" y="12"/>
+                  <use href="#cu-site" x="84" y="18"/><use href="#cu-site" x="112" y="24"/>
+                  <use href="#cu-site" x="140" y="30"/><use href="#cu-site" x="168" y="36"/>
+                </g>
+                <g id="cu-plane">
+                  <use href="#cu-row"/><use href="#cu-row" x="-22" y="14"/><use href="#cu-row" x="-44" y="28"/>
+                  <use href="#cu-row" x="-66" y="42"/><use href="#cu-row" x="-88" y="56"/>
+                </g>
+              </defs>
+              <!-- Alternating (110) planes shift by half of each in-plane step. -->
+              <g fill="url(#cu-base)" stroke="white" stroke-width=".8">
+                <use href="#cu-plane" x="113" y="162"/>
+                <use href="#cu-plane" x="110" y="137"/>
+                <use href="#cu-plane" x="113" y="132"/>
+              </g>
+              <use href="#cu-plane" x="110" y="24" fill="url(#cu-face)" stroke="#7a301b"/>
+              <path d="M278 28v12" stroke="#7a301b"/>
+              <text x="296" y="21" text-anchor="end" font-size="16" fill="#7a301b">Cu (110)</text>
+            </svg>
             <figcaption>Illustration of a face-centered cubic lattice. We’ve lifted and brightened the (110) layer to show the cut.</figcaption>
           </figure>
           <div>
