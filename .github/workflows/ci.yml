@@ -74,7 +74,11 @@ jobs:
       - uses: actions/checkout@v4
       - *node
       - *deps
-      - run: npm run test:release
+      # Check the built disclosures and keep retired private routes out of Pages.
+      - run: >-
+          npm run test:release --
+          tests/front-door-structure.test.mjs tests/theorem-count.test.mjs
+          tests/atlas-claims-retired.test.mjs tests/venture-retired.test.mjs
 
   visual:
     name: Publication visual checks
