@@ -12,7 +12,7 @@
     "lint": "node scripts/lint.mjs",
     "typecheck": "tsc -p tsconfig.ci.json",
     "visual": "node scripts/check-publication.mjs",
-    "test:release": "node --test tests/pages-deploy.test.mjs tests/copper-study.test.mjs tests/elastic-directions.test.mjs tests/alloy-study.test.mjs",
+    "test:release": "node --test tests/pages-deploy.test.mjs tests/copper-study.test.mjs tests/elastic-directions.test.mjs tests/alloy-study.test.mjs tests/article-rendering-security.test.mjs tests/discovery-copy.test.mjs",
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.mjs\"",
     "verify": "node scripts/check-static.mjs && node scripts/verify-article-images.mjs && node scripts/verify-motion-manifests.mjs && node scripts/perf-budget.mjs",
     "smoke": "node scripts/smoke-live.mjs",

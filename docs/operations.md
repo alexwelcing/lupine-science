@@ -9,11 +9,13 @@ branch previews are served by Pages.
 The six required checks run on pull requests and pushes to `main`. A feature
 branch push with no PR starts no jobs. Updating an open PR runs the checks again.
 
-- **Build site** builds once, checks the static site and rejects drift from
+- **Build site** builds once and runs `npm run verify` for static files,
+  article images, motion manifests and page budgets. It rejects drift from
   committed `public/` before uploading the Pages artifact.
 - **Lint**, **Type check** and **Unit tests** run independently. The release
   tests cover Pages routing and upload errors, the correction and dates,
-  copper precision and print, and the alloy evidence boundaries.
+  copper precision and print, alloy evidence boundaries, public claims and
+  safe article rendering.
 - **Publication visual checks** uses the runner's Chrome at 390 px for Research
   and the copper reader, including keyboard navigation and a script-free
   print check with the screen image blocked.
@@ -22,9 +24,10 @@ branch push with no PR starts no jobs. Updating an open PR runs the checks again
   health, share images and PDF file boundaries. PDF layout and text extraction
   remain local reviews.
 
-Jobs that need packages use `npm ci --omit=dev --ignore-scripts`. For a
-broader local audit with development dependencies, use `npm test`, `npm run verify`,
-`npm run visual` and `npm run smoke`. For media work use the local commands
+Jobs that need packages use `npm ci --omit=dev --ignore-scripts`. Keep the
+full `npm test` suite in the local pre-merge review with development dependencies.
+Use `npm run visual` and `npm run smoke` for the broader browser and live audits.
+For media work use the local commands
 `npm run audit:audio`, `npm run review:videos` and `npm run review:images`.
 
 **Deploy** requires all six checks. Same-repository, non-bot PRs with a
