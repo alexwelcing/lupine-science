@@ -53,8 +53,8 @@ test('only main pushes and eligible non-main PR heads reach Pages', () => {
     "${{ github.event.pull_request.head.sha || github.sha }}");
 });
 
-test('deploy still requires both check matrices and only a main push may purge', () => {
-  assert.match(deploy, /^    needs: \[build, source, publication\]$/m);
+test('deploy still requires all six checks and only a main push may purge', () => {
+  assert.match(deploy, /^    needs: \[build, lint, types, unit, visual, smoke\]$/m);
   assert.doesNotMatch(deploy, /continue-on-error:|actions\/checkout/);
   assert.match(deploy, /Purge lupine\.science cache\n        if: github\.event_name == 'push'\n/);
   const steps = workflow.split(/\n      - (?:name: |uses: )/);

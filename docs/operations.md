@@ -6,25 +6,35 @@ branch previews are served by Pages.
 
 ## CI
 
-One workflow, `.github/workflows/ci.yml`, a few minutes end to end:
+The six required checks run on pull requests and pushes to `main`. A feature
+branch push with no PR starts no jobs. Updating an open PR runs the checks again.
 
-1. **Build site**: `npm ci`, `npm run build`, `npm run lint`, `npm run verify`
-   (static checks and the perf budget), then upload `public/` as the `site`
-   artifact.
-2. **Deploy**: ships that exact artifact to Cloudflare Pages. Pull requests from
-   this repository get a preview URL (in the run summary and the PR's
-   deployments). A push to `main` deploys production, attempts to purge the
-   `lupine.science` cache, and checks `/health`. Fork and bot pull requests
-   never reach deploy credentials, and the deploy job never runs repository
-   code.
+- **Build site** builds once, checks the static site and rejects drift from
+  committed `public/` before uploading the Pages artifact.
+- **Lint**, **Type check** and **Unit tests** run independently. The release
+  tests cover Pages routing and upload errors, the correction and dates,
+  copper precision and print, and the alloy evidence boundaries.
+- **Publication visual checks** uses the runner's Chrome at 390 px for Research
+  and the copper reader, including keyboard navigation and a script-free
+  print check with the screen image blocked.
+- **Publication route, media, PDF, and OG smoke checks** compares core HTML
+  and versioned assets in the downloaded artifact with the checkout. It checks
+  health, share images and PDF file boundaries. PDF layout and text extraction
+  remain local reviews.
 
-Film, narration-audio and image-text review is `.github/workflows/media-review.yml`.
-It runs only when a pull request touches media, and it never blocks merging or
-deploying. Run it on demand from the Actions tab.
+Jobs that need packages use `npm ci --omit=dev --ignore-scripts`. For a
+broader local audit with development dependencies, use `npm test`, `npm run verify`,
+`npm run visual` and `npm run smoke`. For media work use the local commands
+`npm run audit:audio`, `npm run review:videos` and `npm run review:images`.
 
-`npm run ci` polls the newest run for your branch and prints a per-job
-breakdown (`--once`, `--branch main`, `--sha <sha>`). CI also runs lint,
-type checking, unit tests and the publication visual and smoke checks.
+**Deploy** requires all six checks. Same-repository, non-bot PRs with a
+non-main head deploy a public preview, including drafts. A push to `main`
+deploys production and attempts a cache purge. The deploy job downloads the
+built artifact without a checkout and requires a successful upload with a
+Pages URL before checking `/health`.
+
+`npm run ci` polls the newest run for a branch and prints a per-job breakdown
+(`--once`, `--branch main`, `--sha <sha>`).
 
 ## Verify the public edition
 
@@ -85,12 +95,10 @@ Required secrets:
 - `CLOUDFLARE_API_TOKEN`
 - `CLOUDFLARE_ACCOUNT_ID`
 
-Store both as GitHub Actions secrets (repository secrets, or secrets scoped to
-the `preview` and `production` environments). Never place their values in
-`wrangler.toml`, workflow YAML, checked-in `.env` files, comments, or logs. The
-Cloudflare token needs only the Pages permission required to deploy the
-`lupine-science` project. The `production` environment allows deployments from
-`main` only; there is no approval gate.
+The job uses existing GitHub Actions secrets only in the upload and
+production purge steps. It references no GitHub environment. Never place
+secret values in files or logs. Cache purge can fail independently of upload.
+Check the actual files even after a successful deploy.
 
 The site is static files only: there is no Pages Functions worker and no
 password-walled path. Decks are shared privately and are not part of this

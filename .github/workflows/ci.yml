@@ -1,9 +1,6 @@
 name: CI
 
-# One path from commit to site: build, check, deploy. Pull requests get a
-# preview; main goes straight to production. Film, audio and image review
-# lives in media-review.yml and runs only when media changes.
-
+# One checked-in edition. Feature pushes are inert until there is a PR.
 on:
   push:
     branches: [main]
@@ -23,109 +20,100 @@ jobs:
   build:
     name: Build site
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - &node
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-
-      - run: npm ci
-
-      # No build step renders in Chromium since the deck PDF left the site
-      # (2026-11-13); the install stays so a browser-backed build step can be
-      # added without a CI change.
-      - run: npx --yes playwright@1.61.1 install chromium
-
+      - &deps
+        run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
       - run: npm run build
-      - run: npm run lint
-      - run: npm run verify
-
+      - run: node scripts/check-static.mjs
+      # The parallel browser and unit jobs read the committed public tree.
+      - name: Require committed output
+        run: |
+          git diff --exit-code -- public/
+          test -z "$(git ls-files --others --exclude-standard -- public/)"
       - uses: actions/upload-artifact@v4
         with:
           name: site
           path: public/
           include-hidden-files: true
+          compression-level: 0
           retention-days: 7
 
-  source:
-    name: ${{ matrix.gate }}
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
-    timeout-minutes: 12
-    strategy:
-      fail-fast: false
-      matrix:
-        gate: [Lint, Type check, Unit tests]
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-      - run: npm ci
-      - if: matrix.gate == 'Lint'
-        run: npm run lint
-      - if: matrix.gate == 'Type check'
-        run: npm run typecheck
-      - if: matrix.gate == 'Unit tests'
-        run: |
-          git fetch --depth=1 origin 4641d96269617a365346b4ff7feead54f026c6a9
-          sudo apt-get update
-          sudo apt-get install --yes ffmpeg poppler-utils
-          npx --yes playwright@1.61.1 install chromium
-          npm run build
-          npm test
+      - run: npm run lint
 
-  publication:
-    name: ${{ matrix.gate }}
+  types:
+    name: Type check
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - *node
+      - *deps
+      - run: npm run typecheck
+
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - *node
+      - *deps
+      - run: npm run test:release
+
+  visual:
+    name: Publication visual checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - *node
+      - *deps
+      - name: Check the mobile reader with the runner's Chrome
+        env:
+          SMOKE_BASE_URL: http://127.0.0.1:4174
+        run: |
+          export CHROME_PATH
+          CHROME_PATH="$(command -v google-chrome)"
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory public >"$RUNNER_TEMP/site.log" 2>&1 &
+          trap 'kill "$!"' EXIT
+          curl --fail --retry 5 --retry-connrefused "$SMOKE_BASE_URL/health"
+          npm run visual -- --quick
+
+  smoke:
+    name: Publication route, media, PDF, and OG smoke checks
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - gate: Publication visual checks
-            script: visual
-          - gate: Publication route, media, PDF, and OG smoke checks
-            script: smoke
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-      - run: npm ci
       - uses: actions/download-artifact@v4
         with:
           name: site
           path: ${{ runner.temp }}/published
-      - if: matrix.script == 'visual'
-        run: npx --yes playwright@1.61.1 install chromium
-      - if: matrix.script == 'smoke'
-        run: sudo apt-get update && sudo apt-get install --yes poppler-utils
-      - name: Inspect the exact Pages artifact
-        env:
-          SMOKE_BASE_URL: http://127.0.0.1:4174
-          SMOKE_ATTEMPTS: '1'
-          SMOKE_ARTIFACT_ONLY: '1'
-        run: |
-          python3 -m http.server 4174 --bind 127.0.0.1 --directory "$RUNNER_TEMP/published" >"$RUNNER_TEMP/site.log" 2>&1 &
-          trap 'kill "$!"' EXIT
-          curl --fail --retry 5 --retry-connrefused "$SMOKE_BASE_URL/health"
-          npm run ${{ matrix.script }}
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: publication-${{ matrix.script }}
-          path: artifacts/
-          retention-days: 7
+      - run: node scripts/check-site-artifact.mjs "$RUNNER_TEMP/published"
 
   deploy:
     name: Deploy
-    needs: [build, source, publication]
+    needs: [build, lint, types, unit, visual, smoke]
     # Deploy credentials never reach fork or bot pull requests, and this job
     # never runs repository code: it ships the artifact the build job made.
     # A PR can have main as its head when it targets another branch.
