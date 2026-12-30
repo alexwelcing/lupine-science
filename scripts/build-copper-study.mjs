@@ -1,6 +1,6 @@
 // Publish the original pairs in HTML so all 36 comparisons survive without JS.
 // One scale across all metals. Negative signed errors are underestimates.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { publishInstruments } from './lib/immersive.mjs';
 import { assetVersion } from './lib/asset-version.mjs';
 
@@ -130,10 +130,16 @@ ${panels.join('\n')}
 const marker = /<!-- copper:table -->[\s\S]*?<!-- \/copper:table -->/;
 const source = readFileSync(file, 'utf8');
 if (!marker.test(source)) throw new Error('Copper table placeholder missing');
-// Scripts, styles and illustrations may be cached for up to a week. Stamp the
-// responsive cutaway and both study pages with the same content version.
+// During propagation an edge served the prior stylesheet under a new query.
+// Keep the old URL usable, but give each new reader a distinct file path too.
+const studyCSS = new URL('../public/assets/copper/study.css', import.meta.url);
+const version = assetVersion(studyCSS);
+const stylesheet = '/assets/copper/study-' + version + '.css';
+copyFileSync(studyCSS, new URL('../public' + stylesheet, import.meta.url));
+
 function stampAssets(markup) {
-  return markup.replace(/(\/assets\/copper\/[a-z-]+\.(?:css|js|avif))(?:\?v=[a-f0-9]+)?/g, (_, path) => {
+  return markup.replace(/(\/assets\/copper\/[a-z0-9-]+\.(?:css|js|avif))(?:\?v=[a-f0-9]+)?/g, (_, path) => {
+    if (/^\/assets\/copper\/study(?:-[a-f0-9]{16})?\.css$/.test(path)) return stylesheet + '?v=' + version;
     return path + '?v=' + assetVersion(new URL('../public' + path, import.meta.url));
   });
 }

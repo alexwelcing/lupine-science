@@ -172,6 +172,13 @@ test('both entry points reach the two contrasting examples and the distinct corr
 });
 
 test('return visits load the matching study styles and behavior, even with a warm cache', () => {
+  // An edge can cache the previous file even under a fresh query string.
+  const css = read('public/assets/copper/study.css');
+  const version = createHash('sha256').update(css).digest('hex').slice(0, 16);
+  const key = '/assets/copper/study-' + version + '.css';
+  const sheets = [...document.querySelectorAll('link[rel=stylesheet]')].map(link => link.getAttribute('href'));
+  assert.deepEqual(sheets.filter(href => href.startsWith('/assets/copper/study')), [key + '?v=' + version]);
+  assert.equal(read('public' + key), css);
   const assets = document.querySelectorAll('script[src], link[rel=stylesheet]');
   assert.ok(assets.length >= 4);
   for (const asset of assets) {
