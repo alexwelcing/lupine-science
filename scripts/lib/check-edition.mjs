@@ -8,7 +8,7 @@ const read = path => readFileSync(new URL('.' + path, root));
 export async function checkEdition(request) {
   const files = new Set();
   for (const page of ['/', '/studies/copper-110/', '/results/', '/studies/alloy-lattice/',
-    '/studies/alloy-lattice/openmx/', '/copper/', '/research/', '/software/', '/approach/', '/contact/']) {
+    '/studies/alloy-lattice/openmx/', '/copper/', '/research/', '/software/', '/approach/', '/contact/', '/corrections/']) {
     const local = read(page + 'index.html');
     const publicCopy = await request(page);
     if (!local.equals(publicCopy)) throw new Error(page + ' has not reached the built revision. Wait before checking assets.');

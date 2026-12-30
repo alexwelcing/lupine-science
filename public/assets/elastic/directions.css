@@ -1,0 +1,110 @@
+/* One archived angle per metal. The numbers and inputs stay readable without the diagram. */
+.directions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.6rem clamp(2rem, 6vw, 7rem);
+  align-items: start;
+  grid-template-rows: auto 1fr;
+  margin-block: 2rem 4rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--ink);
+  overflow-wrap: anywhere;
+}
+.marketing-page .directions .page-label { color: #913b1e; margin-bottom: 1rem; font: .8rem/1.55 var(--mono); letter-spacing: .07em; }
+.marketing-page .directions h2 {
+  max-width: 15ch;
+  font: 400 clamp(2.3rem, 4.3vw, 4.4rem)/1.01 var(--serif);
+  margin: 0 0 1.15rem;
+}
+.directions h2 em { color: #913b1e; }
+.marketing-page .directions p { font-size: 1rem; line-height: 1.55; max-width: 66ch; }
+.directions p:first-child { margin-top: 0; }
+.directions .direction-links { display: flex; flex-wrap: wrap; gap: 0 1.4rem; margin: 0; }
+.directions :is(.direction-links, figure) a { display: inline-flex; align-items: center; min-height: 44px; }
+.directions :is(.direction-links, details):has(noscript a) .direction-reader { display: none; }
+.directions .direction-story > p:last-child { margin-bottom: 0; }
+.direction-method { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.marketing-page .direction-method h3 { margin: 0; }
+
+.directions figure {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  --tone: #fff8ef;
+  --accent: #ffbf8e;
+  --highlight: #b1e5ff;
+  --rule: #8192a3;
+  margin: 0;
+  color: var(--tone);
+  background: #132537;
+  padding: 1rem clamp(1rem, 3vw, 3rem) .75rem;
+  container-type: inline-size;
+}
+.directions svg { display: block; width: 100%; max-width: 27rem; margin-inline: auto; fill: var(--tone); }
+.directions svg text { font: 18px var(--mono); text-anchor: middle; }
+.directions .degree-grid { stroke: var(--rule); fill: none; }
+.directions .arc-keys text { font-size: 16px; }
+.directions svg line { stroke: var(--accent); stroke-width: var(--weight, 1.6); }
+.directions svg g circle { fill: var(--accent); }
+.directions figure:has(.pair-Ag:is([open], :focus-within, :hover)) .ray-Ag,
+.directions figure:has(.pair-Nb:is([open], :focus-within, :hover)) .ray-Nb,
+.directions figure:has(.pair-Pd:is([open], :focus-within, :hover)) .ray-Pd {
+  --accent: var(--highlight);
+  fill: var(--accent);
+  --weight: 3;
+}
+.directions figcaption { color: var(--tone); font-size: .95rem; margin: .5rem 0 1rem; border: 0; padding: 0; }
+.directions details { border-top: 1px solid var(--rule); }
+.directions summary {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto 1.1rem;
+  gap: .3rem .75rem;
+  list-style: none;
+  font: 1rem/1.5 var(--sans);
+  cursor: pointer;
+  min-height: 3.25rem;
+}
+.directions summary::-webkit-details-marker { display: none; }
+.directions summary strong { font: 400 1rem/1.4 var(--mono); color: var(--accent); }
+.directions summary::after { content: '+' / ''; text-align: right; font-size: 1.35rem; }
+.directions [open] summary::after { content: '−' / ''; }
+.directions summary:is(:focus-visible, :hover) span { text-decoration: underline; text-underline-offset: 3px; }
+.directions figure :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.marketing-page .directions figure a { color: var(--tone); text-decoration-color: var(--accent); margin: .4rem 0; }
+.directions table { width: 100%; text-align: right; border-collapse: collapse; font: .94rem/1.55 var(--mono); }
+.directions caption { text-align: left; margin-bottom: .5rem; font: .94rem/1.5 var(--sans); }
+.directions th { font: 400 .94rem/1.55 var(--sans); }
+.directions :is(th, td) { border-bottom: 1px solid var(--rule); padding: .3rem 0; }
+.directions th:first-child { text-align: left; }
+@container (width < 16rem) {
+  .directions summary { grid-template-columns: minmax(0, 1fr) auto; padding: .65rem 0; }
+  .directions summary strong { grid-column: 1 / -1; }
+  .directions summary::after { grid-row: 1; grid-column: 2; }
+  .directions :is(table, caption, tbody, tr, th) { display: block; }
+  .directions thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .directions tbody th { color: var(--accent); border-bottom: 0; }
+  .directions td { display: flex; justify-content: space-between; gap: .25rem; flex-wrap: wrap; white-space: nowrap; }
+  .directions td::before { content: attr(data-model); font-family: var(--sans); }
+}
+@media (max-width: 55rem) {
+  .directions, .direction-method { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .directions { padding-top: 1.4rem; grid-template-rows: auto; }
+  .directions figure { grid-area: auto; width: 100%; max-width: 36rem; }
+}
+@media (forced-colors: active), print {
+  .directions figure { --highlight: CanvasText; --tone: CanvasText; --accent: CanvasText; --rule: CanvasText; color: CanvasText; background: Canvas; }
+}
+@media print {
+  .directions { break-before: page; display: block; padding-top: .6rem; }
+  .directions figure { padding: 0; }
+  .directions figure svg { max-width: 18rem; }
+  .directions summary { min-height: 2rem; }
+  .directions summary::after, .directions [open] summary::after { content: none; }
+  .directions details::details-content { content-visibility: visible; }
+  .directions details { break-inside: avoid; }
+  .directions table, .directions caption, .directions th { font-size: 10pt; }
+  .directions :is(th, td) { padding: .05rem; }
+  .directions figure a { min-height: auto; font-size: 10pt; }
+
+  .direction-method { display: block; padding-top: .8rem; }
+}

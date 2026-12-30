@@ -6,12 +6,19 @@ import { chromium } from 'playwright-core';
 import { chromiumExecutablePath } from './lib/chromium-executable.mjs';
 
 const baseURL = process.env.SMOKE_BASE_URL || 'http://127.0.0.1:4174';
+const quick = process.argv.includes('--quick');
 const output = 'artifacts/publication';
 const alloyGuide = 'https://library.lupine.science/evidence/#fcc-alloy-01';
-mkdirSync(output, { recursive: true });
+if (!quick) mkdirSync(output, { recursive: true });
 const browser = await chromium.launch({ executablePath: chromiumExecutablePath() });
 try {
-  for (const width of [390, 1440]) {
+  await checkPublication();
+} finally {
+  await browser.close();
+}
+
+async function checkPublication() {
+  for (const width of quick ? [390] : [390, 1440]) {
     const page = await browser.newPage({
       baseURL,
       viewport: { width, height: width === 390 ? 844 : 960 },
@@ -36,7 +43,9 @@ try {
     page.on('response', response => {
       if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
     });
-    for (const route of ['/', '/copper/', '/approach/', '/research/', '/software/', '/studies/copper-110/', '/studies/alloy-lattice/', '/results/', '/corrections/', '/about/', '/contact/']) {
+    const routes = quick ? ['/research/', '/studies/copper-110/']
+      : ['/', '/copper/', '/approach/', '/research/', '/software/', '/studies/copper-110/', '/studies/alloy-lattice/', '/results/', '/corrections/', '/about/', '/contact/'];
+    for (const route of routes) {
       const response = await page.goto(route);
       assert.equal(response?.status(), 200, route);
       await page.evaluate(() => document.fonts.ready);
@@ -61,7 +70,7 @@ try {
         assert.ok(await page.locator('.lattice').evaluate(img => img instanceof HTMLImageElement && img.naturalWidth > 0));
       }
       const file = route === '/studies/alloy-lattice/' ? 'alloy' : route.split('/')[1] || 'home';
-      await page.screenshot({ path: `${output}/${file}-${width}.png`, animations: 'disabled', scale: 'css' });
+      if (!quick) await page.screenshot({ path: `${output}/${file}-${width}.png`, animations: 'disabled', scale: 'css' });
       if (route === '/studies/alloy-lattice/') {
         assert.equal(await page.locator('.model-pair .trace').count(), 8);
         await page.locator('.model-menu a[href="#chgnet"]').press('Enter');
@@ -104,7 +113,27 @@ try {
         await page.locator('.section-heading a[href="#platinum"]').click();
         await page.locator('#platinum table').waitFor({ state: 'visible' });
         assert.equal(await page.locator('input:checked').getAttribute('value'), 'Pt');
-        await page.locator('.comparisons').screenshot({ path: `${output}/comparison-${width}.png` });
+        assert.ok(await page.locator('.scatter svg').evaluate(svg => {
+          const title = svg.querySelector(':scope > text')?.getBoundingClientRect();
+          const axes = svg.querySelector('.axes')?.getBoundingClientRect();
+          return title && axes && title.top >= svg.getBoundingClientRect().top && title.bottom < axes.top;
+        }), 'the computed axis title stays above the plot and clear of its grid');
+        if (!quick) await page.locator('.comparisons').screenshot({ path: `${output}/comparison-${width}.png` });
+        const platinum = page.locator('#platinum');
+        const small = platinum.locator('tbody tr').nth(1);
+        assert.equal(await small.locator('.miss').innerText(), '0.397');
+        assert.match(await small.locator('a').getAttribute('href') ?? '', /#L110-L115$/);
+        await platinum.locator('.precision summary').press('Space');
+        assert.deepEqual(await platinum.locator('dl > div').nth(1).locator('data:visible').allTextContents(),
+          ['0.21884267025760312', '0.6157456393640977']);
+        await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+        assert.ok(await page.locator('.selector label, #platinum tbody a').evaluateAll(nodes =>
+          nodes.every(node => {
+            const box = node.getBoundingClientRect();
+            return box.left >= 0 && box.right <= innerWidth && box.height >= 44;
+          })));
+        await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
       }
       const problems = await page.evaluate(() => {
         const issues = [];
@@ -174,6 +203,10 @@ try {
     const fallback = await browser.newPage({
       baseURL, javaScriptEnabled: false, viewport: { width, height: width === 390 ? 844 : 960 }
     });
+    if (quick) {
+      await checkPrint(fallback);
+      return;
+    }
     await fallback.goto('/');
     const checked = fallback.locator('.alloy-choices:visible input:checked');
     const reading = fallback.locator('.gap-reading:visible strong');
@@ -208,6 +241,7 @@ try {
     const row = fallback.locator('a[aria-label="CrFeCoNi, OpenMX source for MACE-MPA-0 medium"]');
     const box = await row.boundingBox();
     assert.ok(box && box.width >= 44 && box.height >= 44);
+    await checkPrint(fallback);
     await fallback.close();
     const conference = '/articles/tms-2027-measuring-what-we-can-trust/';
     const motion = await browser.newPage({
@@ -332,6 +366,36 @@ try {
     })),
     'elastic readings must fit on one line at twice the text size');
   await staticPage.close();
-} finally {
-  await browser.close();
+}
+
+/** @param {import('playwright-core').Page} fallback */
+async function checkPrint(fallback) {
+  // A failed screen image must not remove the cutaway from the printed method.
+  await fallback.route('**/assets/copper/*.avif*', route => route.abort());
+  await fallback.goto('/studies/copper-110/#silver');
+  assert.equal(await fallback.locator('table[data-metal] tbody a:visible').count(), 36);
+  await fallback.locator('#silver .precision summary').press('Enter');
+  assert.equal(await fallback.locator('#silver .precision data:visible').count(), 8);
+  assert.equal(await fallback.locator('#silver .miss').nth(1).innerText(), '0.081');
+  await fallback.emulateMedia({ media: 'print' });
+  assert.equal(await fallback.locator('#inputs img:visible').count(), 0);
+  assert.equal(await fallback.locator('#inputs .print-facet:visible').count(), 1);
+  assert.ok(await fallback.locator('.print-facet use[href="#cu-plane"]').evaluateAll(planes =>
+    planes.length === 4 && planes.every(plane => plane.getBoundingClientRect().width > 0)));
+  assert.equal(await fallback.locator('#inputs tbody tr:visible').count(), 3);
+  assert.equal(await fallback.locator('.reading strong:visible').count(), 1);
+  assert.equal(await fallback.locator('table[data-metal] tbody a[data-lines]:visible').count(), 36);
+  await fallback.emulateMedia({ media: 'screen' });
+  const methodSummary = fallback.locator('#inputs > summary');
+  const focusOutline = () => methodSummary.evaluate(el => getComputedStyle(el).outlineStyle);
+  await methodSummary.press('Enter');
+  assert.equal(await fallback.locator('#inputs .print-facet:visible').count(), 0);
+  assert.equal(await fallback.locator('#inputs img:visible').count(), 1);
+  assert.notEqual(await focusOutline(), 'none');
+  await fallback.emulateMedia({ media: 'print' });
+  assert.equal(await focusOutline(), 'none');
+  assert.equal(await fallback.locator('#inputs .print-facet:visible').count(), 1);
+  await fallback.emulateMedia({ media: 'screen' });
+  assert.notEqual(await focusOutline(), 'none');
+  console.log('PASS Silver and print without scripts or the screen image');
 }

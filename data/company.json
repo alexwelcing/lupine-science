@@ -344,7 +344,9 @@
     "question": "Did the forecasts get the sign right?",
     "text": "Compare forecasts with computed errors for [silver](/studies/copper-110/#silver) and [platinum](/studies/copper-110/#platinum) across four models. [See the separate correction test](/studies/copper-110/#correction)."
   },
+  "resultsUpdated": "2026-12-30",
   "resultNotes": [
+    "Self-corrected on 29 December 2026. In a separate [replay of three metals](/research/#elastic-directions), we withdrew a claim about perpendicular elastic errors. For silver, the MACE-MP-0 small and CHGNet errors pointed almost the same way. [See the correction](/corrections/#elastic-directions).",
     "Not a gated test: in an [October 2026 retrospective](/articles/what-error-patterns-can-tell-us/) of previously examined data, errors stayed concentrated, but a learned shared direction added little or no advantage over a common-direction baseline. No new physical validation is claimed."
   ],
   "cannotClaim": [

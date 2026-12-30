@@ -34,9 +34,15 @@ const VIDEO = /\.(mp4|webm)$/;
 const IMAGE = /\.(png|jpe?g|webp|avif|gif|ico)$/;
 const DOWNLOAD = /\.(pdf|zip|gz|tar)$/;
 
+// Charge every page for its assets, but compress each shared file only once.
+const sizes = new Map();
 const size = (abs) => {
-  const raw = fs.readFileSync(abs);
-  return TEXT.test(abs) ? zlib.brotliCompressSync(raw).length : raw.length;
+  if (!sizes.has(abs)) {
+    sizes.set(abs, TEXT.test(abs)
+      ? zlib.brotliCompressSync(fs.readFileSync(abs)).length
+      : fs.statSync(abs).size);
+  }
+  return sizes.get(abs);
 };
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 

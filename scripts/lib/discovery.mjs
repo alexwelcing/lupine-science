@@ -135,6 +135,11 @@ export function asOfDate(company, articles) {
   return dates.sort().at(-1) || '';
 }
 
+// A dated correction or results note can post without a new article.
+export function resultsAsOf(company, articleDate) {
+  return company.resultsUpdated > articleDate ? company.resultsUpdated : articleDate;
+}
+
 function absolute(href) {
   return /^https?:/.test(href) ? href : `${SITE}${href}`;
 }

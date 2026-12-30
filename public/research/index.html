@@ -27,6 +27,7 @@
   <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/articles/styles.css?v=d5f4e93d6c2fca9e">
   <link rel="stylesheet" href="/marketing.css?v=f5468c06f971668a">
+  <!-- discovery:directions-style --><link rel="stylesheet" href="/assets/elastic/directions.css?v=80bf69334eda7023"><!-- /discovery:directions-style -->
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://lupine.science/research/#page","url":"https://lupine.science/research/","name":"Research — Lupine Science","description":"Why can a simulation rank metals well and still miss the numbers? Explore Lupine’s studies of errors in atomic simulations, including failed tests.","isPartOf":{"@id":"https://lupine.science/#site"},"publisher":{"@id":"https://lupine.science/#org"}}</script>
   <script defer src="/assets/copper/edition.js?v=3bd60de888269a78"></script>
 </head>
@@ -70,7 +71,7 @@
         <p class="page-lead">Picture an atom deep inside a copper crystal. It has neighbors on every side. Cut the crystal and some atoms lose neighbors. How much energy does creating that surface take?</p>
         <p>We simulate how atoms interact to estimate the energy per unit area, called <strong>surface energy</strong>. Four models <a href="/articles/the-order-is-right-the-size-is-wrong/">ranked metals in nearly the same order</a> as published reference values, yet individual estimates could differ by tens of percent.</p>
         <p>We call the gap between a prediction and its reference an <strong>error</strong>. That reference can be a measurement or another calculation. Both have limits.</p>
-        <a href="#fcc-110-blind">Can one error help predict another? →</a> · <a href="/copper/">Follow one atom →</a>
+        <a href="#fcc-110-blind">Can one error help predict another? →</a> · <a href="/copper/">Follow one atom →</a> · <a href="#elastic-directions">Revisit a correction →</a>
       </div>
       <figure class="page-figure">
         <a href="/articles/a-smooth-environment-resolved-error-field/"><img src="/articles/a-smooth-environment-resolved-error-field/fig1.png" alt="Signed-error heatmaps for four foundation models, with a lower chart comparing median bulk- and defect-property errors." width="2100" height="1620" loading="eager" decoding="async"></a>
@@ -95,6 +96,91 @@
         <p><a href="/articles/lupine-1-0-proof-carrying-atomistic-observatory/">Where numerical precision matters →</a></p>
       </article>
     </section>
+    <!-- discovery:directions -->
+    <section class="directions" id="elastic-directions" aria-labelledby="direction-question">
+      <div class="direction-story">
+        <p class="page-label">Self-corrected · <time datetime="2026-12-29">29 December 2026</time></p>
+        <h2 id="direction-question">Did the errors point at <em>right angles?</em></h2>
+        <p>We said they did for three metals. We rechecked the archived stiffness errors of MACE-MP-0 small and CHGNet. On silver, the errors pointed almost exactly the same way.</p>
+      </div>
+      <figure aria-labelledby="direction-caption">
+        <svg viewBox="0 0 340 192" aria-hidden="true" focusable="false">
+          <g class="degree-grid">
+            <path d="M51 156a119 119 0 0 1 238 0M87 156a83 83 0 0 1 166 0M126 156a44 44 0 0 1 88 0"/>
+            <path d="M51 156H289M170 156V32" stroke-dasharray="3 4"/>
+            <path d="M170 156H289"/>
+          </g>
+          <g class="arc-keys">
+            <text x="51" y="180">−1</text>
+            <text x="170" y="21">0</text>
+            <text x="289" y="180">+1</text>
+          </g>
+          <g class="ray-Ag">
+            <line x1="170" y1="156" x2="288.831" y2="149.669"/>
+            <circle cx="288.831" cy="149.669" r="5"/>
+            <text x="288.831" y="149.669" dx="20" dy="-8">Ag</text>
+          </g>
+          <g class="ray-Nb">
+            <line x1="170" y1="156" x2="122.662" y2="46.821"/>
+            <circle cx="122.662" cy="46.821" r="5"/>
+            <text x="122.662" y="46.821" dx="-20" dy="-8">Nb</text>
+          </g>
+          <g class="ray-Pd">
+            <line x1="170" y1="156" x2="263.120" y2="81.908"/>
+            <circle cx="263.120" cy="81.908" r="5"/>
+            <text x="263.120" y="81.908" dx="20" dy="-8">Pd</text>
+          </g>
+          <circle cx="170" cy="156" r="3"/>
+        </svg>
+        <figcaption id="direction-caption">Read each angle from the right. The signed cosine runs from +1 (same direction) through 0 (perpendicular) to −1 (opposite). Open a metal for the errors.</figcaption>
+        <details class="pair-Ag">
+          <summary><span>Silver (Ag)</span> <strong>+0.998584</strong></summary>
+          <table>
+            <caption>Relative errors for silver, rounded</caption>
+            <thead><tr><th scope="col">Constant</th><th scope="col">MACE</th><th scope="col">CHGNet</th></tr></thead>
+            <tbody><tr><th scope="row">C₁₁</th><td data-model="MACE">−0.1799</td><td data-model="CHGNet">−0.2848</td></tr><tr><th scope="row">C₁₂</th><td data-model="MACE">−0.2219</td><td data-model="CHGNet">−0.3066</td></tr><tr><th scope="row">C₄₄</th><td data-model="MACE">−0.2958</td><td data-model="CHGNet">−0.4129</td></tr></tbody>
+          </table>
+          <a class="direction-reader" href="https://github.com/alexwelcing/lupine-rhizo/blob/067609a577c7006252486d2a8ac24d178a835b8e/archive/2026-07-01/mlip_immi/cross_mlip_alignment_ingest.json#L36-L56">Full Ag vectors and signed cosine →</a>
+          <noscript><a href="https://raw.githubusercontent.com/alexwelcing/lupine-rhizo/067609a577c7006252486d2a8ac24d178a835b8e/archive/2026-07-01/mlip_immi/cross_mlip_alignment_ingest.json#:~:text=0.9985836834223655">Ag source JSON · lines 36–56 →</a></noscript>
+        </details>
+        <details class="pair-Nb">
+          <summary><span>Niobium (Nb)</span> <strong>−0.397801</strong></summary>
+          <table>
+            <caption>Relative errors for niobium, rounded</caption>
+            <thead><tr><th scope="col">Constant</th><th scope="col">MACE</th><th scope="col">CHGNet</th></tr></thead>
+            <tbody><tr><th scope="row">C₁₁</th><td data-model="MACE">−0.1397</td><td data-model="CHGNet">−0.3428</td></tr><tr><th scope="row">C₁₂</th><td data-model="MACE">+0.1371</td><td data-model="CHGNet">−0.1253</td></tr><tr><th scope="row">C₄₄</th><td data-model="MACE">+0.1347</td><td data-model="CHGNet">−0.9277</td></tr></tbody>
+          </table>
+          <a class="direction-reader" href="https://github.com/alexwelcing/lupine-rhizo/blob/067609a577c7006252486d2a8ac24d178a835b8e/archive/2026-07-01/mlip_immi/cross_mlip_alignment_ingest.json#L246-L266">Full Nb vectors and signed cosine →</a>
+          <noscript><a href="https://raw.githubusercontent.com/alexwelcing/lupine-rhizo/067609a577c7006252486d2a8ac24d178a835b8e/archive/2026-07-01/mlip_immi/cross_mlip_alignment_ingest.json#:~:text=%2D0.39780111194874646">Nb source JSON · lines 246–266 →</a></noscript>
+        </details>
+        <details class="pair-Pd">
+          <summary><span>Palladium (Pd)</span> <strong>+0.782522</strong></summary>
+          <table>
+            <caption>Relative errors for palladium, rounded</caption>
+            <thead><tr><th scope="col">Constant</th><th scope="col">MACE</th><th scope="col">CHGNet</th></tr></thead>
+            <tbody><tr><th scope="row">C₁₁</th><td data-model="MACE">−0.2447</td><td data-model="CHGNet">−0.2456</td></tr><tr><th scope="row">C₁₂</th><td data-model="MACE">−0.2553</td><td data-model="CHGNet">−0.1671</td></tr><tr><th scope="row">C₄₄</th><td data-model="MACE">−0.0868</td><td data-model="CHGNet">−0.3677</td></tr></tbody>
+          </table>
+          <a class="direction-reader" href="https://github.com/alexwelcing/lupine-rhizo/blob/067609a577c7006252486d2a8ac24d178a835b8e/archive/2026-07-01/mlip_immi/cross_mlip_alignment_ingest.json#L336-L356">Full Pd vectors and signed cosine →</a>
+          <noscript><a href="https://raw.githubusercontent.com/alexwelcing/lupine-rhizo/067609a577c7006252486d2a8ac24d178a835b8e/archive/2026-07-01/mlip_immi/cross_mlip_alignment_ingest.json#:~:text=0.782521851220615">Pd source JSON · lines 336–356 →</a></noscript>
+        </details>
+      </figure>
+      <div class="direction-scope">
+        <p>Each line compares the models on one metal, using relative errors in three elastic constants. A negative cosine, as on niobium, means an angle wider than a right angle.</p>
+        <p>We set no cutoff for “nearly zero”. This replay cannot tell us whether combining the models would help.</p>
+        <p class="direction-links"><a href="/corrections/#elastic-directions">What we withdrew →</a> <a class="direction-reader" href="https://library.lupine.science/#/read/hyp-cross-mlip-orthogonal-errors">Corrected Library article →</a>
+          <noscript><a href="https://library.lupine.science/data/hyp-cross-mlip-orthogonal-errors.json">Library record (JSON) →</a></noscript>
+        </p>
+      </div>
+      <div class="direction-method">
+        <h3>How to check the angle</h3>
+        <div>
+          <p>For each model, subtract the archived reference from each prediction and divide by that reference. Keep C₁₁, C₁₂ and C₄₄ in order. Divide the dot product of the two error vectors by the product of their lengths. Use the full values in the linked rows.</p>
+          <p>The two files use matching reference values in GPa. This checks arithmetic on existing strain-energy calculations. The <a href="/results/#small-cell-elastic">TensorNet cell-size study</a> is a separate comparison.</p>
+          <p class="direction-links"><a href="https://github.com/alexwelcing/lupine-rhizo/blob/d674c96b4c94a4a8ac15c46c8a535bfe97ead740/docs/conjectures/cross-mlip-orthogonal-errors.md">Dated correction →</a> <a href="https://github.com/alexwelcing/lupine-rhizo/blob/b043c50b8a2b50a7244752d7b0edcfac9b107aa5/docs/science/elastic-cohorts.md">Sources and limitations →</a></p>
+        </div>
+      </div>
+    </section>
+    <!-- /discovery:directions -->
     <section class="programme-list" aria-labelledby="selected-studies">
       <h2 id="selected-studies">Selected studies and their limits</h2>
       <article class="programme-item" id="fcc-110-blind">
